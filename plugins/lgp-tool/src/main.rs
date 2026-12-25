@@ -12,7 +12,7 @@
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
 //! lgp-tool words sync [folder] [--add tag]...      write the crate's translation catalogs from the text in its source
 //! lgp-tool words check [folder]                    say what is missing or wrong in the catalogs
-//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id]... [--app package]... [--language tag] [--sign-out] [--json]
+//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id]... [--app package]... [--language tag] [--no-zones] [--sign-out] [--json]
 //! ```
 //! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`] and `words` in [`words`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
@@ -21,7 +21,9 @@
 //! the flags, and fetches live unless `--fixtures` points at a directory of fixtures; [`FIXTURES`]
 //! describes them. `--now` fixes the clock a refresh is given, `--lang` the language the
 //! plugin answers in, each `--hidden-row` one of its rows the person hid, and each `--app` one
-//! of the manifest's `for_apps` that is on the TV. `--sign-out` first deletes from the `--state`
+//! of the manifest's `for_apps` that is on the TV. A plugin that asks how a time zone's clock runs
+//! is answered from the time zone database built into this tool, or not at all with `--no-zones`,
+//! as on a Lounge too old to say. `--sign-out` first deletes from the `--state`
 //! file what the manifest's `sign_in_keys` name, as Sign out on the plugin's page does. It prints the
 //! log, the fuel used and the items, or with `--json` every item as JSON and the log on stderr,
 //! then any pictures the TV would not show; `--artwork` downloads each one as the TV would to
@@ -41,6 +43,7 @@ use std::sync::Arc;
 
 mod author;
 mod words;
+mod zones;
 
 fn main() {
     let given: Vec<String> = std::env::args().skip(1).collect();
@@ -73,7 +76,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] [--code digits] | log [folder|lgp|id] [--tv address] [--code digits] | remove [folder|lgp|id] [--yes] [--tv address] [--code digits] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id] [--app package] [--language tag] [--sign-out] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] [--code digits] | log [folder|lgp|id] [--tv address] [--code digits] | remove [folder|lgp|id] [--yes] [--tv address] [--code digits] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id] [--app package] [--language tag] [--no-zones] [--sign-out] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
@@ -274,11 +277,16 @@ fn run(args: &[String]) -> Result<(), String> {
     if !["12", "24"].contains(&clock.as_str()) {
         return Err(format!("--clock {clock}: a clock shows 12 hours or 24"));
     }
+    let now_ms: i64 = match flag(args, "--now") {
+        Some(ms) => ms.parse().map_err(|_| format!("--now takes milliseconds since 1970, not {ms:?}"))?,
+        None => std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0),
+    };
     let services = Arc::new(RunServices {
         kv: Mutex::new(state.as_deref().map(load_state).transpose()?.unwrap_or_default()),
         settings: Mutex::new(as_the_tv_tells(pairs(args, "--set"), flag(args, "--lang").as_deref(), (utc_offset_minutes, next_utc_offset), &clock, &tier, &every(args, "--hidden-row"), &every(args, "--app"))),
         secrets: Mutex::new(pairs(args, "--secret")),
         fixtures: flag(args, "--fixtures").map(PathBuf::from),
+        zones_at: (!args.iter().any(|a| a == "--no-zones")).then_some(now_ms),
         ..Default::default()
     });
     let host = Host::new(services.clone(), Limits::default());
@@ -421,10 +429,7 @@ fn run(args: &[String]) -> Result<(), String> {
             .refresh_counted(
                 &plugin,
                 &RefreshContext {
-                    now_ms: match flag(args, "--now") {
-                        Some(ms) => ms.parse().map_err(|_| format!("--now takes milliseconds since 1970, not {ms:?}"))?,
-                        None => std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0),
-                    },
+                    now_ms,
                     utc_offset_minutes,
                     tier: tier.clone(),
                     since_ms: None,
@@ -807,7 +812,7 @@ const TAKES: [Takes; 11] = [
             "--set", "--secret", "--fixtures", "--now", "--state", "--search", "--resolve", "--sheet", "--told", "--chat", "--lang", "--language", "--utc-offset", "--next-utc-offset", "--clock",
             "--tier", "--hidden-row", "--app",
         ],
-        &["--artwork", "--json", "--sign-out"],
+        &["--artwork", "--json", "--sign-out", "--no-zones"],
         (0, 1),
     ),
     ("words", &["--add"], &[], (1, 2)),
@@ -906,6 +911,9 @@ struct RunServices {
     secrets: Mutex<HashMap<String, String>>,
     logs: Mutex<Vec<String>>,
     fixtures: Option<PathBuf>,
+    /// The moment time zones are answered for as a TV asked then would be, or nothing to answer
+    /// for none.
+    zones_at: Option<i64>,
     /// How many times the plugin has asked for chance.
     drawn: std::sync::atomic::AtomicU64,
     /// The plugin's manifest once it is known, for the TV's rules on where fetches may go.
@@ -945,6 +953,9 @@ impl Services for RunServices {
     fn log(&self, _p: &str, level: i32, message: &str) {
         let tag = ["debug", "info", "warn", "error"].get(level as usize).unwrap_or(&"log");
         self.logs.lock().push(format!("{tag}: {message}"));
+    }
+    fn zone_clock(&self, _p: &str, zone: &str) -> Option<lounge_plugin_api::ZoneClock> {
+        zones::clock(zone, self.zones_at?)
     }
     /// With fixtures a run is the same every time, so its chance is too: the count of the
     /// asking, hashed.
@@ -1230,6 +1241,15 @@ mod tests {
         // The flag takes no value.
         let args = |given: &[&str]| arguments("run", &given.iter().map(|a| a.to_string()).collect::<Vec<_>>());
         assert!(args(&["--sign-out", "--state", "kept.json"]).is_ok());
+    }
+
+    #[test]
+    fn a_time_zone_is_answered_for_unless_the_run_is_told_not_to() {
+        let told = |zones_at: Option<i64>| RunServices { zones_at, ..Default::default() }.zone_clock("p", "Asia/Tokyo").map(|clock| clock.text());
+        assert_eq!((told(Some(1_798_200_000_000)).as_deref(), told(None)), (Some("540"), None));
+        // The flag takes no value.
+        let args = |given: &[&str]| arguments("run", &given.iter().map(|a| a.to_string()).collect::<Vec<_>>());
+        assert!(args(&["--no-zones", "--now", "5"]).is_ok());
     }
 
     #[test]

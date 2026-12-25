@@ -945,6 +945,7 @@ would allow them, so a host refused here is refused on the TV too.
 | `--now ms` | Gives the refresh a fixed time in milliseconds. With fixtures, a run is then the same every time, and offline. |
 | `--utc-offset minutes`, `--clock 24`, `--tier a` | Say where the TV's clock stands, whether it shows 12 hours or 24, and which tier it is. UTC, `12` and `a` otherwise. |
 | `--next-utc-offset ms,minutes` | Says when the TV's clock next changes for daylight saving and its minutes from UTC from then on. It never changes otherwise. |
+| `--no-zones` | Answers nothing when the plugin asks how a time zone's clock runs, as Lounge 1.1.1 and older do. Without it `host::zone` is answered from the time zone database built into lgp-tool, for the span a TV asked at `--now` would cover. A TV answers from its own data, which may be older. |
 | `--hidden-row id` | Names a row of the plugin's that the person hid. Give it once for each row. |
 | `--app package` | Names one of the manifest's `for_apps` that is on the TV. Give it once for each app; without it none is. |
 | `--lang tag` | Runs the plugin in a language, as a TV set to it would. |
