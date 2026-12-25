@@ -432,14 +432,26 @@ fun rememberFittedLines(text: String, style: TextStyle, width: Dp, maxLines: Int
     }
 }
 
-/** Whether every word of [text] fits [width] by itself, so wrapping never has to break one. */
+/**
+ * Whether every word of [text] fits [width] by itself, so wrapping never has to break one. A word
+ * in a script written without spaces wraps between its letters, so it counts as fitting.
+ */
 @Composable
-private fun rememberWordsFit(text: String, style: TextStyle, width: Dp): Boolean {
+internal fun rememberWordsFit(text: String, style: TextStyle, width: Dp): Boolean {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     return remember(text, style, width, density) {
         val maxWidth = with(density) { width.roundToPx() }
-        text.split(' ').all { measurer.measure(AnnotatedString(it), style, maxLines = 1, softWrap = false).size.width <= maxWidth }
+        text.split(' ').all { it.wrapsBetweenLetters() || measurer.measure(AnnotatedString(it), style, maxLines = 1, softWrap = false).size.width <= maxWidth }
+    }
+}
+
+/** Whether this is written in a script with no spaces between words, such as Japanese or Thai. */
+internal fun String.wrapsBetweenLetters(): Boolean = codePoints().anyMatch { letter ->
+    when (Character.UnicodeScript.of(letter)) {
+        Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA, Character.UnicodeScript.HANGUL,
+        Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER, Character.UnicodeScript.MYANMAR -> true
+        else -> false
     }
 }
 

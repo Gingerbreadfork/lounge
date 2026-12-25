@@ -15,6 +15,12 @@ class PosterLineTest {
     }
 
     @Test
+    fun onlyAScriptWrittenWithoutSpacesWrapsBetweenItsLetters() {
+        assertEquals(listOf(true, true, true, true), listOf("転生したらスライムだった件", "鬼滅の刃", "사랑의불시착", "ฉลาดเกมส์โกง").map { it.wrapsBetweenLetters() })
+        assertEquals(listOf(false, false, false, false), listOf("channel-9-newcastle", "Über.Film.2024.mkv", "Броненосец", "المسلسل").map { it.wrapsBetweenLetters() })
+    }
+
+    @Test
     fun aFilmOrAShowKeepsToItsTitle() {
         assertEquals("Charade", posterLine(poster("Charade", "1963", part = false)))
         assertEquals("Arcane", posterLine(poster("Arcane", null, part = true)))

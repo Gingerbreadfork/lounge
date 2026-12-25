@@ -120,6 +120,7 @@ import tv.lounge.feature.home.kids.clock
 import tv.lounge.feature.home.larger
 import tv.lounge.feature.home.pivotSpec
 import tv.lounge.feature.home.rememberFittedLines
+import tv.lounge.feature.home.rememberWordsFit
 import tv.lounge.feature.home.spokenEpisodes
 import tv.lounge.feature.home.spokenList
 import tv.lounge.feature.home.tv.label
@@ -864,9 +865,10 @@ private fun Playbill(
                         // Measured without the slot's height, which the display font's first line
                         // can overrun, so a title that needs two lines gets them, cut at a word.
                         val fitted = rememberFittedLines(s.title, type.displayXl, Dimens.playbillWidth, titleLines)
-                        // A title the largest style would cut is set a size down, where more of it fits the same slot.
+                        // A title the largest style would cut, or would break inside a word, is set a size
+                        // down, where more of it fits the same slot.
                         val smaller = rememberFittedLines(s.title, type.displayL, Dimens.playbillWidth, titleLines)
-                        val whole = fitted == s.title
+                        val whole = fitted == s.title && rememberWordsFit(s.title, type.displayXl, Dimens.playbillWidth)
                         Text(
                             if (whole) fitted else smaller,
                             style = if (whole) type.displayXl else type.displayL,
