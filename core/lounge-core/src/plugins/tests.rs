@@ -164,17 +164,7 @@ fn only_what_switches_things_at_home_is_refreshed_over_another_app() {
 #[test]
 fn what_stopped_last_time_is_tried_again_when_lounge_opens() {
     let entry = |id: &str, enabled: bool| PluginEntry { id: id.into(), manifest: Manifest::default(), enabled };
-    let row = |id: &str, last_error: Option<&str>| lounge_store::PluginRow {
-        id: id.into(),
-        manifest_json: "{}".into(),
-        publisher: String::new(),
-        enabled: true,
-        built_in: true,
-        installed_ms: 0,
-        last_refresh_ms: Some(1),
-        last_error: last_error.map(str::to_string),
-        last_success_ms: None,
-    };
+    let row = |id: &str, last_error: Option<&str>| lounge_store::PluginRefresh { id: id.into(), enabled: true, last_refresh_ms: Some(1), last_error: last_error.map(str::to_string), last_success_ms: None };
     let entries = [entry("asking", true), entry("fine", true), entry("off", false), entry("new", true)];
     let rows = [row("asking", Some("Sign in: open plex.tv/link and enter 25Q4")), row("fine", None), row("off", Some("offline"))];
     assert_eq!(stopped_last_time(&entries, &rows), ["asking"]);

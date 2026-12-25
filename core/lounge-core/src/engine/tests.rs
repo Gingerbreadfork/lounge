@@ -203,6 +203,31 @@ fn a_plugin_is_offered_for_what_its_app_does_not_bring() {
 }
 
 #[test]
+fn the_plugins_that_failed_are_found_without_reading_a_manifest() {
+    let manifest = format!(r#"{{"id":"p","name":"P","about":"{}"}}"#, "a".repeat(200_000));
+    let ids = ["one", "two", "three"];
+    let s = state(Graph::default(), ids.iter().map(|id| crate::plugins::PluginEntry { id: id.to_string(), manifest: Default::default(), enabled: true }).collect());
+    for (at, id) in ids.iter().enumerate() {
+        let row = lounge_store::PluginRow {
+            id: id.to_string(),
+            manifest_json: manifest.clone(),
+            publisher: String::new(),
+            enabled: true,
+            built_in: true,
+            installed_ms: at as i64,
+            last_refresh_ms: None,
+            last_error: None,
+            last_success_ms: None,
+        };
+        s.store.plugin_upsert(&row).unwrap();
+    }
+    s.store.plugin_set_refresh("two", 1, Some("The server didn't answer")).unwrap();
+    let (failed, _, bytes) = crate::counted::taken(|| offline_plugins(&s));
+    assert_eq!(failed, HashSet::from(["two".to_string()]));
+    assert!(bytes < 4_000, "{bytes} bytes were read to learn which of three plugins failed");
+}
+
+#[test]
 fn a_plugin_row_whose_refresh_failed_says_it_shows_what_was_kept() {
     let id = "tv.lounge.jellyfin";
     let manifest = lounge_plugin_api::Manifest {

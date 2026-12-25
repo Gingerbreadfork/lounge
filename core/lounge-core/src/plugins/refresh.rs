@@ -225,7 +225,7 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
     let (entry, since) = {
         let state = inner.state.lock();
         let Some(entry) = state.plugins.iter().find(|p| p.id == id && p.enabled).cloned() else { return };
-        let since = state.store.plugins().ok().and_then(|rows| rows.into_iter().find(|r| r.id == id).and_then(|r| r.last_success_ms));
+        let since = state.store.plugin_last_success(id).ok().flatten();
         (entry, since)
     };
     let ctx = RefreshContext {

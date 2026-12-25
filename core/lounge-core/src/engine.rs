@@ -59,7 +59,7 @@ fn offline_plugins(state: &State) -> HashSet<String> {
     if !state.plugins.iter().any(|p| p.enabled) {
         return HashSet::new();
     }
-    state.store.plugins().unwrap_or_default().into_iter().filter(|r| r.enabled && r.last_error.is_some()).map(|r| r.id).collect()
+    state.store.plugin_refreshes().unwrap_or_default().into_iter().filter(|r| r.enabled && r.last_error.is_some()).map(|r| r.id).collect()
 }
 
 pub(crate) const STAGE_CAP: usize = 6;

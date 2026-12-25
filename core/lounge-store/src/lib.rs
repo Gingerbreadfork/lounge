@@ -189,6 +189,18 @@ pub struct PluginRow {
     pub last_success_ms: Option<i64>,
 }
 
+/// How an installed plugin's refreshes stand.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PluginRefresh {
+    pub id: String,
+    pub enabled: bool,
+    /// When the last refresh finished, whether it worked or not.
+    pub last_refresh_ms: Option<i64>,
+    pub last_error: Option<String>,
+    /// When the last refresh that worked finished.
+    pub last_success_ms: Option<i64>,
+}
+
 /// `path` with `suffix` after its whole name.
 fn with(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.as_os_str().to_owned();
@@ -778,6 +790,21 @@ impl Store {
         Ok(self.conn.query_row(&format!("SELECT {PLUGIN_COLUMNS} FROM plugins WHERE id = ?1"), params![id], plugin_row).optional()?)
     }
 
+    /// How every installed plugin's refreshes stand, read without the manifests.
+    pub fn plugin_refreshes(&self) -> Result<Vec<PluginRefresh>> {
+        let mut stmt = self.conn.prepare_cached("SELECT id, enabled, last_refresh_ms, last_error, last_success_ms FROM plugins ORDER BY installed_ms")?;
+        let rows = stmt.query_map([], |r| {
+            Ok(PluginRefresh { id: r.get(0)?, enabled: r.get::<_, i64>(1)? != 0, last_refresh_ms: r.get(2)?, last_error: r.get(3)?, last_success_ms: r.get(4)? })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// When the plugin's last refresh that worked finished.
+    pub fn plugin_last_success(&self, id: &str) -> Result<Option<i64>> {
+        let mut stmt = self.conn.prepare_cached("SELECT last_success_ms FROM plugins WHERE id = ?1")?;
+        Ok(stmt.query_row(params![id], |r| r.get::<_, Option<i64>>(0)).optional()?.flatten())
+    }
+
     pub fn plugin_remove(&mut self, id: &str) -> Result<()> {
         let tx = self.conn.transaction()?;
         tx.execute("DELETE FROM plugins WHERE id = ?1", params![id])?;
@@ -1363,6 +1390,28 @@ mod tests {
         s.plugin_set_refresh("p", 30, None).unwrap();
         let got = &s.plugins().unwrap()[0];
         assert_eq!((got.last_refresh_ms, got.last_success_ms, got.last_error.as_deref()), (Some(30), Some(30), None));
+    }
+
+    #[test]
+    fn how_refreshes_stand_reads_the_same_without_the_manifests() {
+        let s = Store::open_in_memory().unwrap();
+        let row = PluginRow { id: "late".into(), manifest_json: "{}".into(), publisher: "ab".into(), enabled: true, built_in: false, installed_ms: 2, last_refresh_ms: None, last_error: None, last_success_ms: None };
+        s.plugin_upsert(&row).unwrap();
+        s.plugin_upsert(&PluginRow { id: "early".into(), enabled: false, installed_ms: 1, ..row.clone() }).unwrap();
+        s.plugin_upsert(&PluginRow { id: "new".into(), installed_ms: 3, ..row }).unwrap();
+        s.plugin_set_refresh("late", 10, None).unwrap();
+        s.plugin_set_refresh("late", 20, Some("offline")).unwrap();
+        s.plugin_set_refresh("early", 30, None).unwrap();
+        let whole: Vec<PluginRefresh> = s
+            .plugins()
+            .unwrap()
+            .into_iter()
+            .map(|r| PluginRefresh { id: r.id, enabled: r.enabled, last_refresh_ms: r.last_refresh_ms, last_error: r.last_error, last_success_ms: r.last_success_ms })
+            .collect();
+        assert_eq!(s.plugin_refreshes().unwrap(), whole);
+        assert_eq!(whole.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["early", "late", "new"]);
+        assert_eq!((whole[1].enabled, whole[1].last_refresh_ms, whole[1].last_error.as_deref(), whole[1].last_success_ms), (true, Some(20), Some("offline"), Some(10)));
+        assert_eq!([s.plugin_last_success("late").unwrap(), s.plugin_last_success("new").unwrap(), s.plugin_last_success("gone").unwrap()], [Some(10), None, None]);
     }
 
     #[test]

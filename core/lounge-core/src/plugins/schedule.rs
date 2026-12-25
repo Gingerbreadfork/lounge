@@ -25,7 +25,7 @@ pub(super) fn schedule_pace(inner: &Inner) -> Duration {
     if !state.plugins.iter().any(|p| fast(&p)) {
         return DUE_EVERY;
     }
-    let rows = state.store.plugins().unwrap_or_default();
+    let rows = state.store.plugin_refreshes().unwrap_or_default();
     let unrecorded = inner.plugins.unrecorded_refresh.lock();
     let now = now_ms();
     let soonest = state
@@ -71,7 +71,7 @@ impl Failing {
 }
 
 /// How the last refresh in `row` failed, or nothing when it did not. After a restart it counts as the first.
-fn failure(inner: &Inner, row: Option<&lounge_store::PluginRow>) -> Option<Failing> {
+fn failure(inner: &Inner, row: Option<&lounge_store::PluginRefresh>) -> Option<Failing> {
     let row = row.filter(|r| r.last_error.is_some())?;
     Some(inner.plugins.failing.lock().get(&row.id).copied().unwrap_or_default())
 }
@@ -118,7 +118,7 @@ fn due(inner: &Inner) -> Vec<String> {
 fn due_among(inner: &Inner, counts: impl Fn(&PluginEntry) -> bool) -> Vec<String> {
     let refreshing = inner.plugins.refreshing();
     let state = inner.state.lock();
-    let rows = state.store.plugins().unwrap_or_default();
+    let rows = state.store.plugin_refreshes().unwrap_or_default();
     let unrecorded = inner.plugins.unrecorded_refresh.lock();
     let now = now_ms();
     state
@@ -162,7 +162,7 @@ pub(crate) fn refresh_due_soon(inner: &Inner) {
     let mut ids = due(inner);
     if inner.screen_on.load(Ordering::Relaxed) {
         let state = inner.state.lock();
-        ids.extend(stopped_last_time(&state.plugins, &state.store.plugins().unwrap_or_default()));
+        ids.extend(stopped_last_time(&state.plugins, &state.store.plugin_refreshes().unwrap_or_default()));
     }
     for id in ids {
         inner.plugins.refresh_soon(&id);
@@ -193,7 +193,7 @@ pub(crate) fn home_back(inner: &Inner) {
 }
 
 /// The plugins that are on and whose last refresh brought an error or an ask.
-pub(super) fn stopped_last_time(entries: &[PluginEntry], rows: &[lounge_store::PluginRow]) -> Vec<String> {
+pub(super) fn stopped_last_time(entries: &[PluginEntry], rows: &[lounge_store::PluginRefresh]) -> Vec<String> {
     entries.iter().filter(|p| p.enabled && rows.iter().any(|r| r.id == p.id && r.last_error.is_some())).map(|p| p.id.clone()).collect()
 }
 
