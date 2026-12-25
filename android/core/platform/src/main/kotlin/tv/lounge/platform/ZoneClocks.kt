@@ -12,7 +12,7 @@ internal const val MOST_ZONE_CHANGES = 512
 /** The names of the time zones Android's data has, read once. */
 private val knownZones: Set<String> by lazy { ZoneId.getAvailableZoneIds() }
 
-/** The three-letter names that are the time zone database's own. */
+/** The names in `SHORT_IDS` that the time zone database has too. */
 private val databaseAbbreviations = setOf("EST", "MST", "HST")
 
 /**
