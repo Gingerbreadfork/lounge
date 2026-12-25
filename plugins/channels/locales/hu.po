@@ -42,9 +42,13 @@ msgid "server address"
 msgstr "szervercím"
 
 #: src/lib.rs
+msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
+msgstr "A Channels DVR-ben nincsenek megjeleníthető csatornák. Adj hozzá forrást a beállításaiban, vagy kapcsold ki a „Csak kedvenc csatornák” beállítást."
+
+#: src/lib.rs
 msgid "No Channels DVR answered at {address}. Check the server and its address, then try again."
 msgstr "Nem válaszolt Channels DVR ezen a címen: {address}. Ellenőrizd a szervert és a címét, majd próbáld újra."
 
 #: src/lib.rs
-msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
-msgstr "A Channels DVR-ben nincsenek megjeleníthető csatornák. Adj hozzá forrást a beállításaiban, vagy kapcsold ki a „Csak kedvenc csatornák” beállítást."
+msgid "Channels DVR's list of channels is larger than the 8 MB a plugin may read. In Channels DVR, remove a source with very many channels, then try again."
+msgstr "A Channels DVR csatornalistája nagyobb, mint a 8 MB, amennyit egy bővítmény beolvashat. A Channels DVR-ben távolíts el egy nagyon sok csatornát tartalmazó forrást, majd próbáld újra."

@@ -158,7 +158,7 @@ fn listed(base: &str, path: &str) -> Result<Vec<Channel>, NoList> {
     let answer = host::fetch(&sdk::HttpRequest::get(&url)).map_err(|e| match e {
         // A server that answered with a certificate Lounge does not trust, or with too much, did answer.
         e if host::is_untrusted(&e) => NoList::Answered(sdk::untrusted(base)),
-        e if e == host::TOO_LARGE => NoList::Answered(e),
+        e if e == host::TOO_LARGE => NoList::Answered(t!("Channels DVR's list of channels is larger than the 8 MB a plugin may read. In Channels DVR, remove a source with very many channels, then try again.")),
         e => NoList::Silent(e),
     })?;
     if answer.status == 404 {

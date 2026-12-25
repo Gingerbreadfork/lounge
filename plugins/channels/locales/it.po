@@ -42,9 +42,13 @@ msgid "server address"
 msgstr "indirizzo del server"
 
 #: src/lib.rs
+msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
+msgstr "Channels DVR non ha canali da mostrare. Aggiungi una sorgente nelle sue impostazioni, oppure disattiva il filtro dei preferiti."
+
+#: src/lib.rs
 msgid "No Channels DVR answered at {address}. Check the server and its address, then try again."
 msgstr "Nessun server Channels DVR ha risposto all'indirizzo {address}. Controlla il server e il suo indirizzo, poi riprova."
 
 #: src/lib.rs
-msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
-msgstr "Channels DVR non ha canali da mostrare. Aggiungi una sorgente nelle sue impostazioni, oppure disattiva il filtro dei preferiti."
+msgid "Channels DVR's list of channels is larger than the 8 MB a plugin may read. In Channels DVR, remove a source with very many channels, then try again."
+msgstr "L'elenco dei canali di Channels DVR supera gli 8 MB che un plugin può leggere. In Channels DVR, rimuovi una sorgente con moltissimi canali, poi riprova."
