@@ -1005,6 +1005,24 @@ fn a_guide_that_changes_at_every_asking_is_no_longer_kept() {
 }
 
 #[test]
+fn a_kept_guide_outlives_stream_addresses_that_change_at_every_asking() {
+    let midnight = at("20261019000000");
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.at(midnight).set("playlist_url", "http://s/list.m3u").set("epg_url", "http://s/guide.xml");
+    // The provider writes a new key into each stream's address every time, and one day renames a channel.
+    let m3u = |key: usize, name: &str| format!("#EXTINF:-1 tvg-id=\"c0\",{name}\nhttp://s/0?key={key}\n#EXTINF:-1 tvg-id=\"c1\",Channel 1\nhttp://s/1?key={key}\n");
+    for (key, name) in [(1, "Channel 0"), (2, "Channel 0"), (3, "Channel 0"), (4, "Channel Zero"), (5, "Channel Zero")] {
+        tv.answer("http://s/list.m3u", &m3u(key, name));
+    }
+    tv.answer_with("GET", "http://s/guide.xml", guide_named(2, "v1"));
+    let asked: Vec<bool> = (0..5).map(|hour| programmes_on(tv.at(midnight + hour * HOUR), 0).1).collect();
+    assert_eq!(asked, [false, true, true, false, true]);
+    // The streams are the ones the playlist names now.
+    let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    assert_eq!(items[0].action.play.as_deref(), Some("http://s/0?key=5"));
+}
+
+#[test]
 fn a_kept_guide_goes_with_the_address_it_was_read_from() {
     let midnight = at("20261019000000");
     let tv = tv_with_guide(2);

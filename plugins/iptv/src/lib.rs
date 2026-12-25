@@ -525,8 +525,11 @@ fn read_into<'a>(bytes: &[u8], channels: &'a [Channel], window: (i64, i64), plac
 /// asked whether it has changed.
 fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<GuideRead, String> {
     let window = (ctx.now_ms, ctx.now_ms + i64::from(ctx.window_hours.max(1)) * 3_600_000);
-    // What a kept guide was read from, for a playlist short enough to keep a guide for.
-    let from = (channels.len() <= MOST_KEPT_CHANNELS).then(|| sdk::sum(&[url, &serde_json::to_string(channels).unwrap_or_default(), env!("CARGO_PKG_VERSION")].join("\n")));
+    // What a kept guide was read from, for a playlist short enough to keep a guide for. Of a
+    // channel only what the guide is matched by counts, so a stream address that is another
+    // at every asking does not make another guide of it.
+    let matched_by = |c: &Channel| serde_json::to_string(&(&c.id, &c.tvg_id, &c.name, &c.tvg_name, &c.group)).unwrap_or_default();
+    let from = (channels.len() <= MOST_KEPT_CHANNELS).then(|| sdk::sum(&[url, &channels.iter().map(matched_by).collect::<Vec<_>>().join("\n"), env!("CARGO_PKG_VERSION")].join("\n")));
     let alone = from.as_deref().is_some_and(|from| KeptGuide::is_alone(from, ctx.now_ms));
     let from = from.filter(|_| !alone);
     // A kept guide is asked about only while it is believed and has all the window would show.
