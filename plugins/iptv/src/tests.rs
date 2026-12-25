@@ -1005,6 +1005,33 @@ fn a_namesake_in_the_guide_does_not_stop_it_being_kept_while_the_channel_has_its
 }
 
 #[test]
+fn a_guide_is_not_kept_where_two_programmes_start_together_and_the_longer_is_let_go() {
+    let midnight = at("20261019000000");
+    // A channel with no tvg-id that two channels of the guide are named as.
+    let two = |first: (&str, &str), second: (&str, &str)| {
+        let named = "<tv><channel id=\"a\"><display-name>Channel 0</display-name></channel><channel id=\"b\"><display-name>Channel 0</display-name></channel>\n";
+        let programme = |(channel, stop): (&str, &str)| format!("<programme start=\"20261019000000 +0000\" stop=\"20261019{stop}00 +0000\" channel=\"{channel}\"><title>{channel}</title></programme>\n");
+        format!("{named}{}{}<programme start=\"20261019060000 +0000\" stop=\"20261019070000 +0000\" channel=\"a\"><title>Later</title></programme></tv>", programme(first), programme(second))
+    };
+    let channels = [Channel { tvg_id: None, ..channel("channel-0", "Channel 0") }];
+    let on_at_two = |xml: &str| read(xml, &channels, (midnight + 2 * HOUR, midnight + 14 * HOUR), 100).iter().map(|it| it.title.clone()).collect::<Vec<_>>();
+    let kept = |xml: &str| {
+        let mut guide = Guide::new(&channels, (midnight, midnight + 24 * HOUR), MOST_KEPT_PROGRAMMES);
+        read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+        let (lists, same) = guide.into_lists(12 * HOUR);
+        (same, fitted(&lists, &channels, (midnight + 2 * HOUR, midnight + 14 * HOUR), 100).0.iter().map(|it| it.title.clone()).collect::<Vec<_>>())
+    };
+    // The shorter is listed first and kept. At two it is over, and a guide read then shows the longer.
+    let shorter_first = two(("a", "0100"), ("b", "0300"));
+    assert_eq!(on_at_two(&shorter_first), ["b", "Later"]);
+    assert_eq!(kept(&shorter_first), (false, vec!["Later".to_string()]));
+    // The longer listed first is the one kept either way, and so is one of two that end together.
+    for xml in [two(("b", "0300"), ("a", "0100")), two(("a", "0300"), ("b", "0300"))] {
+        assert_eq!(kept(&xml), (true, on_at_two(&xml)));
+    }
+}
+
+#[test]
 fn a_guide_that_changes_at_every_asking_is_no_longer_kept() {
     let midnight = at("20261019000000");
     let tv = tv_with_guide(2);
