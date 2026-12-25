@@ -15,9 +15,9 @@ export function visit(drafts: object) {
   visitOf.set(drafts, ++visits);
 }
 
-/** Whether a later visit than the one typing into `drafts` has changed setting `at`. */
-export function overtaken(at: string, drafts: object): boolean {
-  return (latest.get(at)?.visit ?? 0) > (visitOf.get(drafts) ?? 0);
+/** Whether `drafts` belong to a later visit than `than`. */
+export function later(drafts: object | undefined, than: object): boolean {
+  return !!drafts && (visitOf.get(drafts) ?? 0) > (visitOf.get(than) ?? 0);
 }
 
 /**
@@ -25,8 +25,9 @@ export function overtaken(at: string, drafts: object): boolean {
  * later visit has changed the setting since, as what an earlier visit typed is then out of date.
  */
 export function take(at: string, drafts: object): number | null {
-  if (overtaken(at, drafts)) return null;
-  latest.set(at, { turn: ++turns, visit: visitOf.get(drafts) ?? 0 });
+  const made = visitOf.get(drafts) ?? 0;
+  if ((latest.get(at)?.visit ?? 0) > made) return null;
+  latest.set(at, { turn: ++turns, visit: made });
   return turns;
 }
 

@@ -6,6 +6,10 @@
   const sending = new Map<string, { mine: Drafts; value: string; turn: number; saved: Promise<string> }>();
   /** The saves the TV has taken whose typed value still shows, each with the count of reads asked for by then. */
   const landed = new Map<string, { mine: Drafts; key: string; value: string; after: number }>();
+  /** What the TV last took for each address, as far as the page knows. */
+  const held = new Map<string, string | null>();
+  /** The drafts of the visit whose save last moved each address to another host, at which the TV forgets passwords. */
+  const moved = new Map<string, Drafts>();
   /** How many times the TV has been asked for its list of plugins. */
   let reads = 0;
   /** How many saves and removals the TV has taken. */
@@ -15,11 +19,11 @@
 <script lang="ts">
   import { api, art, explain, type Plugin, type PluginSetting } from '../lib/api';
   import Confirm from '../lib/Confirm.svelte';
-  import { complete, movesOrigin, secret, sent } from '../lib/drafts';
+  import { complete, forgets, movesOrigin, secret, sent } from '../lib/drafts';
   import Icon from '../lib/Icon.svelte';
   import { t, tc, tn } from '../lib/lang.svelte';
   import { act, app, done, go, goBack, quiet, toast, unpair } from '../lib/state.svelte';
-  import { goingOut, inTurn, newest, overtaken, take, visit } from '../lib/turns';
+  import { goingOut, inTurn, later, newest, take, visit } from '../lib/turns';
   import { ago, around, list } from '../lib/words';
   import { onDestroy, untrack } from 'svelte';
 
@@ -115,10 +119,17 @@
     return !gone && mine === drafts && document.activeElement?.id === key;
   }
   const pause = (ms: number) => new Promise((later) => setTimeout(later, ms));
-  /** Whether a later visit has changed an address that a password typed in this one was meant for. */
+  /** Whether a later visit has moved an address of the plugin to another host, at which the TV forgets a password typed in this one. */
   function orphaned(p: Plugin, st: PluginSetting | undefined, mine: Drafts): boolean {
     if (!st || !secret(st) || movesOrigin(p.fetchHosts, st)) return false;
-    return p.settings.some((s) => movesOrigin(p.fetchHosts, s) && overtaken(`${p.id} ${s.key}`, mine));
+    return p.settings.some((s) => movesOrigin(p.fetchHosts, s) && later(moved.get(`${p.id} ${s.key}`), mine));
+  }
+  /** Notes an address the TV has taken from a visit, and whether that moved it to another host. `st` is the setting as the page last had it. */
+  function tookAddress(at: string, st: PluginSetting, value: string | null, mine: Drafts) {
+    // A saved address that is kept out of sight cannot be compared, so it counts as moved.
+    const unknown = !held.has(at) && secret(st) && st.hasValue;
+    if (unknown || forgets(held.has(at) ? held.get(at)! : (st.value ?? null), value)) moved.set(at, mine);
+    held.set(at, value);
   }
   /**
    * Saves what is typed for a setting. It answers with why that failed, or nothing when no typed
@@ -141,8 +152,8 @@
       return Promise.resolve('');
     }
     const turn = orphaned(p, st, mine) ? null : take(at, mine);
-    // A later visit has changed the setting, or the address a password was typed for, so what
-    // this one typed is dropped unsent.
+    // A later visit has changed the setting, or moved the address a password was typed for, so
+    // what this one typed is dropped unsent.
     if (turn === null) {
       delete mine[key];
       return Promise.resolve('');
@@ -153,6 +164,7 @@
       // fall back to the older value in between. A save that failed keeps it to be tried again.
       if (why === '') {
         taken++;
+        if (st && movesOrigin(p.fetchHosts, st)) tookAddress(at, st, sent(st, value) || null, mine);
         if (newest(at, turn)) landed.set(at, { mine, key, value, after: reads });
         load();
       }
@@ -186,7 +198,7 @@
     const at = `${p.id} ${key}`;
     const typed = sent(st, value);
     return inTurn(at, turn, async () => {
-      // A later visit may have changed the address while this waited for it or for its turn.
+      // A later visit may have moved the address while this waited for it or for its turn.
       if (orphaned(p, st, mine)) {
         delete mine[key];
         return null;
@@ -257,14 +269,19 @@
   }
   async function removeSecret(p: Plugin, key: string) {
     const at = `${p.id} ${key}`;
+    const mine = drafts;
     // What is typed for the setting goes with what is saved, and at once. What the TV was known
     // to hold is forgotten, so the same value typed again counts as unsaved.
-    delete drafts[key];
+    delete mine[key];
     landed.delete(at);
-    const turn = take(at, drafts);
+    const turn = take(at, mine);
     if (turn === null) return;
     // Translators: said once a saved password, key or address has been removed from the TV
-    if (await inTurn(at, turn, () => done(t('Removed'), () => api.pluginSetting(p.id, key, null)))) taken++;
+    if (await inTurn(at, turn, () => done(t('Removed'), () => api.pluginSetting(p.id, key, null)))) {
+      taken++;
+      const st = p.settings.find((s) => s.key === key);
+      if (st && movesOrigin(p.fetchHosts, st)) tookAddress(at, st, null, mine);
+    }
     load();
   }
   /** Saves a switch or a choice in its turn. It answers whether the TV took it, or null when a newer change took its place. */
