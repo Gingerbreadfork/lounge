@@ -39,8 +39,8 @@
     sending = false;
   }
 
-  // A key is sent when it is let go, so a scroll that starts on one sends nothing, and keyboard
-  // and switch users press it like any button. Arrows, volume and seeking repeat while held.
+  // Any other key is sent when it is let go, so a scroll that starts on one sends nothing, and
+  // keyboard and switch users press it like any button. Volume and seeking repeat while held.
   let repeat: ReturnType<typeof setTimeout> | undefined;
   let repeated = false;
   function stop() {
@@ -65,6 +65,39 @@
       onpointerleave: stop,
     };
   }
+  // An arrow is sent the moment it is pressed, as a remote's is, and again while it is held. The
+  // click that ends a press sends nothing more, and a click from the keyboard sends the key.
+  function arrow(k: string) {
+    return {
+      onpointerdown: (e: PointerEvent) => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        stop();
+        // A touch stays with what it landed on. Letting go of it here means a finger that slides
+        // off is heard to leave, and the repeat stops.
+        const landed = e.target as Element;
+        if (landed.hasPointerCapture(e.pointerId)) landed.releasePointerCapture(e.pointerId);
+        key(k);
+        const tick = (wait: number) => (repeat = setTimeout(() => { key(k, true); tick(120); }, wait));
+        tick(450);
+      },
+      onpointerup: stop,
+      onpointercancel: stop,
+      onpointerleave: stop,
+      onclick: (e: MouseEvent) => { if (e.detail === 0) key(k); },
+      oncontextmenu: (e: Event) => e.preventDefault(),
+    };
+  }
+  // A held arrow stops when the page goes out of sight or loses the window, where the finger's
+  // lifting would not be heard.
+  $effect(() => {
+    document.addEventListener('visibilitychange', stop);
+    window.addEventListener('blur', stop);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', stop);
+      window.removeEventListener('blur', stop);
+    };
+  });
   // What was typed stays in the field until the TV has it, so a failure loses nothing.
   // A second tap while the first is on its way would type the same words twice.
   let sendingText = $state(false);
@@ -133,11 +166,11 @@
   </header>
 
   <section class="dpad" aria-label={t('Direction pad')}>
-    <button class="pad up" {...press('up', true)} aria-label={tc('remote key', 'Up')}><Icon name="up" size={28} /></button>
-    <button class="pad left" {...press('left', true)} aria-label={tc('remote key', 'Left')}><Icon name="left" size={28} /></button>
+    <button class="pad up" {...arrow('up')} aria-label={tc('remote key', 'Up')}><Icon name="up" size={28} /></button>
+    <button class="pad left" {...arrow('left')} aria-label={tc('remote key', 'Left')}><Icon name="left" size={28} /></button>
     <button class="pad ok" {...press('center')}>{tc('remote key', 'OK')}</button>
-    <button class="pad right" {...press('right', true)} aria-label={tc('remote key', 'Right')}><Icon name="right" size={28} /></button>
-    <button class="pad down" {...press('down', true)} aria-label={tc('remote key', 'Down')}><Icon name="down" size={28} /></button>
+    <button class="pad right" {...arrow('right')} aria-label={tc('remote key', 'Right')}><Icon name="right" size={28} /></button>
+    <button class="pad down" {...arrow('down')} aria-label={tc('remote key', 'Down')}><Icon name="down" size={28} /></button>
   </section>
 
   <section class="keys nav">
@@ -197,6 +230,10 @@
   .dpad { display: grid; grid-template-areas: '. up .' 'left ok right' '. down .'; grid-template-columns: 1fr 1fr 1fr; gap: 10px; width: min(78vw, 300px); margin: 4px auto 0; }
   .pad { aspect-ratio: 1; border-radius: 24px; background: var(--curtain); color: var(--limelight); display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--curtain-edge); transition: transform 90ms ease-out, background 90ms ease-out; user-select: none; touch-action: manipulation; }
   .pad:active { transform: scale(0.95); background: var(--curtain-edge); }
+  /* An arrow answers a touch at once, so the page is not scrolled from one. */
+  .pad:not(.ok) { touch-action: none; }
+  /* A touch on an arrow's drawing lands on the arrow itself. */
+  .pad :global(svg) { pointer-events: none; }
   .pad.ok { border-radius: 50%; background: var(--light); color: var(--on-light); font-family: var(--headline); font-size: 22px; font-weight: 600; box-shadow: 0 10px 40px -14px var(--light); }
   .pad.up { grid-area: up; } .pad.down { grid-area: down; } .pad.left { grid-area: left; } .pad.right { grid-area: right; } .pad.ok { grid-area: ok; }
   .keys { display: flex; justify-content: center; align-items: center; gap: 10px; }
