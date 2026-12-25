@@ -571,7 +571,7 @@ fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -
         let until_ms = window.1 + GUIDE_KEPT_FOR_MS;
         let (guide, whole) = read_into(&bytes, channels, (window.0, until_ms), MOST_KEPT_PROGRAMMES)?;
         let (matched_none, seen, aliases) = (guide.seen > 0 && guide.matched == 0, guide.seen, guide.aliases.len());
-        let (lists, same) = guide.into_lists();
+        let (lists, same) = guide.into_lists(window.1 - window.0);
         let (schedule, all) = fitted(&lists, channels, window, budget);
         if whole && same && all {
             drop(bytes);
@@ -1036,9 +1036,9 @@ pub struct Guide<'a> {
     keep: usize,
     /// Buckets that had more programmes than they could use, so the later ones were let go.
     cut: Vec<bool>,
-    /// Whether a bucket had programmes under its own id and under a name as well, of which the
+    /// Buckets that had programmes under their own id and under a name as well, of which the
     /// ones under the id are kept. Which there are depends on how far ahead the guide is read.
-    both_ways: bool,
+    both_ways: Vec<bool>,
     /// When reading stops, in epoch ms.
     pub deadline_ms: i64,
     window: (i64, i64),
@@ -1111,8 +1111,8 @@ impl<'a> Guide<'a> {
         // Entries that carry two tvg-ids between them are not one channel, so none of them follows.
         let repeats = repeats.into_iter().filter_map(|(i, how)| alike.get(&how).filter(|(_, _, several)| !several).map(|(first, _, _)| (i, *first))).collect();
         let programmes = vec![Vec::new(); buckets.len()];
-        let (own_id, cut) = (vec![false; buckets.len()], vec![false; buckets.len()]);
-        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, cut, both_ways: false, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0, upper: Some(WINDOWS_1252.chars().collect()) }
+        let (own_id, cut, both_ways) = (vec![false; buckets.len()], vec![false; buckets.len()], vec![false; buckets.len()]);
+        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, cut, both_ways, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0, upper: Some(WINDOWS_1252.chars().collect()) }
     }
 
     fn alias(&mut self, guide_id: &str, display_name: &str) {
@@ -1198,12 +1198,12 @@ impl<'a> Guide<'a> {
         }
         // An id match wins over a match by name, whichever the guide lists first.
         if by_name && self.own_id[bucket] {
-            self.both_ways = true;
+            self.both_ways[bucket] = true;
             return None;
         }
         if !by_name && !self.own_id[bucket] {
             self.own_id[bucket] = true;
-            self.both_ways |= !self.programmes[bucket].is_empty();
+            self.both_ways[bucket] |= !self.programmes[bucket].is_empty();
             self.stored -= self.programmes[bucket].len();
             self.programmes[bucket].clear();
         }
@@ -1276,33 +1276,51 @@ impl<'a> Guide<'a> {
     pub fn into_items(self) -> Vec<Item> {
         let (channels, budget) = (self.channels, self.budget);
         let mut items = Vec::new();
-        for (channel, _, list) in self.lists().0 {
+        for (channel, _, list) in self.lists(0).0 {
             items.extend(list.iter().map(|p| p.to_item(&channels[channel])));
         }
         sdk::fit_schedule(items, budget)
     }
 
     /// Every channel's programmes as they are to be kept, in the order their items go in, and
-    /// whether a guide read less far ahead would give the same channels the same programmes.
-    fn into_lists(self) -> (Vec<KeptList>, bool) {
-        let (lists, same) = self.lists();
+    /// whether a guide read for any `window_ms` of the time this one was read for would give
+    /// the same channels the same programmes.
+    fn into_lists(self, window_ms: i64) -> (Vec<KeptList>, bool) {
+        let (lists, same) = self.lists(window_ms);
         let kept = lists.into_iter().map(|(channel, more, list)| KeptList { channel, more, programmes: list.into_iter().map(|p| (p.start_ms, p.end_ms, p.title, p.description)).collect() });
         (kept.collect(), same)
     }
 
+    /// Whether the bucket's programmes leave `window_ms` or more of the time read for with none
+    /// of them in it, so that a guide read for that stretch alone would find the bucket empty.
+    /// A programme with no stop is taken in whenever it started, and a list that was cut may go on.
+    fn leaves_empty(&self, bucket: usize, window_ms: i64) -> bool {
+        let mut spans: Vec<(i64, i64)> = self.programmes[bucket].iter().map(|p| (p.start_ms, if p.open { OPEN_END } else { p.end_ms })).collect();
+        spans.sort_unstable();
+        let mut on_until = self.window.0;
+        for (start, end) in spans {
+            if start.saturating_sub(on_until) >= window_ms {
+                return true;
+            }
+            on_until = on_until.max(end);
+        }
+        !self.cut[bucket] && self.window.1.saturating_sub(on_until) >= window_ms
+    }
+
     /// The programmes of every playlist channel that has any, each with the channel's place in
     /// the playlist and whether there were later ones that were let go, in the order their items
-    /// go in. With them, whether a guide read less far ahead would give the same channels the
-    /// same programmes: it might not where a channel takes another's programmes for want of its
-    /// own, and has some of its own further ahead.
-    fn lists(mut self) -> (Vec<(usize, bool, Vec<Programme>)>, bool) {
-        let mut same = !self.both_ways;
+    /// go in. With them, whether a guide read for any `window_ms` of the time this one was read
+    /// for would give the same channels the same programmes. It would not where a channel has
+    /// another's programmes to show for want of its own, by its name or as an entry that
+    /// follows or repeats another, and its own leave such a stretch empty.
+    fn lists(mut self, window_ms: i64) -> (Vec<(usize, bool, Vec<Programme>)>, bool) {
+        let mut same = (0..self.buckets.len()).all(|bucket| !(self.both_ways[bucket] && self.leaves_empty(bucket, window_ms)));
         for (plain, bucket) in std::mem::take(&mut self.followers) {
             if self.programmes[plain].is_empty() {
                 let channels = std::mem::take(&mut self.buckets[plain]);
                 self.buckets[bucket].extend(channels);
             } else {
-                same &= self.programmes[bucket].is_empty();
+                same &= self.programmes[bucket].is_empty() || !self.leaves_empty(plain, window_ms);
             }
         }
         // A repeated entry with nothing of its own shows what the entry it repeats shows,
@@ -1312,7 +1330,7 @@ impl<'a> Guide<'a> {
             entries.iter().for_each(|entry| home[*entry] = bucket);
         }
         let apart: Vec<(usize, usize, usize)> = std::mem::take(&mut self.repeats).into_iter().map(|(repeat, first)| (repeat, home[repeat], home[first])).filter(|(_, from, to)| from != to && !self.programmes[*to].is_empty()).collect();
-        same &= apart.iter().all(|(_, from, _)| self.programmes[*from].is_empty());
+        same &= apart.iter().all(|(_, from, _)| self.programmes[*from].is_empty() || !self.leaves_empty(*from, window_ms));
         let repeats: Vec<(usize, usize)> = apart.into_iter().filter(|(_, from, _)| self.programmes[*from].is_empty()).map(|(repeat, _, to)| (repeat, to)).collect();
         self.trim();
         // A last programme with no stop has no known end, so it is left out.

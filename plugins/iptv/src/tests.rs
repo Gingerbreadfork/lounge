@@ -876,7 +876,7 @@ fn a_playlist_that_has_not_changed_is_not_downloaded_again() {
 fn kept_lists(xml: &str, channels: &[Channel], from: i64) -> Vec<KeptList> {
     let mut guide = Guide::new(channels, (from, from + 12 * HOUR + GUIDE_KEPT_FOR_MS), MOST_KEPT_PROGRAMMES);
     read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
-    guide.into_lists().0
+    guide.into_lists(12 * HOUR).0
 }
 
 /// A guide in which each channel named has `count` programmes of `minutes` each, the first so
@@ -978,6 +978,30 @@ fn a_guide_that_reading_further_ahead_would_change_is_read_for_the_window_alone(
     tv.at(midnight + 25 * HOUR);
     programmes_on(&tv, 7);
     assert!(!String::from_utf8(tv.kept(GUIDE_KEY).unwrap()).unwrap().contains(&format!("\"alone_until_ms\":{}", midnight + ALONE_FOR_MS)));
+}
+
+#[test]
+fn a_namesake_in_the_guide_does_not_stop_it_being_kept_while_the_channel_has_its_own_programmes() {
+    let midnight = at("20261019000000");
+    // Three channels the guide has under their own ids, and another channel in it with the name of one of them.
+    let named: String = (0..3).map(|c| format!("<channel id=\"c{c}\"><display-name>Channel {c}</display-name></channel>")).collect();
+    let abroad: String = (0..48).map(|n| format!("<programme start=\"202610{:02}{:02}{:02}00 +0000\" channel=\"abroad\"><title>Abroad {n}</title></programme>\n", 19 + n / 48, n % 48 / 2, n % 2 * 30)).collect();
+    let guide = |own: &[(usize, i64, i64, usize)]| format!("<tv>{named}<channel id=\"abroad\"><display-name>Channel 1</display-name></channel>\n{abroad}{}", guide_by(own, true, "Own.").trim_start_matches("<tv>\n"));
+    let kept = |tv: &sdk::testing::Host| tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_some();
+    // Its own programmes run all day, so however far ahead the guide is read they are the ones shown.
+    let tv = tv_with_guide(3);
+    tv.answer_with("GET", "http://s/guide.xml", versioned(&guide(&[(0, 0, 60, 24), (1, 0, 60, 24), (2, 0, 60, 24)]), &[("ETag", "v1")]));
+    assert_eq!((programmes_on(&tv, 1), kept(&tv)), ((12, false), true));
+    assert_eq!(programmes_on(tv.at(midnight + HOUR), 1), (12, true));
+    drop(tv);
+    // With half a day and more between its own, a guide read for those hours alone would show the namesake's.
+    for own in [[(0, 0, 60, 24), (1, 0, 60, 2), (2, 0, 60, 24)], [(0, 0, 60, 24), (1, 13 * 60, 60, 11), (2, 0, 60, 24)], [(0, 0, 60, 24), (1, 0, 60, 5), (1, 18 * 60, 60, 6)]] {
+        let tv = tv_with_guide(3);
+        tv.answer_with("GET", "http://s/guide.xml", versioned(&guide(&own), &[("ETag", "v1")]));
+        programmes_on(&tv, 1);
+        assert!(!kept(&tv), "{own:?}");
+        assert!(!programmes_on(tv.at(midnight + HOUR), 1).1);
+    }
 }
 
 #[test]
