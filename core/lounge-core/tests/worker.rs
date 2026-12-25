@@ -840,6 +840,35 @@ fn kids_mode_shows_only_what_opens_in_an_allowed_app() {
 }
 
 #[test]
+fn a_forgotten_code_s_day_ends_kids_mode_with_nobody_asking_how_it_stands() {
+    let dir = tempfile::tempdir().unwrap();
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
+        wait_for("the apps", || core.snapshot().all_apps.len() == 2);
+        core.set_kids_apps(vec!["kids.app".into()]).unwrap();
+        core.set_kids_code("UULR".into()).unwrap();
+        core.start_kids().unwrap();
+        wait_for("the kids home", || core.snapshot().kids);
+        core.forgot_kids_code();
+        wait_for("the kids home to be stored", || stored_revision(dir.path()) > 0);
+    }
+    // A second and a half of the day is left.
+    let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
+    let time: String = db.query_row("SELECT value FROM meta WHERE key = 'kids.time'", [], |r| r.get(0)).unwrap();
+    let mut parts: Vec<&str> = time.split(',').collect();
+    parts[19] = "1500";
+    db.execute("UPDATE meta SET value = ?1 WHERE key = 'kids.time'", [parts.join(",")]).unwrap();
+    drop(db);
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    assert!(core.snapshot().kids, "the day is not over yet");
+    // Only the home is read here, as while another app is in front and no screen asks.
+    wait_for("the whole home", || !core.snapshot().kids && core.snapshot().all_apps.len() == 2);
+    let status = core.kids_status();
+    assert!(!status.on && !status.has_code && status.apps == ["kids.app"]);
+}
+
+#[test]
 fn kids_mode_is_left_by_its_code_and_a_forgotten_code_clears_itself_in_a_day() {
     use lounge_core::KidsLeave;
     let dir = tempfile::tempdir().unwrap();

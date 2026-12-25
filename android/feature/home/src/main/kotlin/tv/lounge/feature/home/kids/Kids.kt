@@ -360,11 +360,11 @@ internal fun KidsLayer(state: HomeState, snapshot: HomeSnapshot, core: CoreClien
         }
         state.readAsk(core)
     }
-    // Asked for now and then while the mode is on, which is also what ends it once a reset is due,
-    // and again as the code panel closes, where a reset starts.
+    // Asked for now and then while the mode is on and Lounge is in front, and again as the code
+    // panel closes, where a reset starts. The core ends a reset that is due without being asked.
     val asked = state.overlay is Overlay.KidsCode
     var clockLine by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(kids, asked) {
+    WhileStarted(kids, asked) {
         while (kids) {
             val status = withContext(Dispatchers.IO) { core.kidsStatus() }
             state.kidsEndsAt = status.resetAtMs
@@ -455,7 +455,7 @@ internal fun KidsRestScreen(rest: KidsRest, visibleState: MutableTransitionState
 
 /**
  * Whether allowed apps are still held closed from a rest while Power Setup is not there to let
- * them go. Coming forward asks Power Setup to connect again.
+ * them go, looked at while Lounge is in front. Coming forward asks Power Setup to connect again.
  */
 @Composable
 private fun rememberAllowedHeld(snapshot: HomeSnapshot): Boolean {
@@ -465,12 +465,13 @@ private fun rememberAllowedHeld(snapshot: HomeSnapshot): Boolean {
     val scope = rememberCoroutineScope()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { runCatching { power.refresh() } } }
     val apps = allowedPackages(snapshot.allApps)
-    val held by produceState(false, apps, ready) {
+    var held by remember { mutableStateOf(false) }
+    WhileStarted(apps, ready) {
         while (!ready) {
-            value = withContext(Dispatchers.IO) { apps.any { isSuspended(context, it) } }
+            held = withContext(Dispatchers.IO) { apps.any { isSuspended(context, it) } }
             delay(HELD_LOOK_MS)
         }
-        value = false
+        held = false
     }
     return held
 }
