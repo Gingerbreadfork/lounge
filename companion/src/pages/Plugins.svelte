@@ -145,9 +145,9 @@
     if (going?.mine === mine && going.value === value && newest(at, going.turn)) return going.saved;
     const st = p.settings.find((s) => s.key === key);
     // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is
-    // saved, and takes a number so that a value typed before it and still waiting is not sent.
+    // saved. A value typed before and still waiting is called back by taking a number over it.
     if (st && secret(st) && !value.trim()) {
-      take(at, mine);
+      if (going && newest(at, going.turn)) take(at, mine);
       delete mine[key];
       return Promise.resolve('');
     }
