@@ -133,8 +133,10 @@
     // Another visit's save of the same value is not borrowed, as it can be dropped for reasons of its own.
     if (going?.mine === mine && going.value === value && newest(at, going.turn)) return going.saved;
     const st = p.settings.find((s) => s.key === key);
-    // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is saved.
+    // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is
+    // saved, and takes a number so that a value typed before it and still waiting is not sent.
     if (st && secret(st) && !value.trim()) {
+      take(at, mine);
       delete mine[key];
       return Promise.resolve('');
     }
