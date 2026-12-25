@@ -1,6 +1,6 @@
 //! Installing, removing and turning plugins on and off, and how the screens list them.
 
-use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, clip_bytes, configured, held_back, keep_published_rows, keeps_sign_in, push_log, reach_in_words, set_held_back, shown_ask, still_held};
+use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, SET_ASIDE, clip_bytes, configured, held_back, keep_published_rows, keeps_sign_in, push_log, reach_in_words, set_held_back, shown_ask, still_held};
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo, PluginSettingOption};
 use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, Kind, Manifest};
 use lounge_plugins::bundle::Bundle;
@@ -268,12 +268,13 @@ impl PluginManager {
         }
     }
 
-    /// Art folders of plugins that are no longer installed.
+    /// Art folders of plugins that are no longer installed, and any a sign-out moved out of
+    /// the way and did not get to delete.
     pub fn prune_orphan_art(&self, installed: &[String]) {
         let Ok(entries) = std::fs::read_dir(&self.art_dir) else { return };
         for e in entries.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
-            if !installed.contains(&name) && valid_plugin_id(&name) {
+            if (!installed.contains(&name) && valid_plugin_id(&name)) || name.starts_with(SET_ASIDE) {
                 let _ = std::fs::remove_dir_all(e.path());
             }
         }

@@ -1212,6 +1212,10 @@ fn signing_out_forgets_what_the_plugin_showed_asked_and_fetched_with() {
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::create_dir_all(&art).unwrap();
     std::fs::write(art.join("poster.img"), b"a picture").unwrap();
+    // A sign-out cut short before now left the pictures it had moved out of the way.
+    let aside = art.with_file_name(format!("{SET_ASIDE}{id}"));
+    std::fs::create_dir_all(&aside).unwrap();
+    std::fs::write(aside.join("older.img"), b"a picture").unwrap();
     let with_key = |url: &str| ReadyItem { item: ApiItem { id: url.into(), action: lounge_plugin_api::Action::live(url, "Camera").header("X-Key", "theirs"), ..Default::default() }, ..film(url) };
     plugins.note_tile_live(id, &[with_key("http://cam/yard")], false);
     plugins.note_tile_live(id, &[with_key("http://cam/found")], true);
@@ -1232,7 +1236,7 @@ fn signing_out_forgets_what_the_plugin_showed_asked_and_fetched_with() {
     assert!(state.store.load_items().unwrap().iter().all(|item| item.source != source));
     assert!(!state.published_rows.contains_key(id) && stored_published_rows(&state.store, id).is_empty());
     assert!(crate::screensavers::load(&state.store, id).is_empty());
-    assert!(!art.exists());
+    assert!(!art.exists() && !aside.exists());
     // What its pictures were fetched with.
     assert!(!folder.join(TILE_LIVE_FILE).exists());
     assert!(["http://cam/yard", "http://cam/found", "http://cam/door"].iter().all(|url| plugins.live_headers(id, url).is_empty()));
@@ -1483,4 +1487,21 @@ fn the_pictures_of_a_refresh_stop_coming_once_its_plugin_is_signed_out() {
     let left: Vec<_> = std::fs::read_dir(&art).into_iter().flatten().flatten().map(|file| file.file_name()).collect();
     assert!(left.is_empty(), "{left:?}");
     assert_eq!(inner.state.lock().graph.count_source(&format!("plugin:{KEEPER}")), 0);
+}
+
+#[test]
+fn pictures_a_sign_out_moved_aside_and_left_go_with_the_orphans() {
+    let dir = tempfile::tempdir().unwrap();
+    let (plugins, _jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));
+    let kept = plugins.plugin_art_dir("tv.example.films").unwrap();
+    let orphan = plugins.plugin_art_dir("tv.example.removed").unwrap();
+    let aside = kept.with_file_name(format!("{SET_ASIDE}tv.example.films"));
+    for folder in [&kept, &orphan, &aside] {
+        std::fs::create_dir_all(folder).unwrap();
+        std::fs::write(folder.join("poster.img"), b"a picture").unwrap();
+    }
+    plugins.prune_orphan_art(&["tv.example.films".to_string()]);
+    assert_eq!([kept.exists(), orphan.exists(), aside.exists()], [true, false, false]);
+    // No plugin's own folder can have such a name.
+    assert!(!valid_plugin_id(&format!("{SET_ASIDE}tv.example.films")));
 }
