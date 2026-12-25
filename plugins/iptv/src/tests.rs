@@ -872,6 +872,289 @@ fn a_playlist_that_has_not_changed_is_not_downloaded_again() {
     assert_eq!(asked(4), (Some("\"v2\"".into()), None));
 }
 
+/// The lists a guide read to be kept at `from` gives for `channels`.
+fn kept_lists(xml: &str, channels: &[Channel], from: i64) -> Vec<KeptList> {
+    let mut guide = Guide::new(channels, (from, from + 12 * HOUR + GUIDE_KEPT_FOR_MS), MOST_KEPT_PROGRAMMES);
+    read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    guide.into_lists().0
+}
+
+/// A guide in which each channel named has `count` programmes of `minutes` each, the first so
+/// many minutes after the midnight the tests start at: (channel, first, minutes, count). The
+/// programmes say when they stop only with `stops`, and are all about `about`.
+fn guide_by(channels: &[(usize, i64, i64, usize)], stops: bool, about: &str) -> String {
+    let stamp = |minute: i64| format!("202610{:02}{:02}{:02}00 +0000", 19 + minute / 1440, minute % 1440 / 60, minute % 60);
+    let mut xml = String::from("<tv>\n");
+    for &(channel, first, minutes, count) in channels {
+        for n in 0..count as i64 {
+            let start = first + n * minutes;
+            let stop = if stops { format!(" stop=\"{}\"", stamp(start + minutes)) } else { String::new() };
+            xml.push_str(&format!("<programme start=\"{}\"{stop} channel=\"c{channel}\"><title>P{n}: {about}</title><desc>{about}</desc></programme>\n", stamp(start)));
+        }
+    }
+    xml + "</tv>\n"
+}
+
+/// A TV with a playlist of `channels` channels and a guide at http://s/guide.xml, at the
+/// midnight the tests start at.
+fn tv_with_guide(channels: usize) -> sdk::testing::Host {
+    let tv = sdk::testing::Host::of::<Iptv>();
+    let m3u: String = (0..channels).map(|c| format!("#EXTINF:-1 tvg-id=\"c{c}\",Channel {c}\nhttp://s/{c}\n")).collect();
+    tv.at(at("20261019000000")).set("playlist_url", "http://s/list.m3u").set("epg_url", "http://s/guide.xml").answer("http://s/list.m3u", &m3u);
+    tv
+}
+
+/// A refresh's programmes on channel `c`, and whether the guide was asked for only if changed.
+fn programmes_on(tv: &sdk::testing::Host, c: usize) -> (usize, bool) {
+    let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    let asked = tv.requests().into_iter().filter(|r| r.url.contains("guide")).last().unwrap();
+    (items.iter().filter(|it| it.kind == ItemKind::Schedule && it.channel_id.as_deref() == Some(&format!("c{c}"))).count(), asked.headers.contains_key("If-None-Match"))
+}
+
+#[test]
+fn a_list_that_was_cut_is_known_as_cut_however_many_programmes_are_left() {
+    let midnight = at("20261019000000");
+    // A day without stops: 149 channels with forty programmes and one with ninety.
+    let mut day: Vec<(usize, i64, i64, usize)> = (0..149).map(|c| (c, 0, 36, 40)).collect();
+    day.push((149, 0, 16, 90));
+    let xml = guide_by(&day, false, "About it.");
+    let channels: Vec<Channel> = (0..150).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let lists = kept_lists(&xml, &channels, midnight);
+    assert_eq!(lists.iter().filter(|list| list.more).map(|list| list.channel).collect::<Vec<_>>(), [149]);
+    // Eleven hours on its list has run out, and what is kept does not pass for the whole guide.
+    let window = (midnight + 11 * HOUR, midnight + 23 * HOUR);
+    assert!(!fitted(&lists, &channels, window, sdk::MAX_ITEMS - 150).1);
+    // So the server is asked for all of it, and the channel has its programmes.
+    let tv = tv_with_guide(150);
+    tv.answer_with("GET", "http://s/guide.xml", versioned(&xml, &[("ETag", "v1")]));
+    assert!(programmes_on(&tv, 149).0 > 0 && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_some());
+    tv.at(midnight + HOUR);
+    assert_eq!(programmes_on(&tv, 149).1, true);
+    tv.at(midnight + 11 * HOUR);
+    let fresh = read(&xml, &channels, window, sdk::MAX_ITEMS - 150).iter().filter(|it| it.channel_id.as_deref() == Some("c149")).count();
+    assert_eq!((programmes_on(&tv, 149), fresh > 0), ((fresh, false), true));
+}
+
+#[test]
+fn a_guide_that_reading_further_ahead_would_change_is_read_for_the_window_alone() {
+    let midnight = at("20261019000000");
+    let alone = |tv: &sdk::testing::Host| tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_none() && tv.kept(GUIDE_KEY).is_some_and(|kept| String::from_utf8(kept).unwrap().contains(&format!("\"alone_until_ms\":{}", tv.context().now_ms + ALONE_FOR_MS)));
+    // A channel the guide has under its own id from two in the afternoon, and under its name today.
+    let named = "<tv><channel id=\"c0\"><display-name>Channel 0</display-name></channel><channel id=\"other\"><display-name>Channel 0</display-name></channel>\n";
+    let today: String = (0..24).map(|h| format!("<programme start=\"20261019{h:02}0000 +0000\" stop=\"20261019{h:02}5900 +0000\" channel=\"other\"><title>Today {h}</title></programme>\n")).collect();
+    let later = guide_by(&[(0, 14 * 60, 60, 10)], true, "Later.");
+    let xml = format!("{named}{today}{}", later.trim_start_matches("<tv>\n"));
+    let channels = [channel("c0", "Channel 0")];
+    let window_alone = read(&xml, &channels, (midnight, midnight + 12 * HOUR), 100).len();
+    assert_eq!(window_alone, 12);
+    let tv = tv_with_guide(1);
+    tv.answer_with("GET", "http://s/guide.xml", versioned(&xml, &[("ETag", "v1")]));
+    assert_eq!(programmes_on(&tv, 0), (12, false));
+    assert!(alone(&tv));
+    // For a day it is read as it was before guides were kept.
+    tv.at(midnight + HOUR);
+    assert_eq!(programmes_on(&tv, 0), (12, false));
+    drop(tv);
+
+    // A long channel whose list was cut inside the window, where the window has room for all of it.
+    let mut day: Vec<(usize, i64, i64, usize)> = (0..149).flat_map(|c| [(c, 0, 360, 2), (c, 720, 15, 46)]).collect();
+    day.push((149, 0, 10, 144));
+    let xml = guide_by(&day, true, "About it.");
+    let tv = tv_with_guide(150);
+    tv.answer_with("GET", "http://s/guide.xml", versioned(&xml, &[("ETag", "v1")]));
+    assert_eq!(programmes_on(&tv, 149), (72, false));
+    assert!(alone(&tv));
+    drop(tv);
+
+    // A guide whose programmes are more than the store should hold.
+    let wordy = guide_by(&(0..150).map(|c| (c, 0, 30, 48)).collect::<Vec<_>>(), true, &"Очень длинное описание передачи. ".repeat(5));
+    let tv = tv_with_guide(150);
+    tv.answer_with("GET", "http://s/guide.xml", versioned(&wordy, &[("ETag", "v1")]));
+    assert_eq!(programmes_on(&tv, 7), (13, false));
+    assert!(alone(&tv));
+    tv.at(midnight + HOUR);
+    assert_eq!(programmes_on(&tv, 7), (13, false));
+    // A day on, keeping it is tried once more, and the note of that day is gone.
+    tv.at(midnight + 25 * HOUR);
+    programmes_on(&tv, 7);
+    assert!(!String::from_utf8(tv.kept(GUIDE_KEY).unwrap()).unwrap().contains(&format!("\"alone_until_ms\":{}", midnight + ALONE_FOR_MS)));
+}
+
+#[test]
+fn a_guide_that_changes_at_every_asking_is_no_longer_kept() {
+    let midnight = at("20261019000000");
+    let tv = tv_with_guide(2);
+    // The server has another version each hour, four times, and then keeps to one.
+    for version in ["v1", "v2", "v3", "v4", "v5"] {
+        tv.answer_with("GET", "http://s/guide.xml", guide_named(2, version));
+    }
+    let asked: Vec<bool> = (0..6).map(|hour| programmes_on(tv.at(midnight + hour * HOUR), 0).1).collect();
+    // It is asked about three times, and after the third change read for the window alone.
+    assert_eq!(asked, [false, true, true, true, false, false]);
+    assert!(tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_none() && tv.kept(GUIDE_KEY).is_some());
+    drop(tv);
+
+    // One that has changed and then not is counted from nothing again.
+    let tv = tv_with_guide(2);
+    for answer in [guide_named(2, "v1"), guide_named(2, "v2"), guide_named(2, "v3"), unchanged(), guide_named(2, "v4"), guide_named(2, "v5"), unchanged()] {
+        tv.answer_with("GET", "http://s/guide.xml", answer);
+    }
+    let asked: Vec<bool> = (0..7).map(|hour| programmes_on(tv.at(midnight + hour * HOUR), 0).1).collect();
+    assert_eq!(asked, [false, true, true, true, true, true, true]);
+    assert!(tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_some());
+}
+
+#[test]
+fn a_kept_guide_goes_with_the_address_it_was_read_from() {
+    let midnight = at("20261019000000");
+    let tv = tv_with_guide(2);
+    tv.answer_with("GET", "http://s/guide.xml", guide_named(2, "v1")).answer_with("GET", "http://s/guide2.xml", guide_named(1, "v1"));
+    assert_eq!(programmes_on(&tv, 1), (24, false));
+    // Another address is another guide, whatever version its server calls it.
+    tv.at(midnight + HOUR).set("epg_url", "http://s/guide2.xml");
+    assert_eq!(programmes_on(&tv, 1), (0, false));
+    assert_eq!(programmes_on(tv.at(midnight + 2 * HOUR), 0), (24, true));
+    // With no guide address, what was kept is let go.
+    tv.set("epg_url", "");
+    <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    assert!(tv.kept(GUIDE_KEY).is_none() && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_none());
+}
+
+
+
+#[test]
+fn a_kept_guide_shows_what_reading_it_again_would() {
+    let midnight = at("20261019000000");
+    let ids = |items: &[Item]| items.iter().map(|it| it.id.clone()).collect::<Vec<_>>();
+    // A day of half hours on fifty channels is kept whole, and on a hundred and fifty it is cut.
+    for (count, cut) in [(50, false), (150, true)] {
+        let channels: Vec<Channel> = (0..count).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+        let xml = big_guide(count, 48);
+        let lists = kept_lists(&xml, &channels, midnight);
+        assert_eq!(lists.iter().any(|list| list.more), cut);
+        for later in [0, HOUR, 5 * HOUR + HOUR / 2, 12 * HOUR - 60_000] {
+            let window = (midnight + later, midnight + later + 12 * HOUR);
+            for budget in [count / 2, 3 * count, sdk::MAX_ITEMS - count] {
+                let (schedule, whole) = fitted(&lists, &channels, window, budget);
+                assert!(whole, "{count} channels, {later} later, {budget} places");
+                assert_eq!(ids(&schedule), ids(&read(&xml, &channels, window, budget)), "{count} channels, {later} later, {budget} places");
+            }
+        }
+        // Past what was read for, a channel whose list was cut cannot be answered for.
+        let (schedule, whole) = fitted(&lists, &channels, (midnight + 11 * HOUR, midnight + 23 * HOUR), 100 * count);
+        assert_eq!((whole, schedule.len() < read(&xml, &channels, (midnight + 11 * HOUR, midnight + 23 * HOUR), 100 * count).len()), (!cut, cut));
+    }
+    // A programme with no stop ends where the next begins, kept or read again.
+    let channels: Vec<Channel> = (0..3).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let xml = guide_without_stops(0..3, true);
+    let lists = kept_lists(&xml, &channels, midnight);
+    let (schedule, whole) = fitted(&lists, &channels, (midnight + HOUR, midnight + 13 * HOUR), 100);
+    let again = read(&xml, &channels, (midnight + HOUR, midnight + 13 * HOUR), 100);
+    assert!(whole && !again.is_empty());
+    assert!(again.iter().all(|it| schedule.contains(it)), "{:?}", ids(&again));
+}
+
+/// A guide of `channels` channels as its server sends it, under the name `etag` for this version of it.
+fn guide_named(channels: usize, etag: &str) -> sdk::HttpResponse {
+    versioned(&big_guide(channels, 40), &[("ETag", etag)])
+}
+
+#[test]
+fn a_guide_that_has_not_changed_is_not_downloaded_again() {
+    let (list, guide) = ("http://s/list.m3u", "http://s/guide.xml");
+    let m3u = "#EXTINF:-1 tvg-id=\"c0\",Channel 0\nhttp://s/0\n#EXTINF:-1 tvg-id=\"c1\",Channel 1\nhttp://s/1\n";
+    let midnight = at("20261019000000");
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.at(midnight).set("playlist_url", list).set("epg_url", guide).answer(list, m3u);
+    // The server names a version, says twice that it still has it, sends it whole when asked
+    // to, and then has another.
+    tv.answer_with("GET", guide, guide_named(2, "\"v1\"")).answer_with("GET", guide, unchanged()).answer_with("GET", guide, unchanged()).answer_with("GET", guide, guide_named(2, "\"v1\"")).answer_with("GET", guide, guide_named(1, "\"v2\"")).answer_with("GET", guide, unchanged());
+    let asked = || -> Vec<Option<String>> { tv.requests().into_iter().filter(|r| r.url == guide).map(|r| r.headers.get("If-None-Match").cloned()).collect() };
+    let programmes = |tv: &sdk::testing::Host| -> Vec<(String, i64)> {
+        let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+        items.into_iter().filter(|it| it.kind == ItemKind::Schedule).map(|it| (it.channel_id.unwrap(), it.start_ms.unwrap())).collect()
+    };
+    let half_hours = |from: i64, count: i64| -> Vec<(String, i64)> { ["c0", "c1"].iter().flat_map(|c| (0..count).map(move |n| (c.to_string(), from + n * HOUR / 2))).collect() };
+    // Read whole, it shows the twelve hours ahead.
+    assert_eq!(programmes(&tv), half_hours(midnight, 24));
+    assert_eq!(asked(), [None]);
+    // An hour on the server is asked only whether it has changed, and the hour that has
+    // passed is gone and the next one there, as in a guide read again.
+    tv.at(midnight + HOUR);
+    assert_eq!(programmes(&tv), half_hours(midnight + HOUR, 24));
+    assert_eq!(asked(), [None, Some("\"v1\"".into())]);
+    assert!(tv.logs().iter().any(|line| line == "info: the guide has not changed, so the programmes read before are shown"), "{:?}", tv.logs());
+    // The guide ends at eight in the evening, and what is kept knows that too.
+    tv.at(midnight + 11 * HOUR);
+    assert_eq!(programmes(&tv), half_hours(midnight + 11 * HOUR, 18));
+    // After half a day the server is believed no longer, and the guide is asked for whole.
+    tv.at(midnight + 12 * HOUR);
+    assert_eq!(programmes(&tv), half_hours(midnight + 12 * HOUR, 16));
+    assert_eq!(asked(), [None, Some("\"v1\"".into()), Some("\"v1\"".into()), None]);
+    // Another version is read in place of the one asked about, and asked about in its turn.
+    tv.at(midnight + 13 * HOUR);
+    assert_eq!(programmes(&tv), (0..14).map(|n| ("c0".to_string(), midnight + 13 * HOUR + n * HOUR / 2)).collect::<Vec<_>>());
+    tv.at(midnight + 14 * HOUR);
+    assert_eq!(programmes(&tv).len(), 12);
+    assert_eq!(asked()[4..], [Some("\"v1\"".into()), Some("\"v2\"".into())]);
+}
+
+#[test]
+fn a_guide_is_asked_for_whole_where_what_was_kept_may_not_be_all_of_it() {
+    let (list, guide) = ("http://s/list.m3u", "http://s/guide.xml");
+    let m3u = |channels: usize| -> String { (0..channels).map(|c| format!("#EXTINF:-1 tvg-id=\"c{c}\",Channel {c}\nhttp://s/{c}\n")).collect() };
+    let midnight = at("20261019000000");
+    let asked_whether_changed = |tv: &sdk::testing::Host| tv.requests().iter().filter(|r| r.url == guide).last().unwrap().headers.contains_key("If-None-Match");
+    let refresh = |tv: &sdk::testing::Host| <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    let serve = |channels: usize, answers: Vec<sdk::HttpResponse>| {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.at(midnight).set("playlist_url", list).set("epg_url", guide).answer(list, &m3u(channels));
+        for answer in answers {
+            tv.answer_with("GET", guide, answer);
+        }
+        refresh(&tv);
+        tv.at(midnight + HOUR);
+        tv
+    };
+    // A server that names no version is asked for the whole guide each time, and nothing is kept.
+    let tv = serve(2, vec![versioned(&big_guide(2, 40), &[])]);
+    refresh(&tv);
+    assert!(!asked_whether_changed(&tv) && tv.kept(GUIDE_KEY).is_none());
+    drop(tv);
+    // So is one whose playlist has more channels than a guide is kept for.
+    let tv = serve(MOST_KEPT_CHANNELS + 1, vec![guide_named(3, "v1")]);
+    refresh(&tv);
+    assert!(!asked_whether_changed(&tv) && tv.kept(GUIDE_KEY).is_none());
+    drop(tv);
+    // A playlist that has changed has another guide to show.
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.at(midnight).set("playlist_url", list).set("epg_url", guide).answer(list, &m3u(2)).answer(list, &m3u(3)).answer_with("GET", guide, guide_named(3, "v1"));
+    assert_eq!(refresh(&tv).iter().filter(|it| it.kind == ItemKind::Schedule).count(), 48);
+    assert!(tv.kept(GUIDE_KEY).is_some());
+    tv.at(midnight + HOUR);
+    assert_eq!(refresh(&tv).iter().filter(|it| it.kind == ItemKind::Schedule).count(), 72);
+    assert!(!asked_whether_changed(&tv));
+    drop(tv);
+    // A guide that stops at a fault shows what came before it and is not kept.
+    let broken = format!("{}<programme start=\"2026", big_guide(2, 40).trim_end_matches("</tv>\n"));
+    let tv = serve(2, vec![versioned(&broken, &[("ETag", "v1")])]);
+    assert_eq!(refresh(&tv).iter().filter(|it| it.kind == ItemKind::Schedule).count(), 48);
+    assert!(!asked_whether_changed(&tv) && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_none());
+    drop(tv);
+    // A server that sends the version asked about whole all the same has its guide shown from what is kept.
+    let tv = serve(2, vec![guide_named(2, "v1")]);
+    let kept = tv.kept(&format!("{PROGRAMMES_KEY}_0"));
+    assert_eq!(refresh(&tv).iter().filter(|it| it.kind == ItemKind::Schedule).count(), 48);
+    assert!(asked_whether_changed(&tv) && tv.kept(&format!("{PROGRAMMES_KEY}_0")) == kept);
+    assert!(tv.logs().iter().any(|line| line == "info: the guide has not changed, so the programmes read before are shown"));
+    drop(tv);
+    // A guide kept and then served without a version is let go, with its programmes.
+    let tv = serve(2, vec![guide_named(2, "v1"), versioned(&big_guide(2, 40), &[])]);
+    tv.at(midnight + 13 * HOUR);
+    refresh(&tv);
+    assert!(tv.kept(GUIDE_KEY).is_none() && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_none());
+}
+
 /// A TV whose playlist names a version, read once, and whose server then says each time that
 /// nothing has changed.
 fn read_once(m3u: &str) -> sdk::testing::Host {

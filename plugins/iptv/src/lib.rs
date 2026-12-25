@@ -124,6 +124,7 @@ impl sdk::Plugin for Iptv {
             Some(_) if budget == 0 => {
                 sdk::warn!("the channels fill all {} places the TV keeps, so the guide is left out", sdk::MAX_ITEMS);
                 sdk::no_guide_shown();
+                KeptGuide::forget();
                 // A playlist cut short has said already that a group is the way out.
                 note = note.or_else(|| Some(t!("So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings.")));
             }
@@ -153,7 +154,10 @@ impl sdk::Plugin for Iptv {
                     note = Some(t!("The guide didn't come through, so the channels show without it."));
                 }
             },
-            None => sdk::no_guide_shown(),
+            None => {
+                sdk::no_guide_shown();
+                KeptGuide::forget();
+            }
         }
         sdk::note(note.as_deref());
         Ok(items)
@@ -179,6 +183,140 @@ const PART_BYTES: usize = 250_000;
 const MOST_PARTS: usize = 8;
 /// How long a server is believed that the playlist has not changed.
 const WHOLE_EVERY_MS: i64 = 24 * 3_600_000;
+
+/// Where the guide last read is kept, and its programmes in as many parts as they need.
+const GUIDE_KEY: &str = "guide";
+const PROGRAMMES_KEY: &str = "guide_programmes";
+/// How long a server is believed that the guide has not changed. A guide to keep is read this
+/// much further than the window, so what is kept still fills the window to the last.
+const GUIDE_KEPT_FOR_MS: i64 = 12 * 3_600_000;
+/// The most programmes read from a guide to keep, and the most channels a guide is kept for.
+const MOST_KEPT_PROGRAMMES: usize = 3 * sdk::MAX_ITEMS;
+const MOST_KEPT_CHANNELS: usize = 150;
+/// How many times running a guide may have changed when asked about before it is no longer kept.
+const MOST_CHANGES: u32 = 3;
+/// How long a guide that keeping did not serve is read for the window alone.
+const ALONE_FOR_MS: i64 = 24 * 3_600_000;
+
+/// One channel's programmes as the guide gave them, the earliest first.
+#[derive(Serialize, Deserialize)]
+struct KeptList {
+    /// The channel's place in the playlist.
+    channel: usize,
+    /// Whether the guide may have had later programmes for the channel than these.
+    more: bool,
+    /// Each programme's start, end, title and description.
+    programmes: Vec<(i64, i64, String, Option<String>)>,
+}
+
+/// The guide as it was last read, kept when its server names a version of it, so that the next
+/// refresh can ask only whether it has changed.
+#[derive(Serialize, Deserialize)]
+struct KeptGuide {
+    /// A sum of the guide's address, the channels and the plugin version it was read with.
+    from: String,
+    etag: Option<String>,
+    modified: Option<String>,
+    read_ms: i64,
+    /// The time up to which programmes were read.
+    until_ms: i64,
+    matched_none: bool,
+    /// How many times running the server had another version when asked about the one kept.
+    changed: u32,
+    /// Until when the guide is read for the window alone and nothing of it is kept.
+    alone_until_ms: i64,
+    /// How many keys the programmes are under, and a sum of them as they were written.
+    parts: usize,
+    sum: String,
+}
+
+impl KeptGuide {
+    fn stored() -> Option<KeptGuide> {
+        host::kv_get(GUIDE_KEY).and_then(|v| serde_json::from_slice(&v).ok())
+    }
+
+    /// The guide kept for what `from` sums, with its programmes, when both are whole.
+    fn load(from: &str) -> Option<(KeptGuide, Vec<KeptList>)> {
+        let kept = KeptGuide::stored().filter(|kept| kept.from == from && kept.parts <= MOST_PARTS)?;
+        let mut json = Vec::new();
+        for n in 0..kept.parts {
+            json.extend_from_slice(&host::kv_get(&format!("{PROGRAMMES_KEY}_{n}"))?);
+        }
+        let json = String::from_utf8(json).ok().filter(|json| sdk::sum(json) == kept.sum)?;
+        let lists = serde_json::from_str(&json).ok()?;
+        Some((kept, lists))
+    }
+
+    /// Keeps this with `lists` and says so, or keeps nothing when they are more than the store
+    /// should hold. The programmes are written before this, so a write that is cut off leaves a
+    /// sum that does not fit.
+    fn keep(mut self, lists: &[KeptList]) -> bool {
+        let json = serde_json::to_string(lists).unwrap_or_default();
+        if json.is_empty() || json.len() > PART_BYTES * MOST_PARTS {
+            return false;
+        }
+        let before = KeptGuide::stored().map_or(0, |kept| kept.parts.min(MOST_PARTS));
+        let parts: Vec<&[u8]> = json.as_bytes().chunks(PART_BYTES).collect();
+        for (n, part) in parts.iter().enumerate() {
+            host::kv_set(&format!("{PROGRAMMES_KEY}_{n}"), part);
+        }
+        for n in parts.len()..before {
+            host::kv_delete(&format!("{PROGRAMMES_KEY}_{n}"));
+        }
+        (self.parts, self.sum) = (parts.len(), sdk::sum(&json));
+        self.write();
+        true
+    }
+
+    fn write(&self) {
+        host::kv_set(GUIDE_KEY, serde_json::to_string(self).unwrap_or_default().as_bytes());
+    }
+
+    /// Notes that the guide read from `from` is read for the window alone for a day from `now_ms`,
+    /// and lets go of what was kept of it.
+    fn alone(from: String, now_ms: i64) {
+        KeptGuide::forget();
+        KeptGuide { from, etag: None, modified: None, read_ms: now_ms, until_ms: now_ms, matched_none: false, changed: 0, alone_until_ms: now_ms + ALONE_FOR_MS, parts: 0, sum: String::new() }.write();
+    }
+
+    /// Whether the guide read from `from` is one noted to be read for the window alone for now.
+    fn is_alone(from: &str, now_ms: i64) -> bool {
+        KeptGuide::stored().is_some_and(|kept| kept.from == from && (1..=ALONE_FOR_MS).contains(&(kept.alone_until_ms - now_ms)))
+    }
+
+    /// Lets go of a guide kept before, where there is one.
+    fn forget() {
+        let Some(kept) = KeptGuide::stored() else { return };
+        host::kv_delete(GUIDE_KEY);
+        for n in 0..kept.parts.min(MOST_PARTS) {
+            host::kv_delete(&format!("{PROGRAMMES_KEY}_{n}"));
+        }
+    }
+}
+
+/// The schedule `lists` give for `window`, in at most `budget` items, and whether it is all a
+/// whole read of the guide would show. It is not where a channel whose list may have had more
+/// is given every programme the list has for the window.
+fn fitted(lists: &[KeptList], channels: &[Channel], window: (i64, i64), budget: usize) -> (Vec<Item>, bool) {
+    let in_window = |list: &KeptList| list.programmes.iter().filter(|p| p.1 > window.0 && p.0 < window.1).count();
+    let mut items = Vec::new();
+    for list in lists {
+        let Some(channel) = channels.get(list.channel) else { return (Vec::new(), false) };
+        let programmes = list.programmes.iter().filter(|p| p.1 > window.0 && p.0 < window.1);
+        items.extend(programmes.map(|(start_ms, end_ms, title, description)| Programme { title: title.clone(), description: description.clone(), start_ms: *start_ms, end_ms: *end_ms, open: false }.to_item(channel)));
+    }
+    let schedule = sdk::fit_schedule(items, budget);
+    let mut given: HashMap<&str, usize> = HashMap::new();
+    for item in &schedule {
+        *given.entry(item.channel_id.as_deref().unwrap_or_default()).or_default() += 1;
+    }
+    let whole = lists.iter().filter(|list| list.more).all(|list| {
+        // A list that reaches past the window has all the window's programmes.
+        let past = list.programmes.last().is_some_and(|last| last.0 >= window.1);
+        past || given.get(channels[list.channel].id.as_str()).copied().unwrap_or(0) < in_window(list)
+    });
+    (schedule, whole)
+}
 
 /// The playlist as it was last read, kept when its server names a version of it, so that the
 /// next refresh can ask only whether it has changed.
@@ -356,34 +494,103 @@ struct GuideRead {
     matched_none: bool,
 }
 
-/// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items.
+impl GuideRead {
+    fn of(schedule: Vec<Item>, budget: usize, matched_none: bool) -> GuideRead {
+        let shown: HashSet<&str> = schedule.iter().filter_map(|it| it.channel_id.as_deref()).collect();
+        let cut_short = schedule.len() >= budget && schedule.len() < FEW_PROGRAMMES * shown.len();
+        GuideRead { schedule, cut_short, matched_none }
+    }
+}
+
+/// Reads `bytes` into a guide of `channels` for `window`, with room for `places` programmes. A
+/// guide that stops at a fault keeps what came before it, and says so with false.
+fn read_into<'a>(bytes: &[u8], channels: &'a [Channel], window: (i64, i64), places: usize) -> Result<(Guide<'a>, bool), String> {
+    let mut guide = Guide::new(channels, window, places);
+    guide.deadline_ms = host::now_ms() + GUIDE_MS;
+    let outcome = read_guide(bytes, &mut guide, MAX_GUIDE_BYTES);
+    if let Err(e) = &outcome {
+        if guide.stored == 0 {
+            return Err(e.clone());
+        }
+        sdk::warn!("the guide stopped early ({e}); keeping what came before");
+    }
+    if guide.seen > 0 && guide.matched == 0 {
+        sdk::warn!("no guide channel ids match the playlist's tvg-id values or names");
+    }
+    Ok((guide, outcome.is_ok()))
+}
+
+/// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items. A
+/// guide whose server names a version of it is kept, and for half a day the server is only
+/// asked whether it has changed.
 fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<GuideRead, String> {
-    let response = host::fetch(&HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| servers_only(&e, url))?;
+    let window = (ctx.now_ms, ctx.now_ms + i64::from(ctx.window_hours.max(1)) * 3_600_000);
+    // What a kept guide was read from, for a playlist short enough to keep a guide for.
+    let from = (channels.len() <= MOST_KEPT_CHANNELS).then(|| sdk::sum(&[url, &serde_json::to_string(channels).unwrap_or_default(), env!("CARGO_PKG_VERSION")].join("\n")));
+    let alone = from.as_deref().is_some_and(|from| KeptGuide::is_alone(from, ctx.now_ms));
+    let from = from.filter(|_| !alone);
+    // A kept guide is asked about only while it is believed and has all the window would show.
+    let kept = from.as_deref().and_then(KeptGuide::load).filter(|(kept, _)| (0..GUIDE_KEPT_FOR_MS).contains(&(ctx.now_ms - kept.read_ms)) && window.1 <= kept.until_ms);
+    let kept = kept.and_then(|(kept, lists)| match fitted(&lists, channels, window, budget) {
+        (schedule, true) => Some((kept, schedule)),
+        _ => None,
+    });
+    let mut request = HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) };
+    if let Some(etag) = kept.as_ref().and_then(|(kept, _)| kept.etag.as_deref()) {
+        request = request.header("If-None-Match", etag);
+    }
+    if let Some(modified) = kept.as_ref().and_then(|(kept, _)| kept.modified.as_deref()) {
+        request = request.header("If-Modified-Since", modified);
+    }
+    let response = host::fetch(&request).map_err(|e| servers_only(&e, url))?;
+    let version = |name: &str| response.header(name).map(str::trim).filter(|v| !v.is_empty() && v.len() <= VERSION_CHARS).map(str::to_string);
+    let (etag, modified) = (version("etag"), version("last-modified"));
+    // A server that sends the version asked about all the same has said as much as one that says it is unchanged.
+    let again = |kept: &KeptGuide| response.ok() && (etag.is_some() || modified.is_some()) && (&kept.etag, &kept.modified) == (&etag, &modified);
+    // How many times running the guide has changed when asked about, this time counted.
+    let mut changed = 0;
+    if let Some((mut kept, schedule)) = kept {
+        if response.status == 304 || again(&kept) {
+            sdk::info!("the guide has not changed, so the programmes read before are shown");
+            if kept.changed > 0 {
+                kept.changed = 0;
+                kept.write();
+            }
+            return Ok(GuideRead::of(schedule, budget, kept.matched_none));
+        }
+        changed = kept.changed + 1;
+    }
     if !response.ok() {
         return Err(format!("the guide answered with error {}", response.status));
     }
     let bytes = sdk::body_bytes(response);
-    let window = (ctx.now_ms, ctx.now_ms + i64::from(ctx.window_hours.max(1)) * 3_600_000);
-    let mut guide = Guide::new(channels, window, budget);
-    guide.deadline_ms = host::now_ms() + GUIDE_MS;
-    let outcome = read_guide(&bytes, &mut guide, MAX_GUIDE_BYTES);
-    drop(bytes);
-    if let Err(e) = outcome {
-        if guide.stored == 0 {
-            return Err(e);
+    if let Some(from) = from.filter(|_| etag.is_some() || modified.is_some()) {
+        let until_ms = window.1 + GUIDE_KEPT_FOR_MS;
+        let (guide, whole) = read_into(&bytes, channels, (window.0, until_ms), MOST_KEPT_PROGRAMMES)?;
+        let (matched_none, seen, aliases) = (guide.seen > 0 && guide.matched == 0, guide.seen, guide.aliases.len());
+        let (lists, same) = guide.into_lists();
+        let (schedule, all) = fitted(&lists, channels, window, budget);
+        if whole && same && all {
+            drop(bytes);
+            let kept = KeptGuide { from: from.clone(), etag, modified, read_ms: ctx.now_ms, until_ms, matched_none, changed, alone_until_ms: 0, parts: 0, sum: String::new() };
+            // A guide that changes at every asking, or is more than the store should hold, is not worth reading this far ahead.
+            if changed >= MOST_CHANGES || !kept.keep(&lists) {
+                KeptGuide::alone(from, ctx.now_ms);
+            }
+            sdk::info!("{} of {seen} guide programmes fit, for {} channels ({aliases} guide channels matched by name)", schedule.len(), channels.len());
+            return Ok(GuideRead::of(schedule, budget, matched_none));
         }
-        sdk::warn!("the guide stopped early ({e}); keeping what came before");
+        // A guide that kept lists cannot answer for is read for the window alone, now and for a day.
+        KeptGuide::alone(from, ctx.now_ms);
+    } else if !alone {
+        KeptGuide::forget();
     }
-    let matched_none = guide.seen > 0 && guide.matched == 0;
-    if matched_none {
-        sdk::warn!("no guide channel ids match the playlist's tvg-id values or names");
-    }
-    let (seen, aliases) = (guide.seen, guide.aliases.len());
+    let (guide, _) = read_into(&bytes, channels, window, budget)?;
+    drop(bytes);
+    let (matched_none, seen, aliases) = (guide.seen > 0 && guide.matched == 0, guide.seen, guide.aliases.len());
     let schedule = guide.into_items();
-    let shown: HashSet<&str> = schedule.iter().filter_map(|it| it.channel_id.as_deref()).collect();
-    let cut_short = schedule.len() >= budget && schedule.len() < FEW_PROGRAMMES * shown.len();
     sdk::info!("{} of {seen} guide programmes fit, for {} channels ({aliases} guide channels matched by name)", schedule.len(), channels.len());
-    Ok(GuideRead { schedule, cut_short, matched_none })
+    Ok(GuideRead::of(schedule, budget, matched_none))
 }
 
 /// Reads a plain or gzipped XMLTV document into `guide`, unpacking at most `cap` bytes.
@@ -824,6 +1031,11 @@ pub struct Guide<'a> {
     stored: usize,
     /// How many programmes a bucket can still use, known after the first trim.
     keep: usize,
+    /// Buckets that had more programmes than they could use, so the later ones were let go.
+    cut: Vec<bool>,
+    /// Whether a bucket had programmes under its own id and under a name as well, of which the
+    /// ones under the id are kept. Which there are depends on how far ahead the guide is read.
+    both_ways: bool,
     /// When reading stops, in epoch ms.
     pub deadline_ms: i64,
     window: (i64, i64),
@@ -896,8 +1108,8 @@ impl<'a> Guide<'a> {
         // Entries that carry two tvg-ids between them are not one channel, so none of them follows.
         let repeats = repeats.into_iter().filter_map(|(i, how)| alike.get(&how).filter(|(_, _, several)| !several).map(|(first, _, _)| (i, *first))).collect();
         let programmes = vec![Vec::new(); buckets.len()];
-        let own_id = vec![false; buckets.len()];
-        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0, upper: Some(WINDOWS_1252.chars().collect()) }
+        let (own_id, cut) = (vec![false; buckets.len()], vec![false; buckets.len()]);
+        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, cut, both_ways: false, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0, upper: Some(WINDOWS_1252.chars().collect()) }
     }
 
     fn alias(&mut self, guide_id: &str, display_name: &str) {
@@ -983,10 +1195,12 @@ impl<'a> Guide<'a> {
         }
         // An id match wins over a match by name, whichever the guide lists first.
         if by_name && self.own_id[bucket] {
+            self.both_ways = true;
             return None;
         }
         if !by_name && !self.own_id[bucket] {
             self.own_id[bucket] = true;
+            self.both_ways |= !self.programmes[bucket].is_empty();
             self.stored -= self.programmes[bucket].len();
             self.programmes[bucket].clear();
         }
@@ -999,6 +1213,7 @@ impl<'a> Guide<'a> {
             if let Some(before) = list.iter_mut().filter(|p| p.start_ms < start_ms).max_by_key(|p| p.start_ms).filter(|p| p.open) {
                 before.end_ms = before.end_ms.min(start_ms);
             }
+            self.cut[bucket] = true;
             return None;
         }
         Some(Pending { bucket, start_ms, end_ms, title: None, sub_title: None, desc: None })
@@ -1047,18 +1262,44 @@ impl<'a> Guide<'a> {
         }
         let counts: Vec<usize> = self.programmes.iter().zip(&self.buckets).flat_map(|(list, twins)| std::iter::repeat_n(list.len(), twins.len())).collect();
         self.keep = sdk::fair_share(&counts, self.budget) + 1;
-        for list in &mut self.programmes {
+        for (list, cut) in self.programmes.iter_mut().zip(&mut self.cut) {
+            *cut |= list.len() > self.keep;
             list.truncate(self.keep);
         }
         self.stored = self.programmes.iter().map(Vec::len).sum();
     }
 
     /// Schedule items for every playlist channel, at most `budget` of them, shared evenly.
-    pub fn into_items(mut self) -> Vec<Item> {
+    pub fn into_items(self) -> Vec<Item> {
+        let (channels, budget) = (self.channels, self.budget);
+        let mut items = Vec::new();
+        for (channel, _, list) in self.lists().0 {
+            items.extend(list.iter().map(|p| p.to_item(&channels[channel])));
+        }
+        sdk::fit_schedule(items, budget)
+    }
+
+    /// Every channel's programmes as they are to be kept, in the order their items go in, and
+    /// whether a guide read less far ahead would give the same channels the same programmes.
+    fn into_lists(self) -> (Vec<KeptList>, bool) {
+        let (lists, same) = self.lists();
+        let kept = lists.into_iter().map(|(channel, more, list)| KeptList { channel, more, programmes: list.into_iter().map(|p| (p.start_ms, p.end_ms, p.title, p.description)).collect() });
+        (kept.collect(), same)
+    }
+
+    /// The programmes of every playlist channel that has any, each with the channel's place in
+    /// the playlist and whether there were later ones that were let go, in the order their items
+    /// go in. With them, whether a guide read less far ahead would give the same channels the
+    /// same programmes: it might not where a channel takes another's programmes for want of its
+    /// own, and has some of its own further ahead.
+    fn lists(mut self) -> (Vec<(usize, bool, Vec<Programme>)>, bool) {
+        let mut same = !self.both_ways;
         for (plain, bucket) in std::mem::take(&mut self.followers) {
             if self.programmes[plain].is_empty() {
                 let channels = std::mem::take(&mut self.buckets[plain]);
                 self.buckets[bucket].extend(channels);
+            } else {
+                same &= self.programmes[bucket].is_empty();
             }
         }
         // A repeated entry with nothing of its own shows what the entry it repeats shows,
@@ -1067,29 +1308,24 @@ impl<'a> Guide<'a> {
         for (bucket, entries) in self.buckets.iter().enumerate() {
             entries.iter().for_each(|entry| home[*entry] = bucket);
         }
-        let repeats: Vec<(usize, usize)> = std::mem::take(&mut self.repeats)
-            .into_iter()
-            .map(|(repeat, first)| (repeat, home[repeat], home[first]))
-            .filter(|(_, from, to)| from != to && self.programmes[*from].is_empty() && !self.programmes[*to].is_empty())
-            .map(|(repeat, _, to)| (repeat, to))
-            .collect();
+        let apart: Vec<(usize, usize, usize)> = std::mem::take(&mut self.repeats).into_iter().map(|(repeat, first)| (repeat, home[repeat], home[first])).filter(|(_, from, to)| from != to && !self.programmes[*to].is_empty()).collect();
+        same &= apart.iter().all(|(_, from, _)| self.programmes[*from].is_empty());
+        let repeats: Vec<(usize, usize)> = apart.into_iter().filter(|(_, from, _)| self.programmes[*from].is_empty()).map(|(repeat, _, to)| (repeat, to)).collect();
         self.trim();
         // A last programme with no stop has no known end, so it is left out.
         for list in &mut self.programmes {
             list.retain(|p| p.end_ms != OPEN_END);
         }
-        let mut items = Vec::new();
-        for (list, twins) in self.programmes.iter().zip(&self.buckets) {
-            for &t in twins {
-                items.extend(list.iter().map(|p| p.to_item(&self.channels[t])));
-            }
+        let mut lists = Vec::new();
+        for ((list, twins), cut) in self.programmes.iter().zip(&self.buckets).zip(&self.cut) {
+            lists.extend(twins.iter().filter(|_| !list.is_empty()).map(|&t| (t, *cut, list.clone())));
         }
         // The repeats come after every other channel, so with fewer places than channels, each
         // channel with programmes of its own gets one first.
         for (repeat, bucket) in repeats {
-            items.extend(self.programmes[bucket].iter().map(|p| p.to_item(&self.channels[repeat])));
+            lists.push((repeat, self.cut[bucket], self.programmes[bucket].clone()));
         }
-        sdk::fit_schedule(items, self.budget)
+        (lists, same)
     }
 }
 
