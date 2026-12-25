@@ -343,7 +343,9 @@ The TV checks the address every name resolves to, and two rules follow from that
   an IP address or a local name. A wildcard or a public name never reaches it.
 - Loopback and the TV's own addresses are reachable only through an entry that is literally
   `localhost` or an IP address, or through a `$key` setting into which the person typed one of
-  those, as for a server that runs on the TV itself. A name that is looked up never leads there.
+  those, as for a server that runs on the TV itself. Every port at that address is then open to
+  the plugin. A name that is looked up never leads there, and neither does a `choice`, a
+  `toggle` or a `number`, whose values are not the person's own words.
 
 ### Settings
 

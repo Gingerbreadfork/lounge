@@ -185,7 +185,7 @@ fn the_server_a_plugin_is_given_may_be_on_the_home_network() {
     let m = Manifest { fetch_hosts: vec!["$server".into(), "*".into(), "localhost".into()], ..Default::default() };
     let r = reach(&m, &|k| (k == "server").then(|| "http://192.168.0.10:8096".to_string()));
     assert_eq!(r.home, vec!["192.168.0.10", "localhost"]);
-    assert_eq!(r.this_device, vec!["192.168.0.10", "localhost"]);
+    assert_eq!(r.this_device, vec!["localhost"]);
     assert!(!r.any_home_name);
     assert!(host_permitted(&m, "192.168.0.10", &|k| (k == "server").then(|| "http://192.168.0.10:8096".to_string())));
 }

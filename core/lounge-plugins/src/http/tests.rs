@@ -1,4 +1,5 @@
 use super::*;
+use crate::api::{SettingKind, SettingSpec};
 
 #[test]
 fn a_header_sent_more_than_once_reaches_the_plugin_whole() {
@@ -104,12 +105,22 @@ fn only_literal_local_names_may_reach_the_tv() {
 
 #[test]
 fn an_address_a_person_typed_may_be_the_tv_itself_and_a_name_may_not() {
-    let m = Manifest { fetch_hosts: vec!["$server".into(), "*".into()], ..Default::default() };
+    let server = SettingSpec { key: "server".into(), kind: SettingKind::Url, ..Default::default() };
+    let m = Manifest { fetch_hosts: vec!["$server".into(), "*".into()], settings: vec![server], ..Default::default() };
     let typed = |value: &'static str| move |k: &str| (k == "server").then(|| value.to_string());
     for (value, host) in [("http://127.0.0.1:32400", "127.0.0.1"), ("localhost:8096", "localhost"), ("http://[::1]:8096/emby", "::1"), ("HTTP://LocalHost:8089", "localhost"), ("192.168.1.5:8096", "192.168.1.5")] {
         assert_eq!(reach(&m, &typed(value)).this_device, vec![host], "{value}");
         assert!(host_permitted(&m, host, &typed(value)), "{value}");
     }
+    // What follows a comma inside a link is the link's own, and a second link beside it counts.
+    assert!(reach(&m, &typed("http://provider.example/get?a=1,127.0.0.1")).this_device.is_empty());
+    assert_eq!(reach(&m, &typed("http://192.168.1.5:8096/emby,http://127.0.0.1:8920; localhost")).this_device, vec!["127.0.0.1", "192.168.1.5", "localhost"]);
+    // A value picked from the plugin's own list is not the person's, so it opens nothing.
+    let quality = SettingSpec { key: "server".into(), kind: SettingKind::Choice, ..Default::default() };
+    let picks = Manifest { fetch_hosts: vec!["$server".into()], settings: vec![quality], ..Default::default() };
+    assert!(reach(&picks, &typed("127.0.0.1")).this_device.is_empty());
+    assert!(!host_permitted(&picks, "127.0.0.1", &typed("127.0.0.1")));
+    assert!(reach(&Manifest { fetch_hosts: vec!["$server".into()], ..Default::default() }, &typed("127.0.0.1")).this_device.is_empty());
     // A name is looked up, so it stays out, as does an address written as one number.
     for value in ["http://shield.local:32400", "https://tv.example.com", "http://2130706433:8096"] {
         assert!(reach(&m, &typed(value)).this_device.is_empty(), "{value}");

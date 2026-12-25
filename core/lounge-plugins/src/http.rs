@@ -581,9 +581,30 @@ fn spells_an_address(host: &str) -> bool {
 
 /// The loopback names and address literals a person typed into the settings the allow list
 /// names with `$key`. A server on the TV itself is reached this way, and a DNS name never is.
+/// A setting the person only picks from, whose values are the plugin's own, does not count.
 fn given_local_hosts(manifest: &Manifest, setting: &dyn Fn(&str) -> Option<String>) -> Vec<String> {
-    let given = manifest.fetch_hosts.iter().filter_map(|h| h.strip_prefix('$')).filter_map(setting);
-    given.flat_map(|value| crate::api::hosts_in_setting(&value)).map(|h| h.trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase()).filter(|h| spells_an_address(h)).collect()
+    use crate::api::SettingKind::{List, Password, SecretUrl, Text, Url};
+    let typed = |key: &str| manifest.settings.iter().any(|s| s.key == key && matches!(s.kind, Text | Url | Password | SecretUrl | List));
+    let given = manifest.fetch_hosts.iter().filter_map(|h| h.strip_prefix('$')).filter(|key| typed(key)).filter_map(setting);
+    given.flat_map(|value| typed_addresses(&value)).collect()
+}
+
+/// The loopback names and address literals among the addresses in a setting's value. What
+/// follows a comma inside a link is that link's own, unless it is written as a link itself.
+fn typed_addresses(value: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for entry in value.split_whitespace() {
+        let mut inside_a_link = false;
+        for piece in entry.split([',', ';']).filter(|piece| !piece.is_empty()) {
+            let after_scheme = piece.split_once("://").map_or(piece, |(_, rest)| rest);
+            if !inside_a_link || piece.contains("://") {
+                let host = crate::api::host_in_setting(piece).map(|h| h.trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase());
+                found.extend(host.filter(|h| spells_an_address(h)));
+            }
+            inside_a_link |= after_scheme.contains(['/', '?', '#']);
+        }
+    }
+    found
 }
 
 /// The manifest's allow list, with the plugin's settings for its `$key` entries, applied to every
@@ -640,7 +661,7 @@ impl<R: Resolver> Resolver for GuardedResolver<R> {
         // whatever the name resolves to, decided on the same lookup the connection uses.
         let unverified = config.tls_config().disable_verification() && uri.scheme_str().is_some_and(|s| s.eq_ignore_ascii_case("https"));
         if self.reach.this_device.contains(&host) {
-            // An address the plugin lists itself may be anywhere, so the same rule holds for it.
+            // An address the plugin lists or was given may be anywhere, so the same rule holds for it.
             if unverified && addrs.iter().any(|a| !is_local_network(a.ip()) && !is_own_address(a.ip())) {
                 return Err(ureq::Error::Io(std::io::Error::new(std::io::ErrorKind::PermissionDenied, format!("{host} {ONTO_THE_INTERNET}"))));
             }
