@@ -122,13 +122,20 @@ class KidsAppsTest {
         assertTrue(home.focused(), !home.focused().orEmpty().contains("Allowed"))
     }
 
-    /** Presses Films once for each of [refusals] with nothing settled between, each save refused or kept as its entry says. */
+    /**
+     * Presses Films once for each of [refusals], each save refused or kept as its entry says. The
+     * saves are held until every press is made, since one that lands between two presses changes
+     * what the next press asks for.
+     */
     private fun filmsAfter(vararg refusals: Boolean): Pair<Boolean, Boolean> {
         val core = KidsCore(start, listOf("tv.cartoons"))
         core.refused += refusals.toList()
         val home = appsSheet(core)
         home.goTo("Films")
+        val gate = java.util.concurrent.CountDownLatch(1)
+        core.gate = gate
         quickly(List(refusals.size) { Key.DirectionCenter })
+        gate.countDown()
         home.settle()
         return ("tv.films" in core.apps) to home.focused().orEmpty().contains("Allowed")
     }
