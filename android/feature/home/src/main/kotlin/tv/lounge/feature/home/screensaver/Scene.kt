@@ -592,7 +592,7 @@ internal class SceneRenderer(
     private val mainAsync = Handler.createAsync(Looper.getMainLooper())
     private val memory = SceneMemory(context)
     @Volatile var paused: Boolean = false
-    /** Held while a frame is drawn, so the surface is never used after it is destroyed. */
+    /** Held while a frame is recorded and posted, so none is posted once the surface is gone. */
     private val drawing = java.util.concurrent.locks.ReentrantLock()
     @Volatile private var holder: SurfaceHolder? = null
     /** Whether the surface has yet to show a frame. */
@@ -662,13 +662,14 @@ internal class SceneRenderer(
     }
 
     override fun surfaceDestroyed(h: SurfaceHolder) {
-        // Waits for at most the frame in flight; the loop finds no holder afterwards.
+        // The loop finds no holder afterwards, and the frame it last posted is waited for.
         drawing.lock()
         try {
             holder = null
         } finally {
             drawing.unlock()
         }
+        RenderFence.await()
         // Nothing is drawn until a surface returns, so the scene's buffers are not kept meanwhile.
         scope.launch { releaseSceneTarget() }
     }

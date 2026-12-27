@@ -14,8 +14,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -25,6 +28,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.collectLatest
 import tv.lounge.design.BlueNoise
 import tv.lounge.design.Dimens
@@ -139,7 +145,8 @@ private fun RoomLights(state: LightState, target: Any, onLights: (Lights) -> Uni
  * A live background: one of the abstract scenes behind the room instead of the still light
  * field, with the same lights over it. It is drawn on a surface of its own behind the window, so
  * the home itself does not redraw for it; it freezes with the field's clock, after a minute without
- * input or under an opaque overlay, and gives way to the still field when it is too heavy.
+ * input or under an opaque overlay, and while the home is not in front, and gives way to the still
+ * field when it is too heavy.
  */
 @RequiresApi(33)
 @Composable
@@ -152,7 +159,7 @@ fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> 
         SceneRenderer(context, style, colors, finish, { w, h -> SceneLadder.live(w, h) }, preview = false, speed = 1f, onUnusable = onUnusable)
     }
     RoomLights(state, finish) { finish.lights = it }
-    LaunchedEffect(renderer) { snapshotFlow { state.paused }.collect { renderer.paused = it } }
+    RestWithTheHome(state, renderer) { renderer.paused = it }
     // A new scene gets a new surface: the callbacks that start a renderer fire once per surface.
     key(renderer) {
         AndroidView(
@@ -163,6 +170,26 @@ fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> 
     DisposableEffect(renderer) { onDispose { renderer.close() } }
 }
 
+/**
+ * Rests the scene of [renderer] with the field's clock, and while the home is not in front, so
+ * that no frame is on its way to the surface by the time the home is stopped.
+ */
+@Composable
+internal fun RestWithTheHome(state: LightState, renderer: Any, rest: (Boolean) -> Unit) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var inFront by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    // Said here too: a pause and a resume in one turn of the main thread leave the flow nothing to tell.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        inFront = true
+        rest(state.paused)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        inFront = false
+        rest(true)
+    }
+    LaunchedEffect(renderer) { snapshotFlow { state.paused || !inFront }.collect { rest(it) } }
+}
+
 /** A flat scene as the live background, with the same lights over it; see [LiveBackdrop]. */
 @Composable
 internal fun FlatBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -170,7 +197,7 @@ internal fun FlatBackdrop(style: ShaderStyle, state: LightState, onUnusable: (St
     val light = remember(style, colors) { FlatLight() }
     val renderer = remember(light) { FlatRenderer(style.id, colors.flat(), speed = 1f, light = light::draw, onFailed = onUnusable) }
     RoomLights(state, light) { light.lights = it }
-    LaunchedEffect(renderer) { snapshotFlow { state.paused }.collect { renderer.paused = it } }
+    RestWithTheHome(state, renderer) { renderer.paused = it }
     key(renderer) {
         AndroidView(factory = { c: Context -> flatView(c, renderer) }, modifier = modifier.fillMaxSize())
     }

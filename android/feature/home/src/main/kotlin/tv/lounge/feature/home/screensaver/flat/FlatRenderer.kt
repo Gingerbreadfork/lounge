@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import tv.lounge.feature.home.screensaver.RenderFence
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -118,7 +119,11 @@ internal class FlatRenderer(
         own.post(::wake)
     }
 
-    override fun surfaceDestroyed(h: SurfaceHolder) = drawing.withLock { holder = null }
+    override fun surfaceDestroyed(h: SurfaceHolder) {
+        // The loop finds no holder afterwards, and the frame it last posted is waited for.
+        drawing.withLock { holder = null }
+        RenderFence.await()
+    }
 
     fun close() {
         drawing.withLock { holder = null }
