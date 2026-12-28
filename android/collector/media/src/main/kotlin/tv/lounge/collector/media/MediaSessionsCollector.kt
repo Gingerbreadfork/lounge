@@ -128,7 +128,7 @@ class MediaSessionsCollector(private val context: Context) {
 
     /**
      * Transport command for the session owned by [packageName]: play-pause, play, pause, next, previous, stop.
-     * The sessions are asked for afresh, since [sessions] is only collected while the home is on screen.
+     * The sessions are asked for afresh, since [sessions] may not be collected at the time.
      */
     fun send(packageName: String, command: String): Boolean {
         val current = runCatching { manager.getActiveSessions(component) }.getOrNull() ?: controllers

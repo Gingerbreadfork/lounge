@@ -112,6 +112,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         workingNow.value = !heldBack && coreError == null
     }
     val prefs: Prefs by lazy { Prefs(this) }
+    /** The media sessions, for the home, the screensaver and the watch that runs behind every app. */
+    val media: tv.lounge.collector.media.MediaSessionsCollector by lazy { tv.lounge.collector.media.MediaSessionsCollector(this) }
     /** Whether what Lounge was set up to hold on this TV still holds. */
     val holds: tv.lounge.feature.home.settings.HoldWatch by lazy { tv.lounge.feature.home.settings.HoldWatch(this, prefs, power, working = { working.value }) { core } }
     /** The preferences as they were at process start, once read; the first frame is drawn in that theme. */
@@ -316,7 +318,6 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         // What is playing is followed whichever app is in front, since a film plays in its own app.
         appScope.launch {
             val opened = opening.await()
-            val media = tv.lounge.collector.media.MediaSessionsCollector(this@LoungeApplication)
             // The phone's play and pause for one app work with no home screen drawn.
             platform.mediaSender = media::send
             var following: kotlinx.coroutines.Job? = null

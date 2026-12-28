@@ -49,5 +49,5 @@ object CoreModule {
 
     @Provides
     @Singleton
-    fun mediaSessions(@ApplicationContext context: Context): MediaSessionsCollector = MediaSessionsCollector(context)
+    fun mediaSessions(@ApplicationContext context: Context): MediaSessionsCollector = (context as LoungeApplication).media
 }

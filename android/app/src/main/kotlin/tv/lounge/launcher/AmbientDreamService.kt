@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -24,6 +25,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tv.lounge.collector.media.settle
 import tv.lounge.core.CoreClient
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.LoungeThemeVariant
@@ -111,6 +113,12 @@ internal fun LoungeScreensaver(app: LoungeApplication) {
                 if (value == null) value = withContext(Dispatchers.IO) { app.awaitCoreOrNull() }
             }
             val core = opened
+            // The home behind the screensaver is stopped, so what plays is taken in here.
+            if (core != null) LaunchedEffect(core) {
+                app.media.sessions().settle(500).collect { sessions ->
+                    runCatching { core.ingestSessions(sessions) }.onFailure { android.util.Log.w("Lounge", "collecting now playing failed", it) }
+                }
+            }
             // Without a core there is nothing to show, but the panel still rests in the dark.
             if (core != null) Screensaver(core, prefs) else Box(Modifier.fillMaxSize().background(LoungeTheme.colors.velvet))
         }
