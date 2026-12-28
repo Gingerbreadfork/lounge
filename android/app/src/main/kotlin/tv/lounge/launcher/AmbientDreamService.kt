@@ -75,7 +75,8 @@ class AmbientDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOw
     }
 
     override fun onDreamingStopped() {
-        lifecycleRegistry.currentState = Lifecycle.State.STARTED
+        // Android 11 takes the window away first, and a lifecycle that has ended cannot start again.
+        if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) lifecycleRegistry.currentState = Lifecycle.State.STARTED
         super.onDreamingStopped()
     }
 
