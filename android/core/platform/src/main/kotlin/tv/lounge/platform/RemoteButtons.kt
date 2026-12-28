@@ -42,6 +42,9 @@ object RemoteButtons {
     /** The action of a button that opens Lounge's home screen. */
     const val HOME = "home"
 
+    /** The action of a button that opens Lounge's screen of every app. */
+    const val ALL_APPS = "allapps"
+
     /** The action of a button that starts Lounge listening, for Ask AI or for voice search. */
     const val ASK = "ask"
 
@@ -53,6 +56,12 @@ object RemoteButtons {
 
     /** The action of a button that starts the screensaver, and ends it again. */
     const val SCREENSAVER = "screensaver"
+
+    /**
+     * Whether a button given to All apps opens them as things stand. [ready] says the home has
+     * been read and [kids] that Kids mode is on, which has no such screen.
+     */
+    fun opensAllApps(ready: Boolean, kids: Boolean): Boolean = ready && !kids
 
     /** Most buttons kept. A remote has fewer to spare. */
     const val MOST = 24

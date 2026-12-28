@@ -64,6 +64,7 @@ import tv.lounge.feature.home.visualsFor
 import tv.lounge.feature.home.OtherHome
 import tv.lounge.feature.home.RecoveryReason
 import tv.lounge.feature.home.RecoveryScreen
+import tv.lounge.platform.AllAppsAsk
 import tv.lounge.platform.AndroidPlatform
 import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.ListenAsk
@@ -222,8 +223,8 @@ class MainActivity : ComponentActivity() {
         afterFirstFrames(1) {
             uiSounds = UiSounds(this).also { soundsState.value = it }
         }
-        // Started by a remote button given to Ask AI, the home listens once it is there to.
-        if (intent?.action == ACTION_LISTEN) listenIfAsked()
+        // Started by a remote button, the home does the button's job once it is there to.
+        doButtonJob(intent)
         val fresh = core.snapshots.value.rows.isEmpty()
         afterFirstFrames(2) {
             homeDrawn = true
@@ -354,18 +355,26 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) power.noteWindowFocused()
     }
 
-    /** Home pressed while Lounge is in front, or on the way back to it: close what is open and show the Stage. */
+    /**
+     * Home pressed while Lounge is in front, or on the way back to it: close what is open and show
+     * the Stage. A remote button given one of Lounge's screens arrives here too.
+     */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         when (intent.action) {
             Intent.ACTION_MAIN -> if (!intent.getBooleanExtra(UpdateManager.EXTRA_AFTER_UPDATE, false)) platform.goHome()
-            ACTION_LISTEN -> listenIfAsked()
+            else -> doButtonJob(intent)
         }
     }
 
-    private fun listenIfAsked() {
-        if (ListenAsk.take(android.os.SystemClock.elapsedRealtime())) platform.listen()
+    /** Hands the home the job a remote button sent [intent] for, if the button did ask. */
+    private fun doButtonJob(intent: Intent?) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        when (intent?.action) {
+            ACTION_LISTEN -> if (ListenAsk.take(now)) platform.fromButton(UiCommand.Listen)
+            ACTION_ALL_APPS -> if (AllAppsAsk.take(now)) platform.fromButton(UiCommand.AllAppsFromButton)
+        }
     }
 
     private fun afterFirstFrames(frames: Int, block: () -> Unit) {
@@ -539,6 +548,8 @@ class MainActivity : ComponentActivity() {
         @Volatile var activityStartedAt: Long = 0L
         /** Sent by a remote button given to Ask AI: come to the front and listen. */
         const val ACTION_LISTEN = "tv.lounge.action.LISTEN"
+        /** Sent by a remote button given to All apps: come to the front and show them. */
+        const val ACTION_ALL_APPS = "tv.lounge.action.ALL_APPS"
         /** With less free space than this, the recovery screen says the storage is full. */
         private const val LOW_STORAGE_BYTES = 32L * 1024 * 1024
         /** Listings older than this are read again when the home comes back, changed or not. */

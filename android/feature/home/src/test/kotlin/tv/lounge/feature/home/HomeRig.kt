@@ -107,6 +107,8 @@ internal class HomeRig(
     start: HomeSnapshot,
     prefs: Prefs.UiPrefs = Prefs.UiPrefs(onboardingDone = true, loaded = true),
     val shown: ShownCore = ShownCore(start),
+    /** Run on the platform before the home is there to hear it. */
+    beforeHome: (AndroidPlatform) -> Unit = {},
 ) {
 
     /** The settings the home is given. A test changes them as a sheet or the key service would. */
@@ -123,6 +125,7 @@ internal class HomeRig(
         val core = CoreClient(shown)
         // On the test's clock, as frames are. On the real one the light would run the test's clock on to meet it.
         val light = LightState().apply { nanoTime = { rule.mainClock.currentTime * 1_000_000L } }
+        beforeHome(platform)
         rule.setContent {
             LoungeTheme(visuals = LoungeVisuals.TierB.copy(shaderWallpaper = false)) {
                 CompositionLocalProvider(LocalLightState provides light) {

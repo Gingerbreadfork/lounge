@@ -195,7 +195,8 @@ internal fun RemoteButtonsRow(changed: Int, focusRequester: FocusRequester?) {
 
 /** Whether [action] is one of Lounge's own jobs for a button, and not an app or an input. */
 private fun ownJob(action: String): Boolean =
-    action == RemoteButtons.HOME || action == RemoteButtons.ASK || action == RemoteButtons.TELL || action == RemoteButtons.CONTROLS || action == RemoteButtons.SCREENSAVER
+    action == RemoteButtons.HOME || action == RemoteButtons.ALL_APPS || action == RemoteButtons.ASK || action == RemoteButtons.TELL ||
+        action == RemoteButtons.CONTROLS || action == RemoteButtons.SCREENSAVER
 
 /** The glyph or picture a row shows for what a button opens. */
 private class JobMark(val icon: ImageVector?, val picture: (@Composable RowScope.() -> Unit)?)
@@ -203,6 +204,7 @@ private class JobMark(val icon: ImageVector?, val picture: (@Composable RowScope
 @Composable
 private fun markFor(snapshot: HomeSnapshot, action: String): JobMark {
     if (action == RemoteButtons.HOME) return JobMark(SettingsGlyphs.Home, null)
+    if (action == RemoteButtons.ALL_APPS) return JobMark(LoungeIcons.Apps, null)
     if (action == RemoteButtons.ASK) return JobMark(LoungeIcons.Mic, null)
     if (action == RemoteButtons.TELL) return JobMark(LoungeIcons.Bell, null)
     if (action == RemoteButtons.CONTROLS) return JobMark(LoungeIcons.Tv, null)
@@ -394,6 +396,7 @@ fun RemoteButtonsSheet(
                         subtitle = stringResource(R.string.start_with_missing).takeIf { missing },
                         value = when (button.action) {
                             RemoteButtons.HOME -> stringResource(R.string.start_with_home)
+                            RemoteButtons.ALL_APPS -> stringResource(DesignR.string.common_all_apps)
                             RemoteButtons.ASK -> stringResource(R.string.ask_title)
                             RemoteButtons.TELL -> stringResource(R.string.remote_buttons_job_tell)
                             RemoteButtons.CONTROLS -> stringResource(DesignR.string.common_tv_controls)
@@ -533,6 +536,7 @@ fun RemoteButtonJobSheet(
     val chosen = job?.action
     val inputs = inputsOf(snapshot)
     val apps = snapshot.allApps
+    val allAppsTitle = stringResource(DesignR.string.common_all_apps)
     val askTitle = stringResource(R.string.ask_title)
     val tellTitle = stringResource(R.string.remote_buttons_job_tell)
     val controlsTitle = stringResource(DesignR.string.common_tv_controls)
@@ -560,6 +564,14 @@ fun RemoteButtonJobSheet(
             accent = colors.signal,
             onClick = { sounds?.tick(); onChoose(RemoteButtons.HOME, homeTitle) },
             focusRequester = firstFocus.takeIf { chosen == RemoteButtons.HOME },
+        )
+        SheetRow(
+            icon = LoungeIcons.Apps,
+            title = allAppsTitle,
+            value = inUse.takeIf { chosen == RemoteButtons.ALL_APPS },
+            accent = colors.signal,
+            onClick = { sounds?.tick(); onChoose(RemoteButtons.ALL_APPS, allAppsTitle) },
+            focusRequester = firstFocus.takeIf { chosen == RemoteButtons.ALL_APPS },
         )
         // A button already given to Ask AI keeps its row while Ask AI is off, where it listens for a search.
         if (askAi || chosen == RemoteButtons.ASK) {

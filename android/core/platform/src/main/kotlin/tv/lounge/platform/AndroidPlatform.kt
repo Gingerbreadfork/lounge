@@ -50,6 +50,8 @@ sealed interface UiCommand {
     data object OpenWhatsNew : UiCommand
     /** The All apps tile at the end of Your apps was pressed. */
     data object OpenAllApps : UiCommand
+    /** A remote button given to All apps was pressed: open it over whatever the home has open. */
+    data object AllAppsFromButton : UiCommand
     /** The notice that Lounge lost something on the TV was pressed: open Settings, Access, where it is put right. */
     data object OpenAccess : UiCommand
     data object OpenPlugins : UiCommand
@@ -161,19 +163,22 @@ class AndroidPlatform(private val context: Context) : Platform {
         _commands.tryEmit(UiCommand.GoHome)
     }
 
-    private val listenAsked = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val buttonAsked = java.util.concurrent.atomic.AtomicReference<UiCommand?>(null)
 
-    /** A remote button asked Lounge to listen. The asking is kept until the home takes it, which just after a start it is not yet there to do. */
-    fun listen() {
-        listenAsked.set(true)
-        _commands.tryEmit(UiCommand.Listen)
+    /**
+     * A remote button brought Lounge forward for [job]. The asking is kept until the home takes
+     * it, which just after a start it is not yet there to do. A later one takes its place.
+     */
+    fun fromButton(job: UiCommand) {
+        buttonAsked.set(job)
+        _commands.tryEmit(job)
     }
 
-    /** Whether listening has been asked for and not yet taken up. */
-    val listenWaits: Boolean get() = listenAsked.get()
+    /** What a remote button has asked for that is not yet taken up. */
+    val buttonWaits: UiCommand? get() = buttonAsked.get()
 
-    /** Takes up the asking, once: true for the one who is to listen. */
-    fun takeListen(): Boolean = listenAsked.getAndSet(false)
+    /** Takes up the asking for [job], once: true for the one who is to do it. */
+    fun takeButton(job: UiCommand): Boolean = buttonAsked.compareAndSet(job, null)
 
     override fun switchInput(inputId: String) {
         val info = runCatching { context.getSystemService(android.media.tv.TvInputManager::class.java)?.getTvInputInfo(inputId) }.getOrNull()

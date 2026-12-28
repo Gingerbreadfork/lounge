@@ -67,6 +67,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -534,8 +535,10 @@ fun HomeScreen(
         onDispose { platform.fieldOpen = { false } }
     }
     LaunchedEffect(Unit) {
-        // Listening asked for before the home was here to hear of it is taken up now.
-        platform.commands.onSubscription { if (platform.listenWaits) emit(UiCommand.Listen) }.collect { cmd ->
+        // The job of the remote button pressed last. A later press ends one still waiting.
+        var buttonJob: Job? = null
+        // What a remote button asked for before the home was here to hear of it is taken up now.
+        platform.commands.onSubscription { platform.buttonWaits?.let { emit(it) } }.collect { cmd ->
             when (cmd) {
                 is UiCommand.Toast -> say(cmd.message)
                 UiCommand.InstallUpdate -> Unit
@@ -577,14 +580,42 @@ fun HomeScreen(
                 // A remote button given the job: Lounge has just come to the front, so it waits to be there.
                 // It is taken up apart from the other commands, which do not wait on it. A Lounge
                 // that never comes to the front listens to nothing.
-                UiCommand.Listen -> if (platform.takeListen()) scope.launch {
-                    withTimeoutOrNull(4_000) { lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) } } ?: return@launch
-                    if (state.inSetup || state.overlay is Overlay.Voice) return@launch
-                    // Read afresh: just after a start the home may not have heard yet that Ask AI is on.
-                    state.readAsk(core)
-                    clearOverlays()
-                    // A TV that cannot listen still takes a typed question, in Search.
-                    speak?.invoke(state.topBar.voice) ?: openOverlay(Overlay.Search)
+                UiCommand.Listen -> if (platform.takeButton(cmd)) {
+                    buttonJob?.cancel()
+                    buttonJob = scope.launch {
+                        withTimeoutOrNull(4_000) { lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) } } ?: return@launch
+                        if (state.inSetup || state.overlay is Overlay.Voice) return@launch
+                        // Read afresh: just after a start the home may not have heard yet that Ask AI is on.
+                        state.readAsk(core)
+                        clearOverlays()
+                        // A TV that cannot listen still takes a typed question, in Search.
+                        speak?.invoke(state.topBar.voice) ?: openOverlay(Overlay.Search)
+                    }
+                }
+                // A remote button given to All apps, taken up as Listen is. Kids mode has no such screen.
+                UiCommand.AllAppsFromButton -> if (platform.takeButton(cmd)) {
+                    buttonJob?.cancel()
+                    buttonJob = scope.launch {
+                        withTimeoutOrNull(4_000) { lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) } } ?: return@launch
+                        // Kids mode ended while Lounge was out of sight reaches the home a frame or two after it is back.
+                        withTimeoutOrNull(1_000) { while (state.kids != core.snapshots.value.kids) withFrameNanos { } }
+                        if (state.inSetup || state.kids) return@launch
+                        state.touched()
+                        val menu = state.overlay as? Overlay.TileMenu
+                        when {
+                            state.overlay == Overlay.AllApps -> Unit
+                            // An app's menu over All apps closes as Back closes it, with focus back on the app.
+                            menu?.under == Overlay.AllApps -> {
+                                state.overlay = menu.under
+                                state.bringBack(menu.returnFocus).requestWhenReady(6)
+                            }
+                            else -> {
+                                uiSounds?.open()
+                                clearOverlays()
+                                openOverlay(Overlay.AllApps)
+                            }
+                        }
+                    }
                 }
                 // A question from the phone is answered on the TV, as one typed in Search is.
                 is UiCommand.Ask -> scope.launch {

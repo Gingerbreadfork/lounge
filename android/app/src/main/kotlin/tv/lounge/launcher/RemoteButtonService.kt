@@ -31,6 +31,7 @@ import tv.lounge.feature.home.tv.ControlsPanelRows
 import tv.lounge.feature.home.tv.LookOver
 import tv.lounge.feature.home.tv.canStartWith
 import tv.lounge.feature.home.tv.firstRunSinceBoot
+import tv.lounge.platform.AllAppsAsk
 import tv.lounge.platform.ButtonPresses
 import tv.lounge.platform.ControlsButton
 import tv.lounge.platform.HomeButton
@@ -239,6 +240,7 @@ class RemoteButtonService : AccessibilityService() {
         // With no address to tell, the button is left to its own job.
         if (button.action == RemoteButtons.TELL) return button.takeIf { (application as LoungeApplication).coreOrNull?.tellsHome() == true }
         val snapshot = (application as LoungeApplication).coreOrNull?.snapshots?.value ?: return null
+        if (button.action == RemoteButtons.ALL_APPS) return button.takeIf { RemoteButtons.opensAllApps(snapshot.revision > 0uL, snapshot.kids) }
         return button.takeIf { snapshot.revision > 0uL && canStartWith(snapshot, it.action) }
     }
 
@@ -285,8 +287,12 @@ class RemoteButtonService : AccessibilityService() {
         }
         if (button.action == RemoteButtons.ASK) {
             ListenAsk.note(SystemClock.elapsedRealtime())
-            val listen = Intent(MainActivity.ACTION_LISTEN).setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { startActivity(listen) }.onFailure { Log.w(TAG, "a button did not start Lounge listening", it) }
+            bringForward(MainActivity.ACTION_LISTEN)
+            return
+        }
+        if (button.action == RemoteButtons.ALL_APPS) {
+            AllAppsAsk.note(SystemClock.elapsedRealtime())
+            bringForward(MainActivity.ACTION_ALL_APPS)
             return
         }
         val core = (application as LoungeApplication).coreOrNull ?: return
@@ -298,6 +304,12 @@ class RemoteButtonService : AccessibilityService() {
                 core.perform(button.action).onFailure { Log.w(TAG, "a button did not open ${button.action}", it) }
             }
         }
+    }
+
+    /** Brings Lounge to the front to do the button's job that [action] names. */
+    private fun bringForward(action: String) {
+        val forward = Intent(action).setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { startActivity(forward) }.onFailure { Log.w(TAG, "a button did not bring Lounge forward for $action", it) }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit

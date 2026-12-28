@@ -124,6 +124,13 @@ class RemoteButtonsTest {
     }
 
     @Test
+    fun a_button_for_all_apps_waits_for_the_home_and_keeps_out_of_kids_mode() {
+        assertTrue(RemoteButtons.opensAllApps(ready = true, kids = false))
+        assertFalse(RemoteButtons.opensAllApps(ready = false, kids = false))
+        assertFalse(RemoteButtons.opensAllApps(ready = true, kids = true))
+    }
+
+    @Test
     fun a_button_has_one_job_at_a_time() {
         val kodi = RemoteButton(netflix, "open:app:org.xbmc.kodi", "Kodi")
         val red = RemoteButton(RemoteKey(KeyEvent.KEYCODE_PROG_RED, 398), RemoteButtons.HOME, "Lounge")

@@ -4,7 +4,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class ListenAskTest {
+class ButtonAskTest {
     @Test
     fun anIntentAloneOrOneUsedOrOldStartsNoListening() {
         assertFalse(ListenAsk.take(5_000))
@@ -14,5 +14,13 @@ class ListenAskTest {
         assertFalse(ListenAsk.take(8_000))
         ListenAsk.note(9_000)
         assertFalse(ListenAsk.take(9_000 + 60_000))
+    }
+
+    @Test
+    fun oneButtonsAskingIsNotTakenForAnothers() {
+        AllAppsAsk.note(5_000)
+        assertFalse(ListenAsk.take(6_000))
+        assertTrue(AllAppsAsk.take(6_000))
+        assertFalse(AllAppsAsk.take(7_000))
     }
 }
