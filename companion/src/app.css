@@ -109,7 +109,8 @@ p { margin: 0; }
 
 /* Tab bar */
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 8px max(var(--side-r), calc(50% - var(--column) / 2)) calc(env(safe-area-inset-bottom) + 8px) max(var(--side-l), calc(50% - var(--column) / 2)); background: var(--velvet); border-top: 1px solid var(--curtain-edge); }
-.tab { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 56px; padding: 6px 4px; color: var(--dust); font-size: 11px; font-weight: 500; border-radius: 12px; }
+/* Each tab is as wide as its label and at least 56px. On a narrow phone the short ones give way to a long label. */
+.tab { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 0 1 56px; white-space: nowrap; padding: 6px 4px; color: var(--dust); font-size: 11px; font-weight: 500; border-radius: 12px; }
 .tab svg { width: 24px; height: 24px; }
 .tab.active { color: var(--limelight); }
 .tab.active svg { color: var(--light); }

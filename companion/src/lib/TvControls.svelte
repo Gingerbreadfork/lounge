@@ -95,8 +95,10 @@
   .note { color: var(--dust); padding: 0 4px; }
   p.note:not(.caption) { color: var(--limelight); }
   .group { margin: 8px 4px 0; color: var(--dust); }
-  .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .glyph { width: 32px; height: 32px; display: grid; place-items: center; color: var(--dust); flex: none; }
+  /* A value too long to sit beside the title's longest word goes under the title, in line with it. */
+  .list-row { flex-wrap: wrap; row-gap: 2px; padding-left: calc(16px + 32px + 14px); }
+  .grow { flex: 1; flex-basis: min-content; min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 1px; }
+  .glyph { width: 32px; height: 32px; margin-left: calc(-32px - 14px); display: grid; place-items: center; color: var(--dust); flex: none; }
   .glyph.off { color: var(--ember); }
   .value.sending { color: var(--houselight); }
   .value.sent { color: var(--signal); }

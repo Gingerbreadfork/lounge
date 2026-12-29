@@ -679,7 +679,7 @@
     <section class="list">
       {#each listed as p (p.id)}
         {@const s = status(p)}
-        <button class="list-row" onclick={() => go('plugins', p.id)}>
+        <button class="list-row plugin" onclick={() => go('plugins', p.id)}>
           {#if p.iconPath && !lost.includes(p.iconPath)}<img class="plugin-icon" src={art(p.iconPath)} alt="" loading="lazy" onerror={() => (lost = [...lost, p.iconPath!])} />{:else}<span class="glyph" aria-hidden="true"><Icon name="plugin" size={24} /></span>{/if}
           <!-- Translators: under the name of a plugin that is on: how many things it brings to the TV -->
           <div class="grow"><div class="title">{p.name}</div><div class="caption about">{p.enabled && p.items ? tn(p.items, '{n} item', '{n} items') : p.description}</div></div>
@@ -713,6 +713,10 @@
   .list-row .glyph { width: 32px; height: 32px; display: grid; place-items: center; }
   .about { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .list-row .pill { flex: none; }
+  /* A status too long to sit beside the plugin's name goes under it, in line with it. */
+  .list-row.plugin { flex-wrap: wrap; row-gap: 6px; padding-left: calc(16px + 32px + 14px); }
+  .list-row.plugin .grow { flex-basis: min-content; max-width: 100%; }
+  .list-row.plugin .glyph, .list-row.plugin .plugin-icon { margin-left: calc(-32px - 14px); }
   .steps { margin: 0; padding-left: 1.6em; display: flex; flex-direction: column; gap: 6px; }
   .steps a { word-break: normal; overflow-wrap: anywhere; }
   .code { font: 600 32px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--limelight); user-select: all; }
