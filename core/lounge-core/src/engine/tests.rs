@@ -532,6 +532,14 @@ msgstr "{first} und {last}"
     let m = lounge_plugin_api::Manifest { name: "Jellyfin".into(), rows: vec![row("Zuletzt hinzugefügt auf Jellyfin"), row("Favoriten auf Jellyfin")], ..Default::default() };
     let said = lounge_words::in_language("de", &[&[("de", GERMAN)]], || what_it_adds(&m));
     assert_eq!(said.as_deref(), Some("Bringt: Zuletzt hinzugefügt und Favoriten"));
+
+    const RUSSIAN: &str = r#"
+msgid "{row} on {plugin}"
+msgstr "{row} на {plugin}"
+"#;
+    let words = |title: &str| lounge_words::in_language("ru", &[&[("ru", RUSSIAN)]], || row_words(title, "Плёнка"));
+    assert_eq!(words("Избранное на Плёнка"), "Избранное");
+    assert_eq!(words("Избранное НА ПЛЁНКА"), "Избранное");
 }
 
 #[test]
@@ -698,6 +706,8 @@ fn a_channel_s_card_fills_its_tile_instead_of_a_corner() {
     for own in ["Survivor Stories", "Evil Lives Here", "Storage Wars"] {
         assert_eq!(past_the_name(own, own.split(' ').next().unwrap()), None, "{own}");
     }
+    assert_eq!(past_the_name("МАТЧ ТВ: Футбол", "Матч ТВ"), Some("Футбол"));
+    assert_eq!(past_the_name("Матчи недели", "Матч"), None);
     // A programme's own picture takes the tile, with the channel's logo over it.
     let mut prog = Item::content("prog:1", ItemKind::Program, "tvprovider", "Judge Nosey", DeepLink::Tune("a".into()));
     prog.artwork.landscape = Some("/art/judge-land.jpg".into());

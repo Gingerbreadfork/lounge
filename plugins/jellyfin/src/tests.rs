@@ -175,6 +175,10 @@ fn what_the_server_knows_of_a_film_goes_with_it_undrawn() {
     assert_eq!(item.summary.as_deref(), Some("Two friends open a bakery. It goes badly."));
     // What the tile draws is as it was.
     assert_eq!(item.subtitle.as_deref(), Some("2021"));
+    // The line under a title being watched has the same room in any letters.
+    assert_eq!(first_sentence("Two friends open a bakery. It goes badly."), "Two friends open a bakery.");
+    assert_eq!(first_sentence(&"a".repeat(200)), "a".repeat(160));
+    assert_eq!(first_sentence(&"ж".repeat(200)), "ж".repeat(160));
     let bare: MediaItem = serde_json::from_str(r#"{"Id":"m2","Name":"Bare","Type":"Movie","Overview":"  "}"#).unwrap();
     let item = s.resume_item(&bare);
     assert_eq!((item.year, item.genres.len(), item.summary), (None, 0, None));
@@ -768,6 +772,34 @@ fn a_search_names_its_years_decades_and_genres() {
     for query in ["static bloom", "fiction", "movies 1080", "musicals", "95s", "  "] {
         assert_eq!(kind(query), None, "{query}");
     }
+    let genres = || ["Комедия", "Боевик и приключения", "НФ и Фэнтези", "Ужасы", "Драма"].map(String::from).to_vec();
+    let kind = |query: &str| kind_filter(query, genres);
+    let named = |genre: &str| Some(format!("Genres={}", sdk::url_encode_plus(genre)));
+    assert_eq!(kind("комедии"), named("Комедия"));
+    assert_eq!(kind("Боевики"), named("Боевик и приключения"));
+    assert_eq!(kind("приключения"), named("Боевик и приключения"));
+    assert_eq!(kind("фэнтези"), named("НФ и Фэнтези"));
+    assert_eq!(kind("ужас"), named("Ужасы"));
+    assert_eq!(kind("драмы"), named("Драма"));
+    assert_eq!(kind("комедии и драмы").as_deref(), Some(format!("Genres={}%7C{}", sdk::url_encode_plus("Комедия"), sdk::url_encode_plus("Драма")).as_str()));
+    // A year or a decade goes with a genre as Russian writes it.
+    let dated = |genre: &str, years: &str| Some(format!("Genres={}&Years={years}", sdk::url_encode_plus(genre)));
+    const NINETIES: &str = "1990,1991,1992,1993,1994,1995,1996,1997,1998,1999";
+    for query in ["боевики 90-х", "боевики 1990-х годов", "Боевик 90-е", "боевики 90х", "боевики 90s"] {
+        assert_eq!(kind(query), dated("Боевик и приключения", NINETIES), "{query}");
+    }
+    assert_eq!(kind("комедии 2020"), dated("Комедия", "2020"));
+    assert_eq!(kind("комедия 2020 года"), dated("Комедия", "2020"));
+    assert_eq!(kind("фильмы 90-х"), Some(format!("Years={NINETIES}")));
+    // A title is no genre for a word it has in common with one.
+    let genres = || ["Война", "История", "Приключения", "Фантастика", "Музыка", "Боевик и приключения", "War"].map(String::from).to_vec();
+    let kind = |query: &str| kind_filter(query, genres);
+    for title in ["звёздные войны", "Война миров", "Война и мир", "истории игрушек", "История игрушек", "приключения Электроника", "Чёрное зеркало"] {
+        assert_eq!(kind(title), None, "{title}");
+    }
+    assert_eq!(kind("война"), named("Война"));
+    assert_eq!(kind("истории"), named("История"));
+    assert_eq!(kind("the war room"), named("War"));
     // Without other words the list of genres is not asked for.
     assert_eq!(kind_filter("1994", || panic!("not needed")).as_deref(), Some("Years=1994"));
 }

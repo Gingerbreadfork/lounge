@@ -7,11 +7,13 @@ fn a_long_synopsis_is_cut_between_words() {
     let long = format!("{} unfinished", "word ".repeat(23));
     let cut = first_sentence(&long);
     assert_eq!(cut, format!("{}…", "word ".repeat(23).trim_end()));
-    let wide = format!("{} ééé tail", "é".repeat(58));
-    assert_eq!(first_sentence(&format!("{}\u{a0}ééé tail", "é".repeat(58))), format!("{}…", "é".repeat(58)));
+    assert_eq!(first_sentence(&format!("{}\u{a0}éééééé tail", "é".repeat(115))), format!("{}…", "é".repeat(115)));
     assert_eq!(first_sentence(&"word\n".repeat(30)), format!("{}…", "word\n".repeat(24).trim_end()));
     assert_eq!(first_sentence(&"word\t".repeat(30)), format!("{}…", "word\t".repeat(24).trim_end()));
-    assert_eq!(first_sentence(&wide), format!("{}…", "é".repeat(58)));
+    // Letters are counted, however many bytes each takes.
+    assert_eq!(first_sentence(&"é".repeat(120)), "é".repeat(120));
+    assert_eq!(first_sentence(&"слово ".repeat(30)), format!("{}…", "слово ".repeat(20).trim_end()));
+    assert_eq!(first_sentence(&format!("{}. Потом.", "слово ".repeat(15).trim_end())), format!("{}.", "слово ".repeat(15).trim_end()));
     let one_word = "x".repeat(119) + "éé";
     assert_eq!(first_sentence(&one_word), "x".repeat(119) + "…");
     assert_eq!(first_sentence(&"x".repeat(200)), "x".repeat(119) + "…");
@@ -202,6 +204,23 @@ fn a_search_with_a_tag_is_one_request_naming_it() {
     assert_eq!(searched(&tv, "News"), ["/api/epg/events/grid?title=News&limit=200&sort=start&dir=ASC&channelTag=Kids%20TV"]);
     tv.set("tag", "");
     assert_eq!(searched(&tv, "News"), ["/api/epg/events/grid?title=News&limit=200&sort=start&dir=ASC"]);
+}
+
+#[test]
+fn a_tag_is_found_in_any_case() {
+    let tv = sdk::testing::Host::of::<Tvheadend>();
+    tv.set("server", BASE)
+        .answer(&format!("{BASE}/api/channeltag/grid?limit=500"), r#"{"entries": [{"uuid": "t1", "name": "Kids TV"}, {"uuid": "t2", "name": "Фильмы"}]}"#)
+        .answer(&format!("{BASE}/api/channel/grid?limit=2000&sort=number&dir=asc"), r#"{"entries": [{"uuid": "u1", "name": "CBBC", "tags": ["t1"]}, {"uuid": "u2", "name": "Кинопоказ", "tags": ["t2"]}]}"#)
+        .answer(&format!("{BASE}{GUIDE}&channelTag=t1"), r#"{"entries": []}"#)
+        .answer(&format!("{BASE}{GUIDE}&channelTag=t2"), r#"{"entries": []}"#);
+    for (typed, channel) in [("kids tv", "CBBC"), ("фильмы", "Кинопоказ")] {
+        tv.set("tag", typed);
+        let items = <Tvheadend as sdk::Plugin>::refresh(&RefreshContext { now_ms: 360_000_000, window_hours: 12, ..Default::default() }).unwrap();
+        assert_eq!(items.iter().filter(|i| i.kind == ItemKind::Channel).map(|i| i.title.as_str()).collect::<Vec<_>>(), [channel], "{typed}");
+    }
+    // The server itself would not find the tag by this name, so a search gives its id.
+    assert_eq!(searched(&tv, "News"), ["/api/channeltag/grid?limit=500", "/api/epg/events/grid?title=News&limit=200&sort=start&dir=ASC&channelTag=t2"]);
 }
 
 #[test]

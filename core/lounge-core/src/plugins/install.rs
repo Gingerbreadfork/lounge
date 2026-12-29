@@ -1,6 +1,6 @@
 //! Installing, removing and turning plugins on and off, and how the screens list them.
 
-use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, SET_ASIDE, clip_bytes, configured, forget_shown, held_back, keep_published_rows, keeps_sign_in, push_log, reach_in_words, set_held_back, shown_ask, still_held};
+use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, SET_ASIDE, clip_chars, configured, forget_shown, held_back, keep_published_rows, keeps_sign_in, push_log, reach_in_words, set_held_back, shown_ask, still_held};
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo, PluginSettingOption};
 use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, Kind, Manifest};
 use lounge_plugins::bundle::Bundle;
@@ -335,7 +335,7 @@ impl Inner {
     fn plugin_note(&self, store: &lounge_store::Store, id: &str) -> Option<String> {
         let kept = store.plugin_kv_get(id, lounge_plugin_api::NOTE_KEY).ok()??;
         let text = self.plugins.logs.cut(id, String::from_utf8_lossy(&kept).trim());
-        Some(clip_bytes(&text, 1000).to_string()).filter(|text| !text.is_empty())
+        Some(clip_chars(&text, 1000).to_string()).filter(|text| !text.is_empty())
     }
 
     pub(crate) fn plugin_install(&self, path: &Path, built_in: bool) -> Result<PluginInfo, String> {

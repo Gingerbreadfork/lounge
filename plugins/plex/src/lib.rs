@@ -981,9 +981,8 @@ fn identity(body: &str) -> Result<(String, String, String), serde_json::Error> {
 }
 
 fn first_sentence(s: &str) -> String {
-    let end = s.find(". ").map(|i| i + 1).unwrap_or(s.len()).min(160);
-    let cut = s.char_indices().take_while(|(i, _)| *i < end).map(|(i, c)| i + c.len_utf8()).last().unwrap_or(0);
-    s[..cut].trim().to_string()
+    let end = s.find(". ").map_or(s.len(), |i| i + 1);
+    s[..end].chars().take(160).collect::<String>().trim().to_string()
 }
 
 #[cfg(test)]

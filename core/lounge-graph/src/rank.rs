@@ -12,7 +12,7 @@ pub fn by_recency_then_title(items: &mut [&Item]) {
             (Some(x), Some(y)) if x != y => x.cmp(&y),
             (Some(_), None) => std::cmp::Ordering::Greater,
             (None, Some(_)) => std::cmp::Ordering::Less,
-            _ => a.title.to_lowercase().cmp(&b.title.to_lowercase()).then_with(|| a.id.cmp(&b.id)),
+            _ => name_key(&a.title).cmp(&name_key(&b.title)).then_with(|| a.id.cmp(&b.id)),
         }
     });
 }
@@ -75,15 +75,15 @@ fn reach(it: &Item) -> u8 {
     }
 }
 
+/// A name as lists put it in order and titles are told apart by: in lower case, and with ё as
+/// the е that Russian often writes for it.
+pub fn name_key(name: &str) -> String {
+    name.to_lowercase().replace('ё', "е")
+}
+
 pub(crate) fn normalise(title: &str) -> String {
-    title
-        .chars()
-        .filter(|c| c.is_alphanumeric() || c.is_whitespace())
-        .collect::<String>()
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .to_lowercase()
+    let plain: String = title.chars().filter(|c| c.is_alphanumeric() || c.is_whitespace()).collect();
+    name_key(&plain.split_whitespace().collect::<Vec<_>>().join(" "))
 }
 
 /// Why an item is in the spotlight, in the product's voice. `source_name` is what to call the
@@ -197,6 +197,28 @@ mod tests {
         let mut v = vec![&a, &b];
         dedupe_by_title(&mut v);
         assert_eq!(v.len(), 1);
+    }
+
+    #[test]
+    fn a_title_spelt_with_yo_or_with_ye_is_one_title() {
+        let a = it("Чёрное зеркало", Some(9));
+        let b = it("ЧЕРНОЕ ЗЕРКАЛО", Some(5));
+        let other = it("Чёрный список", Some(3));
+        let mut v = vec![&a, &b, &other];
+        dedupe_by_title(&mut v);
+        let titles: Vec<&str> = v.iter().map(|i| i.title.as_str()).collect();
+        assert_eq!(titles, vec!["Чёрное зеркало", "Чёрный список"]);
+        // An accent that tells two words apart still does.
+        assert_ne!(normalise("Pâté"), normalise("Pate"));
+    }
+
+    #[test]
+    fn yo_stands_with_ye_in_the_alphabet() {
+        let names = ["Яндекс Музыка", "ёлки", "Жизнь", "Ежедневник", "Zeta", "Ёж"].map(|name| it(name, None));
+        let mut v: Vec<&Item> = names.iter().collect();
+        by_recency_then_title(&mut v);
+        let titles: Vec<&str> = v.iter().map(|i| i.title.as_str()).collect();
+        assert_eq!(titles, vec!["Zeta", "Ёж", "Ежедневник", "ёлки", "Жизнь", "Яндекс Музыка"]);
     }
 
     #[test]

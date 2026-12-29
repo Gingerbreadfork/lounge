@@ -346,7 +346,7 @@ impl sdk::Plugin for HomeAssistant {
         let mut found = home.search(query, limit, fresh);
         // The home keeps few kinds of sensor, so the rest are asked for, once there is enough
         // of a name to go by.
-        let query = query.trim().to_lowercase();
+        let query = folded(query.trim());
         if found.len() < limit
             && query.chars().count() >= 2
             && let Some(server) = Server::at_hand()
@@ -601,7 +601,7 @@ impl Agents {
     /// Keeps the agents a refresh found among the states, its own first, writing only a change.
     /// Only a refresh calls this, so the sheet that lists them needs no request.
     fn keep(mut list: Vec<Agent>) {
-        list.sort_by(|a, b| (a.id != OWN_AGENT).cmp(&(b.id != OWN_AGENT)).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+        list.sort_by(|a, b| (a.id != OWN_AGENT).cmp(&(b.id != OWN_AGENT)).then_with(|| folded(&a.name).cmp(&folded(&b.name))));
         let Ok(json) = serde_json::to_string(&Agents { list, picked: None }) else { return };
         if host::kv_get_string(AGENTS_KEY).as_deref() != Some(json.as_str()) {
             host::kv_set(AGENTS_KEY, json.as_bytes());

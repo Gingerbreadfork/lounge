@@ -528,6 +528,33 @@ fn channels_from_apps_are_listed_under_their_apps_names() {
 }
 
 #[test]
+fn lists_of_names_are_in_the_order_of_their_alphabet() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let labels = ["Яндекс", "Ёлка ТВ", "Жизнь", "Еда"];
+    core.ingest_apps(labels.iter().enumerate().map(|(n, label)| AppRecord { label: label.to_string(), ..app(&format!("app.n{n}")) }).collect());
+    let of_app = |n: usize, kind: ProgramKind| ProgramRecord {
+        package: format!("app.n{n}"),
+        channel_id: Some(n as i64),
+        channel_name: Some("Новое".into()),
+        watch_next_type: WatchNextType::Continue,
+        intent_uri: Some(format!("app://{n}")),
+        ..on_channel_five(&format!("{kind:?}:{n}"), kind, None, None)
+    };
+    core.ingest_programs((0..labels.len()).flat_map(|n| [of_app(n, ProgramKind::Preview), of_app(n, ProgramKind::WatchNext)]).collect());
+    for n in 0..labels.len() {
+        core.command(LayoutCommand::HideItem { id: format!("app:app.n{n}") });
+    }
+    let order = ["Еда", "Ёлка ТВ", "Жизнь", "Яндекс"];
+    wait_for("the channels", || core.available_channels().len() == labels.len());
+    assert_eq!(core.available_channels().into_iter().map(|c| c.name).collect::<Vec<_>>(), order.map(|label| format!("{label}: Новое")));
+    wait_for("the sources", || core.continue_sources().len() == labels.len());
+    assert_eq!(core.continue_sources().into_iter().map(|s| s.title).collect::<Vec<_>>(), order);
+    wait_for("the hidden apps", || core.hidden_items().len() == labels.len());
+    assert_eq!(core.hidden_items().into_iter().map(|item| item.title).collect::<Vec<_>>(), order);
+}
+
+#[test]
 fn the_clock_alone_does_not_rewrite_the_stored_home() {
     let dir = tempfile::tempdir().unwrap();
     let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();

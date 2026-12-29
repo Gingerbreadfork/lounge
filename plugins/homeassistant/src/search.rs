@@ -2,9 +2,15 @@
 
 use super::*;
 
-/// Whether `query` starts a word of `name`, whatever the case.
+/// Text as names are compared and put in order by: in lower case, and with ё as the е that Russian
+/// often writes for it.
+pub(crate) fn folded(text: &str) -> String {
+    text.to_lowercase().replace('ё', "е")
+}
+
+/// Whether `query`, already [folded], starts a word of `name`.
 pub(crate) fn matches_words(name: &str, query: &str) -> bool {
-    let name = name.to_lowercase();
+    let name = folded(name);
     name.match_indices(query).any(|(at, _)| !name[..at].chars().next_back().is_some_and(char::is_alphanumeric))
 }
 
@@ -13,7 +19,7 @@ impl Home {
     /// that lets someone in moves on one press. `fresh` says whether the states are recent
     /// enough to show.
     pub(crate) fn search(&self, query: &str, limit: usize, fresh: bool) -> Vec<Item> {
-        let query = query.trim().to_lowercase();
+        let query = folded(query.trim());
         if query.is_empty() {
             return Vec::new();
         }

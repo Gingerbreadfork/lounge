@@ -204,6 +204,16 @@ fn search_results_and_sign_in_words() {
 }
 
 #[test]
+fn a_kept_title_is_found_in_any_case_and_with_or_without_yo() {
+    let tv = sdk::testing::Host::of::<Simkl>();
+    tv.keep(&Bucket::ALL[0].key(), r#"[{"id":1,"kind":"Show","title":"The Bear"},{"id":2,"kind":"Show","title":"Чёрное зеркало"},{"id":3,"kind":"Show","title":"Зеленая миля"}]"#);
+    let found = |query: &str| <Simkl as sdk::Plugin>::search(query, 10).unwrap().into_iter().map(|i| i.title).collect::<Vec<_>>();
+    assert_eq!(found("the bear"), ["The Bear"]);
+    assert_eq!(found("Черное"), ["Чёрное зеркало"]);
+    assert_eq!(found("зелёная"), ["Зеленая миля"]);
+}
+
+#[test]
 fn signed_out_it_asks_for_a_code_again_and_keeps_nothing_of_the_old_account() {
     let tv = sdk::testing::Host::of::<Simkl>();
     tv.set("client_id", "cid").at(1_000);

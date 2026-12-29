@@ -136,8 +136,10 @@ impl sdk::Plugin for Tvheadend {
 
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         let s = Server::from_settings()?;
-        // The server finds a tag by its name too, in any case, so search needs no lookup.
-        let tag = s.tag.as_deref().map(|t| format!("&channelTag={}", sdk::url_encode(t))).unwrap_or_default();
+        // The server finds a tag by its name too, but knows only plain Latin letters in any case,
+        // so search needs a lookup just for a name with others.
+        let tag = if s.tag.as_ref().is_some_and(|t| !t.is_ascii()) { s.tag_uuid()? } else { s.tag.clone() };
+        let tag = tag.map(|t| format!("&channelTag={}", sdk::url_encode(&t))).unwrap_or_default();
         let grid: Grid<Event> = s.get_json(&format!("/api/epg/events/grid?title={}&limit=200&sort=start&dir=ASC{tag}", sdk::url_encode(&literal(query))))?;
         let now = host::now_ms();
         Ok(first_airings(grid.entries, limit.clamp(1, 40) as usize).iter().map(|e| s.search_item(e, now)).collect())
@@ -475,7 +477,7 @@ impl Server {
     fn tag_uuid(&self) -> Result<Option<String>, String> {
         let Some(name) = &self.tag else { return Ok(None) };
         let tags: Grid<Tag> = self.get_json("/api/channeltag/grid?limit=500")?;
-        match tags.entries.into_iter().find(|t| t.name.eq_ignore_ascii_case(name)) {
+        match tags.entries.into_iter().find(|t| t.name.to_lowercase() == name.to_lowercase()) {
             Some(t) => Ok(Some(t.uuid)),
             None => Err(t!("Tvheadend has no channel tag called \"{name}\". Check the tag's name in the plugin's settings.", name = name)),
         }
@@ -603,21 +605,22 @@ fn airs(start_ms: i64, now_ms: i64) -> String {
     }
 }
 
-/// The first sentence of `s` when it ends within 120 bytes, or all of `s` when it fits in 120
-/// bytes. Longer text is cut at the last whitespace before byte 120 and ends with an ellipsis,
-/// so the result is at most 120 characters, which can be up to 122 bytes.
+/// The first sentence of `s` when it ends within 120 characters, or all of `s` when it fits in
+/// 120. Longer text is cut at the last whitespace within them and ends with an ellipsis, so the
+/// result is at most 120 characters.
 fn first_sentence(s: &str) -> String {
     const LIMIT: usize = 120;
     let s = s.trim();
-    if let Some(end) = s.find(". ").filter(|&i| i < LIMIT) {
-        return s[..=end].to_string();
+    let end = s.char_indices().nth(LIMIT).map_or(s.len(), |(i, _)| i);
+    if let Some(stop) = s.find(". ").filter(|&i| i < end) {
+        return s[..=stop].to_string();
     }
-    if s.len() <= LIMIT {
+    if end == s.len() {
         return s.to_string();
     }
-    let space = s.char_indices().take_while(|(i, _)| *i < LIMIT).filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).last();
-    let cut = space.unwrap_or_else(|| s.char_indices().map(|(i, _)| i).take_while(|i| *i < LIMIT).last().unwrap_or(0));
-    format!("{}…", s[..cut].trim_end())
+    let within = &s[..end];
+    let cut = within.rfind(char::is_whitespace).or_else(|| within.char_indices().next_back().map(|(i, _)| i)).unwrap_or(0);
+    format!("{}…", within[..cut].trim_end())
 }
 
 /// `s` escaped so that Tvheadend, which reads a title search as a regular expression, matches

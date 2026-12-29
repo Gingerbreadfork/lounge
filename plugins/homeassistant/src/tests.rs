@@ -323,6 +323,19 @@ fn the_registry_answer_becomes_rooms() {
 }
 
 #[test]
+fn rooms_things_and_agents_are_in_the_order_of_their_alphabet() {
+    let mut registry = Registry::default();
+    registry.take(serde_json::from_str(r#"{"areas": [{"id": "a", "name": "Яна", "e": []}, {"id": "b", "name": "Ёлка", "e": []}, {"id": "c", "name": "Жук", "e": []}, {"id": "d", "name": "Еда", "e": ["light.a", "light.b", "light.c"]}, {"id": "e", "name": "attic", "e": []}], "hidden": [], "labels": true, "label_found": false, "label": [], "phones": []}"#).unwrap());
+    let lamp = |id: &str, name: &str| one(&format!(r#"{{"entity_id":"{id}","state":"on","attributes":{{"friendly_name":"{name}"}}}}"#));
+    let home = Home::build(vec![lamp("light.a", "Ночник"), lamp("light.b", "ёлочный свет"), lamp("light.c", "Дальний свет")], &registry, None, &Options::default(), now());
+    assert_eq!(home.rooms.iter().map(|room| room.name.as_str()).collect::<Vec<_>>(), ["attic", "Еда", "Ёлка", "Жук", "Яна"]);
+    assert_eq!(home.things.iter().map(|thing| thing.name.as_str()).collect::<Vec<_>>(), ["Дальний свет", "ёлочный свет", "Ночник"]);
+    let _tv = sdk::testing::Host::of::<HomeAssistant>();
+    Agents::keep(["Яна", "Ёж", "Zed", "Ева"].iter().map(|name| Agent { id: format!("conversation.{name}"), name: name.to_string() }).collect());
+    assert_eq!(Agents::load().list.iter().map(|agent| agent.name.as_str()).collect::<Vec<_>>(), ["Zed", "Ева", "Ёж", "Яна"]);
+}
+
+#[test]
 fn the_registry_is_trimmed_to_fit_one_entry() {
     let small = registry();
     let read: HashSet<&str> = HashSet::new();
@@ -935,6 +948,9 @@ fn names_lose_their_room_and_keep_their_sense() {
     assert_eq!(named("Kitchenette Lamp", "Kitchen", "light.a"), "Kitchenette Lamp");
     assert_eq!(named("Lamp in the Kitchen", "Kitchen", "light.a"), "Lamp in the Kitchen");
     assert_eq!(named("Büro & Café Lampe", "Büro & Café", "light.a"), "Lampe");
+    assert_eq!(named("кухня лампа", "Кухня", "light.a"), "Лампа");
+    assert_eq!(named("Темная комната: свет", "Тёмная комната", "light.a"), "Свет");
+    assert_eq!(named("Кухонный свет", "Кухня", "light.a"), "Кухонный свет");
     // A name that is only the room's becomes the kind's own word.
     for (id, noun) in [("light.a", "Light"), ("cover.a", "Blind"), ("climate.a", "Thermostat"), ("fan.a", "Fan"), ("media_player.a", "Speaker"), ("switch.a", "Switch"), ("lock.a", "Lock"), ("vacuum.a", "Vacuum")] {
         assert_eq!(named("Kitchen", "Kitchen", id), noun);
@@ -945,6 +961,7 @@ fn names_lose_their_room_and_keep_their_sense() {
     assert_eq!(short_name("Den Lamp", None, &tv), "Den Lamp");
     // Names are tidied wherever they are shown.
     assert_eq!(tidy_name("  Front  door\tDoor "), "Front door");
+    assert_eq!(tidy_name("Входная дверь Дверь"), "Входная дверь");
     assert_eq!(tidy_name("Hall\u{7}\nlamp"), "Hall lamp");
     assert_eq!(tidy_name("Door"), "Door");
     // A number or a letter that only says the word before it again is dropped.
@@ -2624,6 +2641,8 @@ fn search_finds_rooms_scenes_and_devices_by_name() {
     assert_eq!(lines(&home.search("liv", 1, false)), [("room:living_room", "Living Room", "")]);
     assert_eq!(home.search("door", 12, false).iter().map(does).collect::<Vec<_>>(), ["opens dev:cover.garage_door", "opens dev:lock.cellar_door", "opens dev:lock.front_door", "lock:lock.kitchen_door"]);
     assert!(matches_words("Living Room Lamp", "room") && !matches_words("Bedroom Lamp", "room") && matches_words("Büro & Café", "caf"));
+    // Russian writes е for ё or not, and either finds the other.
+    assert!(matches_words("Ёлка", &folded("елка")) && matches_words("Свет зеленый", &folded("ЗЕЛЁН")) && !matches_words("Свет", &folded("ёлка")));
 }
 
 // On a TV
@@ -3331,6 +3350,23 @@ fn search_finds_sensors_as_home_assistant_has_them_now() {
     let sheet = sheet_of("dev:sensor.power_consumption");
     assert_eq!((sheet.title.as_str(), sheet.subtitle.as_deref(), rows(&sheet)), ("Power consumption", Some("1235 W"), vec!["Text | State | 1235 W".to_string()]));
     assert_eq!(favourite_rows(&sheet), ["Group | Home screen", "Press | In Favourites | Off | ok pick_on:sensor.power_consumption"]);
+}
+
+#[test]
+fn a_sensor_spelt_with_yo_or_with_ye_is_asked_for_and_found_either_way() {
+    let tv = tv();
+    serve(&tv, HOME);
+    let template = format!("{BASE}/api/template");
+    tv.answer_with("POST", &template, ok(&FOUND.replace("Power consumption", "Ёлка"))).answer_with("POST", &template, ok(&FOUND.replace("Power consumption", "Елка")));
+    refresh_at(now());
+    for (typed, title) in [("елка", "Ёлка"), ("Ёлка", "Елка")] {
+        let asked = tv.requests().len();
+        assert_eq!(lines(&search(typed)), [("e:sensor.power_consumption", title, "100 W")], "{typed}");
+        let sent: Value = serde_json::from_str(tv.requests()[asked].body.as_deref().unwrap()).unwrap();
+        assert_eq!(sent["variables"]["named"], "елка", "{typed}");
+    }
+    // Home Assistant compares that with the name folded alike.
+    assert!(STATES_TEMPLATE.contains("named in (s.name | lower | replace('ё', 'е'))"));
 }
 
 #[test]

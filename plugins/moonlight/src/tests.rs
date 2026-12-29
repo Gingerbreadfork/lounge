@@ -196,6 +196,19 @@ fn covers_carry_the_sign_in_as_a_header_and_never_in_the_address() {
 }
 
 #[test]
+fn a_search_finds_games_and_pcs_in_any_case_and_with_or_without_yo() {
+    let tv = sdk::testing::Host::of::<Moonlight>();
+    let game = |name: &str| App { name: name.into(), ..Default::default() };
+    let pc = Pc { hostname: Some("Зелёный".into()), apps: vec![game("Elden Ring"), game("Тёмные души"), game("Черная книга")], ..pc() };
+    tv.keep(PCS_KEY, serde_json::to_vec(&Cache { pcs: [("a".to_string(), pc)].into() }).unwrap());
+    let found = |query: &str| Moonlight::search(query, 10).unwrap().into_iter().map(|i| i.title).collect::<Vec<_>>();
+    assert_eq!(found("ELDEN"), ["Elden Ring"]);
+    assert_eq!(found("темные"), ["Тёмные души"]);
+    assert_eq!(found("Чёрная"), ["Черная книга"]);
+    assert_eq!(found("зеленый"), ["Зелёный"]);
+}
+
+#[test]
 fn a_fresh_app_list_keeps_what_was_learnt() {
     let mut pc = pc();
     pc.take_apps(vec![

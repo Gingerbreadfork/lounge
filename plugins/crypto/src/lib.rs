@@ -127,7 +127,7 @@ fn currency() -> &'static Currency {
 fn asked(setting: &str) -> Vec<String> {
     let mut coins: Vec<String> = Vec::new();
     for name in setting.split([',', ';', '\n']).map(str::trim).filter(|name| !name.is_empty()) {
-        if coins.len() < MOST && !coins.iter().any(|kept| kept.eq_ignore_ascii_case(name)) {
+        if coins.len() < MOST && !coins.iter().any(|kept| kept.to_lowercase() == name.to_lowercase()) {
             coins.push(name.to_string());
         }
     }

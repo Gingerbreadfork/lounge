@@ -4,7 +4,7 @@ use crate::{
     now_ms, Badge, CoreConfig, CoreError, HomeSnapshot, Inner, ItemRef, Performed, Row, RowInfo, RowSize, SourceInfo, Stage, StageAction,
     StageSpotlight, State, Tile, TileKind, UpdateNotice,
 };
-use lounge_graph::{DeepLink, Graph, Item, ItemKind};
+use lounge_graph::{DeepLink, Graph, Item, ItemKind, rank::name_key};
 use lounge_words::{mark, t, tc, tn, tr};
 use std::collections::{HashMap, HashSet};
 
@@ -306,7 +306,7 @@ fn gone_ref(graph: &Graph, id: &str) -> ItemRef {
 /// The items the user hid from every row, by title.
 pub(crate) fn hidden_items(state: &State) -> Vec<ItemRef> {
     let mut v: Vec<ItemRef> = state.graph.layout.hidden.iter().map(|id| item_ref(&state.graph, id)).collect();
-    v.sort_by_cached_key(|r| (r.title.to_lowercase(), r.id.clone()));
+    v.sort_by_cached_key(|r| (name_key(&r.title), r.id.clone()));
     v
 }
 
@@ -342,7 +342,7 @@ pub(crate) fn continue_sources(state: &State, plugins: &crate::plugins::PluginMa
     let mut sources: Vec<SourceInfo> = graph.continue_providers().into_iter().map(|(provider, count, from)| source(provider, count, Some(from))).collect();
     let idle: Vec<SourceInfo> = muted.iter().filter(|p| !sources.iter().any(|s| &s.id == *p)).map(|p| source(p, 0, None)).collect();
     sources.extend(idle);
-    sources.sort_by_key(|s| (s.title.to_lowercase(), s.id.clone()));
+    sources.sort_by_key(|s| (name_key(&s.title), s.id.clone()));
     sources
 }
 
@@ -708,7 +708,7 @@ fn row_words(title: &str, plugin: &str) -> String {
     for ending in &endings {
         let Some(suffix) = ending.strip_prefix("{row}") else { continue };
         let cut = words.len().saturating_sub(suffix.len());
-        if cut > 0 && words.get(cut..).is_some_and(|tail| tail.eq_ignore_ascii_case(suffix)) {
+        if cut > 0 && words.get(cut..).is_some_and(|tail| tail.to_lowercase() == suffix.to_lowercase()) {
             words = &words[..cut];
             break;
         }
@@ -994,7 +994,7 @@ fn live_tile(graph: &Graph, airing: Option<&Item>, ch: &Item, now: i64) -> Tile 
 fn past_the_name<'a>(title: &'a str, name: &str) -> Option<&'a str> {
     let name = name.trim();
     let (head, rest) = title.split_at_checked(name.len())?;
-    if name.is_empty() || !head.eq_ignore_ascii_case(name) {
+    if name.is_empty() || head.to_lowercase() != name.to_lowercase() {
         return None;
     }
     let spaced = rest.trim_start();

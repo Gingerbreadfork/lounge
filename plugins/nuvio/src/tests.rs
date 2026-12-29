@@ -182,6 +182,9 @@ fn an_article_lifts_a_title_but_never_above_the_exact_one() {
     assert_eq!(titles("bea", &["Grizzly Bear", "The Beach", "A Beautiful Mind"]), ["The Beach", "A Beautiful Mind", "Grizzly Bear"]);
     // Only a whole leading word is taken for an article.
     assert_eq!(titles("atre", &["Theatre", "Atrebates"]), ["Atrebates", "Theatre"]);
+    // Russian writes е for ё or not, and either finds the other.
+    assert_eq!(titles("елки", &["Елки лохматые", "Снег", "Ёлки"]), ["Ёлки", "Елки лохматые", "Снег"]);
+    assert_eq!(titles("Тёмный", &["Самый темный", "Темный рыцарь"]), ["Темный рыцарь", "Самый темный"]);
 }
 
 #[test]

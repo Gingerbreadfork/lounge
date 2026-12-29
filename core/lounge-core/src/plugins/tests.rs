@@ -657,6 +657,9 @@ fn clipping_respects_characters() {
     assert_eq!(clip_bytes("héllo", 2), "h");
     assert_eq!(clip_bytes("héllo", 3), "hé");
     assert_eq!(clip_bytes("abc", 10), "abc");
+    assert_eq!(clip_chars("Готово", 6), "Готово");
+    assert_eq!(clip_chars("Готово", 3), "Гот");
+    assert_eq!(clip_chars("abc", 2), "ab");
 }
 
 #[test]

@@ -1461,7 +1461,7 @@ impl Core {
             })
             .collect();
         // In the order of the names as they now read.
-        channels.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()).then(a.id.cmp(&b.id)));
+        channels.sort_by_cached_key(|c| (lounge_graph::rank::name_key(&c.name), c.id));
         channels
     }
 

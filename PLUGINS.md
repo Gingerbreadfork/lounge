@@ -585,8 +585,8 @@ What happens when the user selects an item. The first field that is set wins, in
 
 `say` goes beside any of these, or alone: a sentence the TV and the phone show once the press
 has worked, for a press with nothing else to show for it ("Movie time set"). Leave it out where
-the tile itself will show the change. It is cut at 200 bytes and an address in it loses its
-query.
+the tile itself will show the change. It is cut at 200 characters and an address in it loses
+its query.
 
 In Rust, `Action::play(url, title)` takes `.header(name, value)`, `.audio()` and
 `.starting_at(ms)`, `Action::view(uri)` takes `.or_launch(package)`,

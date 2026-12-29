@@ -21,6 +21,11 @@ pub(crate) fn clip_bytes(text: &str, max: usize) -> &str {
     &text[..end]
 }
 
+/// The first `max` characters of `text`, for words a person reads.
+pub(super) fn clip_chars(text: &str, max: usize) -> &str {
+    text.char_indices().nth(max).map_or(text, |(end, _)| &text[..end])
+}
+
 /// `text` with each URL in it cut down to where it leads, so a plugin's log and errors, which
 /// every paired phone can read, never carry a password or token it fetched with.
 pub(super) fn redact_urls(text: &str) -> String {

@@ -194,7 +194,9 @@ impl sdk::Plugin for Moonlight {
 
     /// Games and PCs by name, from the last refresh.
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
-        let query = query.trim().to_lowercase();
+        // Russian often writes е for ё, so the two count as one letter.
+        let plain = |text: &str| text.to_lowercase().replace('ё', "е");
+        let query = plain(query.trim());
         if query.is_empty() {
             return Ok(Vec::new());
         }
@@ -205,9 +207,9 @@ impl sdk::Plugin for Moonlight {
         let many = pcs.len() > 1;
         let mut found: Vec<Item> = pcs
             .iter()
-            .flat_map(|pc| pc.apps.iter().filter(|a| a.title().to_lowercase().contains(&query)).map(move |a| game_item(pc, a, app_ref, "games", many, 0)))
+            .flat_map(|pc| pc.apps.iter().filter(|a| plain(a.title()).contains(&query)).map(move |a| game_item(pc, a, app_ref, "games", many, 0)))
             .collect();
-        found.extend(pcs.iter().filter(|pc| pc.name().to_lowercase().contains(&query)).map(|pc| pc_item(pc, &app, 0)));
+        found.extend(pcs.iter().filter(|pc| plain(&pc.name()).contains(&query)).map(|pc| pc_item(pc, &app, 0)));
         found.truncate(limit.clamp(1, 50) as usize);
         Ok(found)
     }

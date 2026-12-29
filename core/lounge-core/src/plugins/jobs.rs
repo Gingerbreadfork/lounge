@@ -1,7 +1,7 @@
 //! The plugin threads and the jobs they answer: presses, sheets, searches and Ask AI.
 
 use super::lanes::{in_turn, Lane};
-use super::{CoreServices, DUE_EVERY, PluginEntry, PluginJob, PluginManager, Receivers, Running, clip_bytes, configured, note_found_live, pass_word, push_log, refresh_after_presses, refresh_after_row_changes, refresh_what_is_due, run_refresh, schedule_pace, tell_in_turn};
+use super::{CoreServices, DUE_EVERY, PluginEntry, PluginJob, PluginManager, Receivers, Running, clip_chars, configured, note_found_live, pass_word, push_log, refresh_after_presses, refresh_after_row_changes, refresh_what_is_due, run_refresh, schedule_pace, tell_in_turn};
 use crate::Inner;
 use lounge_plugin_api::{Action, ChatReply, ChatRequest, Kind, Sheet};
 use lounge_plugins::host::kept_sheet;
@@ -270,7 +270,7 @@ impl PluginManager {
         let plugin = self.loaded(&entry.id, &entry.manifest)?;
         let mut resolved = self.host.resolve_within(&plugin, action, within).map_err(|e| self.logs.cut(&entry.id, &e.to_string()))?;
         // What it says is shown as written, so it is cut down as an error is.
-        resolved.say = resolved.say.as_deref().map(|say| clip_bytes(&self.logs.cut(&entry.id, say.trim()), 200).to_string()).filter(|say| !say.is_empty());
+        resolved.say = resolved.say.as_deref().map(|say| clip_chars(&self.logs.cut(&entry.id, say.trim()), 200).to_string()).filter(|say| !say.is_empty());
         Ok(resolved)
     }
 

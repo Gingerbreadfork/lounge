@@ -402,21 +402,22 @@ pub fn recording_item(base: &str, r: &Recording, weight: i32) -> Item {
     item
 }
 
-/// The first sentence of `s` when it ends within 120 bytes, or all of `s` when it fits in 120
-/// bytes. Longer text is cut at the last whitespace before byte 120 and ends with an ellipsis,
-/// so the result is at most 120 characters, which can be up to 122 bytes.
+/// The first sentence of `s` when it ends within 120 characters, or all of `s` when it fits in
+/// 120. Longer text is cut at the last whitespace within them and ends with an ellipsis, so the
+/// result is at most 120 characters.
 fn first_sentence(s: &str) -> String {
     const LIMIT: usize = 120;
     let s = s.trim();
-    if let Some(end) = s.find(". ").filter(|&i| i < LIMIT) {
-        return s[..=end].to_string();
+    let end = s.char_indices().nth(LIMIT).map_or(s.len(), |(i, _)| i);
+    if let Some(stop) = s.find(". ").filter(|&i| i < end) {
+        return s[..=stop].to_string();
     }
-    if s.len() <= LIMIT {
+    if end == s.len() {
         return s.to_string();
     }
-    let space = s.char_indices().take_while(|(i, _)| *i < LIMIT).filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).last();
-    let cut = space.unwrap_or_else(|| s.char_indices().map(|(i, _)| i).take_while(|i| *i < LIMIT).last().unwrap_or(0));
-    format!("{}…", s[..cut].trim_end())
+    let within = &s[..end];
+    let cut = within.rfind(char::is_whitespace).or_else(|| within.char_indices().next_back().map(|(i, _)| i)).unwrap_or(0);
+    format!("{}…", within[..cut].trim_end())
 }
 
 #[cfg(test)]

@@ -288,11 +288,13 @@ impl sdk::Plugin for Simkl {
             };
             return Ok(found.iter().filter_map(|f| found_item(f, &open)).take(limit).collect());
         }
-        let needle = query.to_lowercase();
+        // Russian often writes е for ё, so the two count as one letter.
+        let plain = |text: &str| text.to_lowercase().replace('ё', "е");
+        let needle = plain(query);
         let mut found = Vec::new();
         for bucket in Bucket::ALL {
             let Some(titles) = host::kv_get(&bucket.key()).and_then(|v| serde_json::from_slice::<Vec<Title>>(&v).ok()) else { continue };
-            found.extend(titles.into_iter().filter(|t| t.title.to_lowercase().contains(&needle)).map(|t| listed_item(&t, &open)));
+            found.extend(titles.into_iter().filter(|t| plain(&t.title).contains(&needle)).map(|t| listed_item(&t, &open)));
         }
         sdk::dedup_ids(&mut found);
         found.truncate(limit);

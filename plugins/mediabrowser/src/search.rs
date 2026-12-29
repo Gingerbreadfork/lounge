@@ -52,8 +52,7 @@ pub fn kind_filter(query: &str, genres: impl FnOnce() -> Vec<String>) -> Option<
     }
     let mut parts = Vec::new();
     if !other.is_empty() {
-        let asked = genre_words(&other.join(" "));
-        let named: Vec<String> = genres().iter().filter(|genre| genre_fits(genre, &asked)).map(|genre| sdk::url_encode_plus(genre)).collect();
+        let named: Vec<String> = genres_named(&other.join(" "), &genres()).into_iter().map(sdk::url_encode_plus).collect();
         if !named.is_empty() {
             parts.push(format!("Genres={}", named.join("%7C")));
         }
@@ -64,15 +63,16 @@ pub fn kind_filter(query: &str, genres: impl FnOnce() -> Vec<String>) -> Option<
     (!parts.is_empty()).then(|| parts.join("&"))
 }
 
-/// The years a word names: itself when it is a year, or the ten of a decade such as "1990s" or
-/// "90s". A decade said without its century is the last one of that name.
+/// The years a word names: itself when it is a year, or the ten of a decade such as "1990s",
+/// "90s" or the Russian "90-х". A decade said without its century is the last one of that name.
 pub fn years_named(word: &str) -> Option<std::ops::Range<u32>> {
-    let word = word.replace(APOSTROPHES, "");
+    let word = word.to_lowercase().replace(APOSTROPHES, "");
     let all_digits = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit());
     if word.len() == 4 && all_digits(&word) {
         return word.parse().ok().filter(|year| (1900..2100).contains(year)).map(|year| year..year + 1);
     }
-    let tens = word.strip_suffix(['s', 'S']).and_then(|decade| decade.strip_suffix('0')).filter(|tens| all_digits(tens))?;
+    let russian = || word.strip_suffix(['е', 'х']).map(|decade| decade.trim_end_matches(['ы', '-']));
+    let tens = word.strip_suffix('s').or_else(russian).and_then(|decade| decade.strip_suffix('0')).filter(|tens| all_digits(tens))?;
     let first = match (tens.len(), tens.parse::<u32>().ok()?) {
         (3, tens) if (190..210).contains(&tens) => tens * 10,
         (1, tens) if tens >= 3 => 1900 + tens * 10,
@@ -96,23 +96,47 @@ pub fn genre_words(text: &str) -> Vec<String> {
     words
 }
 
-/// A word without its plural ending, so "comedies" is "comedy" and "westerns" is "western".
+/// A word without its plural ending, so "comedies" is "comedy" and "westerns" is "western". A
+/// Russian word goes without its last а, я, и, ы, ь or й, which makes "комедия" and "комедии" one.
 fn singular(word: &str) -> String {
     let letters = word.chars().count();
     match word.strip_suffix("ies") {
         Some(stem) if letters > 4 => format!("{stem}y"),
         _ if letters > 4 && word.ends_with('s') && !word.ends_with("ss") => word[..word.len() - 1].to_string(),
+        _ if letters > 4 => word.strip_suffix(['а', 'я', 'и', 'ы', 'ь', 'й']).unwrap_or(word).to_string(),
         _ => word.to_string(),
     }
 }
 
-/// Whether `genre` is among the words asked for. A genre that joins two, as "Action &
+/// What Russian may put beside its genres, as in "комедии и драмы 90-х годов".
+const BESIDE_GENRES: [&str; 5] = ["и", "год", "года", "годы", "годов"];
+
+/// Those of `genres` that `text` names. Russian words name genres only when each of them does,
+/// since "Звёздные войны" is a title and no war film.
+fn genres_named<'a>(text: &str, genres: &'a [String]) -> Vec<&'a str> {
+    let asked = genre_words(text);
+    let (mut named, mut used) = (Vec::new(), Vec::new());
+    for genre in genres {
+        let words = words_naming(genre, &asked);
+        if !words.is_empty() {
+            named.push(genre.as_str());
+            used.extend(words);
+        }
+    }
+    let russian = |word: &str| word.starts_with(|c| matches!(c, 'а'..='я' | 'ё')) && !BESIDE_GENRES.contains(&word);
+    let ordinary = asked.iter().any(|word| russian(word) && !used.contains(word));
+    if ordinary { Vec::new() } else { named }
+}
+
+/// Those of the words `asked` for that name `genre`. A genre that joins two, as "Action &
 /// Adventure" does, is each of them.
-pub fn genre_fits(genre: &str, asked: &[String]) -> bool {
+fn words_naming(genre: &str, asked: &[String]) -> Vec<String> {
     let joined = genre.replace(['&', '/', ',', '+'], " and ");
     let words: Vec<&str> = joined.split_whitespace().collect();
-    words.split(|word| word.eq_ignore_ascii_case("and")).any(|part| {
-        let part = genre_words(&part.join(" "));
-        !part.is_empty() && part.iter().all(|word| asked.contains(word))
-    })
+    words
+        .split(|word| word.eq_ignore_ascii_case("and") || matches!(*word, "и" | "И"))
+        .map(|part| genre_words(&part.join(" ")))
+        .filter(|part| part.iter().all(|word| asked.contains(word)))
+        .flatten()
+        .collect()
 }

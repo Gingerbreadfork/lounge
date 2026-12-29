@@ -190,7 +190,7 @@ impl Facts {
         let mut kept: Vec<String> = Vec::new();
         for genre in genres {
             let genre: String = genre.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(32).collect();
-            if !genre.is_empty() && !kept.iter().any(|k| k.eq_ignore_ascii_case(&genre)) && kept.len() < genre_count {
+            if !genre.is_empty() && !kept.iter().any(|k| k.to_lowercase() == genre.to_lowercase()) && kept.len() < genre_count {
                 kept.push(genre);
             }
         }
@@ -862,7 +862,7 @@ impl Graph {
             .collect();
         // Apps with a banner first among those never opened, so a bare system app does not fill a
         // new TV's row ahead of the streaming apps.
-        rest.sort_by_cached_key(|it| (std::cmp::Reverse(it.last_used_ms), !it.flags.has_banner, it.title.to_lowercase(), it.id.clone()));
+        rest.sort_by_cached_key(|it| (std::cmp::Reverse(it.last_used_ms), !it.flags.has_banner, rank::name_key(&it.title), it.id.clone()));
         out.extend(rest.into_iter().take(self.layout.recent_apps as usize));
         out
     }
@@ -879,7 +879,7 @@ impl Graph {
             .filter(|it| it.kind == ItemKind::App)
             .filter(|it| !self.is_hidden(&it.id))
             .collect();
-        v.sort_by_cached_key(|it| (it.title.to_lowercase(), it.id.clone()));
+        v.sort_by_cached_key(|it| (rank::name_key(&it.title), it.id.clone()));
         v
     }
 
@@ -887,7 +887,7 @@ impl Graph {
     /// an app is never lost by hiding it from the rows.
     pub fn every_app(&self) -> Vec<&Item> {
         let mut v: Vec<&Item> = self.items().filter(|it| it.kind == ItemKind::App).collect();
-        v.sort_by_cached_key(|it| (it.title.to_lowercase(), it.id.clone()));
+        v.sort_by_cached_key(|it| (rank::name_key(&it.title), it.id.clone()));
         v
     }
 
@@ -1161,7 +1161,7 @@ impl Graph {
         if out.len() < cap {
             let mut fallback: Vec<&Item> = self.your_apps();
             let mut named: Vec<&Item> = self.items().filter(|it| it.kind == ItemKind::App && it.flags.has_banner && !it.flags.is_game && !self.is_hidden(&it.id)).collect();
-            named.sort_by_cached_key(|it| (it.title.to_lowercase(), it.id.clone()));
+            named.sort_by_cached_key(|it| (rank::name_key(&it.title), it.id.clone()));
             fallback.extend(named);
             for it in fallback.into_iter().filter(|it| may(it)) {
                 if out.len() >= cap {

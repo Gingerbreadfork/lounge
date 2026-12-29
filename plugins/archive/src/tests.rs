@@ -78,6 +78,9 @@ fn search_docs_read_mixed_field_shapes() {
     assert_eq!(a.action.resolve.as_deref(), Some("play:his_girl_friday"));
     let b = item_for(&r.response.docs[1], None, 0);
     assert_eq!(b.subtitle.as_deref(), Some("1925"));
+    // A line that only repeats the title is left out, in any letters and any case.
+    let repeats = Doc { identifier: "aelita".into(), title: Some(Text::One("Аэлита".into())), creator: Some(Text::One("АЭЛИТА".into())), ..Default::default() };
+    assert_eq!(item_for(&repeats, None, 0).subtitle, None);
 }
 
 #[test]
@@ -443,8 +446,10 @@ fn a_long_text_is_cut_between_words() {
     assert!(long[cut.trim_end_matches('…').len()..].starts_with(' '), "{cut}");
     assert_eq!(first_sentence("Short and whole"), "Short and whole");
     assert_eq!(first_sentence("One sentence. And another."), "One sentence.");
-    let wide = "é".repeat(60);
-    assert!(first_sentence(&wide).ends_with('…'));
+    // Letters are counted, however many bytes each takes.
+    assert_eq!(first_sentence(&"é".repeat(80)), "é".repeat(80));
+    assert_eq!(first_sentence(&"é".repeat(81)), "é".repeat(80) + "…");
+    assert_eq!(first_sentence(&"слово ".repeat(20)), format!("{}…", "слово ".repeat(13).trim_end()));
     assert_eq!(clip("one two\u{a0}three", 12), "one two…");
     assert_eq!(clip("one two\nthree", 11), "one two…");
     assert_eq!(clip("one\ttwo", 7), "one\ttwo");

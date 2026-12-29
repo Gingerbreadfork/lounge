@@ -238,10 +238,10 @@ impl sdk::Plugin for Kodi {
         let limit = limit.clamp(1, 50) as usize;
         let offset = host::utc_offset_minutes().unwrap_or(0);
         let movies: Movies = kodi.call("VideoLibrary.GetMovies", json!({
-            "filter": {"field": "title", "operator": "contains", "value": query}, "properties": MOVIE_PROPS, "limits": {"end": limit}
+            "filter": title_filter(query), "properties": MOVIE_PROPS, "limits": {"end": limit}
         }))?;
         let shows: Shows = kodi.call("VideoLibrary.GetTVShows", json!({
-            "filter": {"field": "title", "operator": "contains", "value": query}, "properties": ["title", "art", "lastplayed", "year"], "limits": {"end": limit}
+            "filter": title_filter(query), "properties": ["title", "art", "lastplayed", "year"], "limits": {"end": limit}
         }))?;
         // Turn about, so a word that matches many films still finds the shows.
         let mut items = take_turns(movies.movies.iter().map(|m| kodi.movie_item(m, false, offset)), shows.tvshows.iter().map(|s| kodi.show_item(s)));
@@ -866,6 +866,37 @@ fn base64(bytes: &[u8]) -> String {
         }
     }
     out
+}
+
+/// The filter for the titles that hold `query`. Kodi's database tells capitals from small letters
+/// outside plain Latin ones, so a query with others is asked for word by word, each word in every
+/// way a title writes it.
+fn title_filter(query: &str) -> Value {
+    let holding = |text: &str| json!({"field": "title", "operator": "contains", "value": text});
+    if query.is_ascii() {
+        return holding(query);
+    }
+    let words = query.split_whitespace().map(|word| {
+        let lower = word.to_lowercase();
+        let mut forms = vec![word.to_string()];
+        for form in [capitalised(&lower), word.to_uppercase(), lower] {
+            if !word.is_ascii() && !forms.contains(&form) {
+                forms.push(form);
+            }
+        }
+        any_or_all("or", forms.iter().map(|form| holding(form)).collect())
+    });
+    any_or_all("and", words.collect())
+}
+
+/// Filters joined by `how`, or the filter itself where there is only one.
+fn any_or_all(how: &str, mut filters: Vec<Value>) -> Value {
+    if filters.len() == 1 { filters.remove(0) } else { json!({how: filters}) }
+}
+
+fn capitalised(text: &str) -> String {
+    let mut chars = text.chars();
+    chars.next().map(|first| first.to_uppercase().chain(chars).collect()).unwrap_or_default()
 }
 
 /// One from `a`, one from `b`, and so on, then whatever is left of the longer.

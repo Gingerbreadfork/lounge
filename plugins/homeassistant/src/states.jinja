@@ -5,7 +5,7 @@
   {%- for d in label_devices(label) -%}{%- set only.ids = only.ids + (device_entities(d) | list) -%}{%- endfor -%}
   {%- for a in label_areas(label) -%}{%- set only.ids = only.ids + (area_entities(a) | list) -%}{%- endfor -%}
 {%- endif -%}
-[{%- for s in states if (s.entity_id is match(dom) or (s.domain == 'sensor' and s.attributes.device_class in sensors) or (s.domain == 'binary_sensor' and s.attributes.device_class in binary) or s.entity_id in picks) and (named is not defined or named in (s.name | lower)) and (only.ids is none or s.entity_id in only.ids) -%}
+[{%- for s in states if (s.entity_id is match(dom) or (s.domain == 'sensor' and s.attributes.device_class in sensors) or (s.domain == 'binary_sensor' and s.attributes.device_class in binary) or s.entity_id in picks) and (named is not defined or named in (s.name | lower | replace('ё', 'е'))) and (only.ids is none or s.entity_id in only.ids) -%}
 {%- if skip <= loop.index0 < skip + take -%}
 {{- ',' if loop.index0 > skip -}}
 {"entity_id":{{ s.entity_id | tojson }},"state":{{ s.state | tojson }},"last_changed":{{ s.last_changed.isoformat() | tojson }},"last_updated":{{ s.last_updated.isoformat() | tojson }},"attributes":{

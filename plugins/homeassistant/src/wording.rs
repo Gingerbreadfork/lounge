@@ -9,9 +9,10 @@ pub(crate) fn tidy_name(name: &str) -> String {
     let clean: String = name.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
     let mut words: Vec<&str> = clean.split_whitespace().collect();
     let tells_apart = |word: &str| word.chars().count() == 1 || word.chars().any(char::is_numeric);
+    let same = |one: &str, other: &str| one.to_lowercase() == other.to_lowercase();
     if let Some((last, rest)) = words.split_last()
-        && rest.iter().any(|word| word.eq_ignore_ascii_case(last))
-        && (!tells_apart(last) || rest.last().is_some_and(|before| before.eq_ignore_ascii_case(last)))
+        && rest.iter().any(|word| same(word, last))
+        && (!tells_apart(last) || rest.last().is_some_and(|before| same(before, last)))
     {
         words.pop();
     }
@@ -44,7 +45,7 @@ fn uncapitalised(text: &str) -> String {
 /// when nothing else is left.
 pub(crate) fn short_name(name: &str, room: Option<&str>, e: &Entity) -> String {
     let Some(room) = room else { return name.to_string() };
-    let starts = name.len() >= room.len() && name.is_char_boundary(room.len()) && name[..room.len()].eq_ignore_ascii_case(room);
+    let starts = name.len() >= room.len() && name.is_char_boundary(room.len()) && folded(&name[..room.len()]) == folded(room);
     let rest = if starts { &name[room.len()..] } else { return name.to_string() };
     // "Kitchenette lamp" is not the kitchen's.
     if rest.chars().next().is_some_and(char::is_alphanumeric) {

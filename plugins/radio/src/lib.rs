@@ -288,10 +288,10 @@ fn common_name(typed: &str) -> Option<&'static str> {
 /// The code of the country called `typed`, in lower case, in any language of [COUNTRIES].
 fn known_name(typed: &str) -> Option<&'static str> {
     // An accent may come as a mark of its own after its letter, as after the i of a lowered İ.
-    let typed: String = typed.replace('\u{2019}', "'").chars().filter(|c| !matches!(c, '\u{300}'..='\u{36F}')).collect();
+    let typed: String = typed.replace('\u{2019}', "'").replace('ё', "е").chars().filter(|c| !matches!(c, '\u{300}'..='\u{36F}')).collect();
     COUNTRIES.lines().find_map(|line| {
         let (code, names) = line.split_once(';')?;
-        names.split(';').any(|name| name == typed).then_some(code)
+        names.split(';').any(|name| name.replace('ё', "е") == typed).then_some(code)
     })
 }
 
@@ -516,7 +516,7 @@ impl Station {
             .tags
             .split(',')
             .map(|t| t.trim().to_lowercase())
-            .filter(|t| !t.is_empty() && t.len() <= 24 && !FORMATS.contains(&t.as_str()) && *t != named && *t != code && !station.contains(t.as_str()) && !frequency(t))
+            .filter(|t| !t.is_empty() && t.chars().count() <= 24 && !FORMATS.contains(&t.as_str()) && *t != named && *t != code && !station.contains(t.as_str()) && !frequency(t))
             .take(2);
         let facts: Vec<String> = (with_country && !country.is_empty()).then_some(country).into_iter().chain(kinds).collect();
         let joined = facts.join(", ");
@@ -634,6 +634,8 @@ mod tests {
         assert_eq!(short_country("The Republic Of Korea"), "South Korea");
         let abc = Station { name: "ABC Radio National AAC+".into(), country: "Australia".into(), tags: "abc,features,am1629,fm 102.9,news".into(), ..Default::default() };
         assert_eq!(abc.facts(false), "Features, news", "the network's name and the frequency are left out");
+        let mayak = Station { name: "Маяк".into(), tags: "МАЯК,разговорное радио,a tag of more than twenty-four letters,новости".into(), ..Default::default() };
+        assert_eq!(mayak.facts(false), "Разговорное радио, новости");
         assert!(frequency("am1629") && frequency("fm 102.9") && !frequency("ambient") && !frequency("fmusic"));
         assert_eq!(short_country("Taiwan, Republic Of China"), "Taiwan");
     }

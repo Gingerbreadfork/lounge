@@ -464,9 +464,11 @@ fn get_json<T: serde::de::DeserializeOwned>(url: &str) -> Result<T, String> {
 fn item_for(d: &Doc, row: Option<&str>, weight: i32) -> Item {
     let title = d.title.clone().map(Text::into_string).unwrap_or_else(|| d.identifier.clone());
     let year = d.year.clone().map(Text::into_string).filter(|y| !y.is_empty());
-    let creator = d.creator.clone().map(Text::into_string).filter(|c| !c.is_empty() && !c.eq_ignore_ascii_case(&title));
-    let description = d.description.clone().map(|t| if d.plain { t.into_string() } else { plain_text(&t.into_string()) }).filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case(&title));
-    let blurb = || description.as_deref().map(first_sentence).filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case(&title));
+    let named = title.to_lowercase();
+    let adds = |s: &String| !s.is_empty() && s.to_lowercase() != named;
+    let creator = d.creator.clone().map(Text::into_string).filter(adds);
+    let description = d.description.clone().map(|t| if d.plain { t.into_string() } else { plain_text(&t.into_string()) }).filter(adds);
+    let blurb = || description.as_deref().map(first_sentence).filter(adds);
     let year_number = year.as_deref().and_then(year_of);
     let subtitle = match (year, creator) {
         (Some(y), Some(c)) => Some(format!("{y}, {c}")),
@@ -474,7 +476,7 @@ fn item_for(d: &Doc, row: Option<&str>, weight: i32) -> Item {
         (None, Some(c)) => Some(c),
         (None, None) => blurb(),
     }
-    .filter(|s| !s.eq_ignore_ascii_case(&title))
+    .filter(adds)
     .or_else(blurb);
     Item {
         id: format!("item:{}", d.identifier),
@@ -770,17 +772,11 @@ fn first_sentence(s: &str) -> String {
     clip(s[..end].trim(), 80)
 }
 
-/// `s` if it fits in `limit` bytes, otherwise cut at the last white space before the limit and
-/// ended with "…".
+/// `s` if it fits in `limit` characters, otherwise cut at the last white space before the limit
+/// and ended with "…".
 fn clip(s: &str, limit: usize) -> String {
-    if s.len() <= limit {
-        return s.to_string();
-    }
-    let mut cut = limit;
-    while !s.is_char_boundary(cut) {
-        cut -= 1;
-    }
-    let head = &s[..cut];
+    let Some((end, _)) = s.char_indices().nth(limit) else { return s.to_string() };
+    let head = &s[..end];
     let head = head.rfind(char::is_whitespace).map_or(head, |space| &head[..space]).trim_end();
     format!("{head}…")
 }

@@ -9,6 +9,8 @@ fn facts_keep_what_is_usable_and_nothing_else() {
     assert_eq!(kept.year, Some(2019));
     assert_eq!(kept.genres, ["Comedy", "Science fiction", "Drama", "Crime"]);
     assert_eq!(kept.summary.as_deref(), Some("Two friends open a bakery."));
+    let genres: Vec<String> = ["Комедия", "комедия", "Драма"].iter().map(|g| g.to_string()).collect();
+    assert_eq!(Facts::kept(None, &genres, None, 4, 320).unwrap().genres, ["Комедия", "Драма"]);
     // A long summary ends at a whole word, and says it was cut.
     let long = "A detective returns to the town she left, where nothing is as she remembers it.";
     assert_eq!(Facts::kept(None, &[], Some(long), 4, 40).unwrap().summary.as_deref(), Some("A detective returns to the town she…"));
@@ -65,6 +67,17 @@ fn a_row_choice_is_remembered() {
     assert_eq!(g.row_choice("games"), Some(false));
     g.set_row_shown("games", true);
     assert_eq!(g.row_choice("games"), Some(true));
+}
+
+#[test]
+fn the_apps_are_in_the_order_of_their_alphabet() {
+    let mut g = Graph::default();
+    let labels = ["Яндекс Музыка", "Ёлка", "Жук", "Еда", "zoom", "Alpha"];
+    g.replace_source("apps", labels.iter().map(|label| app(label, label, None)).collect());
+    let titles = |shown: Vec<&Item>| shown.iter().map(|it| it.title.clone()).collect::<Vec<_>>();
+    let order = ["Alpha", "zoom", "Еда", "Ёлка", "Жук", "Яндекс Музыка"];
+    assert_eq!(titles(g.all_apps()), order);
+    assert_eq!(titles(g.every_app()), order);
 }
 
 #[test]

@@ -1306,7 +1306,7 @@ pub fn cinemeta_search(query: &str, limit: usize, open: &dyn Fn(&CatalogMeta) ->
 /// shows take turns in Cinemeta's own order. That way a show matching as well as many films
 /// still survives the cut.
 fn rank_matches(found_by_kind: Vec<Vec<Item>>, query: &str) -> Vec<Item> {
-    let q = query.to_lowercase();
+    let q = folded(query);
     let mut ranked = Vec::new();
     for (kind, items) in found_by_kind.into_iter().enumerate() {
         let mut so_far = [0usize; 4];
@@ -1320,10 +1320,15 @@ fn rank_matches(found_by_kind: Vec<Vec<Item>>, query: &str) -> Vec<Item> {
     ranked.into_iter().map(|(_, it)| it).collect()
 }
 
+/// Text in lower case, and with ё as the е that Russian often writes for it.
+fn folded(text: &str) -> String {
+    text.to_lowercase().replace('ё', "е")
+}
+
 /// 0 for the title asked for, 1 for it behind a leading article, 2 for a title that begins
 /// with the query with or without its article, 3 for anything else.
 fn match_rank(title: &str, query: &str) -> usize {
-    let t = title.to_lowercase();
+    let t = folded(title);
     let bare = without_article(&t);
     if t == query {
         0

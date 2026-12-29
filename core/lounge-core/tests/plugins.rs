@@ -82,9 +82,13 @@ fn now() -> i64 {
 
 /// A module whose exports return constant JSON.
 fn module(manifest: &str, items: &str, found: &str) -> Vec<u8> {
+    module_refreshing(manifest, &format!(r#"{{"ok":{items}}}"#), found)
+}
+
+/// The same with `i` as the whole answer to a refresh, which may be an error or an ask.
+fn module_refreshing(manifest: &str, i: &str, found: &str) -> Vec<u8> {
     let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ");
     let m = format!(r#"{{"ok":{manifest}}}"#);
-    let i = format!(r#"{{"ok":{items}}}"#);
     let f = format!(r#"{{"ok":{found}}}"#);
     let (mo, io, fo) = (65536, 65536 + m.len() + 16, 65536 + m.len() + i.len() + 32);
     wat::parse_str(format!(
@@ -104,7 +108,7 @@ fn module(manifest: &str, items: &str, found: &str) -> Vec<u8> {
           (func (export "lg_refresh") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const {io}) (i64.const 32)) (i64.const {il})))
           (func (export "lg_search") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const {fo}) (i64.const 32)) (i64.const {fl}))))"#,
         me = esc(&m),
-        ie = esc(&i),
+        ie = esc(i),
         fe = esc(&f),
         ml = m.len(),
         il = i.len(),
@@ -337,6 +341,33 @@ fn a_plugin_s_note_is_on_its_page_while_nothing_else_is_to_say() {
     assert!(core.plugins()[0].note.is_some());
     core.set_plugin_enabled(ID.into(), false);
     assert_eq!(core.plugins()[0].note, None);
+}
+
+#[test]
+fn what_a_plugin_says_has_the_same_room_in_any_letters() {
+    let letters = |text: Option<String>| text.map(|text| text.chars().count());
+    let page = |core: &Core, id: &str| core.plugins().into_iter().find(|p| p.id == id).unwrap();
+    for letter in ["a", "ж"] {
+        let dir = tempfile::tempdir().unwrap();
+        let bundle = lamp_bundle_answering(dir.path(), &format!(r#"{{"ok":{{"say":"{}"}}}}"#, letter.repeat(300)), "");
+        let (core, _platform) = lamp_core_from(dir.path(), &bundle);
+        assert_eq!(letters(core.perform(lamp(&core).unwrap().action).unwrap().say), Some(200), "{letter}");
+
+        let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
+        db.execute("INSERT INTO plugin_kv(plugin, key, value) VALUES (?1, '$note', ?2)", rusqlite::params![LAMP_ID, letter.repeat(1_200).as_bytes()]).unwrap();
+        assert_eq!(letters(page(&core, LAMP_ID).note), Some(1_000), "{letter}");
+
+        let words = letter.repeat(1_200);
+        for (id, answer) in [("tv.lounge.fails", format!(r#"{{"err":"{words}"}}"#)), ("tv.lounge.asks", format!(r#"{{"ask":{{"say":"{words}"}}}}"#))] {
+            let manifest = format!(r#"{{"id":"{id}","name":"Test","version":"1","kinds":["epg"],"fetch_hosts":[]}}"#);
+            core.install_plugin(signed(dir.path(), &manifest, &module_refreshing(&manifest, &answer, "[]")).to_string_lossy().into_owned(), false).unwrap();
+            core.set_plugin_enabled(id.into(), true);
+        }
+        wait_for("the error", || page(&core, "tv.lounge.fails").last_error.is_some());
+        assert_eq!(letters(page(&core, "tv.lounge.fails").last_error), Some(1_000), "{letter}");
+        wait_for("the ask", || page(&core, "tv.lounge.asks").ask.is_some());
+        assert_eq!(letters(page(&core, "tv.lounge.asks").ask.map(|ask| ask.say)), Some(1_000), "{letter}");
+    }
 }
 
 #[test]

@@ -73,7 +73,7 @@ pub(crate) struct Home {
 impl Home {
     pub(crate) fn build(entities: Vec<Entity>, registry: &Registry, here: Option<&str>, options: &Options, now_ms: i64) -> Home {
         let mut rooms: Vec<Room> = registry.areas.iter().map(|area| Room { id: area.id.clone(), name: area.shown_name(), temperature: None }).collect();
-        rooms.sort_by_key(|room| (room.name.to_lowercase(), room.id.clone()));
+        rooms.sort_by_key(|room| (folded(&room.name), room.id.clone()));
         let place: HashMap<&str, usize> = rooms.iter().enumerate().map(|(i, room)| (room.id.as_str(), i)).collect();
         let mut room_of: HashMap<&str, usize> = HashMap::new();
         let mut device_of: HashMap<&str, &Vec<String>> = HashMap::new();
@@ -278,6 +278,6 @@ impl Thing {
             Domain::Scene => self.e.a.entity_id.is_none(),
             _ => false,
         };
-        (self.e.domain(), later, self.room.is_none(), self.room, self.name.to_lowercase(), self.e.id.clone())
+        (self.e.domain(), later, self.room.is_none(), self.room, folded(&self.name), self.e.id.clone())
     }
 }

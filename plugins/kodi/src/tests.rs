@@ -27,6 +27,63 @@ fn search_results_take_turns() {
     assert_eq!(take_turns(Vec::<&str>::new(), ["s1", "s2"]), ["s1", "s2"]);
 }
 
+/// The rule for titles that hold `text`.
+fn holds(text: &str) -> Value {
+    json!({"field": "title", "operator": "contains", "value": text})
+}
+
+/// Whether Kodi would find `title` by `filter`, telling capitals from small letters as its
+/// database does.
+fn finds(filter: &Value, title: &str) -> bool {
+    let each = |how: &str| filter[how].as_array().map(|filters| filters.iter().map(|filter| finds(filter, title)).collect::<Vec<_>>());
+    if let Some(all) = each("and") {
+        return !all.is_empty() && all.into_iter().all(|found| found);
+    }
+    if let Some(any) = each("or") {
+        return any.into_iter().any(|found| found);
+    }
+    assert_eq!((&filter["field"], &filter["operator"]), (&json!("title"), &json!("contains")));
+    title.to_ascii_lowercase().contains(&filter["value"].as_str().unwrap().to_ascii_lowercase())
+}
+
+#[test]
+fn a_title_beyond_plain_latin_is_found_however_its_words_are_capitalised() {
+    for (query, title) in [
+        ("гарри поттер и", "Гарри Поттер и узник Азкабана"),
+        ("пираты карибского моря", "Пираты Карибского моря"),
+        ("мастер и маргарита", "Мастер и Маргарита"),
+        ("Мастер И Маргарита", "Мастер и Маргарита"),
+        ("МАТРИЦА 2", "Матрица 2"),
+        ("иван васильевич ме", "Иван Васильевич меняет профессию"),
+        ("дмб", "ДМБ"),
+        ("élite", "Élite"),
+    ] {
+        assert!(finds(&title_filter(query), title), "{query}");
+    }
+    for (query, title) in [("гарри поттер", "Гарри"), ("матрица", "Мастер и Маргарита")] {
+        assert!(!finds(&title_filter(query), title), "{query}");
+    }
+    let forms = |forms: &[&str]| json!({"or": forms.iter().map(|form| holds(form)).collect::<Vec<_>>()});
+    assert_eq!(title_filter("Матрица"), forms(&["Матрица", "МАТРИЦА", "матрица"]));
+    assert_eq!(title_filter("матрица HD"), json!({"and": [forms(&["матрица", "Матрица", "МАТРИЦА"]), holds("HD")]}));
+    assert_eq!(title_filter("千と千尋"), holds("千と千尋"));
+}
+
+#[test]
+fn a_search_asks_kodi_for_films_and_shows_by_that_filter() {
+    use sdk::Plugin;
+    let tv = sdk::testing::Host::of::<Kodi>();
+    tv.set("server", "http://kodi.lan:8080");
+    let nothing = [r#"{"movies":[]}"#, r#"{"tvshows":[]}"#];
+    for (query, filter) in [("The mat", holds("The mat")), ("гарри поттер", title_filter("гарри поттер"))] {
+        let before = calls(&tv).len();
+        kodi_answers(&tv, &nothing);
+        Kodi::search(query, 10).unwrap();
+        let asked: Vec<(Value, Value)> = calls(&tv)[before..].iter().map(|call| (call["method"].clone(), call["params"]["filter"].clone())).collect();
+        assert_eq!(asked, [(json!("VideoLibrary.GetMovies"), filter.clone()), (json!("VideoLibrary.GetTVShows"), filter)], "{query}");
+    }
+}
+
 fn kodi() -> Server {
     Server::new("http://kodi.lan:8080", Some("kodi"), "s3cret")
 }

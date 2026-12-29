@@ -650,6 +650,10 @@ fn recently_added_handles_every_type() {
     assert_eq!((items[0].year, items[0].duration_ms, items[0].summary.as_deref()), (Some(1963), Some(6_780_000), Some("A widow is chased through Paris.")));
     assert_eq!(items[0].genres, ["Comedy", "Mystery"]);
     assert_eq!((items[1].year, items[1].genres.len(), items[1].summary.as_deref()), (None, 0, None));
+    // The line under a title being watched has the same room in any letters.
+    assert_eq!(first_sentence("A widow is chased. Through Paris."), "A widow is chased.");
+    assert_eq!(first_sentence(&"a".repeat(200)), "a".repeat(160));
+    assert_eq!(first_sentence(&"ж".repeat(200)), "ж".repeat(160));
     assert_eq!((items[1].title.as_str(), items[1].subtitle.as_deref()), ("The Bear", Some("Season 2")));
     assert!(items[1].poster.is_some());
     assert_eq!(items[0].action.view.as_deref(), Some("plex://libraries/abc/unmatched/%2Flibrary%2Fmetadata%2F1"));

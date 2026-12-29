@@ -7,11 +7,13 @@ fn a_long_synopsis_is_cut_between_words() {
     let long = format!("{} unfinished", "word ".repeat(23));
     let cut = first_sentence(&long);
     assert_eq!(cut, format!("{}…", "word ".repeat(23).trim_end()));
-    let wide = format!("{} ééé tail", "é".repeat(58));
-    assert_eq!(first_sentence(&format!("{}\u{a0}ééé tail", "é".repeat(58))), format!("{}…", "é".repeat(58)));
+    assert_eq!(first_sentence(&format!("{}\u{a0}éééééé tail", "é".repeat(115))), format!("{}…", "é".repeat(115)));
     assert_eq!(first_sentence(&"word\n".repeat(30)), format!("{}…", "word\n".repeat(24).trim_end()));
     assert_eq!(first_sentence(&"word\t".repeat(30)), format!("{}…", "word\t".repeat(24).trim_end()));
-    assert_eq!(first_sentence(&wide), format!("{}…", "é".repeat(58)));
+    // Letters are counted, however many bytes each takes.
+    assert_eq!(first_sentence(&"é".repeat(120)), "é".repeat(120));
+    assert_eq!(first_sentence(&"слово ".repeat(30)), format!("{}…", "слово ".repeat(20).trim_end()));
+    assert_eq!(first_sentence(&format!("{}. Потом.", "слово ".repeat(15).trim_end())), format!("{}.", "слово ".repeat(15).trim_end()));
     let one_word = "x".repeat(119) + "éé";
     assert_eq!(first_sentence(&one_word), "x".repeat(119) + "…");
     assert_eq!(first_sentence(&"x".repeat(200)), "x".repeat(119) + "…");
