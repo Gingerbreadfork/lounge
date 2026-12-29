@@ -301,7 +301,7 @@ nothing else.
   <img src="docs/readme/themes.svg" width="100%" alt="The fourteen themes one after another: Dusk, House, Hearth, Opera, Marquee, Green room, Moonlight, Graphite, Cabaret, Aquarium, Absinthe, Ultraviolet, Blackout and High contrast. Each changes the colour of the wall and of the lamp, and the rest of the screen stays as it is.">
 </p>
 
-The type is Bricolage Grotesque and Figtree, both bundled. Reduce motion follows the TV's own
+The type is Bricolage Grotesque and Figtree, both bundled, with Onest for Cyrillic. Reduce motion follows the TV's own
 setting or yours. Lite mode leaves out what costs a slower TV the most: the moving light and live
 backgrounds, the light behind the focused tile, fades, the screensaver's movement and the moving
 bars beside what is playing. It comes on by itself on a TV with little memory, its sheet under

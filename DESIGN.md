@@ -94,6 +94,7 @@ Two families, clearly distinct, both SIL Open Font License, shipped as variable 
 
 - **Bricolage Grotesque** (display). Wide, confident, a touch theatrical, with optical sizes. Used for the Stage title, row headers, the clock, screen titles and large numbers. Weight 600–700 (500 for the clock), optical size axis set to the rendered size, width axis 100 (the family's range is 75–100).
 - **Figtree** (text). Friendly, legible, quiet. Everything else: metadata, buttons, descriptions, settings, the guide. Weights 400–600. Tabular numerals (`tnum`) on in the guide, Now Playing times and the clock seconds.
+- **Onest** (Cyrillic, also SIL Open Font License). Neither family has Cyrillic letters, so each font file carries Onest's at its own weight, sized so the lowercase is as tall as the Latin beside it. Latin letters, figures and punctuation stay Bricolage and Figtree in every language, and a Russian line that names an app reads as one voice. `tools/fonts/instance.py` cuts and joins them.
 
 ### 4.1 Scale at 1080p
 
