@@ -97,6 +97,9 @@ class NotificationsTest {
         assertEquals("OK", NotificationWords.button("OK"))
         assertEquals("Turn off TV", NotificationWords.button("TURN OFF TV"))
         assertEquals("Yes", NotificationWords.button("YES"))
+        // These are in Cyrillic, whatever they look like.
+        assertEquals("ОК", NotificationWords.button("ОК"))
+        assertEquals("Выключить ТВ", NotificationWords.button("ВЫКЛЮЧИТЬ ТВ"))
         val turkish = java.util.Locale.forLanguageTag("tr")
         assertEquals("Çıkış", NotificationWords.button("ÇIKIŞ", turkish))
         assertEquals("İptal et", NotificationWords.button("İPTAL ET", turkish))

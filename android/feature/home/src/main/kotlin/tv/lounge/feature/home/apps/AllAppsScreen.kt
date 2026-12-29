@@ -28,16 +28,21 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +67,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -110,6 +116,8 @@ import tv.lounge.feature.home.tileSize
 import tv.lounge.feature.home.title
 import tv.lounge.feature.home.trapFocus
 import tv.lounge.feature.home.tv.label
+import java.text.Collator
+import java.util.Locale
 
 /**
  * Every app as a grid of banners (DESIGN.md §5.5), sorted A to Z, by when they were opened or by
@@ -155,12 +163,15 @@ fun AllAppsScreen(
 
     // The list is arranged afresh for a new order or query. An app list that changes while the
     // screen is open keeps the order on screen, so a tile never moves out from under focus.
-    var shown by remember { mutableStateOf(arrange(apps, sort, query)) }
-    var arrangedFor by remember { mutableStateOf(sort to query) }
-    LaunchedEffect(apps, sortNow, query) {
-        val next = arrange(apps, sortNow, query)
-        shown = if (arrangedFor != sortNow to query) next else settle(shown, next)
-        arrangedFor = sortNow to query
+    val language = LocalConfiguration.current.locales[0]
+    val names = remember(language) { nameOrder(language) }
+    var shown by remember { mutableStateOf(arrange(apps, sort, query, names)) }
+    var arrangedFor by remember { mutableStateOf(Triple(sort, query, language)) }
+    LaunchedEffect(apps, sortNow, query, language) {
+        val asked = Triple(sortNow, query, language)
+        val next = arrange(apps, sortNow, query, names)
+        shown = if (arrangedFor != asked) next else settle(shown, next)
+        arrangedFor = asked
     }
     val alphabetical = sortNow == Prefs.SORT_AZ && query.isEmpty()
 
@@ -172,6 +183,7 @@ fun AllAppsScreen(
     val letterRequesters = remember { HashMap<Char, FocusRequester>() }
     fun letterRequester(c: Char) = letterRequesters.getOrPut(c) { FocusRequester() }
 
+    val rail = remember(apps, names) { railOf(apps, names) }
     val letters = remember(shown) { shown.map { letterOf(it.title) } }
     val firstOfLetter = remember(letters) { letters.withIndex().groupBy({ it.value }, { it.index }).mapValues { it.value.first() } }
     var focusedIndex by remember { mutableIntStateOf(-1) }
@@ -253,11 +265,19 @@ fun AllAppsScreen(
                 // means something A to Z, so it fades for the other orders and while narrowed.
                 Box(Modifier.width(RailWidth)) {
                     androidx.compose.animation.AnimatedVisibility(visible = alphabetical, modifier = Modifier, enter = fadeIn(motion.timed(180)), exit = fadeOut(motion.timed(120))) {
-                        Column(Modifier.focusGroup(), horizontalAlignment = Alignment.Start) {
-                            for (c in ALPHABET) {
+                        // Two alphabets can be longer than the screen is tall, so the rail scrolls, and
+                        // its end then stands clear of the screen's edge.
+                        Column(
+                            Modifier.focusGroup().verticalScroll(rememberScrollState()).padding(bottom = if (rail.size > ALPHABET.size) Dimens.safeY else 0.dp),
+                            horizontalAlignment = Alignment.Start,
+                        ) {
+                            for (c in rail) key(c) {
                                 val first = firstOfLetter[c]
                                 val live = first != null && alphabetical
                                 var letterFocused by remember { mutableStateOf(false) }
+                                val sight = remember { BringIntoViewRequester() }
+                                val current = c == currentLetter
+                                LaunchedEffect(current) { if (current) sight.bringIntoView() }
                                 val spoken = when {
                                     !live -> ""
                                     c == '#' -> stringResource(R.string.all_apps_screen_letter_other)
@@ -266,6 +286,7 @@ fun AllAppsScreen(
                                 Box(
                                     Modifier
                                         .size(40.dp, 28.dp)
+                                        .bringIntoViewRequester(sight)
                                         .then(
                                             if (live) {
                                                 Modifier
@@ -302,7 +323,7 @@ fun AllAppsScreen(
                                         style = LoungeTheme.typography.caption,
                                         color = when {
                                             letterFocused -> colors.limelight
-                                            c == currentLetter -> colors.houselight
+                                            current -> colors.houselight
                                             else -> colors.dust
                                         },
                                         textAlign = TextAlign.Center,
@@ -525,14 +546,14 @@ private fun sortLine(sort: String): Int = when (sort) {
     else -> R.plurals.all_apps_screen_count_az
 }
 
-private val collator: java.text.Collator = java.text.Collator.getInstance().apply { strength = java.text.Collator.PRIMARY }
+/** Names in the order [language] reads them, in any case: "Équipe" sits with the Es, and "Ёлка" before "Жук". */
+internal fun nameOrder(language: Locale = Locale.getDefault()): Collator = Collator.getInstance(language).apply { strength = Collator.PRIMARY }
 
 /** The apps in the chosen order, narrowed to those whose name has every word typed. */
-private fun arrange(apps: List<Tile>, sort: String, query: String): List<Tile> {
+private fun arrange(apps: List<Tile>, sort: String, query: String, names: Collator): List<Tile> {
     val words = plain(query).split(' ').filter { it.isNotEmpty() }
     val matching = if (words.isEmpty()) apps else apps.filter { t -> val name = plain(t.title); words.all { name.contains(it) } }
-    // Names sort as a person reads them, so "Équipe" sits with the Es and case does not matter.
-    val byName = Comparator<Tile> { a, b -> collator.compare(a.title, b.title) }
+    val byName = Comparator<Tile> { a, b -> names.compare(a.title, b.title) }
     return when (sort) {
         Prefs.SORT_OPENED -> matching.sortedWith(compareBy<Tile> { it.openedRank ?: Int.MAX_VALUE }.then(byName))
         Prefs.SORT_INSTALLED -> matching.sortedWith(compareBy<Tile> { it.installedRank ?: Int.MAX_VALUE }.then(byName))
@@ -549,9 +570,21 @@ private fun settle(prev: List<Tile>, next: List<Tile>): List<Tile> {
     return out
 }
 
-/** The alphabet entry a title files under: its first letter with any accent taken off, or # for anything else. */
-private fun letterOf(title: String): Char {
+/**
+ * The rail entry a title files under: its first letter, Latin or Cyrillic, with any accent taken
+ * off, or # for anything else. Without its accent Ё is Е and Й is И.
+ */
+internal fun letterOf(title: String): Char {
     val first = title.trim().firstOrNull() ?: return '#'
     val plain = java.text.Normalizer.normalize(first.toString(), java.text.Normalizer.Form.NFD).firstOrNull()?.uppercaseChar() ?: '#'
-    return if (plain in 'A'..'Z') plain else '#'
+    return if (plain in 'A'..'Z' || Character.UnicodeScript.of(plain.code) == Character.UnicodeScript.CYRILLIC) plain else '#'
+}
+
+/**
+ * The letters down the rail: the Latin alphabet, or once an app's name is in Cyrillic, only the
+ * letters that [apps] begin with, in the order [names] puts them.
+ */
+internal fun railOf(apps: List<Tile>, names: Collator): List<Char> {
+    val begun = apps.mapTo(HashSet()) { letterOf(it.title) }
+    return if (ALPHABET.containsAll(begun)) ALPHABET else begun.sortedWith(compareBy(names) { it.toString() })
 }

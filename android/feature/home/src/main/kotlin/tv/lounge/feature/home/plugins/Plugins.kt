@@ -46,6 +46,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
@@ -92,6 +93,7 @@ import tv.lounge.feature.home.Overlay
 import tv.lounge.feature.home.PhoneTextInput
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.WhileStarted
+import tv.lounge.feature.home.apps.nameOrder
 import tv.lounge.feature.home.ask.ASSISTANT_KIND
 import tv.lounge.feature.home.ask.line
 import tv.lounge.feature.home.requestWhenReady
@@ -111,7 +113,8 @@ import tv.lounge.feature.home.tv.label
 internal fun PluginsSheet(core: CoreClient, onOpen: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay? = null, memory: SheetMemory = remember { SheetMemory() }) {
     val colors = LoungeTheme.colors
     val snapshot by core.snapshots.collectAsStateWithLifecycle()
-    val plugins = remember(memory.plugins) { memory.plugins?.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }) }
+    val language = LocalConfiguration.current.locales[0]
+    val plugins = remember(memory.plugins, language) { memory.plugins?.sortedWith(compareBy(nameOrder(language)) { it.name }) }
     // Each read waits on the core's lock, which a big refresh can hold, so the reads run off the main thread.
     WhileStarted {
         while (true) {
@@ -558,7 +561,7 @@ private const val SHORT_HELP = 160
 internal fun shortHelp(resources: Resources, text: String): String {
     val trimmed = text.trim()
     if (trimmed.length <= SHORT_HELP) return trimmed
-    val end = Regex("""[.!?](?=\s+["“‘(]?[A-Z0-9])""").find(trimmed)?.range?.last ?: return trimmed
+    val end = Regex("""[.!?](?=\s+["“‘(«]?[\p{Lu}0-9])""").find(trimmed)?.range?.last ?: return trimmed
     return resources.getString(R.string.plugins_help_on_phone, trimmed.substring(0, end + 1))
 }
 

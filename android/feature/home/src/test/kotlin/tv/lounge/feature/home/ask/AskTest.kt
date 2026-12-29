@@ -346,13 +346,15 @@ class AskTest {
         assertTrue(results[2], results[2].startsWith("Nothing on this TV has \"western\" in its name, as its genre or as its year. If the person asked for a kind of thing"))
         assertEquals("half a genre's name is not the genre", "Nothing on this TV has \"fiction\" in its name, as its genre or as its year.", results[3])
         // Plurals, a genre that joins two, and sci-fi under either name are all the genre.
-        assertTrue(genreFits("Comedy", genreWords("best comedies")))
-        assertTrue(genreFits("Documentary", genreWords("documentaries")))
-        assertTrue(genreFits("Action & Adventure", genreWords("action")))
-        assertTrue(genreFits("Sci-Fi & Fantasy", genreWords("science fiction")))
-        assertTrue(genreFits("Science Fiction", genreWords("sci-fi films")))
-        assertFalse(genreFits("TV Movie", genreWords("horror movies")))
-        assertFalse(genreFits("Music", genreWords("musicals")))
+        fun named(query: String, vararg genres: String) = genresNamed(query, genres.toList())
+        assertEquals(setOf("Comedy"), named("best comedies", "Comedy"))
+        assertEquals(setOf("Documentary"), named("documentaries", "Documentary"))
+        assertEquals(setOf("Action & Adventure"), named("action", "Action & Adventure"))
+        assertEquals(setOf("Sci-Fi & Fantasy"), named("science fiction", "Sci-Fi & Fantasy"))
+        assertEquals(setOf("Science Fiction"), named("sci-fi films", "Science Fiction"))
+        assertEquals(setOf("War"), named("the war room", "War"))
+        assertEquals(emptySet<String>(), named("horror movies", "TV Movie"))
+        assertEquals(emptySet<String>(), named("musicals", "Music"))
         // The next question is told again how to look further.
         ask.ask("Western?")
         assertTrue(model.messages().let { it.getJSONObject(it.length() - 1) }.getString("text").contains("well-known titles"))
@@ -377,6 +379,49 @@ class AskTest {
         )
         ask.ask("Horror?")
         assertEquals(1, model.messages().getJSONObject(3).getString("text").lines().size)
+    }
+
+    @Test
+    fun aRussianGenreIsNamedInThePluralAndATitleNamesNone() {
+        val genres = listOf("Комедия", "Драма", "Война", "История", "Приключения", "Ужасы", "Фантастика", "Музыка", "Боевик и приключения", "НФ и Фэнтези", "Семейный")
+        fun named(query: String) = genresNamed(query, genres).toList()
+        assertEquals(listOf("Комедия"), named("комедии"))
+        assertEquals(listOf("Драма"), named("драмы"))
+        assertEquals(listOf("Ужасы"), named("ужас"))
+        assertEquals(listOf("НФ и Фэнтези"), named("фэнтези"))
+        assertEquals(listOf("Семейный"), named("семейный"))
+        assertEquals(listOf("Приключения", "Боевик и приключения"), named("Приключения"))
+        assertEquals(listOf("Комедия", "Драма"), named("комедии и драмы"))
+        assertEquals(listOf("Война"), named("война"))
+        for (query in listOf("боевики", "боевики 90-х", "боевики 1990-х годов", "Боевик 90-е", "боевики 90х", "боевики 90s", "боевики 2020", "боевик 2020 года")) {
+            assertEquals(query, listOf("Боевик и приключения"), named(query))
+        }
+        // A title is no genre for a word it has in common with one.
+        for (title in listOf("звёздные войны", "Война миров", "Война и мир", "истории игрушек", "История игрушек", "приключения Электроника", "Чёрное зеркало", "мюзиклы")) {
+            assertEquals(title, emptyList<String>(), named(title))
+        }
+    }
+
+    @Test
+    fun aRussianDecadeFindsWhatCameOutThen() = runBlocking {
+        val known: suspend (List<String>) -> List<ItemFacts> = { ids ->
+            ids.map { if (it == "jf:1") ItemFacts(1994, listOf("Боевик"), 98u, null) else ItemFacts(null, listOf("Война"), null, null) }
+        }
+        val model = Model(
+            calls(
+                "find" to JSONObject().put("query", "боевики 90-х"),
+                "find" to JSONObject().put("query", "фильмы 90-х годов"),
+                "find" to JSONObject().put("query", "боевики 80-х"),
+                "find" to JSONObject().put("query", "звёздные войны"),
+            ),
+            says("Один."),
+        )
+        session(model, facts = known).ask("Боевики 90-х?")
+        val results = (3..6).map { model.messages().getJSONObject(it).getString("text") }
+        assertTrue(results[0], results[0].startsWith("[t1] Neon Vigil"))
+        assertEquals(results[0], results[1])
+        assertTrue(results[2], results[2].startsWith("Nothing on this TV has \"боевики 80-х\""))
+        assertTrue(results[3], results[3].startsWith("Nothing on this TV has \"звёздные войны\""))
     }
 
     @Test

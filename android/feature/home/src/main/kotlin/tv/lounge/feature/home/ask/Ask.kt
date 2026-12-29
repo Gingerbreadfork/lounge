@@ -24,6 +24,7 @@ import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.search.SearchTitles
 import tv.lounge.feature.home.search.leadsAway
 import tv.lounge.feature.home.search.mergedResults
+import tv.lounge.feature.home.search.plain
 import tv.lounge.feature.home.search.search
 import tv.lounge.feature.home.search.searchWords
 import tv.lounge.feature.home.title
@@ -367,13 +368,14 @@ internal class AskSession(
      * is left out.
      */
     private suspend fun ofKind(home: HomeSnapshot, query: String, found: List<CoreRow>): List<CoreRow> {
-        val asked = genreWords(query)
-        val years = searchWords(query).flatMapTo(HashSet()) { yearsNamed(it) }
+        val years = searchWords(plainDates(query)).flatMapTo(HashSet()) { yearsNamed(it) }
         val rows = (home.rows + home.hiddenRows).filter { !it.id.startsWith("notice:") }
         learn(rows.flatMap { it.tiles })
-        fun ofGenre(tile: Tile) = things.known(tile)?.genres.orEmpty().any { genreFits(it, asked) }
+        fun genresOf(tile: Tile) = things.known(tile)?.genres.orEmpty()
+        val genres = genresNamed(query, rows.flatMapTo(HashSet()) { it.tiles.flatMap(::genresOf) })
+        fun ofGenre(tile: Tile) = genresOf(tile).any { it in genres }
         // With a year, a genre counts only when the other words name one that something here has.
-        val genreToo = years.isNotEmpty() && rows.any { row -> row.tiles.any(::ofGenre) }
+        val genreToo = years.isNotEmpty() && genres.isNotEmpty()
         // A service's result is the tile the home has for the same thing.
         val seen = found.flatMap { it.tiles }.flatMapTo(HashSet()) { listOf(it.id, "plugin:" + it.id.removePrefix("search:")) }
         return rows.mapNotNull { row ->
@@ -553,28 +555,51 @@ internal class AskSession(
     }
 }
 
-private val genreJoin = Regex("[&/,+]|\\band\\b", RegexOption.IGNORE_CASE)
+private val genreJoin = Regex("[&/,+]|\\band\\b|(?<=\\s)[иИ](?=\\s)", RegexOption.IGNORE_CASE)
 
-/** A word without its plural ending, so "comedies" is "comedy" and "westerns" is "western". */
+/**
+ * A word without its plural ending, so "comedies" is "comedy" and "westerns" is "western". A
+ * Russian word goes without its last а, я, и, ы, ь or й, which makes "комедия" and "комедии" one.
+ */
 private fun singular(word: String): String = when {
     word.length > 4 && word.endsWith("ies") -> word.dropLast(3) + "y"
     word.length > 4 && word.endsWith("s") && !word.endsWith("ss") -> word.dropLast(1)
+    word.length > 4 && word.last() in "аяиыьй" -> word.dropLast(1)
     else -> word
 }
 
 /** The words of [text] as genres are compared by: in the singular, with sci-fi as science fiction. */
-internal fun genreWords(text: String): Set<String> {
+private fun genreWords(text: String): Set<String> {
     val words = searchWords(text).mapTo(HashSet(), ::singular)
     if (words.remove("scifi") or words.removeAll(setOf("sci", "fi"))) words += listOf("science", "fiction")
     return words
 }
 
+/** What Russian may put beside its genres, as in "комедии и драмы 90-х годов". */
+private val besideGenres = setOf("и", "год", "года", "годы", "годов")
+
 /**
- * Whether [genre] is among the words [asked], as [genreWords] gives them. A genre that joins
+ * Those of [genres] that [query] names. Russian words name genres only when each of them does,
+ * since "Звёздные войны" is a title and no war film.
+ */
+internal fun genresNamed(query: String, genres: Collection<String>): Set<String> {
+    val asked = genreWords(plainDates(query))
+    val named = genres.associateWith { wordsNaming(it, asked) }.filterValues { it.isNotEmpty() }
+    val ordinary = (asked - named.values.flatten().toSet()).any { it.first() in 'а'..'я' && it !in besideGenres }
+    return if (ordinary) emptySet() else named.keys
+}
+
+/**
+ * Those of the words [asked] for that name [genre], as [genreWords] gives them. A genre that joins
  * two, as "Action & Adventure" does, is each of them.
  */
-internal fun genreFits(genre: String, asked: Set<String>): Boolean =
-    genre.split(genreJoin).any { part -> genreWords(part).let { it.isNotEmpty() && asked.containsAll(it) } }
+private fun wordsNaming(genre: String, asked: Set<String>): List<String> =
+    genre.split(genreJoin).map(::genreWords).filter { asked.containsAll(it) }.flatten()
+
+private val russianDecade = Regex("(\\d0)-?ы?[ех](?!\\p{L})")
+
+/** [text] made [plain], with a decade that Russian writes as "90-х" or "90-е" as "90s". */
+private fun plainDates(text: String): String = plain(text).replace(russianDecade, "$1s")
 
 private val decade = Regex("((?:19|20)?\\d)0s")
 

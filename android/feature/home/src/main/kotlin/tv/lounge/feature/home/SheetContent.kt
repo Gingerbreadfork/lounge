@@ -44,6 +44,7 @@ import tv.lounge.feature.home.about.updateStatusWord
 import tv.lounge.feature.home.apps.AppNameSheet
 import tv.lounge.feature.home.apps.GroupSheet
 import tv.lounge.feature.home.apps.GroupsSheet
+import tv.lounge.feature.home.apps.nameOrder
 import tv.lounge.feature.home.ask.ASK_MODEL_SHEET
 import tv.lounge.feature.home.ask.AskRow
 import tv.lounge.feature.home.ask.AskSheet
@@ -353,7 +354,7 @@ internal fun SheetContent(
                     val pm = context.packageManager
                     noticePrefs.hiddenApps
                         .map { pkg -> HiddenApp(pkg, runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)) }
-                        .sortedBy { it.name.lowercase() }
+                        .sortedWith(compareBy(nameOrder()) { it.name })
                 }
             }
             NotificationSettingsSheet(

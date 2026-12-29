@@ -17,6 +17,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
@@ -25,10 +26,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
@@ -41,10 +44,14 @@ import org.robolectric.annotation.Config
 import tv.lounge.core.Guide
 import tv.lounge.core.GuideChannel
 import tv.lounge.core.GuideProgramme
+import tv.lounge.core.Tile
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.platform.Prefs
 import tv.lounge.feature.home.apps.AllAppsScreen
+import tv.lounge.feature.home.apps.letterOf
+import tv.lounge.feature.home.apps.nameOrder
+import tv.lounge.feature.home.apps.railOf
 import tv.lounge.feature.home.tv.GuideSheet
 
 /**
@@ -233,6 +240,72 @@ class OverlayFocusTest {
         rule.onNode(isFocused()).assert(hasContentDescription("Gamma", substring = true))
         press(Key.Back)
         rule.runOnIdle { assertEquals(1, closed) }
+    }
+
+    private fun appsNamed(vararg names: String): List<Tile> = names.map { testTile("app:$it", it) }
+
+    private fun showAllApps(apps: List<Tile>) {
+        rule.setContent {
+            LoungeTheme {
+                AllAppsScreen(
+                    apps = apps,
+                    sort = Prefs.SORT_AZ,
+                    onSetSort = {},
+                    visibleState = MutableTransitionState(true),
+                    covered = false,
+                    heldTileId = { null },
+                    onTileClick = {},
+                    onTileLongPress = { _, _, _ -> },
+                    onClose = {},
+                )
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun aNameIsInOrderAndFiledUnderItsLetterInEitherAlphabet() {
+        assertEquals(listOf('Y', 'E', '#', '#', '#'), listOf("YouTube", " équipe", "7plus", "日本", "").map(::letterOf))
+        assertEquals(listOf('К', 'Я', 'Е', 'И'), listOf("Кинопоиск", "яндекс Музыка", "Ёлка", "Йога").map(::letterOf))
+        val latin = nameOrder(Locale.ENGLISH)
+        assertEquals(listOf("Alpha", "Équipe", "etch", "Zeta"), listOf("Zeta", "etch", "Équipe", "Alpha").sortedWith(latin))
+        val russian = nameOrder(Locale.forLanguageTag("ru"))
+        assertEquals(listOf("Еда", "Ёлка", "Жук", "Яндекс"), listOf("Яндекс", "Ёлка", "Жук", "Еда").sortedWith(russian))
+        // Latin names alone have the whole alphabet, and a Cyrillic one leaves only the letters there are.
+        assertEquals(listOf('#') + ('A'..'Z'), railOf(appsNamed("Zeta", "7plus", "日本"), latin))
+        assertEquals(listOf('#', 'E', 'Y'), railOf(appsNamed("YouTube", "Équipe", "7plus", "Кинопоиск"), latin).filter { it <= 'Z' })
+        assertEquals(listOf('Е', 'И', 'К', 'Я'), railOf(appsNamed("Яндекс", "YouTube", "Кинопоиск", "Йога", "Ива", "Ёлка"), russian).filter { it > 'Z' })
+    }
+
+    @Test
+    @Config(qualifiers = "w1920dp-h1080dp-land-mdpi")
+    fun theAlphabetBesideAllAppsReachesCyrillicLetters() {
+        showAllApps(appsNamed("Кинопоиск", "Кино", "Яндекс Музыка"))
+        press(Key.DirectionLeft)
+        rule.onNode(isFocused()).assert(hasContentDescription("Apps starting with К"))
+        press(Key.DirectionDown)
+        rule.onNode(isFocused()).assert(hasContentDescription("Apps starting with Я"))
+        press(Key.DirectionRight)
+        rule.onNode(isFocused()).assert(hasContentDescription("Яндекс Музыка", substring = true))
+    }
+
+    @Test
+    @Config(qualifiers = "w1920dp-h1080dp-land-mdpi")
+    fun lettersOfTwoAlphabetsScrollWithTheGridAndStayOnTheScreen() {
+        val apps = appsNamed(*(('A'..'Z') + ('А'..'Я').filter { it != 'Й' }).map { it.toString() }.toTypedArray())
+        showAllApps(apps)
+        // Each app has a letter of its own, so the last row of the grid starts at this one.
+        val downs = (apps.size - 1) / 6
+        val letter = "Apps starting with ${railOf(apps, nameOrder())[downs * 6]}"
+        rule.onNodeWithContentDescription(letter).assertIsNotDisplayed()
+        repeat(downs) { press(Key.DirectionDown) }
+        rule.onNodeWithContentDescription(letter).assertIsDisplayed()
+        press(Key.DirectionLeft)
+        rule.onNode(isFocused()).assert(hasContentDescription(letter))
+        repeat(downs * 6) {
+            press(Key.DirectionUp)
+            rule.onNode(isFocused()).assert(hasContentDescription("Apps starting with", substring = true)).assertIsDisplayed()
+        }
     }
 
     @Test

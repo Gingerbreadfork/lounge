@@ -126,8 +126,8 @@ internal object NotificationWords {
         }
     }
 
-    /** Words that are capitals by right, and stay so in a label that is otherwise lowered. */
-    private val initials = setOf("OK", "TV", "USB", "HDMI", "VPN", "PIN", "DVR", "HD", "UHD", "HDR", "APK", "SD", "PC", "ID", "URL", "DNS", "IP")
+    /** Words that are capitals by right, and stay so in a label that is otherwise lowered. The last ones are in Cyrillic. */
+    private val initials = setOf("OK", "TV", "USB", "HDMI", "VPN", "PIN", "DVR", "HD", "UHD", "HDR", "APK", "SD", "PC", "ID", "URL", "DNS", "IP", "ОК", "ТВ", "ПИН", "ПК", "ИД")
 
     /** Languages that lower I to a dotless ı. */
     private val dotless = setOf("tr", "az")
