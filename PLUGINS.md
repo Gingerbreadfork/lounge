@@ -505,7 +505,9 @@ while the tile is on. Put the state in words in `subtitle` ("On, 60%", "Locked")
 glyph alone says only on or off. `more` names a sheet (see [Sheets](#sheets)) that holding OK
 offers as "Adjust". A control is never put on the Stage. The TV controls that a remote button opens
 over another app list up to eight controls that one press switches: a `light`, `plug`, `toggle`,
-`fan`, `humidity` or `blind` with an `on`, and a `scene` or `script`. Keep each tile's `weight` the
+`fan`, `humidity` or `blind` with an `on`, and a `scene` or `script`. Two tiles that name the same
+`more` sheet count as one thing there and the first is listed, so give each thing a sheet of its
+own. Keep each tile's `weight` the
 same from one refresh to the next, so tiles do not change places as their state does.
 
 **What is never drawn.** `year`, `genres` and `summary` say of something to watch what no tile

@@ -47,9 +47,12 @@ internal val SET_OFF = setOf("scene", "script")
 internal fun switchesInOnePress(tile: Tile): Boolean =
     tile.action.startsWith("open:") && ((tile.glyph in SWITCHED && tile.on != null) || tile.glyph in SET_OFF)
 
-/** What the home screen has that switches with one press, in the home's own order. */
+/**
+ * What the home screen has that switches with one press, in the home's own order. A thing shown
+ * in two rows offers the same sheet from both, and is listed once.
+ */
 internal fun switchesAtHome(snapshot: HomeSnapshot): List<Tile> =
-    snapshot.rows.asSequence().flatMap { it.tiles }.filter(::switchesInOnePress).distinctBy { it.id }.take(MOST_SWITCHES).toList()
+    snapshot.rows.asSequence().flatMap { it.tiles }.filter(::switchesInOnePress).distinctBy { it.more ?: it.id }.take(MOST_SWITCHES).toList()
 
 /** Whether [snapshot] says something else of [tile] than [tile] itself does. */
 internal fun saysOtherwise(snapshot: HomeSnapshot, tile: Tile): Boolean {

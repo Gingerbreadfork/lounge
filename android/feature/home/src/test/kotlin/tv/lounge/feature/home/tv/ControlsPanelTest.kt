@@ -74,6 +74,9 @@ class ControlsPanelTest {
         assertEquals(listOf("lamp", "film", "fan"), shown.map { it.id })
         val many = homeWith(*Array(12) { thing("plug $it", "plug") })
         assertEquals((0 until MOST_SWITCHES).map { "plug $it" }, switchesAtHome(many).map { it.id })
+        // One thing with a tile in two rows is told by the sheet both tiles offer.
+        val twice = homeWith(thing("favourite", "plug").copy(more = "p:dev:plug"), thing("in its room", "plug").copy(more = "p:dev:plug"), thing("another", "plug").copy(more = "p:dev:other"))
+        assertEquals(listOf("favourite", "another"), switchesAtHome(twice).map { it.id })
     }
 
     @Test
