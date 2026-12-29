@@ -96,7 +96,8 @@ Power and inputs need [Power Setup](#installing-on-a-tv), as do a few other thin
 
 - **The room.** With the Home Assistant plugin, the TV's room gets a row, and up to four other
   rooms can too. OK switches a lamp, a blind or a scene, holding OK dims it or sets the heating,
-  and a camera opens full screen.
+  and a camera opens full screen. A Favourites row holds the switches and sensor readings you
+  choose, such as solar power or a battery's charge.
 - **A ring at the door.** Home Assistant, or anything else that can call an address, can put a
   pop-up in the corner of the TV with a camera picture and, if it asks, a chime, without taking
   focus from what you're watching. A [blueprint](docs/home-assistant/lounge-popup.yaml) makes the automation.
@@ -265,7 +266,7 @@ the offer.
 | Internet Archive | Free films, cartoons and television from archive.org, a different selection each day, with search. |
 | Immich photos | A shared Immich album as the screensaver: its newest pictures, or a mix of the whole album that changes each day. |
 | Art mode | Public-domain paintings from the Met and the Cleveland Museum of Art as the screensaver. |
-| Home Assistant | The lights, scenes, blinds, heating, fans, speakers, locks and cameras of your home. The TV's room has a row of its own, and up to four other rooms can too; OK switches a thing and its tile says what it did within a second. Holding OK opens a panel to dim a lamp, change its colour, set a temperature or reach everything in a room, and anything hard to take back, such as unlocking a door, asks first. Cameras open full screen. Sign in on your phone or paste an access token. Its own assistant can answer Ask AI. |
+| Home Assistant | The lights, scenes, blinds, heating, fans, speakers, locks and cameras of your home. The TV's room has a row of its own, and up to four other rooms can too; OK switches a thing and its tile says what it did within a second. Holding OK opens a panel to dim a lamp, change its colour, set a temperature or reach everything in a room, and anything hard to take back, such as unlocking a door, asks first. The same panel puts a thing in Favourites, a row of your own choosing, and Search finds a sensor by its name to put its reading there too. Name more rows in the plugin's settings, such as Energy and Heating, and each favourite can go in one of them. Cameras open full screen. Sign in on your phone or paste an access token. Its own assistant can answer Ask AI. |
 | AI model | Answers Ask AI with a model you choose, on your network or online, through any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI. It brings nothing to the home screen and stays off until you turn Ask AI on. |
 | Weather | The temperature and sky now and each day's high for the week ahead in a town you name, as a row of small tiles to read. Celsius or Fahrenheit. From Open-Meteo, with no account or key. |
 | Calendar | What is coming up in your calendars, as a row of small tiles to read, each event with its day and time and a leaf showing the date. Reads the private iCal link that Google Calendar, iCloud, Outlook and most others give, so there is nothing to sign in to; repeating events, time zones and daylight saving are worked out on the TV. Pressing a tile shows the whole event: when it ends, where it is and its notes. A week, two weeks or a month ahead, with or without all-day events. |

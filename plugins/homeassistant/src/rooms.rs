@@ -85,6 +85,11 @@ impl Registry {
         host::kv_get(REGISTRY_KEY).and_then(|v| serde_json::from_slice(&v).ok())
     }
 
+    /// Stands for the server, sign-in and label a layout was read for.
+    pub(crate) fn sig(server: &Server, label: &str) -> String {
+        fnv(&format!("{}\n{label}\n{TEMPLATE_VERSION}", server.mark()))
+    }
+
     pub(crate) fn has(&self, area: &str) -> bool {
         self.areas.iter().any(|a| a.id == area)
     }
@@ -97,7 +102,7 @@ impl Registry {
     /// The layout to use now, and whether Home Assistant was just asked for it.
     pub(crate) fn current(server: &Server, options: &Options, read: &[Entity], now_ms: i64) -> Result<(Registry, bool), String> {
         let label = options.label.as_deref().unwrap_or("");
-        let sig = fnv(&format!("{}\n{label}\n{TEMPLATE_VERSION}", server.mark()));
+        let sig = Registry::sig(server, label);
         let kept = Registry::load();
         // A token that may not ask for the rooms is not made to ask twice.
         let no_admin = server.barred(NO_ADMIN_KEY);
@@ -129,6 +134,10 @@ impl Registry {
         };
         // An answer that is missing or cannot be read leaves the rooms as they were.
         let as_before = |registry: Registry| Ok((kept.clone().filter(|r| r.sig == sig).unwrap_or(registry), false));
+        // A template answered is one this sign-in may ask, whatever a search was told before.
+        if matches!(&rendered, Ok(response) if response.status == 200) && host::kv_get(NO_FIND_KEY).is_some() {
+            host::kv_delete(NO_FIND_KEY);
+        }
         match rendered {
             Ok(response) if response.status == 200 => match serde_json::from_str::<Rendered>(&response.body) {
                 Ok(rendered) if !label.is_empty() && !rendered.labels => return Err(sdk::tr(NO_LABELS)),

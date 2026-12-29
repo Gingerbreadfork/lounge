@@ -87,6 +87,21 @@ switches a lamp, a blind or a scene, and the tile says what it now is, lit in th
 colour. Holding OK opens a panel to dim it, change its colour, set the heating or reach the rest
 of the room, and unlocking a door asks first. A camera opens full screen.
 
+Favourites is a row of what you choose from anywhere in the home, up to thirty things. Hold OK on
+a lamp, a switch or a scene, choose Adjust and turn on In Favourites. For a reading, such as
+solar power, a battery's charge or the temperature outside, search for the sensor by its name in
+Home Assistant, press OK on it and turn on In Favourites: its tile then shows the reading, kept
+up to date. A sensor that gives a time shows it by the TV's clock, such as "Tomorrow, 07:30". For
+something in a room that has no row on the home, open the room and choose Favourites, which lists
+what the room has. Place in the row, in a thing's own panel, moves its tile left or right.
+
+To sort favourites into rows of your own, such as Energy and Heating, write up to six names in
+the plugin's settings under Rows of favourites, with a comma between them. Each favourite's panel
+then has Row, to choose where it goes. A row shows once it holds something, and can be moved or
+hidden under Settings, Rows like any other. Take a name away, or change more than its capitals,
+and its favourites go back to the first row. A sensor or a switch given an icon in Home Assistant
+wears the nearest of Lounge's own.
+
 ## A ring at the door
 
 Home Assistant, or anything else that can call an address, can put a

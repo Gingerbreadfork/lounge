@@ -282,6 +282,8 @@ pub(crate) fn stands(e: &Entity, fahrenheit: bool, after: bool) -> String {
             "pending" => if after { tc!("after a comma", "entry delay") } else { t!("Entry delay") },
             _ => word(state),
         },
+        Domain::Sensor => reading(e, after),
+        Domain::BinarySensor => sensed(e, after),
         Domain::Person => match state {
             "home" => if after { tc!("presence, after a comma", "home") } else { tc!("presence", "Home") },
             "not_home" => if after { tc!("presence, after a comma", "away") } else { tc!("presence", "Away") },
@@ -289,6 +291,136 @@ pub(crate) fn stands(e: &Entity, fahrenheit: bool, after: bool) -> String {
             zone => if after { uncapitalised(&plain(zone)) } else { plain(zone) },
         },
         _ => word(state),
+    }
+}
+
+/// A sensor's reading with its unit, as in "4.2 kW", or its state in words where that is no
+/// number. One with no unit may be a version or a year, so it is shown as it came.
+fn reading(e: &Entity, after: bool) -> String {
+    let unit = e.a.unit_of_measurement.as_deref().map(str::trim).unwrap_or_default();
+    if let Some(when) = moment(e, after) {
+        return when;
+    }
+    match (e.number(), unit) {
+        (Some(_), "") => e.state.trim().to_string(),
+        (Some(value), "%") => percent(value),
+        // A temperature reads as the other tiles write one.
+        (Some(value), "°C") => format!("{}C", degrees(value, false)),
+        (Some(value), "°F") => format!("{}F", degrees(value, true)),
+        // Translators: a sensor's reading. {number} is the number and {unit} its unit as Home Assistant writes it, as in 4.2 kW.
+        (Some(value), unit) => t!("{number} {unit}", number = number(value, &e.state), unit = unit),
+        (None, _) if after => worded_after(&e.state),
+        (None, _) => worded(&e.state),
+    }
+}
+
+/// A sensor's date or moment in time as the TV's clock has it: the time alone for one today,
+/// the day in a word for one yesterday or tomorrow, and otherwise the date.
+fn moment(e: &Entity, after: bool) -> Option<String> {
+    const DAY_MS: i64 = 86_400_000;
+    let now_ms = host::now_ms();
+    let offset = host::utc_offset_minutes().unwrap_or(0);
+    let today = (now_ms + i64::from(offset) * 60_000).div_euclid(DAY_MS);
+    let dated = |day: i64, date: &str, time: Option<String>| match (day - today, time, after) {
+        (0, Some(time), _) => time,
+        (0, None, false) => t!("Today"),
+        (0, None, true) => tc!("after a comma", "today"),
+        // Translators: {time} is a clock time, as in "Tomorrow, 07:30".
+        (1, Some(time), false) => t!("Tomorrow, {time}", time = time),
+        (1, Some(time), true) => tc!("after a comma", "tomorrow, {time}", time = time),
+        (1, None, false) => t!("Tomorrow"),
+        (1, None, true) => tc!("after a comma", "tomorrow"),
+        // Translators: {time} is a clock time, as in "Yesterday, 18:05".
+        (-1, Some(time), false) => t!("Yesterday, {time}", time = time),
+        (-1, Some(time), true) => tc!("after a comma", "yesterday, {time}", time = time),
+        (-1, None, false) => t!("Yesterday"),
+        (-1, None, true) => tc!("after a comma", "yesterday"),
+        (_, Some(time), _) => t!("{first}, {next}", first = date, next = time),
+        (_, None, _) => date.to_string(),
+    };
+    let state = e.state.trim();
+    let digits = |from: usize, to: usize| state.get(from..to).and_then(|part| part.parse::<u32>().ok());
+    match e.class() {
+        "date" => {
+            let (year, month, day) = (digits(0, 4)?, digits(5, 7)?, digits(8, 10)?);
+            Some(dated(sdk::epoch_ms(i64::from(year), month, day, 0, 0, 0, 0).div_euclid(DAY_MS), state.get(..10)?, None))
+        }
+        // When a device started is written as any other moment is.
+        "timestamp" | "uptime" => {
+            let at_ms = sdk::parse_iso8601(state)?;
+            let local_ms = at_ms + i64::from(host::utc_offset_at(at_ms, offset)) * 60_000;
+            let (day, of_day) = (local_ms.div_euclid(DAY_MS), local_ms.rem_euclid(DAY_MS));
+            let (hour, minute) = (of_day / 3_600_000, of_day % 3_600_000 / 60_000);
+            let time = if host::clock_24h().unwrap_or(true) {
+                format!("{hour:02}:{minute:02}")
+            } else if hour < 12 {
+                // Translators: a time before noon on a 12-hour clock, as in "9:30 am".
+                tc!("before noon", "{time} am", time = format!("{}:{minute:02}", (hour + 11) % 12 + 1))
+            } else {
+                // Translators: a time from noon on, on a 12-hour clock, as in "3:30 pm".
+                tc!("from noon", "{time} pm", time = format!("{}:{minute:02}", (hour + 11) % 12 + 1))
+            };
+            Some(dated(day, &date_of(day), Some(time)))
+        }
+        _ => None,
+    }
+}
+
+/// The date of a day counted from 1970, written year first: "2026-12-30".
+fn date_of(day: i64) -> String {
+    // The civil calendar from a count of days, by eras of 400 years that start in March.
+    let shifted = day + 719_468;
+    let (era, of_era) = (shifted.div_euclid(146_097), shifted.rem_euclid(146_097));
+    let year_of_era = (of_era - of_era / 1_460 + of_era / 36_524 - of_era / 146_096) / 365;
+    let of_year = of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let shifted_month = (5 * of_year + 2) / 153;
+    let (day, month) = (of_year - (153 * shifted_month + 2) / 5 + 1, if shifted_month < 10 { shifted_month + 3 } else { shifted_month - 9 });
+    let year = year_of_era + era * 400 + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
+/// A reading in about three figures, or two for one below 1, with no more decimals than it
+/// came with, none that are only zeros, and a true minus sign.
+fn number(value: f64, given: &str) -> String {
+    let fits = match value.abs() {
+        size if size >= 100.0 => 0,
+        size if size >= 10.0 => 1,
+        size if size >= 1.0 || size == 0.0 => 2,
+        size => ((-size.log10()).ceil() as usize + 1).min(6),
+    };
+    // One written with an exponent does not show how many decimals it has.
+    let came_with = if given.contains(['e', 'E']) { fits } else { given.trim().split_once('.').map_or(0, |(_, decimals)| decimals.len()) };
+    let last_figures = |places: usize| (value.abs() * 10f64.powi(places as i32)).round();
+    let mut places = came_with.min(fits);
+    while places > 0 && last_figures(places) % 10.0 == 0.0 {
+        places -= 1;
+    }
+    let shown = last_figures(places) / 10f64.powi(places as i32);
+    let sign = if value < 0.0 && shown != 0.0 { "\u{2212}" } else { "" };
+    format!("{sign}{}", sdk::words::decimal(shown, places))
+}
+
+/// How a sensor that is on or off stands, in words for what it senses.
+fn sensed(e: &Entity, after: bool) -> String {
+    let word = |value: &str| if after { worded_after(value) } else { worded(value) };
+    let on = match e.state.as_str() {
+        "on" => true,
+        "off" => false,
+        other => return word(other),
+    };
+    match e.class() {
+        "door" | "window" | "garage_door" | "opening" => word(if on { "open" } else { "closed" }),
+        "lock" => word(if on { "unlocked" } else { "locked" }),
+        "battery" => word(if on { "low" } else { "normal" }),
+        "motion" | "occupancy" | "presence" | "smoke" | "gas" | "carbon_monoxide" | "moisture" | "sound" | "vibration" | "tamper" => match (on, after) {
+            // Translators: how a sensor stands that senses something now, such as movement, smoke or water.
+            (true, false) => tc!("state", "Detected"),
+            (true, true) => tc!("state, after a comma", "detected"),
+            // Translators: how a sensor stands that senses nothing now, such as no movement and no smoke.
+            (false, false) => tc!("state", "Clear"),
+            (false, true) => tc!("state, after a comma", "clear"),
+        },
+        _ => word(&e.state),
     }
 }
 
@@ -340,8 +472,109 @@ fn climate_line(e: &Entity, fahrenheit: bool, after: bool) -> String {
     }
 }
 
+/// The glyphs of things the TV takes a press to switch and do no more.
+pub(crate) const SWITCHED: [&str; 6] = ["light", "plug", "toggle", "fan", "humidity", "blind"];
+
+/// The glyph nearest the icon the person chose for a thing in Home Assistant, by the icon's
+/// name there, such as "mdi:lightbulb-outline". Nothing for an icon Lounge has no like of.
+fn chosen_glyph(icon: &str) -> Option<&'static str> {
+    let name = icon.trim().strip_prefix("mdi:")?;
+    // The first whose words the name starts with, so "water-boiler" is no drop.
+    const LIKE: [(&str, &str); 77] = [
+        ("lightning-bolt", "bolt"),
+        ("flash", "bolt"),
+        ("solar-power", "bolt"),
+        ("solar-panel", "bolt"),
+        ("transmission-tower", "bolt"),
+        ("home-lightning-bolt", "bolt"),
+        ("meter-electric", "bolt"),
+        ("ev-station", "bolt"),
+        ("current-ac", "bolt"),
+        ("current-dc", "bolt"),
+        ("sine-wave", "bolt"),
+        ("home-battery", "battery"),
+        ("car-battery", "battery"),
+        ("battery", "battery"),
+        ("lightbulb", "light"),
+        ("lamp", "light"),
+        ("lamps", "light"),
+        ("flashlight", "light"),
+        ("ceiling-light", "light"),
+        ("floor-lamp", "light"),
+        ("desk-lamp", "light"),
+        ("outdoor-lamp", "light"),
+        ("wall-sconce", "light"),
+        ("led-strip", "light"),
+        ("light-recessed", "light"),
+        ("light-flood-down", "light"),
+        ("light-flood-up", "light"),
+        ("string-lights", "light"),
+        ("chandelier", "light"),
+        ("track-light", "light"),
+        ("spotlight", "light"),
+        ("power-plug", "plug"),
+        ("power-socket", "plug"),
+        ("toggle-switch", "toggle"),
+        ("water-percent", "humidity"),
+        ("air-humidifier", "humidity"),
+        ("water-boiler", "thermostat"),
+        ("water-thermometer", "thermostat"),
+        ("thermometer", "thermostat"),
+        ("thermostat", "thermostat"),
+        ("radiator", "thermostat"),
+        ("heating-coil", "thermostat"),
+        ("heat-pump", "thermostat"),
+        ("hvac", "thermostat"),
+        ("fireplace", "thermostat"),
+        ("snowflake", "thermostat"),
+        ("water", "drop"),
+        ("pump", "drop"),
+        ("faucet", "drop"),
+        ("shower", "drop"),
+        ("sprinkler", "drop"),
+        ("weather-rainy", "drop"),
+        ("fan", "fan"),
+        ("air-conditioner", "fan"),
+        ("weather-sunny", "sun"),
+        ("white-balance-sunny", "sun"),
+        ("brightness", "sun"),
+        ("clock", "clock"),
+        ("timer", "clock"),
+        ("calendar", "clock"),
+        ("lock", "lock"),
+        ("garage", "garage"),
+        ("gate", "garage"),
+        ("door", "door"),
+        ("window-shutter", "blind"),
+        ("window", "window"),
+        ("blinds", "blind"),
+        ("roller-shade", "blind"),
+        ("curtains", "blind"),
+        ("motion-sensor", "motion"),
+        ("smoke-detector", "smoke"),
+        ("robot-vacuum", "vacuum"),
+        ("speaker", "speaker"),
+        ("television", "tv"),
+        ("shield", "shield"),
+        ("gauge", "gauge"),
+        ("speedometer", "gauge"),
+    ];
+    let starts = |words: &str| name.strip_prefix(words).is_some_and(|rest| rest.is_empty() || rest.starts_with('-'));
+    LIKE.iter().find(|(words, _)| starts(words)).map(|(_, glyph)| *glyph)
+}
+
 /// The glyph Lounge draws for a thing.
 pub(crate) fn glyph(e: &Entity) -> &'static str {
+    let chosen = e.a.icon.as_deref().and_then(chosen_glyph);
+    match (e.domain(), chosen) {
+        // What warns of danger keeps the glyph that says so.
+        (Domain::BinarySensor, _) if SMOKE.contains(&e.class()) => {}
+        // A sensor wears whatever the person chose for it.
+        (Domain::Sensor | Domain::BinarySensor, Some(chosen)) => return chosen,
+        // A switch stays something that switches, since the TV tells what a press does by the glyph.
+        (Domain::Switch | Domain::Toggle, Some(chosen)) if SWITCHED.contains(&chosen) => return chosen,
+        _ => {}
+    }
     match e.domain() {
         Domain::Scene => "scene",
         Domain::Script => "script",
@@ -366,12 +599,27 @@ pub(crate) fn glyph(e: &Entity) -> &'static str {
         Domain::Camera => "camera",
         Domain::Person => "person",
         Domain::Weather => "sun",
-        Domain::BinarySensor if SMOKE.contains(&e.class()) => "smoke",
-        Domain::BinarySensor if e.class() == "moisture" => "drop",
-        Domain::BinarySensor if e.class() == "window" => "window",
-        Domain::BinarySensor => "door",
-        Domain::Sensor if e.class() == "battery" => "battery",
-        Domain::Sensor => "thermostat",
+        Domain::BinarySensor => match e.class() {
+            "smoke" | "gas" | "carbon_monoxide" => "smoke",
+            "moisture" => "drop",
+            "window" => "window",
+            "door" | "garage_door" | "opening" => "door",
+            "motion" | "occupancy" | "presence" => "motion",
+            "lock" => "lock",
+            "plug" | "power" => "plug",
+            "battery" | "battery_charging" => "battery",
+            _ => "gauge",
+        },
+        Domain::Sensor => match e.class() {
+            "battery" => "battery",
+            "temperature" => "thermostat",
+            "humidity" | "moisture" => "humidity",
+            "power" | "energy" | "current" | "voltage" | "apparent_power" | "reactive_power" | "power_factor" | "energy_storage" => "bolt",
+            "timestamp" | "uptime" | "date" | "duration" => "clock",
+            "water" | "precipitation" | "precipitation_intensity" | "volume_flow_rate" => "drop",
+            "illuminance" | "irradiance" => "sun",
+            _ => "gauge",
+        },
     }
 }
 

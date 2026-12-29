@@ -127,6 +127,13 @@ msgstr "Home Assistant n’a pas encore fini avec {name}. Regardez sa vignette d
 msgid "Lights, scenes, blinds, heating, locks and cameras from Home Assistant, starting with the room this TV is in."
 msgstr "Les lumières, les scènes, les volets, le chauffage, les serrures et les caméras de Home Assistant, en commençant par la pièce où se trouve cette TV."
 
+#. the title of the row of devices and sensors the person chose for the home screen.
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/lib.rs src/picks.rs src/sheets.rs
+msgid "Favourites"
+msgstr "Favoris"
+
 #: src/lib.rs
 msgid "This room"
 msgstr "Cette pièce"
@@ -170,6 +177,14 @@ msgstr "Étiquette"
 #: src/lib.rs
 msgid "Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows."
 msgstr "N’affiche que ce qui porte cette étiquette dans Home Assistant : une entité, un appareil ou une pièce entière. Vide, tout s’affiche."
+
+#: src/lib.rs
+msgid "Rows of favourites"
+msgstr "Rangées de favoris"
+
+#: src/lib.rs
+msgid "Up to six names with a comma between them, such as Energy, Heating. Each is a row to put favourites in, shown once it holds one."
+msgstr "Jusqu’à six noms séparés par des virgules, par exemple Énergie, Chauffage. Chacun est une rangée de favoris, affichée dès qu’elle en contient un."
 
 #: src/lib.rs
 msgid "Scripts"
@@ -236,6 +251,63 @@ msgstr "{room} a sa propre rangée sur l’écran d’accueil"
 #: src/lib.rs
 msgid "{room} has no row of its own"
 msgstr "{room} n’a plus sa propre rangée"
+
+#: src/picks.rs
+msgid "Favourites holds {n} thing. Take one out first."
+msgid_plural "Favourites holds {n} things. Take one out first."
+msgstr[0] "Les favoris sont limités à {n} élément. Retirez-le d’abord."
+msgstr[1] "Les favoris sont limités à {n} éléments. Retirez-en un d’abord."
+
+#: src/picks.rs
+msgid "Added to Favourites"
+msgstr "Ajouté aux favoris"
+
+#: src/picks.rs
+msgid "Taken out of Favourites"
+msgstr "Retiré des favoris"
+
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#: src/picks.rs
+msgid "Moved to {row}"
+msgstr "Déplacé vers « {row} »"
+
+#: src/picks.rs
+msgid "Not in Home Assistant"
+msgstr "Absent de Home Assistant"
+
+#. the heading over the rows of a device's sheet that say where the home screen shows it.
+#: src/picks.rs src/sheets.rs
+msgid "Home screen"
+msgstr "Écran d’accueil"
+
+#. a switch in a device's sheet that puts the device in the Favourites row of the home screen.
+#: src/picks.rs
+msgid "In Favourites"
+msgstr "Dans les favoris"
+
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/picks.rs
+msgctxt "of the home screen"
+msgid "Row"
+msgstr "Rangée"
+
+#. beside "Place in the row", where a device comes in the Favourites row, as in "2 of 6".
+#: src/picks.rs
+msgid "{place} of {count}"
+msgstr "{place} sur {count}"
+
+#. a row that moves a device earlier or later in the Favourites row.
+#: src/picks.rs
+msgid "Place in the row"
+msgstr "Place dans la rangée"
+
+#: src/picks.rs src/sheets.rs src/tiles.rs
+msgid "Not in a room"
+msgstr "Sans pièce"
+
+#: src/picks.rs
+msgid "If it was renamed there, search for its new name and add that"
+msgstr "Si son nom a changé là-bas, cherchez le nouveau et ajoutez-le"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -554,10 +626,6 @@ msgstr "Cette TV est dans cette pièce"
 #: src/sheets.rs
 msgid "Its own row on the home screen"
 msgstr "Sa propre rangée sur l’écran d’accueil"
-
-#: src/sheets.rs src/tiles.rs
-msgid "Not in a room"
-msgstr "Sans pièce"
 
 #: src/sheets.rs
 msgid "Give these an area in Home Assistant and they move to its room."
@@ -1902,6 +1970,92 @@ msgstr "absent"
 msgctxt "presence"
 msgid "Away"
 msgstr "Absent"
+
+#. a sensor's reading. {number} is the number and {unit} its unit as Home Assistant writes it, as in 4.2 kW.
+#: src/wording.rs
+msgid "{number} {unit}"
+msgstr "{number} {unit}"
+
+#: src/wording.rs
+msgid "Today"
+msgstr "Aujourd’hui"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "today"
+msgstr "aujourd’hui"
+
+#. {time} is a clock time, as in "Tomorrow, 07:30".
+#: src/wording.rs
+msgid "Tomorrow, {time}"
+msgstr "Demain, {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow, {time}"
+msgstr "demain, {time}"
+
+#: src/wording.rs
+msgid "Tomorrow"
+msgstr "Demain"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow"
+msgstr "demain"
+
+#. {time} is a clock time, as in "Yesterday, 18:05".
+#: src/wording.rs
+msgid "Yesterday, {time}"
+msgstr "Hier, {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday, {time}"
+msgstr "hier, {time}"
+
+#: src/wording.rs
+msgid "Yesterday"
+msgstr "Hier"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday"
+msgstr "hier"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/wording.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "{time} AM"
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/wording.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "{time} PM"
+
+#. how a sensor stands that senses something now, such as movement, smoke or water.
+#: src/wording.rs
+msgctxt "state"
+msgid "Detected"
+msgstr "Détecté"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "detected"
+msgstr "détecté"
+
+#. how a sensor stands that senses nothing now, such as no movement and no smoke.
+#: src/wording.rs
+msgctxt "state"
+msgid "Clear"
+msgstr "Non détecté"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "clear"
+msgstr "non détecté"
 
 #. {level} is a lamp's brightness or a fan's speed, such as 60%.
 #: src/wording.rs

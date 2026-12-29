@@ -127,6 +127,13 @@ msgstr "Home Assistant {name} için hâlâ çalışıyor. Birazdan kutucuğuna b
 msgid "Lights, scenes, blinds, heating, locks and cameras from Home Assistant, starting with the room this TV is in."
 msgstr "Home Assistant'tan ışıklar, sahneler, panjurlar, ısıtma, kilitler ve kameralar; bu TV'nin bulunduğu odadan başlayarak."
 
+#. the title of the row of devices and sensors the person chose for the home screen.
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/lib.rs src/picks.rs src/sheets.rs
+msgid "Favourites"
+msgstr "Favoriler"
+
 #: src/lib.rs
 msgid "This room"
 msgstr "Bu oda"
@@ -170,6 +177,14 @@ msgstr "Etiket"
 #: src/lib.rs
 msgid "Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows."
 msgstr "Yalnızca Home Assistant'ta bu etiketi taşıyanları gösterir; bir varlık, bir cihaz ya da bütün bir alan olabilir. Boş bırakılırsa her şey gösterilir."
+
+#: src/lib.rs
+msgid "Rows of favourites"
+msgstr "Favori sıraları"
+
+#: src/lib.rs
+msgid "Up to six names with a comma between them, such as Energy, Heating. Each is a row to put favourites in, shown once it holds one."
+msgstr "Virgülle ayrılmış en fazla altı ad, örneğin Enerji, Isıtma. Her biri favoriler için bir sıradır ve içine bir favori konunca görünür."
 
 #: src/lib.rs
 msgid "Scripts"
@@ -236,6 +251,63 @@ msgstr "{room} odasının ana ekranda kendi sırası var"
 #: src/lib.rs
 msgid "{room} has no row of its own"
 msgstr "{room} odasının kendi sırası yok"
+
+#: src/picks.rs
+msgid "Favourites holds {n} thing. Take one out first."
+msgid_plural "Favourites holds {n} things. Take one out first."
+msgstr[0] "Favoriler en fazla {n} öğe alır. Önce onu çıkarın."
+msgstr[1] "Favoriler en fazla {n} öğe alır. Önce birini çıkarın."
+
+#: src/picks.rs
+msgid "Added to Favourites"
+msgstr "Favorilere eklendi"
+
+#: src/picks.rs
+msgid "Taken out of Favourites"
+msgstr "Favorilerden çıkarıldı"
+
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#: src/picks.rs
+msgid "Moved to {row}"
+msgstr "Taşındı: {row}"
+
+#: src/picks.rs
+msgid "Not in Home Assistant"
+msgstr "Home Assistant'ta yok"
+
+#. the heading over the rows of a device's sheet that say where the home screen shows it.
+#: src/picks.rs src/sheets.rs
+msgid "Home screen"
+msgstr "Ana ekran"
+
+#. a switch in a device's sheet that puts the device in the Favourites row of the home screen.
+#: src/picks.rs
+msgid "In Favourites"
+msgstr "Favorilerde göster"
+
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/picks.rs
+msgctxt "of the home screen"
+msgid "Row"
+msgstr "Sıra"
+
+#. beside "Place in the row", where a device comes in the Favourites row, as in "2 of 6".
+#: src/picks.rs
+msgid "{place} of {count}"
+msgstr "{place} / {count}"
+
+#. a row that moves a device earlier or later in the Favourites row.
+#: src/picks.rs
+msgid "Place in the row"
+msgstr "Sıra içindeki yeri"
+
+#: src/picks.rs src/sheets.rs src/tiles.rs
+msgid "Not in a room"
+msgstr "Bir odada değil"
+
+#: src/picks.rs
+msgid "If it was renamed there, search for its new name and add that"
+msgstr "Orada adı değiştirildiyse yeni adıyla arayıp ekleyin"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -554,10 +626,6 @@ msgstr "Bu TV bu odada"
 #: src/sheets.rs
 msgid "Its own row on the home screen"
 msgstr "Ana ekranda kendi sırası"
-
-#: src/sheets.rs src/tiles.rs
-msgid "Not in a room"
-msgstr "Bir odada değil"
 
 #: src/sheets.rs
 msgid "Give these an area in Home Assistant and they move to its room."
@@ -1902,6 +1970,92 @@ msgstr "dışarıda"
 msgctxt "presence"
 msgid "Away"
 msgstr "Dışarıda"
+
+#. a sensor's reading. {number} is the number and {unit} its unit as Home Assistant writes it, as in 4.2 kW.
+#: src/wording.rs
+msgid "{number} {unit}"
+msgstr "{number} {unit}"
+
+#: src/wording.rs
+msgid "Today"
+msgstr "Bugün"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "today"
+msgstr "bugün"
+
+#. {time} is a clock time, as in "Tomorrow, 07:30".
+#: src/wording.rs
+msgid "Tomorrow, {time}"
+msgstr "Yarın, {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow, {time}"
+msgstr "yarın, {time}"
+
+#: src/wording.rs
+msgid "Tomorrow"
+msgstr "Yarın"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow"
+msgstr "yarın"
+
+#. {time} is a clock time, as in "Yesterday, 18:05".
+#: src/wording.rs
+msgid "Yesterday, {time}"
+msgstr "Dün, {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday, {time}"
+msgstr "dün, {time}"
+
+#: src/wording.rs
+msgid "Yesterday"
+msgstr "Dün"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday"
+msgstr "dün"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/wording.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "ÖÖ {time}"
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/wording.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "ÖS {time}"
+
+#. how a sensor stands that senses something now, such as movement, smoke or water.
+#: src/wording.rs
+msgctxt "state"
+msgid "Detected"
+msgstr "Algılandı"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "detected"
+msgstr "algılandı"
+
+#. how a sensor stands that senses nothing now, such as no movement and no smoke.
+#: src/wording.rs
+msgctxt "state"
+msgid "Clear"
+msgstr "Algılanmadı"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "clear"
+msgstr "algılanmadı"
 
 #. {level} is a lamp's brightness or a fan's speed, such as 60%.
 #: src/wording.rs

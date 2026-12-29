@@ -125,6 +125,13 @@ msgstr "Home Assistant masih memproses {name}. Lihat kartunya sebentar lagi."
 msgid "Lights, scenes, blinds, heating, locks and cameras from Home Assistant, starting with the room this TV is in."
 msgstr "Lampu, scene, tirai, pemanas, kunci, dan kamera dari Home Assistant, dimulai dari ruangan tempat TV ini berada."
 
+#. the title of the row of devices and sensors the person chose for the home screen.
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/lib.rs src/picks.rs src/sheets.rs
+msgid "Favourites"
+msgstr "Favorit"
+
 #: src/lib.rs
 msgid "This room"
 msgstr "Ruangan ini"
@@ -168,6 +175,14 @@ msgstr "Label"
 #: src/lib.rs
 msgid "Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows."
 msgstr "Hanya menampilkan yang memiliki label ini di Home Assistant, baik entitas, perangkat, maupun seluruh area. Jika kosong, semuanya ditampilkan."
+
+#: src/lib.rs
+msgid "Rows of favourites"
+msgstr "Baris untuk favorit"
+
+#: src/lib.rs
+msgid "Up to six names with a comma between them, such as Energy, Heating. Each is a row to put favourites in, shown once it holds one."
+msgstr "Paling banyak enam nama, dipisahkan koma, misalnya Energi, Pemanas. Masing-masing adalah baris untuk favorit, yang muncul setelah terisi."
 
 #: src/lib.rs
 msgid "Scripts"
@@ -233,6 +248,62 @@ msgstr "{room} punya baris sendiri di layar utama"
 #: src/lib.rs
 msgid "{room} has no row of its own"
 msgstr "{room} tidak punya baris sendiri"
+
+#: src/picks.rs
+msgid "Favourites holds {n} thing. Take one out first."
+msgid_plural "Favourites holds {n} things. Take one out first."
+msgstr[0] "Favorit hanya menampung {n} item. Hapus satu terlebih dahulu."
+
+#: src/picks.rs
+msgid "Added to Favourites"
+msgstr "Ditambahkan ke Favorit"
+
+#: src/picks.rs
+msgid "Taken out of Favourites"
+msgstr "Dihapus dari Favorit"
+
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#: src/picks.rs
+msgid "Moved to {row}"
+msgstr "Dipindahkan ke {row}"
+
+#: src/picks.rs
+msgid "Not in Home Assistant"
+msgstr "Tidak ada di Home Assistant"
+
+#. the heading over the rows of a device's sheet that say where the home screen shows it.
+#: src/picks.rs src/sheets.rs
+msgid "Home screen"
+msgstr "Layar utama"
+
+#. a switch in a device's sheet that puts the device in the Favourites row of the home screen.
+#: src/picks.rs
+msgid "In Favourites"
+msgstr "Tampilkan di Favorit"
+
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/picks.rs
+msgctxt "of the home screen"
+msgid "Row"
+msgstr "Baris"
+
+#. beside "Place in the row", where a device comes in the Favourites row, as in "2 of 6".
+#: src/picks.rs
+msgid "{place} of {count}"
+msgstr "{place} dari {count}"
+
+#. a row that moves a device earlier or later in the Favourites row.
+#: src/picks.rs
+msgid "Place in the row"
+msgstr "Posisi di baris"
+
+#: src/picks.rs src/sheets.rs src/tiles.rs
+msgid "Not in a room"
+msgstr "Tidak di ruangan mana pun"
+
+#: src/picks.rs
+msgid "If it was renamed there, search for its new name and add that"
+msgstr "Jika namanya diubah di sana, cari nama barunya, lalu tambahkan"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -549,10 +620,6 @@ msgstr "TV ini ada di ruangan ini"
 #: src/sheets.rs
 msgid "Its own row on the home screen"
 msgstr "Baris sendiri di layar utama"
-
-#: src/sheets.rs src/tiles.rs
-msgid "Not in a room"
-msgstr "Tidak di ruangan mana pun"
 
 #: src/sheets.rs
 msgid "Give these an area in Home Assistant and they move to its room."
@@ -1881,6 +1948,92 @@ msgstr "keluar"
 msgctxt "presence"
 msgid "Away"
 msgstr "Keluar"
+
+#. a sensor's reading. {number} is the number and {unit} its unit as Home Assistant writes it, as in 4.2 kW.
+#: src/wording.rs
+msgid "{number} {unit}"
+msgstr "{number} {unit}"
+
+#: src/wording.rs
+msgid "Today"
+msgstr "Hari ini"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "today"
+msgstr "hari ini"
+
+#. {time} is a clock time, as in "Tomorrow, 07:30".
+#: src/wording.rs
+msgid "Tomorrow, {time}"
+msgstr "Besok, {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow, {time}"
+msgstr "besok, {time}"
+
+#: src/wording.rs
+msgid "Tomorrow"
+msgstr "Besok"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow"
+msgstr "besok"
+
+#. {time} is a clock time, as in "Yesterday, 18:05".
+#: src/wording.rs
+msgid "Yesterday, {time}"
+msgstr "Kemarin, {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday, {time}"
+msgstr "kemarin, {time}"
+
+#: src/wording.rs
+msgid "Yesterday"
+msgstr "Kemarin"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday"
+msgstr "kemarin"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/wording.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "{time} AM"
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/wording.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "{time} PM"
+
+#. how a sensor stands that senses something now, such as movement, smoke or water.
+#: src/wording.rs
+msgctxt "state"
+msgid "Detected"
+msgstr "Terdeteksi"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "detected"
+msgstr "terdeteksi"
+
+#. how a sensor stands that senses nothing now, such as no movement and no smoke.
+#: src/wording.rs
+msgctxt "state"
+msgid "Clear"
+msgstr "Tidak terdeteksi"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "clear"
+msgstr "tidak terdeteksi"
 
 #. {level} is a lamp's brightness or a fan's speed, such as 60%.
 #: src/wording.rs

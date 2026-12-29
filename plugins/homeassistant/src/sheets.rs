@@ -108,7 +108,7 @@ fn on_off(on: bool) -> String {
 }
 
 /// The value of a row that switches a setting, which is not a device being on or off.
-fn switched(on: bool) -> String {
+pub(crate) fn switched(on: bool) -> String {
     // Translators: the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
     if on { tc!("a setting's switch", "On") } else { tc!("a setting's switch", "Off") }
 }
@@ -131,10 +131,13 @@ impl Home {
                 let (kind, rest) = id.split_once(':')?;
                 match kind {
                     "room" => self.room_sheet(area_id(rest)?)?,
-                    "dev" => self.device_sheet(self.find(entity_id(rest)?)?),
+                    "dev" => self.device_sheet(self.find_asked(entity_id(rest)?)?),
+                    "gone" => self.gone_sheet(entity_id(rest)?),
+                    "favs" => self.picks_sheet(area_id(rest)?)?,
+                    "favrow" => self.pick_row_sheet(entity_id(rest)?)?,
                     "pick" => {
                         let (entity, what) = rest.split_once(':')?;
-                        self.choices_sheet(self.find(entity_id(entity)?)?, what)?
+                        self.choices_sheet(self.find_asked(entity_id(entity)?)?, what)?
                     }
                     _ => return None,
                 }
@@ -227,9 +230,16 @@ impl Home {
             }
             rows.push(self.row(t, &t.name));
         }
+        // A room's things have no tile to hold OK on unless the room has a row, so its sheet
+        // has a way to the favourites too.
+        let favourites = self.listed_for_picks(room).next().is_some();
+        let last = if favourites { 2 } else { 0 };
+        if room.is_none() {
+            rows.truncate(SHEET_ROWS - last);
+        }
         if let Some(i) = room {
             let here = Some(i) == self.here;
-            rows.truncate(SHEET_ROWS - if here { 2 } else { 3 });
+            rows.truncate(SHEET_ROWS - last - if here { 2 } else { 3 });
             rows.push(SheetRow::group("g:tv", t!("This TV")));
             rows.push(SheetRow::press("here", t!("This TV is in this room"), format!("here:{}", if here { "" } else { area })).glyph("tv").on(here).value(switched(here)));
             // This TV's room has its row already.
@@ -238,6 +248,10 @@ impl Home {
                 // Translators: a switch in a room's sheet that gives the room a row of its own on the home screen.
                 rows.push(SheetRow::press("row", t!("Its own row on the home screen"), format!("row_{}:{area}", if rowed { "off" } else { "on" })).glyph("home").on(rowed).value(switched(rowed)));
             }
+        }
+        if favourites {
+            rows.push(SheetRow::group("g:home", t!("Home screen")));
+            rows.push(SheetRow::open("picks", t!("Favourites"), format!("favs:{area}")).glyph("home"));
         }
         let (title, footnote) = match room {
             Some(i) => (self.rooms[i].name.clone(), None),
@@ -545,9 +559,17 @@ impl Home {
                         rows.push(SheetRow::confirm("disarm", t!("Disarm"), t!("Yes, disarm {name}", name = brief(&name)), format!("alarm:{id}:disarm")));
                     }
                 }
+                Domain::Switch | Domain::Toggle => rows.push(press("power", power(), format!("toggle:{id}")).value(on_off(lit)).on(lit)),
+                Domain::Scene => rows.push(press("on", t!("Turn on"), format!("scene:{id}"))),
+                Domain::Script => rows.push(valued(press("start", tc!("button", "Start"), format!("script:{id}")), &if lit { t!("Running") } else { String::new() })),
                 // Translators: the row that says how a device stands.
                 _ => rows.push(self.row(t, &t!("State"))),
             }
+        }
+        if e.domain().picked() {
+            let favourite = self.favourite_rows(id);
+            rows.truncate(SHEET_ROWS - favourite.len());
+            rows.extend(favourite);
         }
         let subtitle = match self.room_name(t) {
             // Translators: {room} is the room a device is in and {state} how it stands, worded to follow the comma, as in "Kitchen, on, 60%".

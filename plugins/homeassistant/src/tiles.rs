@@ -40,26 +40,25 @@ pub(crate) fn tint(e: &Entity) -> Option<String> {
     Some(format!("#{r:02X}{g:02X}{b:02X}"))
 }
 
-/// What OK does on a thing's tile, and the sheet its menu offers. Anything that lets someone
-/// in, or cannot be done in one safe press, opens its sheet.
+/// What OK does on a thing's tile, and the sheet its menu offers, which is also where it is
+/// put among the favourites. Anything that lets someone in, or cannot be done in one safe
+/// press, opens its sheet.
 pub(crate) fn press_of(e: &Entity) -> (Action, Option<String>) {
     let id = &e.id;
     let sheet = device_sheet(e);
     let opens = || (Action::sheet(sheet.clone()), None);
     match e.domain() {
-        Domain::Scene => (pressing(format!("scene:{id}")), None),
-        Domain::Script => (pressing(format!("script:{id}")), None),
-        Domain::Light => (pressing(format!("toggle:{id}")), (e.dimmable() || e.is_group()).then_some(sheet)),
-        Domain::Fan | Domain::Humidifier => (pressing(format!("toggle:{id}")), Some(sheet)),
-        Domain::Switch | Domain::Toggle => (pressing(format!("toggle:{id}")), None),
+        Domain::Scene => (pressing(format!("scene:{id}")), Some(sheet)),
+        Domain::Script => (pressing(format!("script:{id}")), Some(sheet)),
+        Domain::Light | Domain::Fan | Domain::Humidifier | Domain::Switch | Domain::Toggle => (pressing(format!("toggle:{id}")), Some(sheet)),
         Domain::Cover if e.may_let_in() => opens(),
         Domain::Cover => (pressing(format!("cover:{id}:toggle")), Some(sheet)),
         Domain::Lock if e.state == "unlocked" && !e.needs_code() => (pressing(format!("lock:{id}")), Some(sheet)),
         Domain::Media => (pressing(format!("media:{id}:play_pause")), Some(sheet)),
         Domain::Vacuum => (pressing(format!("vacuum:{id}:{}", if e.state == "cleaning" { "pause" } else { "start" })), Some(sheet)),
         Domain::Camera => (Action { title: Some(e.name()), ..pressing(format!("camera:{id}")) }, None),
-        Domain::Lock | Domain::Climate | Domain::WaterHeater | Domain::Alarm => opens(),
-        Domain::Person | Domain::Weather | Domain::BinarySensor | Domain::Sensor => (Action::default(), None),
+        Domain::Lock | Domain::Climate | Domain::WaterHeater | Domain::Alarm | Domain::BinarySensor | Domain::Sensor => opens(),
+        Domain::Person | Domain::Weather => (Action::default(), None),
     }
 }
 
@@ -72,7 +71,8 @@ impl Home {
     }
 
     pub(crate) fn items(&self, base: &str) -> Vec<Item> {
-        let mut items = placed(HERE, self.here_row());
+        let mut items = self.picks_items();
+        items.extend(placed(HERE, self.here_row()));
         items.extend(placed(ROOMS, self.rooms_row()));
         items.extend(placed(SCENES, self.scenes_row()));
         items.extend(placed(CAMERAS, self.cameras_row(base)));

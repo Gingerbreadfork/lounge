@@ -285,6 +285,14 @@ pub(crate) struct Server {
     pub(crate) auth: Auth,
 }
 
+/// When a refresh last had an answer from the server, which is what lets a search ask it.
+pub(crate) struct LastRead {
+    /// When the states were last read.
+    pub(crate) states_ms: i64,
+    /// When the rooms were last read by a template with the sign-in in use, if they were.
+    pub(crate) rooms_ms: Option<i64>,
+}
+
 /// Why a request got no answer to read.
 #[derive(Debug, PartialEq)]
 pub(crate) enum Failure {
@@ -465,7 +473,7 @@ impl Server {
         if response.status != 200 {
             return Err(self.wrong_status(response.status, path));
         }
-        let mut found = Found::default();
+        let mut found = Found::keeping(picks());
         found.take(&response.body).map_err(|e| {
             sdk::warn!("unexpected answer for {path}: {e}");
             if response.body.trim_start().starts_with('<') { sdk::wrong_server(SERVICE, &self.base) } else { sdk::unreadable(SERVICE, &self.base) }
@@ -489,7 +497,7 @@ impl Server {
         if let Some(why) = listed.as_ref().filter(|_| self.barred(NO_ADMIN_KEY)) {
             return Err(why.clone());
         }
-        let mut found = Found::default();
+        let mut found = Found::keeping(picks());
         // Both readings share these pages, which keeps one refresh within the requests it may make.
         let mut pages = PAGES + 2;
         if !self.pages(&mut found, false, &mut pages, timeout_ms, listed.as_deref())? {
@@ -564,15 +572,132 @@ impl Server {
     }
 
     /// Asks the states template for the page that starts after `skip` states: of the sensors
-    /// the plugin reads, or of everything else.
+    /// the plugin reads, or of everything else with the person's favourites.
     pub(crate) fn states_request(&self, skip: usize, timeout_ms: u32, sensors: bool) -> HttpRequest {
         let binary: Vec<&str> = SMOKE.iter().chain(&OPENINGS).copied().chain(["moisture"]).collect();
         let variables = if sensors {
-            json!({"dom": NO_KIND, "sensors": READ_OF_SENSORS, "binary": [], "keys": ATTRIBUTES, "skip": skip, "take": PAGE})
+            json!({"dom": NO_KIND, "sensors": READ_OF_SENSORS, "binary": [], "picks": [], "keys": ATTRIBUTES, "skip": skip, "take": PAGE})
         } else {
-            json!({"dom": WHOLE_KINDS, "sensors": [], "binary": binary, "keys": ATTRIBUTES, "skip": skip, "take": PAGE})
+            json!({"dom": WHOLE_KINDS, "sensors": [], "binary": binary, "picks": picks(), "keys": ATTRIBUTES, "skip": skip, "take": PAGE})
         };
         self.request("POST", "/api/template", Some(json!({"template": STATES_TEMPLATE, "variables": variables}).to_string()), timeout_ms)
+    }
+
+    /// The server as [Server::connect] gives it, without asking Home Assistant for anything. A
+    /// sign-in whose token has run out is left for a refresh to renew.
+    pub(crate) fn at_hand() -> Option<Server> {
+        let address = host::server_setting("server", "").ok()?;
+        if let Some(token) = host::secret("token").filter(|token| !tidy_token(token).is_empty()) {
+            return Server::open(&address, Some(&token)).ok().filter(|server| !server.barred(REFUSED_KEY));
+        }
+        let base = origin(&address);
+        let session = Session::load(&base).filter(|session| host::now_ms() < session.expires_ms)?;
+        let sign_in = session.name();
+        Some(Server { base, auth: Auth::Session(session.access, sign_in) })
+    }
+
+    /// How many searches in a row asked this server and did not get to note its answer, and
+    /// when the last of them asked. A note that a clock running ahead dated is dated again, so
+    /// the next refresh is later than it.
+    fn unnoted(&self, now_ms: i64) -> (u32, i64) {
+        let kept = host::kv_get_string(ASKS_KEY).unwrap_or_default();
+        let mut parts = kept.splitn(3, ' ');
+        let (count, at_ms, mark) = (parts.next().and_then(|n| n.parse::<u32>().ok()), parts.next().and_then(|at| at.parse::<i64>().ok()), parts.next());
+        match (count, at_ms) {
+            (Some(count), Some(at_ms)) if mark == Some(self.mark().as_str()) => {
+                if at_ms > now_ms {
+                    host::kv_set(ASKS_KEY, format!("{count} {now_ms} {}", self.mark()).as_bytes());
+                }
+                (count, at_ms.min(now_ms))
+            }
+            _ => (0, 0),
+        }
+    }
+
+    /// The sensors whose name holds `query`, as they stand now, and with a label only those
+    /// that carry it. An administrator's sign-in has Home Assistant look, and any other reads
+    /// its list of states. Nothing is found when this fails, so it gives no reason.
+    pub(crate) fn sensors_named(&self, query: &str, most: usize, label: Option<&str>, read: &LastRead) -> Vec<Entity> {
+        let now_ms = host::now_ms();
+        let recent = |at_ms: i64| (0..SEARCH_ASKS_MS).contains(&(now_ms - at_ms));
+        // A home that has not been read lately is one whose server is likely away.
+        if !recent(read.states_ms) {
+            return Vec::new();
+        }
+        // Searches that were replaced before they could note a refusal may each have met one.
+        // After a few in a row, the next waits for a refresh to have read the states since.
+        let (unnoted, since_ms) = self.unnoted(now_ms);
+        let in_doubt = unnoted >= ASKS_MOST;
+        if in_doubt && read.states_ms <= since_ms {
+            return Vec::new();
+        }
+        // The rooms are read less often than the states, and stand for as long again.
+        let rooms_stand = |at_ms: i64| (0..ROOMS_LAST_MS + SEARCH_ASKS_MS).contains(&(now_ms - at_ms));
+        let by_template = read.rooms_ms.is_some_and(rooms_stand) && !self.barred(NO_ADMIN_KEY) && !self.barred(NO_FIND_KEY);
+        // The list does not say what carries a label.
+        let by_list = label.is_none();
+        if !by_template && !by_list {
+            return Vec::new();
+        }
+        // Noted before asking, and taken away once the answer is dealt with.
+        host::kv_set(ASKS_KEY, format!("{} {now_ms} {}", if in_doubt { 1 } else { unnoted + 1 }, self.mark()).as_bytes());
+        let named = |e: &Entity| matches_words(&e.name(), query);
+        let found = by_template.then(|| self.sensors_by_template(query, label, &named)).flatten();
+        let mut found = match found {
+            Some(found) => found,
+            None if by_list => self.sensors_by_list(&named, most),
+            None => Vec::new(),
+        };
+        found.truncate(most);
+        host::kv_delete(ASKS_KEY);
+        found
+    }
+
+    /// The sensors Home Assistant itself finds by name, or nothing when it is the list's turn:
+    /// the sign-in may not ask, or the template was turned down.
+    fn sensors_by_template(&self, query: &str, label: Option<&str>, named: &impl Fn(&Entity) -> bool) -> Option<Vec<Entity>> {
+        let variables = json!({"dom": SENSOR_KINDS, "sensors": [], "binary": [], "picks": [], "named": query, "label": label.unwrap_or(""), "keys": SENSOR_ATTRIBUTES, "skip": 0, "take": PAGE});
+        let request = self.request("POST", "/api/template", Some(json!({"template": STATES_TEMPLATE, "variables": variables}).to_string()), READ_TIMEOUT_MS);
+        match self.send(&request) {
+            Ok(response) if response.status == 200 => {
+                let mut found = Vec::new();
+                if let Err(e) = sdk::for_each_in_array::<Raw>(&response.body, |raw| found.extend(Entity::read(raw, true).filter(named))) {
+                    sdk::warn!("unexpected answer for the sensors template: {e}");
+                }
+                Some(found)
+            }
+            Ok(response) => {
+                sdk::warn!("HTTP {} for the sensors template: {}", response.status, said(&response.body));
+                None
+            }
+            // Noted at once, so no search asks the template again until the rooms have been
+            // read by one. Whether the sign-in has ended or may only not ask, the list says next.
+            Err(Failure::Refused) => {
+                self.bar(NO_FIND_KEY);
+                None
+            }
+            Err(_) => Some(Vec::new()),
+        }
+    }
+
+    /// The sensors named among the list of states. A refusal is noted as a refresh notes one.
+    fn sensors_by_list(&self, named: &impl Fn(&Entity) -> bool, most: usize) -> Vec<Entity> {
+        let response = match self.send(&self.request("GET", "/api/states", None, READ_TIMEOUT_MS)) {
+            Ok(response) if response.status == 200 => response,
+            Ok(_) => return Vec::new(),
+            Err(failure) => {
+                self.explain(failure);
+                return Vec::new();
+            }
+        };
+        let mut found = Vec::new();
+        let sensor = |raw: &Raw| matches!(Domain::of(&raw.entity_id), Some(Domain::Sensor | Domain::BinarySensor));
+        let _ = sdk::for_each_in_array::<Raw>(&response.body, |raw| {
+            if found.len() < most && sensor(&raw) {
+                found.extend(Entity::read(raw, true).filter(named));
+            }
+        });
+        found
     }
 
     /// One thing's state now, or nothing when Home Assistant no longer has it.
@@ -588,7 +713,7 @@ impl Server {
             sdk::warn!("unexpected answer for {path}: {e}");
             sdk::unreadable(SERVICE, &self.base)
         })?;
-        Ok(Entity::read(raw))
+        Ok(Entity::read(raw, true))
     }
 
     pub(crate) fn config(&self) -> Option<Config> {

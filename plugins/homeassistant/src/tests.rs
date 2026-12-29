@@ -152,7 +152,7 @@ fn thing(id: &str) -> Entity {
 }
 
 fn one(state: &str) -> Entity {
-    Entity::read(serde_json::from_str(state).unwrap()).unwrap()
+    Entity::read(serde_json::from_str(state).unwrap(), false).unwrap()
 }
 
 fn lines(items: &[Item]) -> Vec<(&str, &str, &str)> {
@@ -177,11 +177,22 @@ fn does(item: &Item) -> String {
     }
 }
 
-/// A sheet's rows, one line each: the kind, the title, the value, then what the keys do.
+/// A sheet's rows, one line each: the kind, the title, the value, then what the keys do. The
+/// rows every device's sheet ends on, which put it among the favourites, are left to
+/// [favourite_rows].
 fn rows(sheet: &Sheet) -> Vec<String> {
-    sheet
-        .rows
-        .iter()
+    let own = sheet.rows.iter().position(|r| r.id == "g:home").unwrap_or(sheet.rows.len());
+    described(&sheet.rows[..own])
+}
+
+/// The rows a device's sheet ends on, described as [rows] does.
+fn favourite_rows(sheet: &Sheet) -> Vec<String> {
+    let own = sheet.rows.iter().position(|r| r.id == "g:home").unwrap_or(sheet.rows.len());
+    described(&sheet.rows[own..])
+}
+
+fn described(rows: &[SheetRow]) -> Vec<String> {
+    rows.iter()
         .map(|r| {
             let keys = [("ok", &r.resolve), ("left", &r.down), ("right", &r.up), ("opens", &r.sheet), ("asks", &r.ask)];
             let does: Vec<String> = keys.into_iter().filter_map(|(key, action)| action.as_ref().map(|a| format!("{key} {a}"))).collect();
@@ -258,7 +269,7 @@ fn the_manifest_is_sound() {
         let help = setting.help.as_deref().unwrap_or("");
         assert!(help.chars().count() <= 160, "the TV shows the help for {} whole only up to 160 characters", setting.key);
     }
-    assert_eq!(manifest.rows.iter().map(|r| (r.id.as_str(), r.title.as_str())).collect::<Vec<_>>(), [("here", "This room"), ("rooms", "Rooms"), ("scenes", "Scenes"), ("cameras", "Cameras"), ("around", "Around the home")]);
+    assert_eq!(manifest.rows.iter().map(|r| (r.id.as_str(), r.title.as_str())).collect::<Vec<_>>(), [("picks", "Favourites"), ("here", "This room"), ("rooms", "Rooms"), ("scenes", "Scenes"), ("cameras", "Cameras"), ("around", "Around the home")]);
     // A server on the home network is asked every half minute, and may show its own certificate.
     let at = |key: &str| (key == "server").then(|| "http://192.168.0.20:8123".to_string());
     assert_eq!((manifest.refresh_every_ms(&at), manifest.self_signed_servers), (30_000, true));
@@ -300,7 +311,7 @@ fn the_registry_answer_becomes_rooms() {
     assert!(home.find("fan.hidden_fan").is_none() && home.find("input_boolean.guest_mode").is_none());
     assert_eq!(home.find("light.office_lamp").and_then(|t| home.room_name(t)), Some("Büro & Café"));
     // With a label set, only what carries it is left, with the people and the weather.
-    let labelled = Home::build(states(), &registry, None, &Options { label: Some("TV".into()), scripts: false }, now());
+    let labelled = Home::build(states(), &registry, None, &Options { label: Some("TV".into()), ..Default::default() }, now());
     assert_eq!(labelled.things.iter().map(|t| t.e.id.as_str()).collect::<Vec<_>>(), ["light.office_lamp", "light.ceiling_lights", "cover.living_room_window", "climate.ecobee", "person.ana", "person.ben", "person.dee", "weather.home"]);
     // A Home Assistant with no areas answers with none.
     let mut bare = Registry::default();
@@ -446,17 +457,18 @@ fn a_tile_toggles_and_keeps_its_sheet_a_menu_away() {
     assert_eq!(offers("e:fan.living_room_fan"), ("toggle:fan.living_room_fan".to_string(), sheet("fan.living_room_fan")));
     assert_eq!(offers("e:cover.living_room_window"), ("cover:cover.living_room_window:toggle".to_string(), sheet("cover.living_room_window")));
     assert_eq!(offers("e:media_player.living_room"), ("media:media_player.living_room:play_pause".to_string(), sheet("media_player.living_room")));
-    // A switch has nothing to adjust, and a scene nothing but itself.
-    assert_eq!(offers("e:switch.decorative_lights"), ("toggle:switch.decorative_lights".to_string(), String::new()));
-    assert_eq!(offers("e:scene.movie_time"), ("scene:scene.movie_time".to_string(), String::new()));
+    // A switch and a scene have a sheet too, which is where they are put among the favourites.
+    assert_eq!(offers("e:switch.decorative_lights"), ("toggle:switch.decorative_lights".to_string(), sheet("switch.decorative_lights")));
+    assert_eq!(offers("e:scene.movie_time"), ("scene:scene.movie_time".to_string(), sheet("scene.movie_time")));
     // A thermostat and an alarm have no one thing a press could mean.
     assert_eq!(offers("e:climate.heatpump"), ("opens dev:climate.heatpump".to_string(), String::new()));
     assert_eq!(offers("e:alarm_control_panel.house_alarm"), ("opens dev:alarm_control_panel.house_alarm".to_string(), String::new()));
     let kitchen = home_in(Some("kitchen")).items(BASE);
     let robo = kitchen.iter().find(|i| i.id == "e:vacuum.robo").unwrap();
     assert_eq!((does(robo), robo.more.as_deref(), robo.subtitle.as_deref()), ("vacuum:vacuum.robo:start".to_string(), Some("dev:vacuum.robo"), Some("Docked")));
-    // A light that only switches has no sheet to offer.
-    assert_eq!(kitchen.iter().find(|i| i.id == "e:light.kitchen_lights").map(|i| (does(i), i.more.clone())), Some(("toggle:light.kitchen_lights".to_string(), None)));
+    // A light that only switches has a sheet too, for its place among the favourites.
+    assert_eq!(kitchen.iter().find(|i| i.id == "e:light.kitchen_lights").map(|i| (does(i), i.more.clone())), Some(("toggle:light.kitchen_lights".to_string(), Some("dev:light.kitchen_lights".to_string()))));
+    assert_eq!(rows(&home_in(Some("kitchen")).sheet("dev:light.kitchen_lights").unwrap()), ["Press | Power | Off | ok toggle:light.kitchen_lights"]);
 }
 
 #[test]
@@ -609,7 +621,7 @@ fn scenes_find_their_room_and_scripts_wait_to_be_asked() {
     let items = home_in(Some("living_room")).items(BASE);
     assert_eq!(row(&items, SCENES).iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Good night"]);
     // Scripts join once the setting is on.
-    let with_scripts = Home::build(states(), &registry(), Some("living_room"), &Options { label: None, scripts: true }, now()).items(BASE);
+    let with_scripts = Home::build(states(), &registry(), Some("living_room"), &Options { scripts: true, ..Default::default() }, now()).items(BASE);
     let scenes = row(&with_scripts, SCENES);
     assert_eq!(scenes.iter().map(|i| (i.title.as_str(), i.subtitle.as_deref().unwrap_or(""), does(i))).collect::<Vec<_>>(), [("Good night", "Scene", "scene:scene.good_night".to_string()), ("Welcome home", "Script", "script:script.welcome_home".to_string())]);
     assert_eq!((scenes[1].glyph.as_deref(), scenes[1].on), (Some("script"), Some(false)));
@@ -1136,7 +1148,7 @@ fn all_the_lights_of_a_room_go_in_one_call_that_names_them() {
     // A room with no lights, or no such room, makes no call.
     assert_eq!((home.all_lights("garage", false), home.all_lights("cellar", false)), (None, None));
     // A label keeps the call to the lights that carry it.
-    let labelled = Home::build(states(), &registry(), None, &Options { label: Some("TV".into()), scripts: false }, now());
+    let labelled = Home::build(states(), &registry(), None, &Options { label: Some("TV".into()), ..Default::default() }, now());
     assert_eq!(labelled.all_lights("", false).unwrap().data, json!({"entity_id": ["light.ceiling_lights"]}));
 }
 
@@ -1234,7 +1246,7 @@ fn a_cover_of_no_known_kind_never_moves_on_one_press() {
         let sheet = sheet_of(state, more);
         let is_shut = shut.contains(&(state, more));
         let steps = !is_shut && more.contains("position");
-        let moves = |r: &&SheetRow| r.resolve.as_deref().is_some_and(|press| !press.ends_with(":stop"));
+        let moves = |r: &&SheetRow| r.resolve.as_deref().is_some_and(|press| press.starts_with("cover:") && !press.ends_with(":stop"));
         assert!(sheet.rows.iter().filter(moves).all(|r| r.kind == SheetRowKind::Confirm), "{state} {more}: {:?}", rows(&sheet));
         assert_eq!(sheet.rows[0].kind, SheetRowKind::Confirm, "{state} {more}");
         assert_eq!((sheet.rows.iter().any(|r| r.up.is_some()), sheet.rows.iter().any(|r| r.down.is_some())), (steps, steps), "{state} {more}: {:?}", rows(&sheet));
@@ -1791,7 +1803,7 @@ fn the_room_sheet_lists_what_can_be_done_there() {
     let mut registry = registry();
     registry.areas[5].e.extend((0..80).map(|n| format!("switch.attic_{n:02}")));
     let attic = Home::build(states, &registry, None, &Options::default(), now()).sheet("room:attic").unwrap();
-    assert_eq!((attic.rows.len(), attic.rows[58].resolve.as_deref(), attic.rows[59].resolve.as_deref()), (60, Some("here:attic"), Some("row_on:attic")));
+    assert_eq!((attic.rows.len(), attic.rows[56].resolve.as_deref(), attic.rows[57].resolve.as_deref(), attic.rows[59].sheet.as_deref()), (60, Some("here:attic"), Some("row_on:attic"), Some("favs:attic")));
     // The lights that are on, room by room, with one row that asks before it turns them all off.
     assert_eq!(
         rows(&home.sheet("lights").unwrap()),
@@ -2083,7 +2095,7 @@ fn a_list_that_fails_is_read_by_template() {
     assert_eq!(asked["binary"], json!(["smoke", "gas", "carbon_monoxide", "door", "window", "garage_door", "opening", "moisture"]));
     // The sensors are asked for apart, with a pattern that fits no other thing.
     let sensors: Value = serde_json::from_str(server.states_request(0, 0, true).body.as_deref().unwrap()).unwrap();
-    assert_eq!(sensors["variables"], json!({"dom": "^$", "sensors": ["battery", "temperature", "humidity"], "binary": [], "keys": asked["keys"], "skip": 0, "take": 200}));
+    assert_eq!(sensors["variables"], json!({"dom": "^$", "sensors": ["battery", "temperature", "humidity"], "binary": [], "picks": [], "keys": asked["keys"], "skip": 0, "take": 200}));
     // The conversation agents come too, which no row shows.
     let kinds: Vec<&str> = WHOLE_KINDS.trim_start_matches('(').trim_end_matches(")[.]").split('|').collect();
     assert!(kinds.iter().filter(|kind| **kind != "conversation").all(|kind| Domain::of(&format!("{kind}.x")).is_some_and(|domain| !matches!(domain, Domain::Sensor | Domain::BinarySensor))), "{kinds:?}");
@@ -2656,8 +2668,8 @@ fn room_rows(items: &[Item]) -> Vec<(&str, &str)> {
 fn with_no_room_given_a_row_a_refresh_publishes_no_room_rows() {
     // A sum of the items as JSON, for a home with this TV in no room and in the living room,
     // so any change to what such a home publishes shows here.
-    const LIVING_ROOM: &str = "1844882d5c7fcfa7";
-    for (here, count, sum) in [(None, 19, "ddd7b5b78c250a7e"), (Some("living_room"), 28, LIVING_ROOM)] {
+    const LIVING_ROOM: &str = "5c9f63dd89dc886f";
+    for (here, count, sum) in [(None, 19, "1bac77a23e822c36"), (Some("living_room"), 28, LIVING_ROOM)] {
         let tv = tv();
         serve(&tv, HOME);
         if let Some(here) = here {
@@ -2690,7 +2702,7 @@ fn a_room_given_a_row_of_its_own_shows_on_the_home() {
     // The kitchen's sheet offers the row beside the room this TV is in, and the TV's own room does not.
     let kitchen = rows(&sheet_of("room:kitchen"));
     assert_eq!(kitchen[kitchen.len() - 3..], ["Group | This TV", "Press | This TV is in this room | Off | ok here:kitchen", "Press | Its own row on the home screen | Off | ok row_on:kitchen"]);
-    assert_eq!(sheet_of("room:kitchen").rows.last().map(|r| (r.on, r.glyph.clone())), Some((Some(false), Some("home".to_string()))));
+    assert_eq!(sheet_of("room:kitchen").rows.iter().find(|r| r.id == "row").map(|r| (r.on, r.glyph.clone())), Some((Some(false), Some("home".to_string()))));
     assert!(!rows(&sheet_of("room:living_room")).iter().any(|r| r.contains("row_")));
     // Two rooms are chosen, the hall first. Choosing reads nothing from Home Assistant.
     assert_eq!(press("row_on:hall").unwrap().say.as_deref(), Some("Hall has its own row on the home screen"));
@@ -3020,4 +3032,751 @@ fn signed_out_the_phone_sign_in_is_gone_and_offered_afresh() {
     assert_eq!(refresh(&tv).as_deref(), Some(NOT_LET_IN));
     assert!(tv.sign_out());
     assert_eq!((refresh(&tv).as_deref(), tv.requests().len()), (Some(SIGN_IN), 1));
+}
+
+// Favourites
+
+fn search(query: &str) -> Vec<Item> {
+    <HomeAssistant as sdk::Plugin>::search(query, 12).unwrap()
+}
+
+fn kept_picks(tv: &sdk::testing::Host) -> Vec<String> {
+    tv.kept(PICKS_KEY).map(|kept| serde_json::from_slice(&kept).unwrap()).unwrap_or_default()
+}
+
+/// A home with these favourites, as a refresh that read them would sort it out.
+fn home_with_picks(picks: &[&str]) -> Home {
+    let mut found = Found::keeping(picks.iter().map(|id| id.to_string()).collect());
+    found.take(HOME).unwrap();
+    Home::build(found.entities, &registry(), None, &Options { picks: picks.iter().map(|id| id.to_string()).collect(), ..Default::default() }, now())
+}
+
+fn sensor(id: &str, state: &str, more: &str) -> Entity {
+    Entity::read(serde_json::from_str(&format!(r#"{{"entity_id":"{id}","state":"{state}","attributes":{{"friendly_name":"A"{more}}}}}"#)).unwrap(), true).unwrap()
+}
+
+#[test]
+fn the_favourites_have_a_row_in_the_order_they_were_put() {
+    let tv = tv();
+    serve(&tv, HOME);
+    tv.keep(HERE_KEY, "kitchen");
+    assert!(row(&refresh_at(now()), PICKS).is_empty());
+    let asked = tv.requests().len();
+    for entity in ["switch.kitchen_plug", "sensor.power_consumption", "binary_sensor.movement_backyard", "scene.movie_time", "sensor.hall_sensor_battery"] {
+        assert_eq!(press(&format!("pick_on:{entity}")).unwrap().say.as_deref(), Some("Added to Favourites"), "{entity}");
+    }
+    // Putting a thing there asks Home Assistant nothing, and putting it there twice changes nothing.
+    assert!(press("pick_on:scene.movie_time").is_ok());
+    assert_eq!((tv.requests().len(), kept_picks(&tv).len()), (asked, 5));
+    let items = refresh_at(now());
+    // A device's tile does what it does in its room, and a sensor's leads with its reading.
+    // A sensor of a class the home does not read is read once it is a favourite.
+    assert_eq!(
+        row(&items, PICKS).iter().map(|i| (i.id.as_str(), i.title.as_str(), i.subtitle.as_deref().unwrap_or(""), i.glyph.as_deref().unwrap_or(""), i.on, does(i))).collect::<Vec<_>>(),
+        [
+            ("f:switch.kitchen_plug", "Kitchen Plug", "On", "plug", Some(true), "toggle:switch.kitchen_plug".to_string()),
+            ("f:sensor.power_consumption", "100 W", "Power consumption", "bolt", None, "opens dev:sensor.power_consumption".to_string()),
+            ("f:binary_sensor.movement_backyard", "Movement Backyard", "Detected", "motion", Some(true), "opens dev:binary_sensor.movement_backyard".to_string()),
+            ("f:scene.movie_time", "Movie time", "Scene", "scene", None, "scene:scene.movie_time".to_string()),
+            ("f:sensor.hall_sensor_battery", "9%", "Hall Sensor Battery", "battery", None, "opens dev:sensor.hall_sensor_battery".to_string()),
+        ]
+    );
+    let weights: Vec<i32> = row(&items, PICKS).iter().map(|i| i.weight).collect();
+    assert_eq!(weights, [5, 4, 3, 2, 1]);
+    assert!(row(&items, PICKS).iter().filter_map(|i| i.glyph.as_deref()).all(|g| sdk::GLYPHS.contains(&g)));
+    // Each has its sheet a menu away, and the plug keeps its tile in its room's row.
+    assert_eq!(row(&items, PICKS)[0].more.as_deref(), Some("dev:switch.kitchen_plug"));
+    assert!(row(&items, HERE).iter().any(|i| i.id == "e:switch.kitchen_plug"));
+    assert_eq!(titled(&items, PICKS), None);
+
+    // Left and right move one along the row, as far as either end.
+    assert!(press("pick_move:sensor.hall_sensor_battery:-1").is_ok() && press("pick_move:switch.kitchen_plug:-1").is_ok());
+    assert_eq!(kept_picks(&tv), ["switch.kitchen_plug", "sensor.power_consumption", "binary_sensor.movement_backyard", "sensor.hall_sensor_battery", "scene.movie_time"]);
+    assert!(press("pick_move:scene.movie_time:+1").is_ok() && press("pick_move:switch.kitchen_plug:+1").is_ok());
+    assert_eq!(kept_picks(&tv)[..2], ["sensor.power_consumption", "switch.kitchen_plug"]);
+    assert_eq!(press("pick_off:sensor.power_consumption").unwrap().say.as_deref(), Some("Taken out of Favourites"));
+    assert_eq!(row(&refresh_at(now()), PICKS).iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["f:switch.kitchen_plug", "f:binary_sensor.movement_backyard", "f:sensor.hall_sensor_battery", "f:scene.movie_time"]);
+    // No press asked Home Assistant anything: each refresh read the states, and that is all.
+    assert_eq!(tv.requests().len(), asked + 2);
+
+    // A camera has its own row, people are told about the home, and a press is one of those the sheet makes.
+    for wrong in ["pick_on:camera.porch", "pick_on:person.ana", "pick_on:weather.home", "pick_on:sun.sun", "pick_on:kitchen", "pick_move:switch.kitchen_plug:+2", "pick_move:switch.kitchen_plug", "pick_move:light.not_one:+1"] {
+        assert_eq!(press(wrong).err().as_deref(), Some(OUT_OF_DATE), "{wrong}");
+    }
+    // The row holds so many, and says so.
+    for n in kept_picks(&tv).len()..PICKS_MOST {
+        assert!(press(&format!("pick_on:sensor.s{n}")).is_ok());
+    }
+    let full = press("pick_on:sensor.one_more").unwrap_err();
+    assert_eq!(full, "Favourites holds 30 things. Take one out first.");
+    assert!(reads_as_sentence(&full) && kept_picks(&tv).len() == PICKS_MOST);
+    // One that is there can still be taken out, and with the last gone nothing is kept.
+    for entity in kept_picks(&tv) {
+        assert!(press(&format!("pick_off:{entity}")).is_ok());
+    }
+    assert_eq!(tv.kept(PICKS_KEY), None);
+}
+
+#[test]
+fn a_sheet_ends_on_the_thing_s_place_among_the_favourites() {
+    let home = home_with_picks(&["sensor.power_consumption", "switch.kitchen_plug", "binary_sensor.movement_backyard"]);
+    let sheet = |entity: &str| home.sheet(&format!("dev:{entity}")).unwrap();
+    assert_eq!(favourite_rows(&sheet("light.ceiling_lights")), ["Group | Home screen", "Press | In Favourites | Off | ok pick_on:light.ceiling_lights"]);
+    assert_eq!(
+        favourite_rows(&sheet("switch.kitchen_plug")),
+        ["Group | Home screen", "Press | In Favourites | On | ok pick_off:switch.kitchen_plug", "Step | Place in the row | 2 of 3 | left pick_move:switch.kitchen_plug:-1, right pick_move:switch.kitchen_plug:+1"]
+    );
+    // Every kind that can be put there has the rows, and with one favourite there is nowhere to move it.
+    for entity in ["lock.front_door", "climate.heatpump", "cover.garage_door", "media_player.living_room", "vacuum.robo", "alarm_control_panel.house_alarm", "fan.living_room_fan", "scene.movie_time"] {
+        assert_eq!(favourite_rows(&sheet(entity))[1], format!("Press | In Favourites | Off | ok pick_on:{entity}"));
+    }
+    assert_eq!(favourite_rows(&home_with_picks(&["vacuum.robo"]).sheet("dev:vacuum.robo").unwrap()), ["Group | Home screen", "Press | In Favourites | On | ok pick_off:vacuum.robo"]);
+    // What had no sheet before has one, with what its tile does.
+    assert_eq!(rows(&sheet("switch.kitchen_plug")), ["Press | Power | On | ok toggle:switch.kitchen_plug"]);
+    assert_eq!(rows(&sheet("scene.movie_time")), ["Press | Turn on |  | ok scene:scene.movie_time"]);
+    assert_eq!(rows(&sheet("sensor.power_consumption")), ["Text | State | 100 W"]);
+    assert_eq!(rows(&sheet("binary_sensor.movement_backyard")), ["Text | State | Detected"]);
+    assert_eq!((sheet("sensor.power_consumption").title.as_str(), sheet("sensor.power_consumption").subtitle.as_deref()), ("Power consumption", Some("100 W")));
+    let scripted = Home::build(states(), &registry(), None, &Options { scripts: true, ..Default::default() }, now());
+    assert_eq!(rows(&scripted.sheet("dev:script.welcome_home").unwrap()), ["Press | Start |  | ok script:script.welcome_home"]);
+
+    // A sheet with more rows than the TV keeps gives up the last of its own, not these.
+    let lights: Vec<String> = (0..70).map(|n| format!(r#"{{"entity_id":"light.l{n:02}","state":"on","attributes":{{}}}}"#)).collect();
+    let members: Vec<String> = (0..70).map(|n| format!(r#""light.l{n:02}""#)).collect();
+    let all = format!(r#"{{"entity_id":"light.all","state":"on","attributes":{{"entity_id":[{}]}}}}"#, members.join(","));
+    let large = Home::build(read_states(&format!("[{all},{}]", lights.join(","))).unwrap(), &Registry::default(), None, &Options { picks: vec!["light.all".into(), "light.l00".into()], ..Default::default() }, now());
+    let long = large.sheet("dev:light.all").unwrap();
+    assert_eq!(long.rows.len(), SHEET_ROWS);
+    assert_eq!(favourite_rows(&long).len(), 3);
+    assert_eq!(long.rows[SHEET_ROWS - 1].down.as_deref(), Some("pick_move:light.all:-1"));
+}
+
+#[test]
+fn a_favourite_shows_whatever_else_hides_it() {
+    let picks = ["fan.hidden_fan", "switch.kitchen_plug", "input_boolean.guest_mode"];
+    let labelled = |picks: &[&str]| Home::build(states(), &registry(), None, &Options { label: Some("TV".into()), picks: picks.iter().map(|id| id.to_string()).collect(), ..Default::default() }, now());
+    assert!(picks.iter().all(|id| labelled(&[]).find(id).is_none()));
+    let home = labelled(&picks);
+    assert_eq!(lines(&home.picks_row()), [("f:fan.hidden_fan", "Hidden Fan", "Off"), ("f:switch.kitchen_plug", "Kitchen Plug", "On"), ("f:input_boolean.guest_mode", "Guest mode", "Off")]);
+    // The sheet of a thing a search found is opened though nothing shows the thing.
+    let open = Home::build(states(), &registry(), None, &Options { label: Some("TV".into()), open: Some("switch.kitchen_plug".into()), ..Default::default() }, now());
+    assert!(open.sheet("dev:switch.kitchen_plug").is_some() && open.picks_row().is_empty());
+    assert!(labelled(&[]).sheet("dev:switch.kitchen_plug").is_none());
+}
+
+#[test]
+fn a_favourite_that_has_gone_keeps_its_place_and_can_be_taken_out() {
+    let tv = tv();
+    serve(&tv, HOME);
+    tv.keep(PICKS_KEY, r#"["sensor.old_meter","switch.kitchen_plug"]"#);
+    let items = refresh_at(now());
+    assert_eq!(
+        row(&items, PICKS).iter().map(|i| (i.id.as_str(), i.title.as_str(), i.subtitle.as_deref().unwrap_or(""), i.glyph.as_deref().unwrap_or(""), does(i))).collect::<Vec<_>>(),
+        [
+            ("f:sensor.old_meter", "Old meter", "Not in Home Assistant", "gauge", "opens gone:sensor.old_meter".to_string()),
+            ("f:switch.kitchen_plug", "Kitchen Plug", "On", "plug", "toggle:switch.kitchen_plug".to_string()),
+        ]
+    );
+    // Its sheet reads nothing from Home Assistant, which has nothing to say of it.
+    let asked = tv.requests().len();
+    let sheet = sheet_of("gone:sensor.old_meter");
+    assert_eq!((sheet.title.as_str(), tv.requests().len()), ("Old meter", asked));
+    assert_eq!(
+        described(&sheet.rows),
+        [
+            "Text | Not in Home Assistant",
+            "Group | Home screen",
+            "Press | In Favourites | On | ok pick_off:sensor.old_meter",
+            "Step | Place in the row | 1 of 2 | left pick_move:sensor.old_meter:-1, right pick_move:sensor.old_meter:+1",
+        ]
+    );
+    assert_eq!(sheet.rows[0].subtitle.as_deref(), Some("If it was renamed there, search for its new name and add that"));
+    assert!(press("pick_off:sensor.old_meter").is_ok());
+    assert_eq!(row(&refresh_at(now()), PICKS).iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["f:switch.kitchen_plug"]);
+    assert!(<HomeAssistant as sdk::Plugin>::sheet("gone:not an id").is_err());
+}
+
+#[test]
+fn a_favourite_is_read_whatever_its_class_and_however_large_the_home() {
+    let picks = || vec!["sensor.power_consumption".to_string(), "binary_sensor.movement_backyard".to_string(), "sensor.late".to_string()];
+    let has = |found: &Found, id: &str| found.entities.iter().any(|e| e.id == id);
+    let mut found = Found::keeping(picks());
+    found.take(HOME).unwrap();
+    assert!(has(&found, "sensor.power_consumption") && has(&found, "binary_sensor.movement_backyard"));
+    assert!(!states().iter().any(|e| e.id == "sensor.power_consumption" || e.id == "binary_sensor.movement_backyard"));
+
+    // A home that gives up its sensors keeps these, wherever they come in the list, and they
+    // do not make it too large to hold.
+    let light = |n: usize| format!(r#"{{"entity_id":"light.l{n}","state":"on","attributes":{{}}}}"#);
+    let battery = |n: usize| format!(r#"{{"entity_id":"sensor.b{n}","state":"50","attributes":{{"device_class":"battery"}}}}"#);
+    let power = |id: &str| format!(r#"{{"entity_id":"{id}","state":"1","attributes":{{"device_class":"power"}}}}"#);
+    let things: Vec<String> = [power("sensor.power_consumption")].into_iter().chain((0..10).map(battery)).chain((0..THINGS_MOST).map(light)).chain([power("sensor.late"), power("sensor.other")]).collect();
+    let mut found = Found::keeping(picks());
+    found.take(&format!("[{}]", things.join(","))).unwrap();
+    assert_eq!((found.lean, found.over, found.entities.len()), (true, false, THINGS_MOST + 2));
+    assert!(has(&found, "sensor.power_consumption") && has(&found, "sensor.late") && !has(&found, "sensor.b0") && !has(&found, "sensor.other"));
+
+    // Read by the template, they are asked for with everything but the sensors.
+    let tv = tv();
+    tv.keep(PICKS_KEY, serde_json::to_vec(&picks()).unwrap());
+    let server = Server::open(BASE, Some(TOKEN)).unwrap();
+    let variables = |sensors: bool| serde_json::from_str::<Value>(server.states_request(0, 0, sensors).body.as_deref().unwrap()).unwrap()["variables"].clone();
+    assert_eq!((&variables(false)["picks"], &variables(true)["picks"]), (&json!(picks()), &json!([])));
+}
+
+#[test]
+fn a_reading_is_said_in_about_three_figures_with_its_unit() {
+    let _tv = tv();
+    let reads = |state: &str, unit: &str| line(&sensor("sensor.a", state, &format!(r#","unit_of_measurement":"{unit}""#)), false);
+    for (state, unit, said) in [
+        ("4213.72", "W", "4214 W"),
+        ("1234.5", "W", "1235 W"),
+        ("4.196", "kW", "4.2 kW"),
+        ("12.34", "A", "12.3 A"),
+        ("0.05", "kWh", "0.05 kWh"),
+        ("-3.25", "kW", "\u{2212}3.25 kW"),
+        ("-0.001", "W", "\u{2212}0.001 W"),
+        ("-0.0", "W", "0 W"),
+        // A small one keeps the figures that say anything.
+        ("0.0042", "€/kWh", "0.0042 €/kWh"),
+        ("0.004", "m³", "0.004 m³"),
+        ("0.000012345", "V", "0.000012 V"),
+        ("1e-05", "V", "0.00001 V"),
+        ("1.5e3", "W", "1500 W"),
+        ("85.4", "%", "85%"),
+        // A temperature reads as the thermostats' do, with its scale.
+        ("5.0", "°C", "5°C"),
+        ("-3.25", "°C", "\u{2212}3.3°C"),
+        ("72.4", "°F", "72°F"),
+        // With no unit it may be a version or a year, and is left as it came.
+        ("7", "", "7"),
+        ("17.10", "", "17.10"),
+        ("2025.12", "", "2025.12"),
+        ("charging", "", "Charging"),
+        ("heat_pump", "", "Heat pump"),
+        ("unknown", "W", "Unknown"),
+        ("unavailable", "W", "Not responding"),
+    ] {
+        assert_eq!(reads(state, unit), said, "{state} {unit}");
+    }
+    assert_eq!(line_after(&sensor("sensor.a", "charging", ""), false), "charging");
+    // A sensor that is on or off says what it senses.
+    let senses = |state: &str, class: &str| line(&sensor("binary_sensor.a", state, &format!(r#","device_class":"{class}""#)), false);
+    for (state, class, said) in [("on", "motion", "Detected"), ("off", "smoke", "Clear"), ("on", "door", "Open"), ("off", "window", "Closed"), ("on", "lock", "Unlocked"), ("on", "battery", "Low"), ("off", "battery", "Normal"), ("on", "running", "On"), ("off", "", "Off"), ("unknown", "motion", "Unknown")] {
+        assert_eq!(senses(state, class), said, "{state} {class}");
+    }
+    assert_eq!(line_after(&sensor("binary_sensor.a", "on", r#","device_class":"motion""#), false), "detected");
+    // Each has a glyph Lounge draws.
+    let drawn = |id: &str, class: &str| glyph(&sensor(id, "1", &format!(r#","device_class":"{class}""#)));
+    assert_eq!([drawn("sensor.a", "power"), drawn("sensor.a", "energy"), drawn("sensor.a", "battery"), drawn("sensor.a", "temperature"), drawn("sensor.a", "humidity"), drawn("sensor.a", "pressure"), drawn("sensor.a", "")], ["bolt", "bolt", "battery", "thermostat", "humidity", "gauge", "gauge"]);
+    assert_eq!([drawn("binary_sensor.a", "motion"), drawn("binary_sensor.a", "smoke"), drawn("binary_sensor.a", "door"), drawn("binary_sensor.a", "window"), drawn("binary_sensor.a", "moisture"), drawn("binary_sensor.a", "running")], ["motion", "smoke", "door", "window", "drop", "gauge"]);
+}
+
+/// What Home Assistant answers a search for "power" with: a match, a time of day, a name
+/// that only holds the word, and a sensor that is on or off.
+const FOUND: &str = r#"[
+        {"entity_id":"sensor.power_consumption","state":"100","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"friendly_name":"Power consumption","device_class":"power","unit_of_measurement":"W"}},
+        {"entity_id":"sensor.power_read_at","state":"2026-11-20T15:00:00+00:00","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"friendly_name":"Power read at","device_class":"timestamp"}},
+        {"entity_id":"sensor.superpower","state":"1","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"friendly_name":"Superpower"}},
+        {"entity_id":"binary_sensor.power_feed","state":"on","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"friendly_name":"Power feed","device_class":"power"}}
+    ]"#;
+
+#[test]
+fn search_finds_sensors_as_home_assistant_has_them_now() {
+    let tv = tv();
+    serve(&tv, HOME);
+    // The template's answers in the order they are asked for: the rooms, then one a search.
+    let template = format!("{BASE}/api/template");
+    tv.answer_with("POST", &template, ok(FOUND)).answer_with("POST", &template, ok(&FOUND.replace("Power", "Kitchen")));
+    tv.fail("POST", &template, "connection refused").answer_with("POST", &template, HttpResponse { status: 400, body: "TemplateError".into(), ..Default::default() });
+    refresh_at(now());
+    let asked = tv.requests().len();
+    let found = search(" Power ");
+    assert_eq!(
+        found.iter().map(|i| (i.id.as_str(), i.title.as_str(), i.subtitle.as_deref().unwrap_or(""), i.glyph.as_deref().unwrap_or(""), i.on, does(i))).collect::<Vec<_>>(),
+        [
+            ("e:sensor.power_consumption", "Power consumption", "100 W", "bolt", None, "opens dev:sensor.power_consumption".to_string()),
+            ("e:sensor.power_read_at", "Power read at", "3:00 pm", "clock", None, "opens dev:sensor.power_read_at".to_string()),
+            ("e:binary_sensor.power_feed", "Power feed", "On", "plug", None, "opens dev:binary_sensor.power_feed".to_string()),
+        ]
+    );
+    // None is on or off as a lamp is, which is how the TV would take a found tile that says so.
+    assert!(found.iter().all(|i| i.on.is_none()));
+    // One request, for sensors alone, by the words as typed in lower case.
+    let requests = tv.requests();
+    assert_eq!(requests.len(), asked + 1);
+    let sent: Value = serde_json::from_str(requests[asked].body.as_deref().unwrap()).unwrap();
+    assert_eq!(sent["variables"], json!({"dom": "(sensor|binary_sensor)[.]", "sensors": [], "binary": [], "picks": [], "named": "power", "label": "", "keys": ["friendly_name", "device_class", "unit_of_measurement", "icon"], "skip": 0, "take": 200}));
+    // The note that it was asking is gone once the answer is dealt with.
+    assert_eq!(tv.kept(ASKS_KEY), None);
+    assert_eq!((requests[asked].url.as_str(), requests[asked].timeout_ms), (template.as_str(), READ_TIMEOUT_MS));
+    // What the home keeps comes first, and the sensors fill what room is left.
+    let kitchen = search("kitchen");
+    assert_eq!((kitchen[0].id.as_str(), kitchen.last().map(|i| i.id.as_str())), ("room:kitchen", Some("e:binary_sensor.power_feed")));
+    assert_eq!(<HomeAssistant as sdk::Plugin>::search("kitchen", 2).unwrap().iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["room:kitchen", "e:light.kitchen_lights"]);
+    // One letter is no name to ask by, and enough results of the home's own leave nothing to ask for.
+    let asked = tv.requests().len();
+    assert!(search("p").iter().all(|i| !i.id.contains("sensor.")));
+    assert_eq!(<HomeAssistant as sdk::Plugin>::search("l", 3).unwrap().len(), 3);
+    assert_eq!(tv.requests().len(), asked);
+    // A server that does not answer leaves the home's own results, and is not asked twice.
+    assert_eq!(search("kitchen").last().map(|i| i.id.as_str()), Some("e:lock.kitchen_door"));
+    assert_eq!(tv.requests().len(), asked + 1);
+    // A template that is turned down leaves the list to read.
+    assert_eq!(lines(&search("power")), [("e:sensor.power_consumption", "Power consumption", "100 W")]);
+    assert_eq!(tv.requests().len(), asked + 3);
+
+    // The sheet of one that was found reads it, whatever its class, and offers to keep it.
+    tv.answer(&format!("{BASE}/api/states/sensor.power_consumption"), r#"{"entity_id":"sensor.power_consumption","state":"1234.5","attributes":{"device_class":"power","unit_of_measurement":"W","friendly_name":"Power consumption"}}"#);
+    let sheet = sheet_of("dev:sensor.power_consumption");
+    assert_eq!((sheet.title.as_str(), sheet.subtitle.as_deref(), rows(&sheet)), ("Power consumption", Some("1235 W"), vec!["Text | State | 1235 W".to_string()]));
+    assert_eq!(favourite_rows(&sheet), ["Group | Home screen", "Press | In Favourites | Off | ok pick_on:sensor.power_consumption"]);
+}
+
+#[test]
+fn a_sign_in_that_may_not_ask_has_its_search_read_the_list() {
+    let template = format!("{BASE}/api/template");
+    let refused = || HttpResponse { status: 401, body: "401: Unauthorized".into(), ..Default::default() };
+    {
+        let tv = tv();
+        serve(&tv, HOME);
+        tv.answer_with("POST", &template, refused());
+        refresh_at(now());
+        let paths = |from: usize| tv.requests()[from..].iter().map(|r| r.url.trim_start_matches(BASE).to_string()).collect::<Vec<_>>();
+        // The server still answers this sign-in, so it is the template it may not ask.
+        let asked = tv.requests().len();
+        assert_eq!(lines(&search("power")), [("e:sensor.power_consumption", "Power consumption", "100 W")]);
+        assert_eq!(paths(asked), ["/api/template", "/api/states"]);
+        // The note is the search's own: the rooms are not given up on a search's word.
+        assert!(tv.kept(NO_FIND_KEY).is_some() && tv.kept(NO_ADMIN_KEY).is_none() && tv.kept(REFUSED_KEY).is_none());
+        // It is not asked again, and the list is read for sensors alone.
+        let asked = tv.requests().len();
+        assert_eq!(lines(&search("movement")), [("e:binary_sensor.movement_backyard", "Movement Backyard", "Detected")]);
+        assert_eq!(paths(asked), ["/api/states"]);
+        assert!(search("sun").is_empty());
+    }
+
+    // A sign-in the server no longer takes is noted as a refresh notes it, and sent once.
+    let tv = tv();
+    serve(&tv, HOME);
+    tv.answer_with("POST", &template, refused()).answer_with("GET", &format!("{BASE}/api/states"), refused());
+    refresh_at(now());
+    let asked = tv.requests().len();
+    assert!(search("power").is_empty());
+    assert_eq!(tv.requests().len(), asked + 2);
+    assert!(tv.kept(REFUSED_KEY).is_some() && tv.kept(ASKS_KEY).is_none());
+    assert!(search("power").is_empty());
+    assert_eq!(tv.requests().len(), asked + 2);
+}
+
+#[test]
+fn a_search_asks_the_server_only_while_a_refresh_has_lately_had_its_answer() {
+    let tv = tv();
+    serve(&tv, HOME);
+    let template = format!("{BASE}/api/template");
+    tv.answer_with("POST", &template, ok(FOUND));
+    let paths = |from: usize| tv.requests()[from..].iter().map(|r| r.url.trim_start_matches(BASE).to_string()).collect::<Vec<_>>();
+    // Before the home has been read there is no telling whether the server answers.
+    assert!(search("power").is_empty() && tv.requests().is_empty());
+    refresh_at(now());
+    let asked = tv.requests().len();
+    assert_eq!(search("power").len(), 3);
+    assert_eq!(paths(asked), ["/api/template"]);
+    // A favourite is found as the tile the home has for it.
+    assert!(press("pick_on:sensor.power_consumption").is_ok());
+    assert_eq!(search("power").iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["f:sensor.power_consumption", "e:sensor.power_read_at", "e:binary_sensor.power_feed"]);
+
+    // Two searches in a row that asked and never noted the answer may each have been refused,
+    // so the next asks nothing.
+    let mark = Server::open(BASE, Some(TOKEN)).unwrap().mark();
+    let asked = tv.requests().len();
+    tv.keep(ASKS_KEY, format!("2 {} {mark}", now() + 1_000));
+    tv.at(now() + 2_000);
+    assert!(search("power").is_empty());
+    assert_eq!(tv.requests().len(), asked);
+    // One such search is no reason to stop, nor is a note about another sign-in.
+    tv.keep(ASKS_KEY, format!("1 {} {mark}", now() + 1_000));
+    assert_eq!(search("power").len(), 3);
+    assert_eq!(tv.kept(ASKS_KEY), None);
+    tv.keep(ASKS_KEY, format!("2 {} another", now() + 1_000));
+    assert_eq!(search("power").len(), 3);
+    // Once a refresh has read the states since, the sign-in is known to stand, and it asks again.
+    tv.keep(ASKS_KEY, format!("2 {} {mark}", now() + 1_000));
+    refresh_at(now() + 30_000);
+    tv.at(now() + 31_000);
+    let asked = tv.requests().len();
+    assert_eq!(search("power").len(), 3);
+    assert_eq!(paths(asked), ["/api/template"]);
+    assert_eq!(tv.kept(ASKS_KEY), None);
+    // A note dated ahead by a clock that has since been put right counts from now, so it
+    // does not outlast the next refresh.
+    tv.keep(ASKS_KEY, format!("2 {} {mark}", now() + 400 * 24 * 3_600_000));
+    assert!(search("power").is_empty());
+    refresh_at(now() + 60_000);
+    tv.at(now() + 61_000);
+    assert_eq!(search("power").len(), 3);
+
+    // A home last read a good while ago is one whose server is likely away.
+    tv.at(now() + 60_000 + SEARCH_ASKS_MS);
+    let asked = tv.requests().len();
+    assert!(search("power").is_empty());
+    assert_eq!(tv.requests().len(), asked);
+}
+
+#[test]
+fn a_label_keeps_a_search_to_the_sensors_that_carry_it() {
+    let tv = tv();
+    tv.set("label", "TV");
+    serve(&tv, HOME);
+    let template = format!("{BASE}/api/template");
+    tv.answer_with("POST", &template, ok(FOUND)).answer_with("POST", &template, HttpResponse { status: 400, body: "TemplateError".into(), ..Default::default() });
+    refresh_at(now());
+    let asked = tv.requests().len();
+    assert_eq!(search("power").len(), 3);
+    let sent: Value = serde_json::from_str(tv.requests()[asked].body.as_deref().unwrap()).unwrap();
+    assert_eq!(sent["variables"]["label"], "TV");
+    // The list does not say what carries a label, so it is not read in the template's place.
+    let asked = tv.requests().len();
+    assert!(search("power").is_empty());
+    assert_eq!(tv.requests().len(), asked + 1);
+    // A thing the label leaves out still opens the lists of its sheet once it is asked for.
+    tv.answer(&format!("{BASE}/api/states/climate.heatpump"), r#"{"entity_id":"climate.heatpump","state":"heat","attributes":{"hvac_modes":["heat","off"],"friendly_name":"HeatPump"}}"#);
+    assert!(<HomeAssistant as sdk::Plugin>::sheet("dev:climate.heatpump").is_ok());
+    assert_eq!(sheet_of("pick:climate.heatpump:mode").rows.len(), 2);
+}
+
+#[test]
+fn a_favourite_the_home_leaves_out_changes_nothing_else_of_it() {
+    // An open door, a low battery, a thermometer, a lamp that is on and a script, none of
+    // which the label or the settings show.
+    let picks = ["binary_sensor.front_door", "sensor.hall_sensor_battery", "sensor.kitchen_temperature", "light.living_room_lamp", "script.welcome_home", "lock.kitchen_door"];
+    let home = |picks: &[&str]| Home::build(states(), &registry(), Some("living_room"), &Options { label: Some("TV".into()), picks: picks.iter().map(|id| id.to_string()).collect(), ..Default::default() }, now());
+    let (with, without) = (home(&picks), home(&[]));
+    assert_eq!(with.picks_row().len(), picks.len());
+    let rest = |home: &Home| home.items(BASE).into_iter().filter(|i| i.row.as_deref() != Some(PICKS)).collect::<Vec<_>>();
+    assert_eq!(rest(&with), rest(&without));
+    for query in ["door", "lamp", "welcome", "kitchen"] {
+        assert_eq!(with.search(query, 12, true), without.search(query, 12, true), "{query}");
+    }
+    for sheet in ["lights", "open", "locks", "batteries", "room:kitchen", "room:living_room"] {
+        assert_eq!(with.sheet(sheet), without.sheet(sheet), "{sheet}");
+    }
+    assert_eq!(with.all_lights("", false), without.all_lights("", false));
+    // Each still has its tile and its sheet.
+    assert!(picks.iter().all(|id| with.sheet(&format!("dev:{id}")).is_some() && without.sheet(&format!("dev:{id}")).is_none()));
+
+    // With Scripts turned off, a script that was a favourite stays one and leaves the scenes.
+    let scripts = |on: bool| Home::build(states(), &registry(), None, &Options { scripts: on, picks: vec!["script.welcome_home".into()], ..Default::default() }, now());
+    let in_scenes = |home: &Home| row(&home.items(BASE), SCENES).iter().any(|i| i.id == "e:script.welcome_home");
+    assert!(in_scenes(&scripts(true)) && !in_scenes(&scripts(false)));
+    assert_eq!(lines(&scripts(false).picks_row()), [("f:script.welcome_home", "Welcome home", "Script")]);
+    assert_eq!(does(&scripts(false).picks_row()[0]), "script:script.welcome_home");
+}
+
+#[test]
+fn a_favourite_home_assistant_has_not_loaded_says_it_does_not_respond() {
+    // After a restart Home Assistant lists what it remembers as restored until it loads.
+    let restored = r#"[{"entity_id":"sensor.solar_power","state":"unavailable","attributes":{"restored":true,"device_class":"power","unit_of_measurement":"W","friendly_name":"Solar power"}},
+        {"entity_id":"light.ghost_lamp","state":"unavailable","attributes":{"restored":true,"friendly_name":"Ghost Lamp"}}]"#;
+    let mut found = Found::keeping(vec!["sensor.solar_power".into()]);
+    found.take(restored).unwrap();
+    assert_eq!(found.entities.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ["sensor.solar_power"]);
+    let home = Home::build(found.entities, &Registry::default(), None, &Options { picks: vec!["sensor.solar_power".into()], ..Default::default() }, now());
+    assert_eq!(lines(&home.picks_row()), [("f:sensor.solar_power", "Not responding", "Solar power")]);
+    assert_eq!(does(&home.picks_row()[0]), "opens dev:sensor.solar_power");
+    // A lamp, a lock and a door sensor that have not loaded are favourites and nothing more:
+    // the rest of the home is as it would be without them.
+    let unloaded = r#"[{"entity_id":"light.ghost_lamp","state":"unavailable","attributes":{"restored":true,"friendly_name":"Ghost Lamp"}},
+        {"entity_id":"lock.back_door","state":"unavailable","attributes":{"restored":true,"friendly_name":"Back Door"}},
+        {"entity_id":"binary_sensor.back_door","state":"unavailable","attributes":{"restored":true,"device_class":"door","friendly_name":"Back Door Sensor"}},
+        {"entity_id":"light.hall","state":"on","attributes":{"friendly_name":"Hall"}}]"#;
+    let picks = vec!["light.ghost_lamp".to_string(), "lock.back_door".to_string(), "binary_sensor.back_door".to_string()];
+    let mut found = Found::keeping(picks.clone());
+    found.take(unloaded).unwrap();
+    let with = Home::build(found.entities, &Registry::default(), None, &Options { picks, ..Default::default() }, now());
+    let without = Home::build(read_states(unloaded).unwrap(), &Registry::default(), None, &Options::default(), now());
+    let rest = |home: &Home| home.items(BASE).into_iter().filter(|i| i.row.as_deref() != Some(PICKS)).collect::<Vec<_>>();
+    assert_eq!((with.picks_row().len(), rest(&with)), (3, rest(&without)));
+    assert!(with.search("ghost", 12, true).is_empty());
+    assert_eq!(favourite_rows(&home.sheet("dev:sensor.solar_power").unwrap())[1], "Press | In Favourites | On | ok pick_off:sensor.solar_power");
+}
+
+#[test]
+fn a_search_that_is_refused_does_not_cost_the_rooms() {
+    let tv = tv();
+    serve(&tv, HOME);
+    tv.keep(HERE_KEY, "kitchen");
+    let template = format!("{BASE}/api/template");
+    // The template answers the rooms, refuses a search, then answers the rooms again.
+    tv.answer_with("POST", &template, HttpResponse { status: 401, body: "401: Unauthorized".into(), ..Default::default() }).answer_with("POST", &template, ok(ROOMS_ANSWER));
+    refresh_at(now());
+    assert_eq!(lines(&search("power")), [("e:sensor.power_consumption", "Power consumption", "100 W")]);
+    assert!(tv.kept(NO_FIND_KEY).is_some());
+    // The next reading of the rooms is asked for as ever, and its answer lets a search ask too.
+    let later = now() + ROOMS_LAST_MS + 1_000;
+    tv.at(later);
+    let items = refresh_at(later);
+    assert_eq!(titled(&items, HERE), Some("Kitchen"));
+    assert!(tv.kept(NO_FIND_KEY).is_none() && tv.kept(NO_ADMIN_KEY).is_none());
+}
+
+#[test]
+fn a_search_never_renews_a_sign_in_made_on_a_phone() {
+    let tv = sdk::testing::Host::of::<HomeAssistant>();
+    tv.set("server", BASE).at(now());
+    let session = |expires_ms: i64| serde_json::to_vec(&Session { base: BASE.into(), client: "http://192.168.0.30:8787/".into(), access: "good".into(), expires_ms, refresh: "kept".into() }).unwrap();
+    tv.keep(SESSION_KEY, session(now() + 60_000));
+    serve(&tv, HOME);
+    tv.answer_with("POST", &format!("{BASE}/api/template"), ok(FOUND));
+    refresh_at(now());
+    // While its token is good the search asks with it.
+    let asked = tv.requests().len();
+    assert_eq!(search("power").len(), 3);
+    assert_eq!(tv.requests()[asked].headers.get("Authorization").map(String::as_str), Some("Bearer good"));
+    // Once it has run out the search asks nothing, and leaves the renewing to a refresh.
+    tv.keep(SESSION_KEY, session(now() - 1_000));
+    let asked = tv.requests().len();
+    assert!(search("power").is_empty());
+    assert_eq!(tv.requests().len(), asked);
+}
+
+#[test]
+fn a_room_s_sheet_reaches_the_favourites_for_what_has_no_tile_on_the_home() {
+    let home = home_with_picks(&["switch.kitchen_plug"]);
+    // A room with things to choose ends on the way there, and one with none does not.
+    assert_eq!(favourite_rows(&home.sheet("room:kitchen").unwrap()), ["Group | Home screen", "Open | Favourites |  | opens favs:kitchen"]);
+    assert!(favourite_rows(&home.sheet("room:attic").unwrap()).is_empty());
+    // What has no room is reached the same way.
+    let unplaced = r#"[{"entity_id":"switch.boiler","state":"off","attributes":{"friendly_name":"Boiler"}},{"entity_id":"light.shed","state":"off","attributes":{"friendly_name":"Shed"}}]"#;
+    let loose = Home::build(read_states(unplaced).unwrap(), &registry(), None, &Options::default(), now());
+    assert_eq!(favourite_rows(&loose.sheet("room:").unwrap()), ["Group | Home screen", "Open | Favourites |  | opens favs:"]);
+    assert_eq!(described(&loose.sheet("favs:").unwrap().rows), ["Press | Shed | Off | ok pick_on:light.shed", "Press | Boiler | Off | ok pick_on:switch.boiler"]);
+    let kitchen = home.sheet("favs:kitchen").unwrap();
+    assert_eq!((kitchen.title.as_str(), kitchen.subtitle.as_deref()), ("Favourites", Some("Kitchen")));
+    assert_eq!(
+        described(&kitchen.rows),
+        [
+            "Press | Lights | Off | ok pick_on:light.kitchen_lights",
+            "Press | Plug | On | ok pick_off:switch.kitchen_plug",
+            "Press | Door | Off | ok pick_on:lock.kitchen_door",
+            "Press | Robo | Off | ok pick_on:vacuum.robo",
+        ]
+    );
+    assert_eq!(kitchen.rows.iter().map(|r| r.on).collect::<Vec<_>>(), [Some(false), Some(true), Some(false), Some(false)]);
+    // A room's scenes and its lesser switches are there, and a camera is not.
+    let titles = |sheet: &str| home.sheet(sheet).unwrap().rows.iter().map(|r| r.title.clone()).collect::<Vec<_>>();
+    assert!(titles("favs:living_room").contains(&"Relax".to_string()) && titles("favs:living_room").contains(&"Child lock".to_string()));
+    assert!(!titles("favs:hall").contains(&"Porch".to_string()) && titles("favs:hall").contains(&"Front Door".to_string()));
+    assert_eq!((home.sheet("favs:").unwrap().subtitle.as_deref(), home.sheet("favs:nowhere")), (Some("Not in a room"), None));
+
+    // It asks Home Assistant nothing, and a press there is kept.
+    let tv = tv();
+    serve(&tv, HOME);
+    refresh_at(now());
+    let asked = tv.requests().len();
+    assert_eq!(sheet_of("favs:kitchen").rows.len(), 4);
+    assert!(press("pick_on:vacuum.robo").is_ok());
+    assert_eq!(sheet_of("favs:kitchen").rows[3].on, Some(true));
+    assert_eq!(tv.requests().len(), asked);
+}
+
+#[test]
+fn favourites_go_in_the_rows_the_person_names() {
+    let tv = tv();
+    serve(&tv, HOME);
+    // Names are tidied and taken once each, the first row's own name is not one of them, and
+    // there are only so many.
+    tv.set("rows", "Energy\n  Heating  now \nenergy\nFavourites\n\nOutside");
+    assert_eq!(pick_row_names(), ["Energy", "Heating now", "Outside"]);
+    tv.set("rows", "1\n2\n3\n4\n5\n6\n7\n8");
+    assert_eq!(pick_row_names().len(), PICK_ROWS_MOST);
+    // The TV's field has one line, so a comma parts them too, and a name keeps all its words.
+    tv.set("rows", "Energy, Heating,Hot water and cold water ,, energy");
+    assert_eq!(pick_row_names(), ["Energy", "Heating", "Hot water and cold water"]);
+    tv.set("rows", "Energy\nHeating\nOutside");
+    let picks = ["light.kitchen_lights", "switch.kitchen_plug", "sensor.power_consumption", "sensor.hall_sensor_battery"];
+    for entity in picks {
+        assert!(press(&format!("pick_on:{entity}")).is_ok());
+    }
+    let asked = tv.requests().len();
+    let energy = pick_row_id("Energy");
+    let in_row = |items: &[Item], id: &str| row(items, id).iter().map(|i| i.id.clone()).collect::<Vec<_>>();
+
+    // A favourite starts in the first row, and its sheet offers the others.
+    let home = || Home::from_kept(Snap::load(), now());
+    assert_eq!(in_row(&refresh_at(now()), PICKS).len(), 4);
+    assert_eq!(
+        favourite_rows(&home().sheet("dev:switch.kitchen_plug").unwrap()),
+        [
+            "Group | Home screen",
+            "Press | In Favourites | On | ok pick_off:switch.kitchen_plug",
+            "Open | Row | Favourites | opens favrow:switch.kitchen_plug",
+            "Step | Place in the row | 2 of 4 | left pick_move:switch.kitchen_plug:-1, right pick_move:switch.kitchen_plug:+1",
+        ]
+    );
+    let list = sheet_of("favrow:switch.kitchen_plug");
+    assert_eq!((list.title.as_str(), list.subtitle.as_deref()), ("Row", Some("Kitchen Plug")));
+    assert_eq!(
+        described(&list.rows),
+        [
+            "Press | Favourites |  | ok pick_row:switch.kitchen_plug:".to_string(),
+            format!("Press | Energy |  | ok pick_row:switch.kitchen_plug:{}", pick_row_key("Energy")),
+            format!("Press | Heating |  | ok pick_row:switch.kitchen_plug:{}", pick_row_key("Heating")),
+            format!("Press | Outside |  | ok pick_row:switch.kitchen_plug:{}", pick_row_key("Outside")),
+        ]
+    );
+    assert_eq!(list.rows.iter().map(|r| r.on).collect::<Vec<_>>(), [Some(true), Some(false), Some(false), Some(false)]);
+
+    // Each lands last in the row it is moved to, and a row with nothing in it is not published.
+    assert_eq!(press(&format!("pick_row:sensor.power_consumption:{}", pick_row_key("Energy"))).unwrap().say.as_deref(), Some("Moved to Energy"));
+    assert!(press(&format!("pick_row:switch.kitchen_plug:{}", pick_row_key("Energy"))).is_ok());
+    assert!(press(&format!("pick_row:sensor.hall_sensor_battery:{}", pick_row_key("Outside"))).is_ok());
+    let items = refresh_at(now());
+    assert_eq!(in_row(&items, PICKS), ["f:light.kitchen_lights"]);
+    assert_eq!(in_row(&items, &energy), ["f:sensor.power_consumption", "f:switch.kitchen_plug"]);
+    assert_eq!(in_row(&items, &pick_row_id("Outside")), ["f:sensor.hall_sensor_battery"]);
+    assert_eq!((titled(&items, &energy), titled(&items, &pick_row_id("Outside")), titled(&items, &pick_row_id("Heating"))), (Some("Energy"), Some("Outside"), None));
+    assert!(items.iter().filter(|i| i.kind == sdk::ItemKind::Row && i.id.starts_with("picks~")).all(|i| i.row_style == Some(RowStyle::Compact)));
+    assert_eq!(sheet_of("favrow:switch.kitchen_plug").rows.iter().map(|r| r.on).collect::<Vec<_>>(), [Some(false), Some(true), Some(false), Some(false)]);
+
+    // Choosing the row it is in already moves nothing and says nothing.
+    assert_eq!(press(&format!("pick_row:sensor.power_consumption:{}", pick_row_key("Energy"))).unwrap().say, None);
+    assert_eq!(in_row(&refresh_at(now()), &energy), ["f:sensor.power_consumption", "f:switch.kitchen_plug"]);
+    // A name written in other capitals is the same row under its new title.
+    tv.set("rows", "ENERGY\nHeating\nOutside");
+    let items = refresh_at(now());
+    assert_eq!((in_row(&items, &energy), titled(&items, &energy), pick_row_id("ENERGY") == energy), (vec!["f:sensor.power_consumption".to_string(), "f:switch.kitchen_plug".to_string()], Some("ENERGY"), true));
+    tv.set("rows", "Energy\nHeating\nOutside");
+
+    // Its place is counted in its own row, and a move passes only what shares the row.
+    let rows = favourite_rows(&home().sheet("dev:switch.kitchen_plug").unwrap());
+    assert_eq!(rows[2..], ["Open | Row | Energy | opens favrow:switch.kitchen_plug", "Step | Place in the row | 2 of 2 | left pick_move:switch.kitchen_plug:-1, right pick_move:switch.kitchen_plug:+1"]);
+    assert!(press("pick_move:switch.kitchen_plug:-1").is_ok() && press("pick_move:switch.kitchen_plug:-1").is_ok());
+    assert!(press("pick_move:sensor.hall_sensor_battery:+1").is_ok() && press("pick_move:light.kitchen_lights:-1").is_ok());
+    let items = refresh_at(now());
+    assert_eq!(in_row(&items, &energy), ["f:switch.kitchen_plug", "f:sensor.power_consumption"]);
+    assert_eq!((in_row(&items, PICKS), in_row(&items, &pick_row_id("Outside"))), (vec!["f:light.kitchen_lights".to_string()], vec!["f:sensor.hall_sensor_battery".to_string()]));
+    // One alone in its row has nowhere to move.
+    assert!(!favourite_rows(&home().sheet("dev:sensor.hall_sensor_battery").unwrap()).iter().any(|r| r.contains("Place in the row")));
+
+    // A row whose name is taken out of the settings gives its favourites back to the first,
+    // and has them again when the name returns.
+    tv.set("rows", "Outside");
+    assert_eq!(in_row(&refresh_at(now()), PICKS), ["f:light.kitchen_lights", "f:switch.kitchen_plug", "f:sensor.power_consumption"]);
+    assert_eq!(press(&format!("pick_row:switch.kitchen_plug:{}", pick_row_key("Energy"))).err().as_deref(), Some(OUT_OF_DATE));
+    tv.set("rows", "Energy\nOutside");
+    assert_eq!(in_row(&refresh_at(now()), &energy), ["f:switch.kitchen_plug", "f:sensor.power_consumption"]);
+
+    // Back to the first row, and out altogether, which forgets its row.
+    assert_eq!(press("pick_row:switch.kitchen_plug:").unwrap().say.as_deref(), Some("Moved to Favourites"));
+    assert!(press("pick_off:sensor.power_consumption").is_ok());
+    let places: BTreeMap<String, String> = serde_json::from_slice(&tv.kept(PLACES_KEY).unwrap()).unwrap();
+    assert_eq!(places.into_iter().collect::<Vec<_>>(), [("sensor.hall_sensor_battery".to_string(), "Outside".to_string())]);
+    for wrong in ["pick_row:switch.kitchen_plug:zz", "pick_row:switch.kitchen_plug", "pick_row:switch.kitchen_plug:abcd", "pick_row:light.not_one:"] {
+        assert_eq!(press(wrong).err().as_deref(), Some(OUT_OF_DATE), "{wrong}");
+    }
+    // None of it asked Home Assistant for more than the seven refreshes read.
+    assert_eq!(tv.requests()[asked..].iter().map(|r| r.url.trim_start_matches(BASE)).collect::<Vec<_>>(), ["/api/states", "/api/config", "/api/template", "/api/states", "/api/states", "/api/states", "/api/states", "/api/states", "/api/states"]);
+
+    // With no rows named there is nothing to choose between.
+    tv.set("rows", "");
+    assert!(!favourite_rows(&home().sheet("dev:switch.kitchen_plug").unwrap()).iter().any(|r| r.starts_with("Open | Row")));
+    assert!(<HomeAssistant as sdk::Plugin>::sheet("favrow:switch.kitchen_plug").is_err());
+    assert_eq!(in_row(&refresh_at(now()), PICKS).len(), 3);
+}
+
+#[test]
+fn a_thing_wears_the_icon_the_person_chose_where_lounge_has_its_like() {
+    let with = |id: &str, icon: &str, class: &str| glyph(&sensor(id, "on", &format!(r#","icon":"{icon}","device_class":"{class}""#)));
+    // A sensor takes whatever was chosen for it.
+    for (icon, drawn) in [
+        ("mdi:solar-power", "bolt"),
+        ("mdi:lightning-bolt-outline", "bolt"),
+        ("mdi:home-battery", "battery"),
+        ("mdi:water-percent", "humidity"),
+        ("mdi:water-boiler", "thermostat"),
+        ("mdi:pump", "drop"),
+        ("mdi:water", "drop"),
+        ("mdi:lightbulb-group", "light"),
+        ("mdi:clock-outline", "clock"),
+        ("mdi:window-shutter", "blind"),
+        ("mdi:window-closed", "window"),
+        ("mdi:speedometer", "gauge"),
+    ] {
+        assert_eq!(with("sensor.a", icon, "pressure"), drawn, "{icon}");
+        assert!(sdk::GLYPHS.contains(&drawn));
+    }
+    // One Lounge has no like of, or that is no Material Design icon, leaves the kind to say.
+    assert_eq!([with("sensor.a", "mdi:unicorn", "power"), with("sensor.a", "phu:bulb", "power"), with("sensor.a", "", "power")], ["bolt", "bolt", "bolt"]);
+    // A name only counts by its whole words, so a pumpkin is no pump and an alarm light no clock.
+    assert_eq!([with("sensor.a", "mdi:pumpkin", "power"), with("sensor.a", "mdi:alarm-light", "power"), with("sensor.a", "mdi:fire-alert", "power"), with("sensor.a", "mdi:fanfare", "power")], ["bolt"; 4]);
+    assert_eq!([with("sensor.a", "mdi:flashlight", ""), with("sensor.a", "mdi:lamps", ""), with("sensor.a", "mdi:flash-outline", ""), with("sensor.a", "mdi:pump-off", "")], ["light", "light", "bolt", "drop"]);
+    // What warns of smoke or gas keeps its own glyph whatever was chosen.
+    assert_eq!([with("binary_sensor.a", "mdi:fireplace", "smoke"), with("binary_sensor.a", "mdi:water", "gas"), with("binary_sensor.a", "mdi:water", "moisture")], ["smoke", "smoke", "drop"]);
+    // A switch may become another thing that switches, and nothing else.
+    assert_eq!([with("switch.a", "mdi:lightbulb", ""), with("switch.a", "mdi:fan", ""), with("input_boolean.a", "mdi:ceiling-light", "")], ["light", "fan", "light"]);
+    assert_eq!([with("switch.a", "mdi:pump", ""), with("switch.a", "mdi:lock", ""), with("input_boolean.a", "mdi:shield-home", "")], ["plug", "plug", "toggle"]);
+    // What already says what it is keeps its glyph.
+    assert_eq!([with("light.a", "mdi:fan", ""), with("lock.a", "mdi:lightbulb", ""), with("cover.a", "mdi:lightbulb", "blind"), with("scene.a", "mdi:lightbulb", "")], ["light", "lock", "blind", "scene"]);
+    // The icon is read with the rest of a state, by the list and by the template.
+    assert!(ATTRIBUTES.contains(&"icon") && SENSOR_ATTRIBUTES.contains(&"icon"));
+    let listed = r#"[{"entity_id":"switch.porch","state":"on","attributes":{"friendly_name":"Porch","icon":"mdi:lightbulb-outline"}}]"#;
+    let home = Home::build(read_states(listed).unwrap(), &Registry::default(), None, &Options { picks: vec!["switch.porch".into()], ..Default::default() }, now());
+    assert_eq!(home.picks_row()[0].glyph.as_deref(), Some("light"));
+    // The glyphs a switch may take are the ones the TV takes a press to switch, as its own code lists them.
+    let tv = std::fs::read_to_string(format!("{}/../../android/feature/home/src/main/kotlin/tv/lounge/feature/home/tv/AtHome.kt", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let list = tv.lines().find(|line| line.contains("val SWITCHED = setOf(")).expect("the TV's list of what a press switches");
+    let mut on_tv: Vec<&str> = list.split('"').skip(1).step_by(2).collect();
+    let mut here = SWITCHED.to_vec();
+    on_tv.sort_unstable();
+    here.sort_unstable();
+    assert_eq!(here, on_tv);
+}
+
+#[test]
+fn a_date_or_a_time_reads_as_the_tv_s_clock_has_it() {
+    let tv = tv();
+    // An hour ahead of UTC, so three minutes past five on the afternoon of the 20th.
+    tv.utc_offset(60).clock_24h(true);
+    let at = |state: &str| line(&sensor("sensor.a", state, r#","device_class":"timestamp""#), false);
+    for (state, said) in [
+        ("2026-11-20T15:00:00+00:00", "16:00"),
+        ("2026-11-20T07:05:09.123456+00:00", "08:05"),
+        // Half past eleven at night in UTC is already today here.
+        ("2026-11-19T23:30:00+00:00", "00:30"),
+        ("2026-11-21T06:30:00+00:00", "Tomorrow, 07:30"),
+        ("2026-11-19T20:00:00+00:00", "Yesterday, 21:00"),
+        ("2026-12-24T10:00:00+00:00", "2026-12-24, 11:00"),
+        ("2024-02-29T12:00:00+00:00", "2024-02-29, 13:00"),
+        ("1999-12-31T23:59:59+00:00", "2000-01-01, 00:59"),
+        ("2026-11-20T18:00:00+02:00", "17:00"),
+        ("unknown", "Unknown"),
+        ("not a time", "Not a time"),
+    ] {
+        assert_eq!(at(state), said, "{state}");
+    }
+    tv.clock_24h(false);
+    assert_eq!([at("2026-11-20T15:00:00+00:00"), at("2026-11-20T07:05:00+00:00"), at("2026-11-19T23:30:00+00:00"), at("2026-11-20T11:10:00+00:00")], ["4:00 pm", "8:05 am", "12:30 am", "12:10 pm"]);
+    assert_eq!(at("2026-11-21T06:30:00+00:00"), "Tomorrow, 7:30 am");
+    let on = |state: &str| line(&sensor("sensor.a", state, r#","device_class":"date""#), false);
+    assert_eq!([on("2026-11-20"), on("2026-11-21"), on("2026-11-19"), on("2027-01-05"), on("unknown"), on("soon")], ["Today", "Tomorrow", "Yesterday", "2027-01-05", "Unknown", "Soon"]);
+    // After a room's name and a comma the day is said in small letters.
+    let after = |state: &str, class: &str| line_after(&sensor("sensor.a", state, &format!(r#","device_class":"{class}""#)), false);
+    assert_eq!([after("2026-11-21T06:30:00+00:00", "timestamp"), after("2026-11-19T20:00:00+00:00", "timestamp"), after("2026-11-20", "date"), after("2026-11-21", "date"), after("2026-11-19", "date")], ["tomorrow, 7:30 am", "yesterday, 9:00 pm", "today", "tomorrow", "yesterday"]);
+    // When a device started is a moment like any other.
+    assert_eq!((line(&sensor("sensor.a", "2026-11-20T07:05:09+00:00", r#","device_class":"uptime""#), false), glyph(&sensor("sensor.a", "x", r#","device_class":"uptime""#))), ("8:05 am".to_string(), "clock"));
+    // Behind UTC, two in the morning there is still the evening before here.
+    tv.utc_offset(-300).clock_24h(true);
+    assert_eq!([at("2026-11-20T02:00:00+00:00"), at("2026-11-20T16:00:00+00:00"), on("2026-11-20")], ["Yesterday, 21:00", "11:00", "Today"]);
+    // A moment past the next change of the clocks is told by the clock as it will be then.
+    tv.utc_offset(60).next_utc_offset(sdk::epoch_ms(2026, 11, 21, 1, 0, 0, 0), 0);
+    assert_eq!([at("2026-11-21T00:30:00+00:00"), at("2026-11-21T06:30:00+00:00")], ["Tomorrow, 01:30", "Tomorrow, 06:30"]);
+    tv.clock_24h(false);
+    // Each has a clock for its glyph, and a tile that leads with the reading.
+    let dawn = r#"[{"entity_id":"sensor.next_dawn","state":"2026-11-21T06:30:00+00:00","attributes":{"device_class":"timestamp","friendly_name":"Next dawn"}}]"#;
+    let mut found = Found::keeping(vec!["sensor.next_dawn".into()]);
+    found.take(dawn).unwrap();
+    let home = Home::build(found.entities, &Registry::default(), None, &Options { picks: vec!["sensor.next_dawn".into()], ..Default::default() }, now());
+    let tile = &home.picks_row()[0];
+    assert_eq!((tile.title.as_str(), tile.subtitle.as_deref(), tile.glyph.as_deref()), ("Tomorrow, 6:30 am", Some("Next dawn"), Some("clock")));
 }

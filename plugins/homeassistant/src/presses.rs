@@ -35,6 +35,12 @@ pub(crate) enum Press<'a> {
     Here(&'a str),
     /// A room's own row on the home screen, turned on or off.
     Row(&'a str, bool),
+    /// A thing put among the favourites, or taken out.
+    Pick(&'a str, bool),
+    /// A favourite moved along its row, earlier or later.
+    Place(&'a str, i64),
+    /// A favourite moved to the row whose name sums to the key, or with no key to the first.
+    PickRow(&'a str, &'a str),
 }
 
 impl<'a> Press<'a> {
@@ -88,6 +94,21 @@ impl<'a> Press<'a> {
             "all_on" => Press::AllOn(area_id(rest).filter(|area| !area.is_empty())?),
             "here" => Press::Here(area_id(rest)?),
             "row_on" | "row_off" => Press::Row(area_id(rest).filter(|area| !area.is_empty())?, verb == "row_on"),
+            "pick_on" => Press::Pick(entity_id(rest).filter(|e| Domain::of(e).is_some_and(Domain::picked))?, true),
+            // One that is among them can always be taken out.
+            "pick_off" => Press::Pick(entity_id(rest)?, false),
+            "pick_row" => {
+                let (entity, key) = rest.split_once(':')?;
+                Press::PickRow(entity_id(entity)?, Some(key).filter(|key| key.bytes().all(|b| b.is_ascii_hexdigit()))?)
+            }
+            "pick_move" => {
+                let (entity, by) = rest.split_once(':')?;
+                Press::Place(entity_id(entity)?, match by {
+                    "-1" => -1,
+                    "+1" => 1,
+                    _ => return None,
+                })
+            }
             _ => return None,
         })
     }
@@ -97,7 +118,7 @@ impl<'a> Press<'a> {
         match *self {
             Press::Toggle(e) | Press::Scene(e) | Press::Script(e) | Press::Lock(e) | Press::Unlock(e) | Press::Camera(e) => Some(e),
             Press::Step { entity, .. } | Press::Set { entity, .. } | Press::Cover { entity, .. } | Press::Media { entity, .. } | Press::Vacuum { entity, .. } | Press::Alarm { entity, .. } => Some(entity),
-            Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) | Press::Row(..) => None,
+            Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) | Press::Row(..) | Press::Pick(..) | Press::Place(..) | Press::PickRow(..) => None,
         }
     }
 
@@ -236,7 +257,7 @@ pub(crate) fn plan(press: &Press, fresh: Option<&Entity>) -> Option<Call> {
             "night" => on(entity, "alarm_control_panel/alarm_arm_night"),
             _ => on(entity, "alarm_control_panel/alarm_disarm"),
         },
-        Press::Camera(_) | Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) | Press::Row(..) => return None,
+        Press::Camera(_) | Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) | Press::Row(..) | Press::Pick(..) | Press::Place(..) | Press::PickRow(..) => return None,
     })
 }
 

@@ -30,6 +30,8 @@ struct Place {
     name: String,
     extra: bool,
     phone: bool,
+    /// Whether nothing shows it but that the person asked for it.
+    apart: bool,
 }
 
 /// Everything the plugin shows, sorted out: the rooms by name, and each thing in the order a
@@ -51,7 +53,19 @@ pub(crate) struct Home {
     pub(crate) lean: bool,
     /// Whether the sign-in was made on a phone, which has no access token to speak of.
     pub(crate) by_phone: bool,
+    /// The person's favourites by entity id, in the order their rows show them.
+    pub(crate) picks: Vec<String>,
+    /// The rows the person named for favourites, and the one each favourite was put in.
+    pub(crate) pick_rows: Vec<String>,
+    pub(crate) places: BTreeMap<String, String>,
     pub(crate) things: Vec<Thing>,
+    /// What the label or a setting keeps out of the home and the person asked for by name: a
+    /// favourite, or the thing whose sheet is open. No row, count or press but those takes
+    /// them in.
+    pub(crate) apart: Vec<Thing>,
+    /// When the rooms were last read with the sign-in that `rooms_sig` stands for.
+    pub(crate) rooms_ms: i64,
+    pub(crate) rooms_sig: String,
     /// Each room's things as places in `things`, and after the last room those with no room.
     members: Vec<Vec<usize>>,
 }
@@ -76,6 +90,7 @@ impl Home {
         let hidden: HashSet<&str> = registry.hidden.iter().map(String::as_str).collect();
         let labelled: Option<HashSet<&str>> = options.label.as_ref().map(|_| registry.label.iter().map(String::as_str).collect());
         let phones: HashSet<&str> = registry.phones.iter().map(String::as_str).collect();
+        let asked_for: HashSet<&str> = options.picks.iter().chain(&options.open).map(String::as_str).collect();
         let by_id: HashMap<&str, &Entity> = entities.iter().map(|e| (e.id.as_str(), e)).collect();
 
         // First where each thing goes, while the others can still be looked up beside it.
@@ -95,7 +110,11 @@ impl Home {
                 room = first.filter(|_| set.all(|other| other == first));
             }
             // A helper is shown only once someone has given it a room or the label.
-            if !shown || (domain == Domain::Toggle && room.is_none() && labelled.is_none()) {
+            let shown = shown && !(domain == Domain::Toggle && room.is_none() && labelled.is_none());
+            // One that Home Assistant has not loaded is read only for the person's asking.
+            let shown = shown && e.a.restored != Some(true);
+            // What the person asked for by name is kept, apart from the home when nothing else shows it.
+            if !shown && !asked_for.contains(id) {
                 places.push(None);
                 continue;
             }
@@ -105,15 +124,21 @@ impl Home {
             // A plug's own thermometer says nothing of the room. One that also reads humidity was made to.
             let reads_humidity = || siblings().any(|other| by_id.get(other.as_str()).is_some_and(|o| o.domain() == Domain::Sensor && o.class() == "humidity"));
             if let (Domain::Sensor, "temperature", Some(room), Some(reading)) = (domain, e.class(), room, e.number())
+                && shown
                 && reads_humidity()
             {
                 measured.entry(room).or_insert(reading);
             }
             let name = short_name(&e.name(), room.map(|i| rooms[i].name.as_str()), e);
-            places.push(Some(Place { room, name, extra, phone: phones.contains(id) }));
+            places.push(Some(Place { room, name, extra, phone: phones.contains(id), apart: !shown }));
         }
         drop(by_id);
-        let mut things: Vec<Thing> = entities.into_iter().zip(places).filter_map(|(e, place)| place.map(|Place { room, name, extra, phone }| Thing { e, room, name, extra, phone })).collect();
+        let (mut things, mut apart) = (Vec::new(), Vec::new());
+        for (e, place) in entities.into_iter().zip(places) {
+            if let Some(Place { room, name, extra, phone, apart: kept_apart }) = place {
+                if kept_apart { &mut apart } else { &mut things }.push(Thing { e, room, name, extra, phone });
+            }
+        }
         things.sort_by_cached_key(Thing::order);
         let here = here.and_then(|id| place.get(id).copied());
         // A room is as warm as its first thermostat says, or else as its own sensor does.
@@ -129,7 +154,7 @@ impl Home {
         for (n, t) in things.iter().enumerate() {
             members[t.room.unwrap_or(rooms.len())].push(n);
         }
-        Home { now_ms, mode: registry.mode, fahrenheit: registry.fahrenheit, home_name: registry.home_name.clone(), rooms, here, own: Vec::new(), hidden: Vec::new(), lean: false, by_phone: false, things, members }
+        Home { now_ms, mode: registry.mode, fahrenheit: registry.fahrenheit, home_name: registry.home_name.clone(), rooms, here, own: Vec::new(), hidden: Vec::new(), lean: false, by_phone: false, picks: options.picks.clone(), pick_rows: options.rows.clone(), places: options.places.clone(), things, apart, rooms_ms: registry.at_ms, rooms_sig: registry.sig.clone(), members }
     }
 
     /// Gives the rooms of `chosen` rows of their own, in the order Home Assistant lists them.
@@ -162,17 +187,29 @@ impl Home {
 
     /// The home as the kept states and the kept layout make it, for a call that reads nothing new.
     pub(crate) fn from_kept(snap: Snap, now_ms: i64) -> Home {
+        Home::from_kept_showing(snap, now_ms, None)
+    }
+
+    /// The same with the thing `open` shown, for its sheet, though no label or room shows it.
+    pub(crate) fn from_kept_showing(snap: Snap, now_ms: i64, open: Option<&str>) -> Home {
         let registry = Registry::load().unwrap_or_default();
         let here = host::kv_get_string(HERE_KEY).filter(|area| registry.has(area));
-        Home::build(snap.entities, &registry, here.as_deref(), &Options::read(), now_ms).with_rows(&own_rows(), &registry)
+        let options = Options { open: open.map(str::to_string), ..Options::read() };
+        Home::build(snap.entities, &registry, here.as_deref(), &options, now_ms).with_rows(&own_rows(), &registry)
     }
 
     pub(crate) fn of(&self, domain: Domain) -> impl Iterator<Item = &Thing> {
         self.things.iter().filter(move |t| t.e.domain() == domain)
     }
 
+    /// One thing by its id, among the home's own.
     pub(crate) fn find(&self, entity: &str) -> Option<&Thing> {
         self.things.iter().find(|t| t.e.id == entity)
+    }
+
+    /// One thing by its id, whether the home shows it or only the person's asking does.
+    pub(crate) fn find_asked(&self, entity: &str) -> Option<&Thing> {
+        self.find(entity).or_else(|| self.apart.iter().find(|t| t.e.id == entity))
     }
 
     pub(crate) fn room_name(&self, t: &Thing) -> Option<&str> {

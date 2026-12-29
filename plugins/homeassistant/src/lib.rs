@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use serde_json::{json, Value};
 use std::borrow::Cow;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 mod server;
 mod states;
@@ -20,6 +20,7 @@ mod tiles;
 mod sheets;
 mod presses;
 mod search;
+mod picks;
 
 use server::*;
 use states::*;
@@ -27,7 +28,10 @@ use rooms::*;
 use home::*;
 use wording::*;
 use tiles::*;
+use sheets::switched;
 use presses::*;
+use search::*;
+use picks::*;
 
 pub struct HomeAssistant;
 
@@ -56,10 +60,19 @@ const PAGE: usize = 200;
 /// The pages that bring the most things the plugin holds. One read asks for two more at most,
 /// which with the rest of a refresh stays under the 64 requests one call may make.
 const PAGES: usize = 40;
-/// Most things the plugin holds at once. Its list of them doubles in size past 8,192, and the
-/// memory a plugin is given does not hold that.
+/// Most things the plugin holds at once, besides the favourites. Its list of them doubles in
+/// size past 8,192, and the memory a plugin is given does not hold that.
 const THINGS_MOST: usize = PAGES * PAGE;
-const _: () = assert!(THINGS_MOST <= 8_192);
+const _: () = assert!(THINGS_MOST + PICKS_MOST <= 8_192);
+/// The sensors a search looks through, as the states template matches their ids.
+const SENSOR_KINDS: &str = "(sensor|binary_sensor)[.]";
+/// What a search reads of a sensor it finds.
+const SENSOR_ATTRIBUTES: &[&str] = &["friendly_name", "device_class", "unit_of_measurement", "icon"];
+/// How long after the home was last read a search still asks the server. Refreshes come
+/// oftener than this while the server answers them.
+const SEARCH_ASKS_MS: i64 = 6 * 60_000;
+/// Most searches in a row that may ask the server without getting to note its answer.
+const ASKS_MOST: u32 = 2;
 /// How Home Assistant's web server words an answer of 500 for a request it could not finish.
 const IN_TROUBLE: &str = "Server got itself in trouble";
 /// How Home Assistant's web server words the 403 it gives an address it has banned.
@@ -68,12 +81,18 @@ const BANNED: &str = "403: Forbidden";
 const HERE_KEY: &str = "here";
 /// The rooms given a row of their own, which only a press writes.
 const ROWS_KEY: &str = "room_rows";
+/// The person's favourites, which only a press writes.
+const PICKS_KEY: &str = "picks";
+/// The named row each favourite is in, which only a press writes.
+const PLACES_KEY: &str = "pick_rows";
 const REGISTRY_KEY: &str = "registry";
 const SNAP_KEY: &str = "snap";
 const RECENT_KEY: &str = "recent";
 const REFUSED_KEY: &str = "refused";
 const NO_ADMIN_KEY: &str = "no_admin";
 const NO_CALLS_KEY: &str = "no_calls";
+/// A search's template was refused, which stands until the rooms template is answered.
+const NO_FIND_KEY: &str = "no_find";
 const LIST_FAILS_KEY: &str = "list_fails";
 const LEAN_KEY: &str = "lean";
 /// A sum of the settings as the last refresh found them.
@@ -81,6 +100,8 @@ const SETTINGS_KEY: &str = "settings";
 const SESSION_KEY: &str = "session";
 const SAID_KEY: &str = "said";
 const SIGN_IN_KEY: &str = "sign_in";
+/// The searches that asked the server and have not noted its answer.
+const ASKS_KEY: &str = "asks";
 /// A sign-in whose user Home Assistant would not let in when its token was last renewed.
 const DENIED_KEY: &str = "denied";
 /// Room for one stored value, under the 256 KB a key may hold.
@@ -113,6 +134,7 @@ const SHEET_TIMEOUT_MS: u32 = 8_000;
 /// Short, so a renewal still leaves a press or a sheet time to finish.
 const GRANT_TIMEOUT_MS: u32 = 4_000;
 
+const PICKS: &str = "picks";
 const HERE: &str = "here";
 const ROOMS: &str = "rooms";
 const SCENES: &str = "scenes";
@@ -122,6 +144,10 @@ const AROUND: &str = "around";
 const ROW_TILES: usize = 60;
 /// Most rooms that may have a row of their own besides this TV's.
 const ROOM_ROWS: usize = 4;
+/// Most things the person may put among the favourites.
+const PICKS_MOST: usize = 30;
+/// Most rows of favourites the person may name.
+const PICK_ROWS_MOST: usize = 6;
 /// Scenes that come before the lights in the room's row.
 const SCENES_FIRST: usize = 8;
 const CAMERA_TILES: usize = 20;
@@ -203,6 +229,8 @@ impl sdk::Plugin for HomeAssistant {
             refresh_minutes: 5,
             refresh_seconds: 30,
             rows: vec![
+                // Translators: the title of the row of devices and sensors the person chose for the home screen.
+                RowSpec { id: PICKS.into(), title: t!("Favourites"), style: RowStyle::Compact },
                 RowSpec { id: HERE.into(), title: t!("This room"), style: RowStyle::Compact },
                 RowSpec { id: ROOMS.into(), title: t!("Rooms"), style: RowStyle::Compact },
                 RowSpec { id: SCENES.into(), title: t!("Scenes"), style: RowStyle::Compact },
@@ -234,6 +262,15 @@ impl sdk::Plugin for HomeAssistant {
                     kind: SettingKind::Text,
                     required: false,
                     help: Some(t!("Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows.")),
+                    default: None,
+                    ..Default::default()
+                },
+                SettingSpec {
+                    key: "rows".into(),
+                    label: t!("Rows of favourites"),
+                    kind: SettingKind::List,
+                    required: false,
+                    help: Some(t!("Up to six names with a comma between them, such as Energy, Heating. Each is a row to put favourites in, shown once it holds one.")),
                     default: None,
                     ..Default::default()
                 },
@@ -292,16 +329,45 @@ impl sdk::Plugin for HomeAssistant {
         Ok(items)
     }
 
-    /// Rooms, scenes and devices by name, from what the last refresh read. With no one signed
-    /// in it finds nothing, though the home as it was last read is still kept.
+    /// Rooms, scenes and devices by name, from what the last refresh read, then sensors by
+    /// name as Home Assistant has them now. With no one signed in it finds nothing, though the
+    /// home as it was last read is still kept.
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         if !Server::signed_in() {
             return Ok(Vec::new());
         }
         let now_ms = host::now_ms();
+        let limit = limit.clamp(1, 50) as usize;
+        let options = Options::read();
+        let states_ms = Snap::read_ms();
         let snap = Snap::load();
         let fresh = (0..SAID_IN_SEARCH_MS).contains(&(now_ms - snap.at_ms));
-        Ok(Home::from_kept(snap, now_ms).search(query, limit.clamp(1, 50) as usize, fresh))
+        let home = Home::from_kept(snap, now_ms);
+        let mut found = home.search(query, limit, fresh);
+        // The home keeps few kinds of sensor, so the rest are asked for, once there is enough
+        // of a name to go by.
+        let query = query.trim().to_lowercase();
+        if found.len() < limit
+            && query.chars().count() >= 2
+            && let Some(server) = Server::at_hand()
+        {
+            let label = options.label.as_deref();
+            let by_template = home.mode != Mode::NoAdmin && home.rooms_sig == Registry::sig(&server, label.unwrap_or(""));
+            let read = LastRead { states_ms, rooms_ms: by_template.then_some(home.rooms_ms) };
+            let fahrenheit = home.fahrenheit;
+            // The home is let go first, since the list of states may be large.
+            drop(home);
+            // A found sensor says how it stands in words alone. The TV takes a found tile that
+            // is on or off for something a press switches.
+            found.extend(server.sensors_named(&query, limit - found.len(), label, &read).iter().map(|e| Item { on: None, ..sensor_tile(e, fahrenheit) }));
+        }
+        // A favourite is found as its own tile on the home, not as a second one.
+        for item in found.iter_mut() {
+            if let Some(entity) = item.id.strip_prefix("e:").filter(|entity| options.picks.iter().any(|pick| pick == entity)) {
+                item.id = format!("f:{entity}");
+            }
+        }
+        Ok(found)
     }
 
     /// Does what a tile or a sheet row asks, with one call to Home Assistant.
@@ -320,6 +386,15 @@ impl sdk::Plugin for HomeAssistant {
         }
         if let Press::Row(area, on) = press {
             return choose_row(&Registry::load().unwrap_or_default(), area, on).ok_or_else(unknown)?;
+        }
+        if let Press::Pick(entity, on) = press {
+            return choose_pick(entity, on);
+        }
+        if let Press::Place(entity, by) = press {
+            return move_pick(entity, by).ok_or_else(unknown);
+        }
+        if let Press::PickRow(entity, key) = press {
+            return choose_pick_row(entity, key).ok_or_else(unknown);
         }
         let server = Server::connect()?;
         let before = Before::note();
@@ -381,8 +456,13 @@ impl sdk::Plugin for HomeAssistant {
         if id == AGENT_SHEET {
             return Ok(agent_sheet(&Agents::load()));
         }
-        let server = Server::connect()?;
         let now_ms = host::now_ms();
+        // A favourite that has gone from Home Assistant has nothing there to read, and the
+        // list of what a room has for the favourites is the same whatever state things are in.
+        if ["gone:", "favs:", "favrow:"].iter().any(|kind| id.starts_with(kind)) {
+            return Home::from_kept(Snap::load(), now_ms).sheet(id).ok_or_else(unknown);
+        }
+        let server = Server::connect()?;
         let mut snap = Snap::load();
         // A list of one device's modes or sources names the device before what is chosen.
         let listed = id.strip_prefix("pick:").map(|rest| rest.split_once(':').map_or(rest, |(entity, _)| entity));
@@ -429,7 +509,10 @@ impl sdk::Plugin for HomeAssistant {
             }
             None => {}
         }
-        Home::from_kept(snap, now_ms).sheet(id).ok_or_else(unknown)
+        // A sensor a search found has its sheet, and the lists that open from it, though
+        // nothing else of the home shows it.
+        let open = id.strip_prefix("dev:").or(listed).and_then(entity_id);
+        Home::from_kept_showing(snap, now_ms, open).sheet(id).ok_or_else(unknown)
     }
 
     /// Hands what the person said to one of Home Assistant's conversation agents, which answers
@@ -683,16 +766,30 @@ fn row_id(area: &str) -> String {
     }
 }
 
-/// What the person chose in the plugin's settings.
+/// What the person chose in the plugin's settings and on the TV.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Options {
     label: Option<String>,
     scripts: bool,
+    /// The favourites, which are shown whatever the label says.
+    picks: Vec<String>,
+    /// The rows named for favourites, and the one each favourite was put in.
+    rows: Vec<String>,
+    places: BTreeMap<String, String>,
+    /// The thing whose sheet is being opened, which is shown for as long.
+    open: Option<String>,
 }
 
 impl Options {
     fn read() -> Options {
-        Options { label: host::setting("label").map(|l| l.trim().to_string()).filter(|l| !l.is_empty()), scripts: host::setting("scripts").is_some_and(|v| v == "true") }
+        Options {
+            label: host::setting("label").map(|l| l.trim().to_string()).filter(|l| !l.is_empty()),
+            scripts: host::setting("scripts").is_some_and(|v| v == "true"),
+            picks: picks(),
+            rows: pick_row_names(),
+            places: pick_places(),
+            open: None,
+        }
     }
 
     /// Forgets what Home Assistant refused when one of these has changed since the last

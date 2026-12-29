@@ -89,6 +89,12 @@ impl Domain {
         self <= Domain::Camera
     }
 
+    /// Whether the person may put it among the favourites. A camera has its own row, and people
+    /// and the weather are told in the row about the home.
+    pub(crate) fn picked(self) -> bool {
+        !matches!(self, Domain::Camera | Domain::Person | Domain::Weather)
+    }
+
     /// Whether it gets a tile in its room's row. Scenes come before those, and alarms and
     /// cameras have rows of their own.
     pub(crate) fn tiled(self) -> bool {
@@ -162,6 +168,7 @@ attributes! {
     friendly_name: String,
     device_class: String,
     unit_of_measurement: String,
+    icon: String,
     supported_features: u32,
     restored: bool,
     entity_id: Vec<String>,
@@ -232,8 +239,9 @@ pub(crate) const READ_OF_SENSORS: [&str; 3] = ["battery", "temperature", "humidi
 
 impl Entity {
     /// The state as the plugin keeps it, or nothing for a kind it does not show. A sensor is
-    /// kept only for the classes the plugin reads.
-    pub(crate) fn read(raw: Raw) -> Option<Entity> {
+    /// kept only for the classes the plugin reads, and a thing only once it has loaded, unless
+    /// `asked` says the person asked for this one by name.
+    pub(crate) fn read(raw: Raw, asked: bool) -> Option<Entity> {
         /// A sensor's class alone, read first since most sensors are of no class the plugin shows.
         #[derive(Deserialize)]
         struct Class<'a> {
@@ -241,7 +249,7 @@ impl Entity {
             device_class: Option<Cow<'a, str>>,
         }
         let domain = Domain::of(&raw.entity_id)?;
-        if matches!(domain, Domain::Sensor | Domain::BinarySensor) {
+        if !asked && matches!(domain, Domain::Sensor | Domain::BinarySensor) {
             let class = raw.attributes.and_then(|a| serde_json::from_str::<Class>(a.get()).ok()).and_then(|c| c.device_class).unwrap_or_default();
             let read = if domain == Domain::Sensor { READ_OF_SENSORS.contains(&&*class) } else { SMOKE.contains(&&*class) || OPENINGS.contains(&&*class) || class == "moisture" };
             if !read {
@@ -249,8 +257,9 @@ impl Entity {
             }
         }
         let a: Attributes = raw.attributes.and_then(|a| serde_json::from_str(a.get()).ok()).unwrap_or_default();
-        // The registry remembers things that are gone, and Home Assistant lists them as restored.
-        if a.restored == Some(true) {
+        // Home Assistant lists as restored a thing it remembers and has not loaded, which the
+        // home leaves out. One the person asked for is kept, and says it does not respond.
+        if a.restored == Some(true) && !asked {
             return None;
         }
         let time = |text: Option<Cow<str>>| text.and_then(|t| sdk::parse_iso8601(&t));
@@ -376,19 +385,28 @@ pub(crate) struct Found {
     pub(crate) lean: bool,
     /// Whether there were more things than can be held even without the sensors.
     pub(crate) over: bool,
+    /// The person's favourites, which are kept whatever their class and however large the home.
+    picks: HashSet<String>,
+    /// How many of `entities` are favourites, which do not count towards [THINGS_MOST].
+    picked: usize,
 }
 
 impl Found {
+    pub(crate) fn keeping(picks: Vec<String>) -> Found {
+        Found { picks: picks.into_iter().collect(), ..Default::default() }
+    }
+
     /// Takes in the states in `body`, and says how many states it held.
     pub(crate) fn take(&mut self, body: &str) -> Result<usize, String> {
         let mut held = 0;
         sdk::for_each_in_array::<Raw>(body, |raw| {
             held += 1;
+            let picked = self.picks.contains(&*raw.entity_id);
             match Agent::read(&raw) {
                 Some(agent) => self.agents.push(agent),
-                None if self.over || (self.lean && Domain::of(&raw.entity_id) == Some(Domain::Sensor)) => {}
+                None if self.over || (self.lean && !picked && Domain::of(&raw.entity_id) == Some(Domain::Sensor)) => {}
                 None => {
-                    if let Some(entity) = Entity::read(raw) {
+                    if let Some(entity) = Entity::read(raw, picked) {
                         self.keep(entity);
                     }
                 }
@@ -400,14 +418,20 @@ impl Found {
     /// Holds `entity`. With too many things the sensors are let go, and past that nothing more
     /// is held.
     fn keep(&mut self, entity: Entity) {
-        if self.entities.len() >= THINGS_MOST && !self.lean {
+        // The favourites are few enough to hold past the limit.
+        if self.picks.contains(&entity.id) {
+            self.picked += 1;
+            self.entities.push(entity);
+            return;
+        }
+        if self.entities.len() - self.picked >= THINGS_MOST && !self.lean {
             self.lean = true;
-            self.entities.retain(|e| e.domain() != Domain::Sensor);
+            self.entities.retain(|e| e.domain() != Domain::Sensor || self.picks.contains(&e.id));
             if entity.domain() == Domain::Sensor {
                 return;
             }
         }
-        if self.entities.len() >= THINGS_MOST {
+        if self.entities.len() - self.picked >= THINGS_MOST {
             self.over = true;
             return;
         }
@@ -597,6 +621,11 @@ impl Snap {
     /// The home as last read, with what has been found since.
     pub(crate) fn load() -> Snap {
         Snap::stored().with(Recent::load())
+    }
+
+    /// When the home was last read whole, whatever presses have found since.
+    pub(crate) fn read_ms() -> i64 {
+        Kept::load().map_or(0, |kept| kept.at_ms)
     }
 
     pub(crate) fn stored() -> Snap {

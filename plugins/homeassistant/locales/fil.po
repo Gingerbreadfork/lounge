@@ -127,6 +127,13 @@ msgstr "Inaasikaso pa ng Home Assistant ang {name}. Tingnan ang tile nito maya-m
 msgid "Lights, scenes, blinds, heating, locks and cameras from Home Assistant, starting with the room this TV is in."
 msgstr "Mga ilaw, eksena, blind, heating, lock at camera mula sa Home Assistant, simula sa kuwartong kinaroroonan ng TV na ito."
 
+#. the title of the row of devices and sensors the person chose for the home screen.
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/lib.rs src/picks.rs src/sheets.rs
+msgid "Favourites"
+msgstr "Mga paborito"
+
 #: src/lib.rs
 msgid "This room"
 msgstr "Kuwartong ito"
@@ -170,6 +177,14 @@ msgstr "Label"
 #: src/lib.rs
 msgid "Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows."
 msgstr "Ipinapakita lang ang may ganitong label sa Home Assistant, sa entity, device o buong area. Kapag blangko, lahat ay ipinapakita."
+
+#: src/lib.rs
+msgid "Rows of favourites"
+msgstr "Mga hilera ng paborito"
+
+#: src/lib.rs
+msgid "Up to six names with a comma between them, such as Energy, Heating. Each is a row to put favourites in, shown once it holds one."
+msgstr "Hanggang anim na pangalang pinaghihiwalay ng kuwit, gaya ng Enerhiya, Heating. Hilera ng mga paborito ang bawat isa, at lalabas kapag may laman na."
 
 #: src/lib.rs
 msgid "Scripts"
@@ -236,6 +251,63 @@ msgstr "May sariling hilera sa home screen ang {room}"
 #: src/lib.rs
 msgid "{room} has no row of its own"
 msgstr "Walang sariling hilera ang {room}"
+
+#: src/picks.rs
+msgid "Favourites holds {n} thing. Take one out first."
+msgid_plural "Favourites holds {n} things. Take one out first."
+msgstr[0] "{n} item lang ang kasya sa Mga paborito. Mag-alis muna ng isa."
+msgstr[1] "{n} item lang ang kasya sa Mga paborito. Mag-alis muna ng isa."
+
+#: src/picks.rs
+msgid "Added to Favourites"
+msgstr "Idinagdag sa Mga paborito"
+
+#: src/picks.rs
+msgid "Taken out of Favourites"
+msgstr "Inalis sa Mga paborito"
+
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#: src/picks.rs
+msgid "Moved to {row}"
+msgstr "Inilipat sa {row}"
+
+#: src/picks.rs
+msgid "Not in Home Assistant"
+msgstr "Wala sa Home Assistant"
+
+#. the heading over the rows of a device's sheet that say where the home screen shows it.
+#: src/picks.rs src/sheets.rs
+msgid "Home screen"
+msgstr "Home screen"
+
+#. a switch in a device's sheet that puts the device in the Favourites row of the home screen.
+#: src/picks.rs
+msgid "In Favourites"
+msgstr "Ipakita sa Mga paborito"
+
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/picks.rs
+msgctxt "of the home screen"
+msgid "Row"
+msgstr "Hilera"
+
+#. beside "Place in the row", where a device comes in the Favourites row, as in "2 of 6".
+#: src/picks.rs
+msgid "{place} of {count}"
+msgstr "{place} sa {count}"
+
+#. a row that moves a device earlier or later in the Favourites row.
+#: src/picks.rs
+msgid "Place in the row"
+msgstr "Puwesto sa hilera"
+
+#: src/picks.rs src/sheets.rs src/tiles.rs
+msgid "Not in a room"
+msgstr "Wala sa kuwarto"
+
+#: src/picks.rs
+msgid "If it was renamed there, search for its new name and add that"
+msgstr "Kung pinalitan ang pangalan nito roon, hanapin at idagdag ang bago"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -554,10 +626,6 @@ msgstr "Nasa kuwartong ito ang TV na ito"
 #: src/sheets.rs
 msgid "Its own row on the home screen"
 msgstr "Sariling hilera sa home screen"
-
-#: src/sheets.rs src/tiles.rs
-msgid "Not in a room"
-msgstr "Wala sa kuwarto"
 
 #: src/sheets.rs
 msgid "Give these an area in Home Assistant and they move to its room."
@@ -1902,6 +1970,92 @@ msgstr "wala sa bahay"
 msgctxt "presence"
 msgid "Away"
 msgstr "Wala sa bahay"
+
+#. a sensor's reading. {number} is the number and {unit} its unit as Home Assistant writes it, as in 4.2 kW.
+#: src/wording.rs
+msgid "{number} {unit}"
+msgstr "{number} {unit}"
+
+#: src/wording.rs
+msgid "Today"
+msgstr "Ngayong araw"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "today"
+msgstr "ngayong araw"
+
+#. {time} is a clock time, as in "Tomorrow, 07:30".
+#: src/wording.rs
+msgid "Tomorrow, {time}"
+msgstr "Bukas, {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow, {time}"
+msgstr "bukas, {time}"
+
+#: src/wording.rs
+msgid "Tomorrow"
+msgstr "Bukas"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow"
+msgstr "bukas"
+
+#. {time} is a clock time, as in "Yesterday, 18:05".
+#: src/wording.rs
+msgid "Yesterday, {time}"
+msgstr "Kahapon, {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday, {time}"
+msgstr "kahapon, {time}"
+
+#: src/wording.rs
+msgid "Yesterday"
+msgstr "Kahapon"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday"
+msgstr "kahapon"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/wording.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "{time} am"
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/wording.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "{time} pm"
+
+#. how a sensor stands that senses something now, such as movement, smoke or water.
+#: src/wording.rs
+msgctxt "state"
+msgid "Detected"
+msgstr "May natukoy"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "detected"
+msgstr "may natukoy"
+
+#. how a sensor stands that senses nothing now, such as no movement and no smoke.
+#: src/wording.rs
+msgctxt "state"
+msgid "Clear"
+msgstr "Walang natukoy"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "clear"
+msgstr "walang natukoy"
 
 #. {level} is a lamp's brightness or a fan's speed, such as 60%.
 #: src/wording.rs
