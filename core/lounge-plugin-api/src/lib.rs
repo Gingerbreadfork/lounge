@@ -933,9 +933,9 @@ pub const FACT_GENRES: usize = 4;
 pub const FACT_SUMMARY: usize = 320;
 
 /// The glyphs an item or a sheet row may name. A name this Lounge does not know draws a plain ring.
-pub const GLYPHS: [&str; 25] = [
-    "battery", "blind", "camera", "door", "drop", "fan", "garage", "home", "humidity", "light", "lock", "motion", "person", "plug", "scene", "script", "shield",
-    "smoke", "speaker", "sun", "thermostat", "toggle", "tv", "vacuum", "window",
+pub const GLYPHS: [&str; 28] = [
+    "battery", "blind", "bolt", "camera", "clock", "door", "drop", "fan", "garage", "gauge", "home", "humidity", "light", "lock", "motion", "person", "plug", "scene", "script",
+    "shield", "smoke", "speaker", "sun", "thermostat", "toggle", "tv", "vacuum", "window",
 ];
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

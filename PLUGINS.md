@@ -493,10 +493,11 @@ cut at a word if it needs a third. Lounge 1.0.1 and older show it on one line.
 
 **Controls.** A tile can be something to switch or set instead of something to watch. In a
 `compact` row, give it a `glyph` from Lounge's own set and the TV draws that where the `logo`
-would go: `battery`, `blind`, `camera`, `door`, `drop`, `fan`, `garage`, `home`, `humidity`,
-`light`, `lock`, `motion`, `person`, `plug`, `scene`, `script`, `shield`, `smoke`, `speaker`,
-`sun`, `thermostat`, `toggle`, `tv`, `vacuum` or `window`. A name the TV does not know falls
-back to the `logo`, then to a plain ring, so an older Lounge still shows the tile. `on` says
+would go: `battery`, `blind`, `bolt`, `camera`, `clock`, `door`, `drop`, `fan`, `garage`, `gauge`,
+`home`, `humidity`, `light`, `lock`, `motion`, `person`, `plug`, `scene`, `script`, `shield`,
+`smoke`, `speaker`, `sun`, `thermostat`, `toggle`, `tv`, `vacuum` or `window`. A name the TV does
+not know falls back to the `logo`, then to a plain ring, so an older Lounge still shows the tile:
+`bolt`, `clock` and `gauge` are a ring on Lounge 1.2.3 and older. `on` says
 whether the thing is on: the glyph is lit for `true`, rests for `false`, and with no `on` at
 all the tile has no state to show, as a scene has none. `tint` is the thing's own colour as
 `"#RRGGBB"`, a lamp's for one; the TV makes it readable and uses it for the glyph and the glow
