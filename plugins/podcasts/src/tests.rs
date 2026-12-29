@@ -700,7 +700,7 @@ fn number_fields_carry_their_bounds() {
 fn every_text_a_sheet_shows_fits_its_field_in_every_language() {
     let long = format!("https://feeds.example/{}rss", "a-rather-long-path-segment/".repeat(10));
     let empty = "<rss><channel><title>Quiet</title></channel></rss>";
-    let languages = ["en", "cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "tr"];
+    let languages = ["en", "cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr"];
     let shipped = [<Podcasts as sdk::Plugin>::locales()];
     for listed in [false, true] {
         for followed in [false, true] {

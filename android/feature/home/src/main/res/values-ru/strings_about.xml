@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">О приложении Lounge</string>
+    <string name="about_what">Главный экран для телевизора, где на первом месте то, что вы смотрите.</string>
+    <string name="about_terms">Бесплатное приложение с открытым кодом по лицензии MIT. Ни аккаунта, ни рекламы, и все данные остаются дома.</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_version_unknown">Версия неизвестна</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="one">плагин</item>
+        <item quantity="few">плагина</item>
+        <item quantity="many">плагинов</item>
+        <item quantity="other">плагина</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="one">анимация</item>
+        <item quantity="few">анимации</item>
+        <item quantity="many">анимаций</item>
+        <item quantity="other">анимации</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="one">тема</item>
+        <item quantity="few">темы</item>
+        <item quantity="many">тем</item>
+        <item quantity="other">темы</item>
+    </plurals>
+    <string name="about_made_by">Автор</string>
+    <string name="about_set_in">Шрифты: Bricolage Grotesque, Figtree и Onest.</string>
+    <string name="about_symbols">Значки погоды: Yr.</string>
+    <string name="about_scan">Отсканируйте камерой телефона</string>
+    <string name="about_leads_to">Куда ведёт</string>
+    <string name="about_link_source">Исходный код</string>
+    <string name="about_link_report">Сообщить о проблеме</string>
+    <string name="about_link_whats_new">Что нового</string>
+    <string name="about_link_maker_on_x">Gingerbreadfork в X</string>
+    <string name="about_code_description">Код, который открывает %1$s</string>
+    <string name="about_support">Поддержать Lounge</string>
+    <string name="about_support_value">Поможет любая сумма</string>
+</resources>

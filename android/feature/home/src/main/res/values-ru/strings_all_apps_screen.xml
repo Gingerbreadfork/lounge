@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">Приложения на букву «%1$s»</string>
+    <string name="all_apps_screen_letter_other">Приложения на цифру или символ</string>
+    <string name="all_apps_screen_empty">Здесь появятся установленные приложения.</string>
+    <string name="all_apps_screen_empty_search">Приложение «%1$s» не найдено. Чтобы очистить поиск, нажмите «Назад».</string>
+    <string name="all_apps_screen_nothing">Здесь пока ничего нет.</string>
+    <string name="all_apps_screen_no_match">По запросу «%1$s» ничего не найдено.</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="one">По запросу «%3$s» найдено: %1$d из %2$d.</item>
+        <item quantity="few">По запросу «%3$s» найдено: %1$d из %2$d.</item>
+        <item quantity="many">По запросу «%3$s» найдено: %1$d из %2$d.</item>
+        <item quantity="other">По запросу «%3$s» найдено: %1$d из %2$d.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="one">%1$d приложение, по алфавиту.</item>
+        <item quantity="few">%1$d приложения, по алфавиту.</item>
+        <item quantity="many">%1$d приложений, по алфавиту.</item>
+        <item quantity="other">%1$d приложения, по алфавиту.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="one">%1$d приложение, сначала недавно открытые.</item>
+        <item quantity="few">%1$d приложения, сначала недавно открытые.</item>
+        <item quantity="many">%1$d приложений, сначала недавно открытые.</item>
+        <item quantity="other">%1$d приложения, сначала недавно открытые.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="one">%1$d приложение, сначала новые.</item>
+        <item quantity="few">%1$d приложения, сначала новые.</item>
+        <item quantity="many">%1$d приложений, сначала новые.</item>
+        <item quantity="other">%1$d приложения, сначала новые.</item>
+    </plurals>
+    <string name="all_apps_screen_hint">Чтобы закрепить приложение в ряду «Ваши приложения», удерживайте на нём OK. Вверх — поиск и сортировка.</string>
+    <string name="all_apps_screen_hint_alphabet">Чтобы закрепить приложение в ряду «Ваши приложения», удерживайте на нём OK. Вверх — поиск и сортировка, влево — алфавит.</string>
+    <string name="all_apps_screen_sort_az">По алфавиту</string>
+    <string name="all_apps_screen_sort_opened">Недавно открытые</string>
+    <string name="all_apps_screen_sort_installed">Недавно установленные</string>
+    <string name="all_apps_screen_sorted_az">Сортировка по алфавиту. OK меняет порядок</string>
+    <string name="all_apps_screen_sorted_opened">Сортировка: недавно открытые. OK меняет порядок</string>
+    <string name="all_apps_screen_sorted_installed">Сортировка: недавно установленные. OK меняет порядок</string>
+    <string name="all_apps_screen_change_order">Изменить порядок</string>
+    <string name="all_apps_screen_find">Найти приложение</string>
+</resources>

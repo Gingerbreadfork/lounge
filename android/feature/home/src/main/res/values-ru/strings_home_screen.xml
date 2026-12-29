@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_background_too_heavy">Анимация «%1$s» слишком тяжёлая для этого телевизора, поэтому фон неподвижен</string>
+    <string name="home_screen_background_not_drawn">Телевизору не удалось отобразить анимацию «%1$s», поэтому фон неподвижен</string>
+    <string name="home_screen_hidden">Скрыто во всех рядах. Чтобы отменить, нажмите «Назад»</string>
+    <string name="home_screen_shown">Снова показывается во всех рядах</string>
+    <string name="home_screen_undone">Снова показывается</string>
+    <string name="home_screen_source_hidden">Всё из источника «%1$s» скрыто. Чтобы отменить, нажмите «Назад». Вернуть позже можно в настройках, раздел «Ряды»</string>
+    <string name="home_screen_row_hidden">Ряд «%1$s» скрыт. Чтобы отменить, нажмите «Назад». Вернуть позже можно в настройках, раздел «Ряды»</string>
+    <string name="home_screen_row_hidden_unnamed">Ряд скрыт. Чтобы отменить, нажмите «Назад». Вернуть позже можно в настройках, раздел «Ряды»</string>
+    <string name="home_screen_pinned_app">Закреплено в начале ряда «Ваши приложения»</string>
+    <string name="home_screen_unpinned_app">Откреплено от ряда «Ваши приложения»</string>
+    <string name="home_screen_pinned_stage">Закреплено на Сцене</string>
+    <string name="home_screen_unpinned_stage">Откреплено от Сцены</string>
+    <string name="home_screen_that_channel">Канал из телегида</string>
+    <string name="home_screen_error_storage_full">Память телевизора заполнена. Освободите место в настройках телевизора и попробуйте ещё раз.</string>
+    <string name="home_screen_error_gone">«%1$s» больше нет на этом телевизоре. Возможно, это удалило само приложение.</string>
+    <string name="home_screen_error_nothing_opens">На этом телевизоре нечем открыть «%1$s». Приложение ещё установлено?</string>
+    <string name="home_screen_error_not_installed">Приложение «%1$s» не установлено на этом телевизоре. Установите его из Google Play и попробуйте ещё раз.</string>
+    <string name="home_screen_error_no_video_player">На этом телевизоре нечем воспроизвести «%1$s». Установите VLC или другой видеоплеер и попробуйте ещё раз.</string>
+    <string name="home_screen_error_no_player">На этом телевизоре нечем воспроизвести «%1$s». Установите VLC или другой плеер и попробуйте ещё раз.</string>
+    <string name="home_screen_error_notification_access">Lounge пока не видит, что играет. Разрешите в настройках доступ к уведомлениям.</string>
+    <string name="home_screen_error_not_playing">Это приложение больше ничего не воспроизводит. Откройте его, чтобы что-нибудь включить.</string>
+    <string name="home_screen_error_no_answer">«%1$s»: источник не отвечает. Проверьте, что он работает, и попробуйте ещё раз.</string>
+    <string name="home_screen_error_busy">Телевизор занят. Попробуйте ещё раз чуть позже.</string>
+    <string name="home_screen_error_wrong_link">Lounge не может открыть «%1$s» отсюда. Откройте это в самом приложении.</string>
+    <string name="home_screen_error_not_allowed">Android не разрешил Lounge открыть «%1$s». Откройте это в самом приложении.</string>
+    <string name="home_screen_error_plugin_stopped">«%1$s»: плагин остановился на полпути. Попробуйте ещё раз чуть позже.</string>
+    <string name="home_screen_error_other">Не удалось открыть «%1$s». Попробуйте ещё раз чуть позже.</string>
+    <string name="home_screen_rows_all_shown">Показаны все</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="one">Скрыто: %1$d</item>
+        <item quantity="few">Скрыто: %1$d</item>
+        <item quantity="many">Скрыто: %1$d</item>
+        <item quantity="other">Скрыто: %1$d</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">Уведомления убраны</string>
+    <string name="home_screen_notification_dismissed">Убрано</string>
+    <string name="home_screen_notifications_app_hidden">Уведомления приложения «%1$s» скрыты. Вернуть их можно в настройках, раздел «Уведомления»</string>
+    <string name="home_screen_removed_from_group">Убрано из группы «%1$s»</string>
+    <string name="home_screen_group_deleted">Группа «%1$s» удалена</string>
+    <string name="home_screen_cant_listen">Не удалось включить распознавание речи. Попробуйте ещё раз.</string>
+    <string name="home_screen_accessory_low">Низкий заряд батареи: %1$s, %2$s.</string>
+    <string name="home_screen_marked_watched">Отмечено как просмотренное</string>
+</resources>

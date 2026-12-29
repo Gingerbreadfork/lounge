@@ -1,0 +1,121 @@
+# Lounge, iptv: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "IPTV playlist"
+msgstr "Плейлист IPTV"
+
+#: src/lib.rs
+msgid "Channels from an M3U playlist, with programme information from an XMLTV guide."
+msgstr "Каналы из плейлиста M3U с телегидом XMLTV."
+
+#: src/lib.rs
+msgid "Playlist address (M3U)"
+msgstr "Адрес плейлиста (M3U)"
+
+#: src/lib.rs
+msgid "The .m3u or .m3u8 playlist your provider gave you."
+msgstr "Плейлист .m3u или .m3u8, который дал провайдер."
+
+#: src/lib.rs
+msgid "Guide address (XMLTV)"
+msgstr "Адрес телегида (XMLTV)"
+
+#: src/lib.rs
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own."
+msgstr "Оставьте поле пустым, чтобы использовать телегид, указанный в плейлисте, или телегид провайдера Xtream."
+
+#: src/lib.rs
+msgid "Only this group"
+msgstr "Только эта группа"
+
+#: src/lib.rs
+msgid "Shows only the channels in this group, for very large playlists."
+msgstr "Показывает каналы только из этой группы. Удобно для очень больших плейлистов."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "playlist address"
+msgstr "адрес плейлиста"
+
+#: src/lib.rs
+msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
+msgstr "В плейлисте нет каналов из группы «{group}». Проверьте название группы в настройках плагина."
+
+#: src/lib.rs
+msgid "The playlist's groups with the most channels are: {groups}."
+msgstr "Больше всего каналов в этих группах плейлиста: {groups}."
+
+#: src/lib.rs
+msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
+msgstr "В плейлисте нет каналов. Проверьте адрес плейлиста в настройках плагина."
+
+#: src/lib.rs
+msgid "The playlist has {total} channels and the TV shows the first {shown}. Choose a group in the plugin's settings to see others."
+msgstr "Каналов в плейлисте: {total}, телевизор показывает первые {shown}. Чтобы увидеть другие, выберите группу в настройках плагина."
+
+#: src/lib.rs
+msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Каналов так много, что для телегида не осталось места. Выберите в настройках плагина группу поменьше."
+
+#: src/lib.rs
+msgid "The guide is too large for the TV to read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Телегид слишком большой для телевизора, поэтому каналы показаны без него. Попросите у провайдера телегид поменьше, например на меньшее число дней."
+
+#: src/lib.rs
+msgid "The TV ran out of time reading the guide, so some channels show without it. It tries again within the hour."
+msgstr "Телевизор не успел прочитать телегид, поэтому некоторые каналы показаны без него. Он попробует ещё раз в течение часа."
+
+#: src/lib.rs
+msgid "The TV keeps running out of time reading the guide, so some channels show without it. It tries again every few hours."
+msgstr "Телевизор раз за разом не успевает прочитать телегид, поэтому некоторые каналы показаны без него. Он пробует снова каждые несколько часов."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Choose a group with fewer channels in the plugin's settings, or ask your provider for a smaller guide."
+msgstr "Телегид очень большой, и телевизор прочитал только его часть, поэтому некоторые каналы показаны без него. Выберите в настройках плагина группу, где каналов меньше, или попросите у провайдера телегид поменьше."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Телегид очень большой, и телевизор прочитал только его часть, поэтому некоторые каналы показаны без него. Попросите у провайдера телегид поменьше, например на меньшее число дней."
+
+#: src/lib.rs
+msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Каналов так много, что места хватает только для части телегида. Выберите в настройках плагина группу поменьше."
+
+#: src/lib.rs
+msgid "The guide names none of the playlist's channels, so they show without it."
+msgstr "В телегиде нет ни одного канала из плейлиста, поэтому каналы показаны без него."
+
+#: src/lib.rs
+msgid "The guide didn't come through, so the channels show without it."
+msgstr "Телегид не загрузился, поэтому каналы показаны без него."
+
+#: src/lib.rs
+msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
+msgstr "Плейлист больше 8 МБ, а столько плагин прочитать не может. Попросите у провайдера плейлист поменьше, например только с телеканалами."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Телегид больше 8 МБ, а столько плагин прочитать не может, поэтому каналы показаны без него. Попросите у провайдера телегид поменьше, например на меньшее число дней."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "Телегид больше 8 МБ, а столько плагин прочитать не может, поэтому каналы показаны без него. В сжатом файле .gz он может быть больше: если у провайдера есть такой, укажите его адрес в настройках плагина."
+
+#: src/lib.rs
+msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."
+msgstr "Сервер плейлиста {host} отвечает ошибкой {status}. Проверьте адрес плейлиста и попробуйте ещё раз."
+
+#: src/lib.rs
+msgid "The playlist server didn't answer at {host}. Check the playlist address, then try again."
+msgstr "Сервер плейлиста {host} не отвечает. Проверьте адрес плейлиста и попробуйте ещё раз."
+
+#. the name shown for a playlist channel that has none. {number} is its place in the playlist.
+#: src/lib.rs
+msgid "Channel {number}"
+msgstr "Канал {number}"

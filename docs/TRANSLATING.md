@@ -2,7 +2,7 @@
 
 Lounge is written in English and translated into Czech, Dutch, Filipino, French, German,
 Hungarian, Indonesian, Italian, Polish, Brazilian Portuguese, European Portuguese, Romanian,
-Spanish and Turkish. It follows the TV's language, and Settings has a
+Russian, Spanish and Turkish. It follows the TV's language, and Settings has a
 Language choice for a TV set to something else. The phone app follows the TV.
 
 This page says where the text lives, how to write text so it can be translated, how each
@@ -12,14 +12,15 @@ language should sound, and how to add a language.
 
 | What | Text is written in | Translations |
 |---|---|---|
-| The TV app (`android/`) | `res/values/*.xml` in each module | `res/values-de/`, `values-es/`, `values-fr/`, `values-it/`, `values-nl/`, `values-pt/` (Brazil), `values-pt-rPT/` |
+| The TV app (`android/`) | `res/values/*.xml` in each module | `res/values-<tag>/` beside it, such as `values-de/` and `values-ru/`; `values-pt/` is Brazil's, `values-pt-rPT/` Portugal's and `values-in/` Indonesian |
 | The core (`core/`) | the Rust source, inside `t!` | `core/locales/<tag>.po` |
 | The plugin SDK (`plugins/sdk/`) | the Rust source, inside `t!` | `plugins/sdk/locales/<tag>.po` |
 | Each plugin (`plugins/<name>/`) | the Rust source, inside `t!` | `plugins/<name>/locales/<tag>.po` |
 | The phone app (`companion/`) | the TypeScript and Svelte source, inside `t(...)` | `companion/locales/<tag>.po` |
 
-The tags are `de`, `es`, `fr`, `it`, `nl`, `pt-BR` and `pt-PT`. Text with no translation is
-shown in English, so a half-finished language never shows a blank.
+The tags are `cs`, `de`, `es`, `fil`, `fr`, `hu`, `id`, `it`, `nl`, `pl`, `pt-BR`, `pt-PT`,
+`ro`, `ru` and `tr`. Text with no translation is shown in English, so a half-finished language
+never shows a blank.
 
 The TV decides the language. Its resources carry a `language_tag` string, the home screen hands
 that tag to the core with `set_locale`, the core writes everything it says in that language and
@@ -126,7 +127,7 @@ context.getString(R.string.update_failed)                          // outside a 
 - A `<plurals>` carries the quantities Android asks of the language: `one` and `other` in
   English, German, Dutch, Hungarian, Turkish and Filipino; also `many`, which reads the same as
   `other`, in Spanish, French, Italian and Portuguese; `one`, `few`, `many` and `other` in
-  Polish and Czech; `one`, `few` and `other` in Romanian; `other` alone in Indonesian. In
+  Polish, Czech and Russian; `one`, `few` and `other` in Romanian; `other` alone in Indonesian. In
   Filipino Android's `one` covers most whole numbers, so both forms must read right with any.
 
 ## How each language sounds
@@ -151,6 +152,7 @@ it for a TV in their living room, never word for word.
 | Indonesian | `Anda`, capitalised, left out where the sentence reads without it | Buttons are the plain verb as Android writes them ("Buka", "Sembunyikan", "Batal"), never "Silakan" or a "-lah" ending. “Quotes” like this. Keep "plugin", "server", "remote", "screensaver", "login", "update", "Wi-Fi" as loanwords; "aplikasi", not "app". No plural after a number or quantity word ("3 aplikasi") and no reduplication. Inside a sentence the Phone companion's name goes in quotes: buka “Lounge di ponsel” di Setelan. |
 | Polish | `ty`, lowercase; prefer no pronoun | Buttons are imperatives ("Otwórz", "Ukryj", "Anuluj"). Finished events take the impersonal past so no gender shows ("Wysłano", "Przypięto do Sceny"). A dropped-in name stays in the nominative behind a colon ("Ukryto: {name}") or after a lead-in noun or in quotes ("wtyczka {plugin}", "rzędu „Kontynuuj oglądanie”"). Three plural forms: 1, 2–4 (not 12–14), the rest. „Quotes” like this. |
 | Romanian | `dumneavoastră`, through the verb only; "dvs." as the possessive | Buttons are plural imperatives ("Deschideți", "Ascundeți", "Anulați"). „Quotes” like this. Always ș ț with a comma below, never a cedilla. Counts from 20 take "de" ("20 de aplicații"). A feature's name is bare as a title ("Configurare avansată") and articled or quoted inside a sentence ("Conectați Configurarea avansată", „Întrebați AI-ul” este dezactivat). |
+| Russian | `вы`, lowercase ("вы", "ваш"); prefer no pronoun | Buttons are perfective infinitives ("Открыть", "Скрыть", "Закрепить") or the usual nouns ("Отмена", "Готово"); instructions use the вы imperative ("Удерживайте OK"), never with "пожалуйста". Finished events take the neuter short form so no gender shows ("Отправлено", "Закреплено на Сцене"). «Quotes» like this, „inner“ ones. The letter ё is always written ("ещё", "подключён"). "Lounge" is masculine and never declined ("Lounge готов", "в Lounge"). A dropped-in name stays in the nominative, behind a colon ("Скрыто: {name}") or in quotes after a noun that takes the case ("приложение «{app}»", "в ряду «{row}»"). Three plural forms: 1, 21, 31; 2–4, 22–24; the rest. A no-break space before % and units and between a number and its noun (45 %, 5 ГБ, 3 фильма). The rest is in [Russian in detail](#russian-in-detail). |
 | Turkish | `siz`, never `sen` | Buttons are the bare verb stem ("Aç", "Gizle", "İptal"); instructions use the polite `-In` form ("Tekrar deneyin"). “Quotes” like this. Never a suffix on a placeholder: add a noun that takes it ("{name} uygulamasını aç") or use a colon. An apostrophe before a suffix on a name ("Plex'e", "TV'de"). İ/i and I/ı are different letters. The percent sign goes before the number ("%40"). |
 
 Every language keeps:
@@ -260,72 +262,399 @@ does.
 
 The same words in the other languages:
 
-| English | cs | fil | hu | id | pl | ro | tr |
-|---|---|---|---|---|---|---|---|
-| Lounge | Lounge (m.; "aplikace Lounge" where a case is needed) | Lounge | Lounge (a Lounge, a Lounge-ot) | Lounge | Lounge (not declined; "aplikacja Lounge" where a case is needed) | Lounge | Lounge |
-| Stage | Pódium | Entablado | Színpad | Sorotan | Scena (capitalised: "na Scenie", "Przypnij do Sceny") | Vitrină (Vitrina; "Fixați în Vitrină") | Vitrin |
-| row | řada | hilera | sor | baris | rząd | rând (rânduri) | sıra |
-| tile | dlaždice | tile | kártya | kartu | kafelek | card (carduri) | kutucuk |
-| app | aplikace | app (mga app) | alkalmazás | aplikasi | aplikacja | aplicație (aplicații) | uygulama |
-| Continue watching | Pokračovat ve sledování | Ituloy ang panonood | Nézd tovább | Lanjutkan menonton | Kontynuuj oglądanie (in a sentence: rząd „Kontynuuj oglądanie”) | Continuați vizionarea | İzlemeye devam et |
-| Your apps | Vaše aplikace | Iyong mga app | Alkalmazásaid (in sentences: az Alkalmazásaid sor) | Aplikasi Anda | Twoje aplikacje | Aplicațiile dvs. | Uygulamalarınız |
-| All apps | Všechny aplikace | Lahat ng app | Összes alkalmazás | Semua aplikasi | Wszystkie aplikacje (small tile: Aplikacje) | Toate aplicațiile | Tüm uygulamalar |
-| group | skupina | grupo | csoport | grup | grupa | grup (grupuri) | grup |
-| Games | Hry | Mga laro | Játékok | Game | Gry | Jocuri | Oyunlar |
-| Live now | Právě živě | Live ngayon | Most élőben | Sedang tayang | Teraz na żywo | În direct | Şu an canlı |
-| Inputs | Vstupy | Mga input | Bemenetek | Input | Wejścia | Intrări | Girişler |
-| TV controls | Ovládání TV | Mga kontrol ng TV | TV-vezérlés | Kontrol TV | Sterowanie | Comenzi TV | TV kontrolleri |
-| the TV | televize (TV where space is tight) | ang TV | a tévé | TV | telewizor | televizorul | TV (TV'yi, TV'de, TV'nizde) |
-| the phone | telefon | ang telepono | a telefon | ponsel | telefon | telefonul | telefon (telefonunuz) |
-| Up next | Další díl | Susunod | Következik | Berikutnya | Następne | Urmează | Sıradaki |
-| Pictures | Obrázky | Mga larawan | Képek | Gambar | Obrazy | Imagini | Görseller |
-| plugin | plugin (m., pl. pluginy) | plugin (mga plugin) | bővítmény (a bővítmény, a bővítmények) | plugin | wtyczka | plugin (pluginul, pluginuri) | eklenti (eklentiler) |
-| Phone companion | Lounge v telefonu | Lounge sa telepono | Lounge a telefonon | Lounge di ponsel | Lounge na telefonie | Lounge pe telefon | Telefonda Lounge |
-| Power Setup | Pokročilé nastavení | Advanced na setup | Haladó beállítás | Penyiapan lanjutan | Konfiguracja zaawansowana | Configurare avansată (in a sentence: Configurarea avansată) | Gelişmiş kurulum |
-| Settings | Nastavení | Mga Setting | Beállítások | Setelan | Ustawienia | Setări | Ayarlar |
-| Ask AI | Zeptat se AI | Magtanong sa AI | Kérdezd az MI-t | Tanya AI | Zapytaj AI | Întrebați AI-ul | Yapay zekaya sor |
-| AI model | model AI | AI model | MI-modell | model AI | model AI | model AI | yapay zeka modeli |
-| Speak | Mluvit | Magsalita | Beszéd | Bicara | Mów | Vorbiți | Konuş |
-| Search | Hledat | Maghanap / Paghahanap | Keresés | Cari | Szukaj (the screen: Wyszukiwanie) | Căutare | Ara (button) / Arama (screen) |
-| TV guide / the guide | TV program | Gabay sa TV / ang gabay | Műsorújság / a műsorújság | Panduan TV | Program TV | Ghid TV / ghidul | TV rehberi / rehber |
-| programme | pořad | programa | műsor | acara | program | emisiune | program |
-| channel | kanál | channel | csatorna | saluran | kanał | canal | kanal |
-| Notifications | Oznámení | Mga notification | Értesítések | Notifikasi | Powiadomienia | Notificări | Bildirimler |
-| Now playing | Právě hraje | Nagpe-play ngayon | Épp megy | Sedang diputar | Teraz odtwarzane | Se redă acum | Şimdi oynatılıyor |
-| Theme | Motiv | Tema | Téma | Tema | Motyw | Temă | Tema |
-| Background | Pozadí | Background | Háttér | Latar belakang | Tło | Fundal | Arka plan |
-| scene | scéna | eksena | jelenet | suasana | sceneria (never "scena", which is the Stage) | scenă | sahne |
-| Screensaver | Spořič obrazovky | Screensaver | Képernyővédő | Screensaver | Wygaszacz ekranu | Economizor de ecran | Ekran koruyucu |
-| Lite mode | Odlehčený režim | Lite mode | Könnyített mód | Mode ringan | Tryb lekki | Mod ușor | Hafif mod |
-| Reduce motion | Omezit pohyb | Bawasan ang galaw | Kevesebb mozgás | Kurangi gerakan | Ogranicz animacje | Reducere mișcare | Hareketi azalt |
-| Sounds | Zvuky | Mga tunog | Hangok | Suara | Dźwięki | Sunete | Sesler |
-| home screen | domovská obrazovka | home screen | kezdőképernyő | layar utama | ekran główny | ecran de pornire | ana ekran |
-| Hide / Show / Hidden | Skrýt / Zobrazit / Skryto | Itago / Ipakita / Nakatago | Elrejtés / Megjelenítés / Rejtett | Sembunyikan / Tampilkan / Disembunyikan | Ukryj / Pokaż / Ukryte | Ascundeți / Afișați / Ascuns | Gizle / Göster / Gizli |
-| Pin / Unpin / pinned | Připnout / Odepnout / připnuto | I-pin / I-unpin / naka-pin | Kitűzés / Levétel / kitűzve | Sematkan / Lepas sematan / disematkan | Przypnij / Odepnij / przypięte | Fixați / Anulați fixarea / fixat | Sabitle / Sabitlemeyi kaldır / sabitlenmiş |
-| On / Off | Zapnuto / Vypnuto | Naka-on / Naka-off | Be / Ki | Aktif / Nonaktif | Włączone / Wyłączone | Activat / Dezactivat | Açık / Kapalı |
-| Refresh / Refresh now | Obnovit / Obnovit nyní | I-refresh / I-refresh ngayon | Frissítés / Frissítés most | Muat ulang / Muat ulang sekarang | Odśwież / Odśwież teraz | Actualizați / Actualizați acum | Yenile / Şimdi yenile |
-| Set up | Nastavit | I-set up | Beállítás | Siapkan | Skonfiguruj | Configurați | Kur (button) / kurulum |
-| Pair / pairing code | Spárovat / párovací kód | Ipares / code sa pagpapares | Párosítás / párosítókód | Sambungkan / kode penyambungan | Sparuj / kod parowania | Asociați / cod de asociere | Eşle / eşleme kodu |
-| Remote | Ovladač | Remote | Távirányító | Remote | Pilot | Telecomandă | Kumanda |
-| Layout | Rozvržení | Layout | Elrendezés | Tata letak | Układ | Aranjare | Düzen |
-| TV listings | data TV programu | iskedyul ng TV | TV-műsoradatok | jadwal TV | Ramówka | programul TV | TV yayın akışı |
-| Notification access | Přístup k oznámením | Access sa notification | Értesítési hozzáférés | Akses notifikasi | Dostęp do powiadomień | Acces la notificări | Bildirim erişimi |
-| Usage access | Přístup k údajům o využití | Access sa paggamit | Használati hozzáférés | Akses penggunaan | Dostęp do danych o użytkowaniu | Acces la datele de utilizare | Kullanım erişimi |
-| USB debugging | Ladění přes USB | Pag-debug ng USB | USB-hibakeresés | Proses debug USB | Debugowanie USB | Remedierea erorilor prin USB | USB hata ayıklama |
-| Developer options | Pro vývojáře | Mga opsyon ng developer | Fejlesztői beállítások | Opsi developer | Opcje programistyczne | Opțiuni pentru dezvoltatori | Geliştirici seçenekleri |
-| Updates | Aktualizace | Mga update | Frissítések | Update | Aktualizacje | Actualizări | Güncellemeler |
-| About Lounge | O aplikaci Lounge | Tungkol sa Lounge | A Lounge névjegye | Tentang Lounge | O aplikacji Lounge | Despre Lounge | Lounge hakkında |
-| Support Lounge | Podpořit Lounge | Suportahan ang Lounge | A Lounge támogatása | Dukung Lounge | Wesprzyj Lounge | Sprijiniți Lounge | Lounge'u destekle |
-| Options | Možnosti | Mga opsyon | Lehetőségek | Opsi | Opcje | Opțiuni | Seçenekler |
-| source | zdroj | pinagmulan | forrás | sumber | źródło | sursă | kaynak |
-| Open / Watch / Continue | Otevřít / Sledovat / Pokračovat | Buksan / Panoorin / Ituloy | Megnyitás / Megtekintés / Folytatás | Buka / Tonton / Lanjutkan | Otwórz / Oglądaj / Kontynuuj | Deschideți / Vizionați / Continuați | Aç / İzle / Devam et |
-| Play | Hrát / Přehrát | Laruin / I-play | Indítás / Lejátszás | Main / Putar | Graj / Odtwórz | Jucați / Redați | Oyna / Oynat |
-| OK, Back, Home | OK, Zpět, Domů | OK, Bumalik, Home | OK, Vissza, Kezdőlap | OK, Kembali, Home | OK, Wstecz, Home ("przycisk Wstecz", "przycisk Home" in sentences) | OK, Înapoi, Home | OK, Geri, Ana ekran |
-| Hold OK | Podržte OK | Pindutin nang matagal ang OK | Tartsd lenyomva az OK gombot (short hint: Tartsd nyomva az OK-t) | Tahan OK | Przytrzymaj OK | Țineți apăsat OK | OK tuşunu basılı tutun |
-| Season 2, Episode 4 / S2 E4 | Série 2, díl 4 / S2 D4 | Season 2, Episode 4 / S2 E4 | 2. évad, 4. rész / 2. évad 4. rész | Musim 2, Episode 4 / M2 E4 | Sezon 2, odcinek 4 / S2 O4 | Sezonul 2, episodul 4 / S2 E4 | Sezon 2, Bölüm 4 / S2 B4 |
-| film / series / episode | film / seriál / díl | pelikula / serye / episode | film / sorozat / rész | film / serial / episode | film / serial / odcinek | film / serial / episod | film / dizi / bölüm |
-| server address | adresa serveru | address ng server | szervercím | alamat server | adres serwera | adresa serverului | sunucu adresi |
-| sign in | přihlásit se | mag-sign in | bejelentkezés (verb: jelentkezz be) | login | zaloguj się (verb: zalogować się; the act: logowanie) | conectați-vă | oturum aç |
+| English | cs | fil | hu | id | pl | ro | ru | tr |
+|---|---|---|---|---|---|---|---|---|
+| Lounge | Lounge (m.; "aplikace Lounge" where a case is needed) | Lounge | Lounge (a Lounge, a Lounge-ot) | Lounge | Lounge (not declined; "aplikacja Lounge" where a case is needed) | Lounge | Lounge (m., not declined; "приложение Lounge" where a case is needed) | Lounge |
+| Stage | Pódium | Entablado | Színpad | Sorotan | Scena (capitalised: "na Scenie", "Przypnij do Sceny") | Vitrină (Vitrina; "Fixați în Vitrină") | Сцена (capitalised and declined: "на Сцене", "Закрепить на Сцене") | Vitrin |
+| row | řada | hilera | sor | baris | rząd | rând (rânduri) | ряд (ряды; "в ряду", "во всех рядах") | sıra |
+| tile | dlaždice | tile | kártya | kartu | kafelek | card (carduri) | плитка | kutucuk |
+| app | aplikace | app (mga app) | alkalmazás | aplikasi | aplikacja | aplicație (aplicații) | приложение | uygulama |
+| Continue watching | Pokračovat ve sledování | Ituloy ang panonood | Nézd tovább | Lanjutkan menonton | Kontynuuj oglądanie (in a sentence: rząd „Kontynuuj oglądanie”) | Continuați vizionarea | Продолжить просмотр (in a sentence: ряд «Продолжить просмотр») | İzlemeye devam et |
+| Your apps | Vaše aplikace | Iyong mga app | Alkalmazásaid (in sentences: az Alkalmazásaid sor) | Aplikasi Anda | Twoje aplikacje | Aplicațiile dvs. | Ваши приложения (in a sentence: ряд «Ваши приложения») | Uygulamalarınız |
+| All apps | Všechny aplikace | Lahat ng app | Összes alkalmazás | Semua aplikasi | Wszystkie aplikacje (small tile: Aplikacje) | Toate aplicațiile | Все приложения (small tile: Все) | Tüm uygulamalar |
+| group | skupina | grupo | csoport | grup | grupa | grup (grupuri) | группа | grup |
+| Games | Hry | Mga laro | Játékok | Game | Gry | Jocuri | Игры | Oyunlar |
+| Live now | Právě živě | Live ngayon | Most élőben | Sedang tayang | Teraz na żywo | În direct | Сейчас в эфире | Şu an canlı |
+| Inputs | Vstupy | Mga input | Bemenetek | Input | Wejścia | Intrări | Входы | Girişler |
+| TV controls | Ovládání TV | Mga kontrol ng TV | TV-vezérlés | Kontrol TV | Sterowanie | Comenzi TV | Управление ТВ (small tile: Телевизор) | TV kontrolleri |
+| the TV | televize (TV where space is tight) | ang TV | a tévé | TV | telewizor | televizorul | телевизор (ТВ in a title) | TV (TV'yi, TV'de, TV'nizde) |
+| the phone | telefon | ang telepono | a telefon | ponsel | telefon | telefonul | телефон | telefon (telefonunuz) |
+| Up next | Další díl | Susunod | Következik | Berikutnya | Następne | Urmează | На очереди | Sıradaki |
+| Pictures | Obrázky | Mga larawan | Képek | Gambar | Obrazy | Imagini | Изображения | Görseller |
+| plugin | plugin (m., pl. pluginy) | plugin (mga plugin) | bővítmény (a bővítmény, a bővítmények) | plugin | wtyczka | plugin (pluginul, pluginuri) | плагин (m., pl. плагины) | eklenti (eklentiler) |
+| Phone companion | Lounge v telefonu | Lounge sa telepono | Lounge a telefonon | Lounge di ponsel | Lounge na telefonie | Lounge pe telefon | Lounge на телефоне (in a sentence: страница «Lounge на телефоне») | Telefonda Lounge |
+| Power Setup | Pokročilé nastavení | Advanced na setup | Haladó beállítás | Penyiapan lanjutan | Konfiguracja zaawansowana | Configurare avansată (in a sentence: Configurarea avansată) | Расширенный доступ (in a sentence: "подключите расширенный доступ") | Gelişmiş kurulum |
+| Settings | Nastavení | Mga Setting | Beállítások | Setelan | Ustawienia | Setări | Настройки | Ayarlar |
+| Ask AI | Zeptat se AI | Magtanong sa AI | Kérdezd az MI-t | Tanya AI | Zapytaj AI | Întrebați AI-ul | Спросить ИИ (in a sentence: функция «Спросить ИИ») | Yapay zekaya sor |
+| AI model | model AI | AI model | MI-modell | model AI | model AI | model AI | модель ИИ | yapay zeka modeli |
+| Speak | Mluvit | Magsalita | Beszéd | Bicara | Mów | Vorbiți | Сказать | Konuş |
+| Search | Hledat | Maghanap / Paghahanap | Keresés | Cari | Szukaj (the screen: Wyszukiwanie) | Căutare | Поиск | Ara (button) / Arama (screen) |
+| TV guide / the guide | TV program | Gabay sa TV / ang gabay | Műsorújság / a műsorújság | Panduan TV | Program TV | Ghid TV / ghidul | Телегид / телегид | TV rehberi / rehber |
+| programme | pořad | programa | műsor | acara | program | emisiune | передача | program |
+| channel | kanál | channel | csatorna | saluran | kanał | canal | канал | kanal |
+| Notifications | Oznámení | Mga notification | Értesítések | Notifikasi | Powiadomienia | Notificări | Уведомления | Bildirimler |
+| Now playing | Právě hraje | Nagpe-play ngayon | Épp megy | Sedang diputar | Teraz odtwarzane | Se redă acum | Сейчас играет | Şimdi oynatılıyor |
+| Theme | Motiv | Tema | Téma | Tema | Motyw | Temă | Тема | Tema |
+| Background | Pozadí | Background | Háttér | Latar belakang | Tło | Fundal | Фон | Arka plan |
+| scene | scéna | eksena | jelenet | suasana | sceneria (never "scena", which is the Stage) | scenă | анимация (never "сцена", which is the Stage) | sahne |
+| Screensaver | Spořič obrazovky | Screensaver | Képernyővédő | Screensaver | Wygaszacz ekranu | Economizor de ecran | Заставка | Ekran koruyucu |
+| Lite mode | Odlehčený režim | Lite mode | Könnyített mód | Mode ringan | Tryb lekki | Mod ușor | Лёгкий режим | Hafif mod |
+| Reduce motion | Omezit pohyb | Bawasan ang galaw | Kevesebb mozgás | Kurangi gerakan | Ogranicz animacje | Reducere mișcare | Меньше движения | Hareketi azalt |
+| Sounds | Zvuky | Mga tunog | Hangok | Suara | Dźwięki | Sunete | Звуки | Sesler |
+| home screen | domovská obrazovka | home screen | kezdőképernyő | layar utama | ekran główny | ecran de pornire | главный экран | ana ekran |
+| Hide / Show / Hidden | Skrýt / Zobrazit / Skryto | Itago / Ipakita / Nakatago | Elrejtés / Megjelenítés / Rejtett | Sembunyikan / Tampilkan / Disembunyikan | Ukryj / Pokaż / Ukryte | Ascundeți / Afișați / Ascuns | Скрыть / Показать / Скрыто | Gizle / Göster / Gizli |
+| Pin / Unpin / pinned | Připnout / Odepnout / připnuto | I-pin / I-unpin / naka-pin | Kitűzés / Levétel / kitűzve | Sematkan / Lepas sematan / disematkan | Przypnij / Odepnij / przypięte | Fixați / Anulați fixarea / fixat | Закрепить / Открепить / закреплено | Sabitle / Sabitlemeyi kaldır / sabitlenmiş |
+| On / Off | Zapnuto / Vypnuto | Naka-on / Naka-off | Be / Ki | Aktif / Nonaktif | Włączone / Wyłączone | Activat / Dezactivat | Включено / Выключено | Açık / Kapalı |
+| Refresh / Refresh now | Obnovit / Obnovit nyní | I-refresh / I-refresh ngayon | Frissítés / Frissítés most | Muat ulang / Muat ulang sekarang | Odśwież / Odśwież teraz | Actualizați / Actualizați acum | Обновить данные, for both ("обновить плагин" is a new version of it) | Yenile / Şimdi yenile |
+| Set up | Nastavit | I-set up | Beállítás | Siapkan | Skonfiguruj | Configurați | Настроить | Kur (button) / kurulum |
+| Pair / pairing code | Spárovat / párovací kód | Ipares / code sa pagpapares | Párosítás / párosítókód | Sambungkan / kode penyambungan | Sparuj / kod parowania | Asociați / cod de asociere | Подключить / код подключения | Eşle / eşleme kodu |
+| Remote | Ovladač | Remote | Távirányító | Remote | Pilot | Telecomandă | Пульт | Kumanda |
+| Layout | Rozvržení | Layout | Elrendezés | Tata letak | Układ | Aranjare | Расположение | Düzen |
+| TV listings | data TV programu | iskedyul ng TV | TV-műsoradatok | jadwal TV | Ramówka | programul TV | Телепрограммы ("доступ к телепрограммам") | TV yayın akışı |
+| Notification access | Přístup k oznámením | Access sa notification | Értesítési hozzáférés | Akses notifikasi | Dostęp do powiadomień | Acces la notificări | Доступ к уведомлениям | Bildirim erişimi |
+| Usage access | Přístup k údajům o využití | Access sa paggamit | Használati hozzáférés | Akses penggunaan | Dostęp do danych o użytkowaniu | Acces la datele de utilizare | Доступ к истории использования | Kullanım erişimi |
+| USB debugging | Ladění přes USB | Pag-debug ng USB | USB-hibakeresés | Proses debug USB | Debugowanie USB | Remedierea erorilor prin USB | Отладка по USB | USB hata ayıklama |
+| Developer options | Pro vývojáře | Mga opsyon ng developer | Fejlesztői beállítások | Opsi developer | Opcje programistyczne | Opțiuni pentru dezvoltatori | Для разработчиков (in a sentence: раздел «Для разработчиков») | Geliştirici seçenekleri |
+| Updates | Aktualizace | Mga update | Frissítések | Update | Aktualizacje | Actualizări | Обновления | Güncellemeler |
+| About Lounge | O aplikaci Lounge | Tungkol sa Lounge | A Lounge névjegye | Tentang Lounge | O aplikacji Lounge | Despre Lounge | О приложении Lounge | Lounge hakkında |
+| Support Lounge | Podpořit Lounge | Suportahan ang Lounge | A Lounge támogatása | Dukung Lounge | Wesprzyj Lounge | Sprijiniți Lounge | Поддержать Lounge | Lounge'u destekle |
+| Options | Možnosti | Mga opsyon | Lehetőségek | Opsi | Opcje | Opțiuni | Действия | Seçenekler |
+| source | zdroj | pinagmulan | forrás | sumber | źródło | sursă | источник | kaynak |
+| Open / Watch / Continue | Otevřít / Sledovat / Pokračovat | Buksan / Panoorin / Ituloy | Megnyitás / Megtekintés / Folytatás | Buka / Tonton / Lanjutkan | Otwórz / Oglądaj / Kontynuuj | Deschideți / Vizionați / Continuați | Открыть / Смотреть / Продолжить | Aç / İzle / Devam et |
+| Play | Hrát / Přehrát | Laruin / I-play | Indítás / Lejátszás | Main / Putar | Graj / Odtwórz | Jucați / Redați | Играть / Воспроизвести | Oyna / Oynat |
+| OK, Back, Home | OK, Zpět, Domů | OK, Bumalik, Home | OK, Vissza, Kezdőlap | OK, Kembali, Home | OK, Wstecz, Home ("przycisk Wstecz", "przycisk Home" in sentences) | OK, Înapoi, Home | OK, Назад, Домой (кнопка «Назад», кнопка «Домой» in sentences) | OK, Geri, Ana ekran |
+| Hold OK | Podržte OK | Pindutin nang matagal ang OK | Tartsd lenyomva az OK gombot (short hint: Tartsd nyomva az OK-t) | Tahan OK | Przytrzymaj OK | Țineți apăsat OK | Удерживайте OK | OK tuşunu basılı tutun |
+| Season 2, Episode 4 / S2 E4 | Série 2, díl 4 / S2 D4 | Season 2, Episode 4 / S2 E4 | 2. évad, 4. rész / 2. évad 4. rész | Musim 2, Episode 4 / M2 E4 | Sezon 2, odcinek 4 / S2 O4 | Sezonul 2, episodul 4 / S2 E4 | Сезон 2, серия 4 / S2 E4 | Sezon 2, Bölüm 4 / S2 B4 |
+| film / series / episode | film / seriál / díl | pelikula / serye / episode | film / sorozat / rész | film / serial / episode | film / serial / odcinek | film / serial / episod | фильм / сериал / серия (of a podcast: выпуск) | film / dizi / bölüm |
+| server address | adresa serveru | address ng server | szervercím | alamat server | adres serwera | adresa serverului | адрес сервера | sunucu adresi |
+| sign in | přihlásit se | mag-sign in | bejelentkezés (verb: jelentkezz be) | login | zaloguj się (verb: zalogować się; the act: logowanie) | conectați-vă | войти (the act: вход) | oturum aç |
+
+### Russian in detail
+
+What the tables above leave open, so that every part of Lounge is written in the same Russian.
+
+#### Names dropped into a sentence
+
+A value in a place cannot take a case ending, and nothing says its gender. Write the sentence so
+that it needs neither.
+
+- **Behind a noun, in quotes.** The noun takes the case: приложение, плагин, ряд, группа,
+  комната, источник. The quotes hold the name together when it is itself Russian («Кинопоиск»).
+- **After a verb, in quotes.** A quoted name with no noun stays as it is.
+- **After a colon**, in a tile's title and wherever a noun would make the line too long.
+- **The present tense for a service**, since "ответил" needs a gender and "не отвечает" does not.
+- With вы the past tense is plural and shows no gender: "вы смотрели" is fine.
+- A web address or a server's name goes bare after a noun: "по адресу {address}".
+
+| English | Russian |
+|---|---|
+| Added to {group} | Добавлено в группу «{group}» |
+| {row} row hidden | Ряд «{row}» скрыт |
+| Hide everything from {source} | Скрыть всё из источника «{source}» |
+| Couldn't open {title}. | Не удалось открыть «{title}». |
+| {plugin} didn't answer in time. | Плагин «{plugin}» не ответил вовремя. |
+| {service} didn't answer at {address}. | {service} не отвечает по адресу {address}. |
+| Set up {plugin} | Настроить: {plugin} |
+| Add the {label} in the plugin's settings. | Укажите в настройках плагина: {label}. |
+
+The {label} there is lowercase and in the nominative: "адрес сервера", "ключ API".
+
+A name written into the text itself needs no quotes when it is in Latin letters: "приложение
+Jellyfin", "в Home Assistant". Latin names are never declined and never take an ending after an
+apostrophe or a hyphen.
+
+The core's three row endings are "{row} в {plugin}", "{row} из {plugin}" and "{row} в {plugin}".
+A row title is a noun phrase before that ending: "Недавно добавленное в Jellyfin", "Избранное в
+Emby", "На очереди в Trakt". A library's name goes after a colon: "Недавно добавленное: {library}
+в Jellyfin".
+
+#### Counts
+
+A catalog has three forms, in this order.
+
+```po
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} приложение"
+msgstr[1] "{n} приложения"
+msgstr[2] "{n} приложений"
+```
+
+The first is for 1, 21, 31 and 101, the second for 2 to 4 and 22 to 24, the third for 0, 5 to 20
+and 25 to 30. Android has four quantities. `one`, `few` and `many` are the same three. `other` is
+for fractions such as 1,5 and takes the noun as `few` does, with any adjective in the genitive
+singular too: "1,5 недавнего приложения".
+
+```xml
+<plurals name="kids_warn_time">
+    <item quantity="one">Осталась %1$d минута</item>
+    <item quantity="few">Остались %1$d минуты</item>
+    <item quantity="many">Осталось %1$d минут</item>
+    <item quantity="other">Осталось %1$d минуты</item>
+</plurals>
+```
+
+- **The first form must read right with 21.** It always keeps the number: "Осталась {n} попытка",
+  never "Осталась одна попытка", even where the English says "One". The check does not catch this.
+- **The verb and the adjective agree too**: "{n} недавнее приложение", "{n} недавних приложения",
+  "{n} недавних приложений".
+- **After a preposition the second and third forms are often the same**: "в {n} комнате", "в
+  {n} комнатах", "в {n} комнатах"; "больше {n} года", "больше {n} лет", "больше {n} лет". With
+  "назад" and "через" they are three: "{n} минуту назад", "{n} минуты назад", "{n} минут назад".
+- **"Every {n} minutes"** is "раз в {n} минуту", "раз в {n} минуты", "раз в {n} минут".
+- **A count in the middle of a sentence** moves to the end, after a colon, where the sentence would
+  have to bend around it: "Закреплено: {n}", "Найдено: {n} из {total}". All three forms are then
+  the same, and all three are still filled in.
+- **Two counts in one line** are each written in the nominative and joined after a colon:
+  "Осталось: {hours} {minutes}" gives "Осталось: 1 час 20 минут".
+
+#### Typography
+
+- **ё** is written everywhere, not only where a word could be misread. "Все" is "all" and "всё" is
+  "everything", and both are on the screen.
+- **Capitals**: only the first word of a title, a button or a row's name, and proper names. Names
+  of Lounge's features are ordinary words inside a sentence, lowercase and declined: "в детском
+  режиме", "нужен расширенный доступ". "Сцена" keeps its capital. «Спросить ИИ» and «Lounge на
+  телефоне» cannot be declined, so they stay whole and in quotes.
+- **A name on the screen that a sentence points at** is in quotes, spelled as the screen spells it,
+  with a noun to take the case: "в разделе «Доступ»", "на вкладке «Ещё»". "Settings, Rows" is
+  "Настройки, раздел «Ряды»", or "в настройках, раздел «Ряды»" inside a sentence. "Настройки" on
+  its own needs no quotes: "Откройте настройки Lounge", "в настройках телевизора". A sentence that
+  is read on the phone says whose settings they are: "в настройках Lounge на телевизоре".
+- **The noun before such a name**: whatever a row of Settings opens is a "раздел", and the row
+  itself, where its value is meant, is a "пункт": "выберите «Включено» в пункте «Звуки»". «Все
+  приложения» is an "экран". On the phone the five tabs are each a "вкладка" and «На экране» and
+  «Lounge на телефоне» a "страница".
+- **Dash**: "—" with a no-break space before it and a plain space after. A range of numbers or
+  times has "–" with no spaces: "19:00–20:30". Where one text joins times or days alike, keep the
+  spaces the English has.
+- **Hyphen**: QR-код, PIN-код, HDMI-вход, USB-накопитель, ТВ-тюнер, 2D-анимация. Wi-Fi has the
+  plain hyphen.
+- **The no-break space** is U+00A0, typed as the character itself in a catalog and in an Android
+  resource alike. Lounge's text face has neither the thin one (U+202F) nor the no-break hyphen
+  (U+2011). It goes between a number and its noun or unit, whichever comes first ("3 фильма",
+  "сезон 2", "канал 5"), before %, before "—" and before AM and PM. It is never put just inside
+  «…», and short prepositions do not need one.
+- **Numbers**: a decimal comma (7,5) and a no-break space between thousands (44 168). A currency's
+  sign follows the amount: 44 168 $. Large counts are 2,7 тыс., 3 млн, 1 млрд.
+- **Units** have no full stop: ч, мин, с, мс, КБ, МБ, ГБ, км/ч, мм. A temperature is 21°. Units
+  that a server sends stay as they came.
+- **Dates**: the day, then the month in the genitive, lowercase: "16 ноября". A weekday is
+  lowercase inside a line and capital at its start. With the day of the month alone it is "Пятница,
+  18-е", so that a time after it reads as one: "Пятница, 18-е, 19:00 – 20:30". Where a weekday
+  fills a place inside a sentence it brings its preposition: "в понедельник", "во вторник".
+- **Clock times**: "Сегодня, 15:30", "до 16:30", "в 21:00". On a TV set to 12 hours, "3:30 PM" with
+  Latin AM and PM, as Android writes them in Russian.
+- **Latin letters stay Latin.** OK, the controller's A, B, X and Y, and S2 E4 are typed in Latin
+  letters, not in the Cyrillic ones that look the same.
+
+Never translated: Lounge, the names of products, services and people, HDMI, HDMI-CEC, ARC, Wi-Fi,
+Bluetooth, USB, VPN, API, M3U, XMLTV, RSS, OLED. Client ID and Client secret stay English, because
+the sites that give them out are in English.
+
+#### Why these words
+
+- **Плагин**, not "расширение", which is also a file's ending and a browser's add-on. The media
+  servers Lounge works with, Jellyfin among them, say "плагин" too.
+- **Плитка**, not "карточка". A card is the small thing that slides in at a corner.
+- **Ряд**, not "строка" or "лента". "Строка" is a line of text and "лента" a feed. "Ряд приложений"
+  can be read as "a number of apps", so write "ряд с приложениями". A row in Settings is a "пункт".
+- **Сцена** for the Stage, as in a theatre. A moving picture behind the home screen is therefore an
+  "анимация". Home Assistant's scenes are "сцены", lowercase, as Home Assistant calls them.
+- **Расширенный доступ** for Power Setup. "Расширенная настройка" looks like Android's own
+  "Расширенные настройки", and it cannot be "connected", which is what the text asks for.
+- **Главный экран**, as Android calls it. The key is "Домой", as remotes and people call it; "кнопка
+  «Главный экран»" would double the word in half the sentences that need it.
+- **Подключить** for pairing, as Android has it, and not "сопряжение". It is also "connect": the
+  sentence says what is connected to what.
+- **Вход** is one of the TV's inputs and also the act of signing in. Say "HDMI-вход" or "вход
+  телевизора" for the first and "вход в аккаунт" for the second where a line could be either.
+- **Передача**, not "программа", which is also software. What an app's channel holds may be any
+  video, so its count is "{n} видео" in every form.
+- **Телегид** for the guide, and not "программа передач". "Телепрограммы" is only Android's TV
+  listings, whose permission reads «Чтение списка телепрограмм».
+- **Серия**, not "эпизод". The short form stays S2 E4, since "сезон" and "серия" begin with the same
+  letter.
+- **Фильм или сериал** for a title that can be either, and "видео" where titles are counted.
+  "Название" is only the words it is called by.
+- **Действия** for a tile's menu. "Параметры" would promise settings.
+- **Убрать** for taking something out of a group or out of Favourites, and for dismissing it.
+  "Удалить" beside an app reads as uninstalling it, so it is kept for what is really deleted.
+- **Настроить** is both "Set up" and the "Adjust" of a tile's menu, as in "настроить яркость". The
+  two are never offered side by side, and "отрегулировать" is too long and too technical.
+- **Включить** for the screensaver that starts and "выключить" for the one that ends. Making
+  Lounge's the TV's screensaver is "выбрать", so the two are not taken for each other.
+- **Скачивание** is a download and "загрузка" only the wait while something is read.
+- **Изображения** for pictures of any kind, "картины" only for the paintings of the plugin
+  «Картинная галерея», and "фото" for Immich.
+- **Выключить** is "turn off". "Отключить" is only for breaking a connection.
+- **Включено and Выключено** serve for a setting and for a lamp alike, and Home Assistant writes the
+  same. They are never "Вкл." and "Выкл.".
+
+#### More names
+
+| English | Russian |
+|---|---|
+| Kids mode | Детский режим |
+| Time each day | Лимит на день |
+| Bedtime | Время сна |
+| Grown-ups | Родителям (in a sentence: родители; "для взрослых" means adult content) |
+| Tell your home | Оповещать умный дом |
+| Pop-ups from your home | Сообщения от умного дома |
+| pop-up | всплывающее сообщение, then сообщение (never "окно", which at home is a window) |
+| Chime | Сигнал |
+| a ring at the door | звонок в дверь |
+| Remote buttons | Кнопки пульта |
+| Button presses | Нажатия кнопок |
+| Home opens Lounge | «Домой» открывает Lounge |
+| Sleep timer | Таймер сна |
+| Everything off | Выключить всё |
+| Access | Доступ |
+| Look | Внешний вид |
+| Remote and sounds | Пульт и звуки |
+| This TV | Этот телевизор |
+| About and updates | О приложении и обновления |
+| Rows | Ряды |
+| Layout (the phone's tab) | Расположение; in a sentence about what is saved or loaded, ряды or порядок рядов |
+| top bar | верхняя панель ("на верхней панели") |
+| Pin to, Unpin from | Закрепить в ряду, на Сцене; Открепить от ряда, от Сцены |
+| Pinned only | Без недавних (beside "5 недавних" on the TV and "Ещё 5" on the phone, where four of these share one line) |
+| Remove from {group}, Taken out of Favourites | Убрать из группы «{group}», Убрано из избранного |
+| Adjust (in a tile's menu) | Настроить |
+| Nothing to continue yet, Nothing to continue now | Пока нечего продолжать, Сейчас нечего продолжать |
+| App groups | Группы приложений |
+| Apps only | Только приложения |
+| Channels from apps | Каналы приложений |
+| Default home screen | Главный экран по умолчанию |
+| the TV's own home screen | стандартный главный экран |
+| Home, More (the phone's tabs) | Главная, Ещё |
+| What's on (the phone's first page) | На экране |
+| TV settings | Настройки телевизора on the TV, where it opens Android's own; Настройки Lounge on the phone, where it opens Lounge's |
+| Ask AI: (before what it has just done) | ИИ: ("ИИ: громче"), the one place the name is shortened |
+| Art mode | Картинная галерея |
+| Favourites | Избранное ("Добавить в избранное", "В избранном") |
+| What's new | Что нового |
+| Live (a badge), Live TV | В эфире, Прямой эфир |
+| New (a badge) | Новое |
+| Mark as watched | Отметить как просмотренное |
+| Recently added, New on, Coming up | Недавно добавленное, Новое, Скоро |
+| Watchlist, Plan to watch | К просмотру, Запланировано |
+| Library, playlist, recording, feed | Медиатека, плейлист, запись, лента |
+| Library of Stremio and of Nuvio | Библиотека, which is their own word |
+| Diagnostics, Log, backup | Диагностика, Журнал, резервная копия |
+| Things Lounge knows about, Last rebuild took, Work waiting | Элементов в Lounge, Экран построен за, Заданий в очереди |
+| release (of Lounge) | версия |
+
+| English | Russian |
+|---|---|
+| home, as in lamps and sensors | умный дом ("Switch things at home": Управлять умным домом) |
+| home network | домашняя сеть |
+| setting, settings | параметр, настройки |
+| key | кнопка on a remote, клавиша on a keyboard, ключ for a secret |
+| arrow keys | стрелки; Вверх, Вниз, Влево, Вправо |
+| press, choose, tap | нажать, выбрать, нажать |
+| Volume up, Volume down, Mute, Muted | Громче, Тише, Без звука, Без звука |
+| Previous, Next (a track) | Предыдущий трек, Следующий трек |
+| Rewind, Fast forward | Перемотка назад, Перемотка вперёд |
+| Next (a step in setup) | Далее |
+| box, streamer | приставка |
+| controller | геймпад |
+| wake, go to sleep, standby | включить, перейти в спящий режим, режим ожидания (a state: Ожидание) |
+| restart | перезапустить an app, перезагрузить the TV |
+| Remove, Delete, Uninstall | Удалить |
+| Dismiss; Remove from a group or from Favourites | Убрать |
+| Forget (a phone) | Забыть |
+| light | свет; лампа when counted |
+| sensor, reading | датчик, показание |
+| account, username, password | аккаунт, имя пользователя, пароль |
+| access token, API key | токен доступа, ключ API |
+| publisher, maker | издатель, автор |
+| the focused tile | выбранная плитка |
+
+Android's own names, as Android TV writes them: «Специальные возможности» (Accessibility),
+«Специальный доступ» (Special app access), «Установка неизвестных приложений» (Install unknown
+apps), «Поверх других приложений» (Display over other apps), «Устройства поблизости» (Nearby
+devices), «Разрешения» (Permissions), «Разрешить доступ к настройкам» (Allow restricted settings),
+«Система» (System), «Об устройстве» (About), «Сборка ОС Android TV» (Android TV OS build),
+«Остановить» (Force stop). The tick box on the USB debugging prompt reads «Всегда разрешать отладку
+с этого компьютера», quoted as «Всегда разрешать», and the button is «Разрешить».
+
+Home Assistant's own names, as its Russian interface has them: «Пространство» (area), «Ярлык»
+(label), «Объект» (entity), «Проект» (blueprint), «Сцены», «Скрипты», «Автоматизации», «Люди»,
+«Голосовые ассистенты», «Безопасность» (the Security tab of a profile), «долгосрочный токен
+доступа» (long-lived access token). In Lounge's own words an area is a "комната".
+
+Its words for how a device stands are kept too, apart from these:
+
+- **A lock** is "Заблокировано" or "Разблокировано", on its tile, in its panel and after a press,
+  and the buttons are "Заблокировать" and "Разблокировать". Home Assistant writes "Открыто" both
+  for a lock that is unlocked and for a door that stands open, and here the two are on neighbouring
+  tiles. "Открыто" is left for doors, windows and blinds. The tile for every lock at once is "Всё
+  заперто", with several unlocked "Не заперто: {n}", and with one "{name}: не заперто", since
+  "Разблокировано" and a name do not fit a tile. A title that names one lock, door or window puts
+  the name first ("{name}: открыто"), so the name is what stays when the tile cuts the line.
+- **The sky** has the same words as in the plugin «Погода»: "Солнечно" by day and "Ясно" at night,
+  "Малооблачно" for partly cloudy, "Облачно", "Сильный дождь". "Переменная облачность" does not fit
+  a tile.
+- **The mode Auto** is "Авторежим", since "Включено, автоматический" does not fit under a tile.
+
+Other services' words stay theirs in the same way: a PC is paired in Moonlight by "создать пару",
+as Moonlight's own menu says, though a phone is "подключён" to Lounge.
+
+#### Phrases that come back often
+
+| English | Russian |
+|---|---|
+| …, then try again. | … и попробуйте ещё раз. |
+| Try again in a moment. | Попробуйте ещё раз чуть позже. |
+| Try again (a button) | Повторить |
+| The TV couldn't do that. | Телевизору не удалось это сделать. |
+| Couldn't … | Не удалось … |
+| Didn't work | Не получилось |
+| Done | Готово |
+| One moment | Минутку |
+| Loading…, Connecting…, Sending… | Загрузка…, Подключение…, Отправка… |
+| Connected, Not connected | Подключено, Не подключено |
+| Not set, Saved, None, In use | Не задано, Сохранено, Нет, Используется |
+| Nothing yet, No channels yet | Пока ничего нет, Каналов пока нет |
+| Automatic, Same as the TV | Автоматически, Как на телевизоре |
+| Needs setup, Problem | Нужна настройка, Проблема |
+| Needs Power Setup | Нужен расширенный доступ |
+| Yes, remove it | Да, удалить |
+| OK opens Power Setup. | OK откроет раздел «Расширенный доступ». |
+| Press Back to undo | Чтобы отменить, нажмите «Назад» |
+| Press to … | Нажмите, чтобы … |
+| Don't show this again | Больше не показывать |
+| Hidden from every row | Скрыто во всех рядах |
+| Like http://192.168.0.10:8096 | Например, http://192.168.0.10:8096 |
+| Leave it empty | Оставьте поле пустым |
+| Sign in on your phone | Войдите на телефоне |
+| Signed in, Sign out | Вход выполнен, Выйти |
+| Just now, {n} minutes ago | Только что, {n} минут назад |
+
+#### Length
+
+Russian runs longer than English, and tiles and rows of Settings are narrow. The 265 pixels of a
+notice tile's title hold about 16 Russian letters, and the 140 of a small tile 8 or 9.
+
+Shorten like this:
+
+- Leave out "ваш", "свой", "данный", "можете" and every "пожалуйста".
+- Take the shorter word: "нужен" for "требуется", "нет" for "отсутствует", "чтобы" for "для того
+  чтобы", a verb for "выполнить" and a noun.
+- Keep only the noun in a title when the line under it says what to do: "Телепрограммы" for "Turn
+  on TV listings", "Уведомления" for "Turn on notifications".
+- Write ТВ for "телевизор" in a title. In a sentence it stays "телевизор", unless a setting's help
+  would pass 160 characters because of it, after which the TV shows only its first sentence.
+- Write "1 ч 20 мин" for "1 час 20 минут" where the English is short too.
+
+Do not shorten like this:
+
+- No cut words: not "прил.", "настр.", "автом." or "уведомл.". The only shortened words are the
+  units above, тыс., млн, млрд, ТВ, ИИ and ПК.
+- No missing half of an error. The cause and the fix both stay.
+- No English word where Russian has one, and no name shortened in one place and whole in another,
+  apart from the small tiles in the glossary.
 
 ## Adding a language
 
@@ -347,9 +676,11 @@ The same words in the other languages:
 7. Translate, then run `tools/words.py check` until it is quiet.
 8. Look at it on a TV. Text that is cut off or wraps badly is a bug in the translation.
 
-The bundled typefaces cover Latin scripts, Vietnamese aside in the text face. A language in
-another script falls back to the TV's own typeface until one is added for it, and a
-right-to-left language also needs the layout mirrored and checked.
+The bundled typefaces cover Latin scripts, Vietnamese aside in the text face, and Cyrillic. The
+Cyrillic letters come from the typeface Onest and sit inside Lounge's own two typefaces, so
+Russian shows in Lounge's own type. A language in a script other than Latin or Cyrillic falls
+back to the TV's own typeface until one is added for it, and a right-to-left language also needs
+the layout mirrored and checked.
 
 ## Improving a translation
 

@@ -1,0 +1,45 @@
+# Lounge, art: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Art mode"
+msgstr "Картинная галерея"
+
+#: src/lib.rs
+msgid "Paintings from the Met and the Cleveland Museum of Art, hung on the screensaver with the painter and the year."
+msgstr "Картины из Метрополитен-музея и Кливлендского музея искусств на заставке, с именем художника и годом."
+
+#. The Met is the Metropolitan Museum of Art's own short name.
+#: src/lib.rs
+msgid "The Met, New York"
+msgstr "Метрополитен-музей, Нью-Йорк"
+
+#: src/lib.rs
+msgid "Paintings on the wall"
+msgstr "Сколько картин показывать"
+
+#: src/lib.rs
+msgid "The screensaver cycles through these; each refresh hangs some new ones."
+msgstr "Заставка показывает их по кругу, а при каждом обновлении данных появляются новые."
+
+#: src/lib.rs
+msgid "Only paintings matching"
+msgstr "Только картины по запросу"
+
+#. the museums' catalogues are in English, so a subject is typed in English.
+#: src/lib.rs
+msgid "A painter or a subject, such as Monet or landscape. Empty shows the museums' highlights."
+msgstr "Художник или сюжет по-английски, например Monet или landscape. Если поле пустое, показываются главные работы музеев."
+
+#: src/lib.rs
+msgid "Both museums are turned off. Turn on at least one in the plugin's settings."
+msgstr "Оба музея выключены. Включите хотя бы один в настройках плагина."
+
+#: src/lib.rs
+msgid "No paintings match \"{query}\". Try a painter's surname or a subject."
+msgstr "По запросу «{query}» картин нет. Попробуйте фамилию художника или сюжет по-английски."

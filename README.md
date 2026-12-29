@@ -29,7 +29,7 @@
 ## At a glance
 
 <p align="center">
-  <img src="docs/readme/glance.svg" width="100%" alt="Lounge's key features as a wall of tiles, lit by the picture on the first. The Stage: what you were watching, up front. Continue watching: one list, not one per app. Your rows: pin, move and hide. Phone remote: a page the TV serves. Lit by the artwork, with fourteen themes. Live TV and a guide, from the tuner and from plugins. The whole TV: inputs, power and sound. A screensaver of twenty-nine scenes or your own art. Plugins, sandboxed and signed: Jellyfin, Plex, Emby, Kodi, Stremio, IPTV playlist, Trakt, Twitch, YouTube, Home Assistant, Spotify, Podcasts, Internet radio, Tvheadend, HDHomeRun, Channels DVR, NextPVR, Simkl, Nuvio, Moonlight, Sonarr and Radarr, Seerr, Audiobookshelf, Immich photos, Internet Archive, Weather, Calendar, Crypto prices, News feeds, Art mode and AI model. Languages, the TV’s own or yours: English, Bahasa Indonesia, Čeština, Deutsch, Español, Filipino, Français, Italiano, Magyar, Nederlands, Polski, Português (Brasil), Português (Portugal), Română and Türkçe.">
+  <img src="docs/readme/glance.svg" width="100%" alt="Lounge's key features as a wall of tiles, lit by the picture on the first. The Stage: what you were watching, up front. Continue watching: one list, not one per app. Your rows: pin, move and hide. Phone remote: a page the TV serves. Lit by the artwork, with fourteen themes. Live TV and a guide, from the tuner and from plugins. The whole TV: inputs, power and sound. A screensaver of twenty-nine scenes or your own art. Plugins, sandboxed and signed: Jellyfin, Plex, Emby, Kodi, Stremio, IPTV playlist, Trakt, Twitch, YouTube, Home Assistant, Spotify, Podcasts, Internet radio, Tvheadend, HDHomeRun, Channels DVR, NextPVR, Simkl, Nuvio, Moonlight, Sonarr and Radarr, Seerr, Audiobookshelf, Immich photos, Internet Archive, Weather, Calendar, Crypto prices, News feeds, Art mode and AI model. Languages, the TV’s own or yours: English, Bahasa Indonesia, Čeština, Deutsch, Español, Filipino, Français, Italiano, Magyar, Nederlands, Polski, Português (Brasil), Português (Portugal), Română, Türkçe and Русский.">
 </p>
 
 <p align="center"><sub>Updates itself from this repository's releases. Android 9 and up, arm64 and 32-bit ARM.</sub></p>
@@ -311,7 +311,7 @@ The whole design system is in [DESIGN.md](DESIGN.md).
 
 Lounge follows the TV's language, or the one you choose in Settings: English, Czech, Dutch,
 Filipino, French, German, Hungarian, Indonesian, Italian, Polish, Portuguese (Brazil's and
-Portugal's), Romanian, Spanish and Turkish. The phone and the plugins follow suit. To fix a
+Portugal's), Romanian, Russian, Spanish and Turkish. The phone and the plugins follow suit. To fix a
 translation or add a language, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 <p align="center">

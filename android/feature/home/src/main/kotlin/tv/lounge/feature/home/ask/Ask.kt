@@ -842,6 +842,7 @@ internal fun languageName(tag: String): String? = when (tag.lowercase()) {
     "pt", "pt-br" -> "Brazilian Portuguese"
     "pt-pt" -> "European Portuguese"
     "ro" -> "Romanian"
+    "ru" -> "Russian"
     "tr" -> "Turkish"
     else -> null
 }

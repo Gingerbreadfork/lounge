@@ -6,7 +6,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 /// The languages `sdk::locales!()` carries when it names none.
-const LOUNGE_LANGUAGES: [&str; 14] = ["cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "tr"];
+const LOUNGE_LANGUAGES: [&str; 15] = ["cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr"];
 
 /// The plural rule gettext tools expect in a catalog's header, by language.
 const PLURAL_HEADERS: [(&str, &str); 18] = [

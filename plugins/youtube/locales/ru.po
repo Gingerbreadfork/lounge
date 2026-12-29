@@ -1,0 +1,239 @@
+# Lounge, youtube: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/feeds.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "«{piece}» — не ссылка и не идентификатор канала или плейлиста. Проверьте каналы в настройках плагина."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/feeds.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "На YouTube нет канала «{name}». Проверьте каналы в настройках плагина."
+
+#: src/feeds.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "По странице «{name}» на YouTube не понять, какой это канал. Укажите идентификатор канала, он начинается с UC."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Вход в Google больше не действует. Нажмите «Обновить данные», чтобы войти снова."
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "Дневной лимит YouTube для этого приложения исчерпан. Он восстановится в полночь по тихоокеанскому времени."
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "В этом проекте Google Cloud не включён YouTube Data API v3. Включите его и попробуйте ещё раз."
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "Google не принимает Client secret. Проверьте его и убедитесь, что он от того же клиента OAuth, что и Client ID."
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "Новые видео с выбранных каналов, а после входа в Google ещё и ваши подписки, плейлисты и понравившиеся видео."
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "Новое в YouTube"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "Плейлист в YouTube"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "Ваши плейлисты в YouTube"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "Понравившееся в YouTube"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "Каналы"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "Каналы и плейлисты, за которыми вы следите: ссылки, псевдонимы с @ или идентификаторы, по одному в строке или через запятую. Идентификатор канала начинается с UC, а плейлиста с PL. Экспорт подписок из Google Takeout, файл CSV, можно вставить целиком. Если войти ниже, это поле не нужно."
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "Плейлист отдельным рядом"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "Ссылка или идентификатор плейлиста. Его видео получат свой ряд в том же порядке, поэтому плейлист, который вы пополняете с телефона, станет списком для телевизора. «Смотреть позже» YouTube не отдаёт. Для плейлиста с ограниченным доступом нужен вход ниже."
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "Client ID для Google"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "Чтобы видеть здесь свои подписки, плейлисты и понравившиеся видео, создайте свой проект Google Cloud и вставьте сюда его Client ID и Client secret.\n1. Создайте проект на console.cloud.google.com/projectcreate.\n2. Откройте console.cloud.google.com/apis/library/youtube.googleapis.com, страницу YouTube Data API v3, и нажмите «Enable».\n3. На console.developers.google.com/auth/overview нажмите «Get started» и выберите «External».\n4. На console.developers.google.com/auth/audience нажмите «Publish app».\n5. На console.developers.google.com/auth/clients создайте клиент типа «TVs and Limited Input devices» и сразу скопируйте его секрет: Google показывает его только один раз.\n6. Вставьте сюда Client ID и секрет. После этого здесь появится код, который нужно ввести на телефоне."
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Client secret для Google"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "Подписки"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "Новые видео с каналов, на которые вы подписаны, в ряду «Новое в YouTube»."
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Ряд с плейлистами"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "Ваши собственные плейлисты. «Смотреть позже» YouTube не отдаёт."
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "Свой ряд для каждого плейлиста"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Если вы вошли и включили «Ряд с плейлистами», до шести ваших плейлистов получат вместо плитки свой ряд с видео."
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "Ряд с понравившимися видео"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "Видео с каждого канала"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Только за последние … дней"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "При 0 показаны самые новые видео ленты, когда бы они ни вышли."
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "Показывать Shorts"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "Показывать пока нечего. Укажите в настройках плагина ссылку на канал, его идентификатор или Client ID для Google."
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}, сейчас в эфире"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "Сейчас в эфире"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} час"
+msgstr[1] "{n} часа"
+msgstr[2] "{n} часов"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} минута"
+msgstr[1] "{n} минуты"
+msgstr[2] "{n} минут"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube не отдаёт ленту канала {id}. Если идентификатор верный, она появится при одном из следующих обновлений данных."
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube не отдаёт ленту плейлиста {id}. Если идентификатор верный, она появится при одном из следующих обновлений данных."
+
+#: src/lists.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "На YouTube нет такого плейлиста, или доступ к нему ограничен и он принадлежит другому аккаунту. Проверьте плейлист в настройках плагина."
+
+#: src/lists.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} видео"
+msgstr[1] "{n} видео"
+msgstr[2] "{n} видео"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/queue.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "YouTube не отдаёт плейлист «Смотреть позже». Укажите в настройках плагина свой плейлист."
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/queue.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "«{piece}» — не ссылка и не идентификатор плейлиста. Проверьте плейлист в настройках плагина."
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/queue.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} в YouTube"
+
+#: src/sign_in.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Не удалось продлить вход в Google. Плагин попробует ещё раз при следующем обновлении данных."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/sign_in.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Client secret для Google"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/sign_in.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Google не знает этого Client ID. Проверьте его и убедитесь, что клиент OAuth имеет тип «TVs and Limited Input devices»."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/sign_in.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "Вход отклонён на телефоне. Нажмите «Обновить данные», чтобы получить новый код."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "В этот проект Google Cloud можно войти только с аккаунтами его организации. Выберите для него аудиторию «External» или используйте такой аккаунт, затем нажмите «Получить новый код»."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Организация этого аккаунта Google не разрешает такой вход. Нажмите «Получить новый код» и войдите с другим аккаунтом Google."

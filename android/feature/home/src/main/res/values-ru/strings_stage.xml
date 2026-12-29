@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">Сцена</string>
+    <string name="stage_spoken_source">источник: %1$s</string>
+    <string name="stage_empty_category">Ваш главный экран</string>
+    <string name="stage_empty_title">Настроим главный экран</string>
+    <string name="stage_empty_body">Несколько быстрых шагов, и здесь появятся ваши приложения и сериалы.</string>
+    <string name="stage_empty_start">Начать</string>
+    <string name="stage_indexing_title">Настройка главного экрана</string>
+    <string name="stage_indexing_body">Lounge смотрит, что есть на этом телевизоре.</string>
+</resources>

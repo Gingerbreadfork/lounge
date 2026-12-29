@@ -1,0 +1,2137 @@
+# Lounge, phone: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. the first tab, which shows what is on the TV's home screen
+#: src/App.svelte src/pages/Apps.svelte
+msgid "Home"
+msgstr "Главная"
+
+#. the tab with the remote control for the TV
+#: src/App.svelte src/pages/Remote.svelte
+msgid "Remote"
+msgstr "Пульт"
+
+#. the tab that arranges the TV's home screen
+#: src/App.svelte src/pages/Layout.svelte
+msgid "Layout"
+msgstr "Расположение"
+
+#: src/App.svelte src/pages/More.svelte src/pages/Plugins.svelte
+msgid "Plugins"
+msgstr "Плагины"
+
+#. the last tab, for backups, paired phones, diagnostics and about
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "More"
+msgstr "Ещё"
+
+#: src/App.svelte
+msgid "Sections"
+msgstr "Разделы"
+
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte src/pages/Home.svelte
+msgid "Close"
+msgstr "Закрыть"
+
+#: src/lib/LiveView.svelte
+msgid "Resting. Tap to carry on."
+msgstr "Пауза. Нажмите, чтобы продолжить."
+
+#: src/lib/LiveView.svelte
+msgid "The picture has stopped arriving. Still trying."
+msgstr "Изображение перестало поступать. Попытки продолжаются."
+
+#: src/lib/LiveView.svelte
+msgid "The picture isn't arriving. Still trying."
+msgstr "Изображение не поступает. Попытки продолжаются."
+
+#: src/lib/LiveView.svelte src/lib/PluginPanel.svelte
+msgid "One moment"
+msgstr "Минутку"
+
+#. {title} is the name of a live picture, such as a camera
+#: src/lib/LiveView.svelte
+msgid "{title} is on the TV"
+msgstr "«{title}» на телевизоре"
+
+#. a button that puts this live picture on the TV's screen
+#: src/lib/LiveView.svelte
+msgid "On the TV"
+msgstr "На телевизор"
+
+#: src/lib/Notifications.svelte
+msgid "Dismissed on the TV"
+msgstr "Убрано с телевизора"
+
+#: src/lib/Notifications.svelte
+msgid "Notifications"
+msgstr "Уведомления"
+
+#: src/lib/Notifications.svelte
+msgid "What apps on the TV want to tell you."
+msgstr "Что хотят сообщить приложения на телевизоре."
+
+#: src/lib/Notifications.svelte
+msgid "The TV isn't showing notifications. Turn them on in Settings on the TV."
+msgstr "Телевизор не показывает уведомления. Включите их в настройках Lounge на телевизоре."
+
+#: src/lib/Notifications.svelte
+msgid "Nothing on the TV to read."
+msgstr "На телевизоре нет уведомлений."
+
+#. over a notification: the app it is from and how long ago, such as "Plex, 3 minutes ago"
+#: src/lib/Notifications.svelte
+msgid "{app}, {when}"
+msgstr "{app}, {when}"
+
+#. a button that removes one notification from the TV; {title} is the notification's title
+#: src/lib/Notifications.svelte
+msgid "Dismiss {title}"
+msgstr "Убрать «{title}»"
+
+#: src/lib/Notifications.svelte
+msgid "Dismiss all"
+msgstr "Убрать все"
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "The TV isn't answering. Check it is on, then open this again."
+msgstr "Телевизор не отвечает. Проверьте, включён ли он, и откройте это снова."
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Settings.svelte
+msgid "Reading them from the TV…"
+msgstr "Загрузка с телевизора…"
+
+#. a button that goes back to the panel this one was opened from
+#: src/lib/PluginPanel.svelte
+msgid "Back"
+msgstr "Назад"
+
+#. "this" and "it" are a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "The TV couldn't read this from the plugin. Close it and try again."
+msgstr "Телевизору не удалось получить это от плагина. Закройте и попробуйте ещё раз."
+
+#. a button that turns down what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, less"
+msgstr "{title}, меньше"
+
+#. a button that turns up what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, more"
+msgstr "{title}, больше"
+
+#. "it" is a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "Reading it from the TV…"
+msgstr "Загрузка с телевизора…"
+
+#. read out after a row is moved; {place} is its new place in a list of {count} rows
+#: src/lib/Reorder.svelte
+msgid "{name} is now {place} of {count}"
+msgstr "«{name}», место {place} из {count}"
+
+#: src/lib/Reorder.svelte
+msgid "Drag to move {name}, or use the arrow keys"
+msgstr "Перетащите «{name}» или используйте стрелки"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} up"
+msgstr "Переместить «{name}» вверх"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} down"
+msgstr "Переместить «{name}» вниз"
+
+#: src/lib/TileSheet.svelte src/pages/Layout.svelte
+msgid "Unpinned from the Stage"
+msgstr "Откреплено от Сцены"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the Stage"
+msgstr "Закреплено на Сцене"
+
+#: src/lib/TileSheet.svelte
+msgid "Unpinned from Your apps"
+msgstr "Откреплено от ряда «Ваши приложения»"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the front of Your apps"
+msgstr "Закреплено в начале ряда «Ваши приложения»"
+
+#: src/lib/TileSheet.svelte
+msgid "Hidden from every row"
+msgstr "Скрыто во всех рядах"
+
+#. {source} is the app or plugin whose titles are hidden from Continue watching
+#: src/lib/TileSheet.svelte
+msgid "Everything from {source} hidden"
+msgstr "Всё из источника «{source}» скрыто"
+
+#: src/lib/TileSheet.svelte
+msgid "It will not be shown again"
+msgstr "Больше не появится"
+
+#. {row} is a home screen row's title, such as "Continue watching"
+#: src/lib/TileSheet.svelte
+msgid "{row} row hidden"
+msgstr "Ряд «{row}» скрыт"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by {name} now"
+msgstr "Новое название: {name}"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by its own name again"
+msgstr "Возвращено исходное название"
+
+#: src/lib/TileSheet.svelte
+msgid "Don't show this again"
+msgstr "Больше не показывать"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte
+msgid "Press"
+msgstr "Нажать"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte src/pages/Home.svelte src/pages/Remote.svelte
+msgid "Open on the TV"
+msgstr "Открыть на телевизоре"
+
+#: src/lib/TileSheet.svelte
+msgid "Its name on Lounge"
+msgstr "Название в Lounge"
+
+#: src/lib/TileSheet.svelte src/pages/Tell.svelte
+msgid "Save"
+msgstr "Сохранить"
+
+#. a button; {name} is what the app's maker calls it
+#: src/lib/TileSheet.svelte
+msgid "Use {name}"
+msgstr "Вернуть «{name}»"
+
+#: src/lib/TileSheet.svelte
+msgid "Rename"
+msgstr "Переименовать"
+
+#: src/lib/TileSheet.svelte
+msgid "A name of your own for it on Lounge"
+msgstr "Своё название в Lounge"
+
+#. a menu choice; {source} is the app or plugin a title comes from
+#: src/lib/TileSheet.svelte
+msgid "Hide everything from {source}"
+msgstr "Скрыть всё из источника «{source}»"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sending…"
+msgstr "Отправка…"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sent"
+msgstr "Отправлено"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Didn't work"
+msgstr "Не получилось"
+
+#: src/lib/TvControls.svelte
+msgid "TV controls"
+msgstr "Управление ТВ"
+
+#: src/lib/TvControls.svelte
+msgid "Turn the TV on or off and switch its input."
+msgstr "Включение, выключение и выбор входа телевизора."
+
+#: src/lib/TvControls.svelte
+msgid "Volume and playback are on the remote, and work without it."
+msgstr "Громкость и воспроизведение — на вкладке «Пульт», расширенный доступ для них не нужен."
+
+#: src/lib/TvControls.svelte
+msgid "Lounge asks the TV through its HDMI cable; the TV decides what it does."
+msgstr "Lounge отправляет запрос по HDMI-кабелю, а что делать, решает телевизор."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV isn't answering. Check the TV is on and this phone is on the same Wi-Fi."
+msgstr "Lounge на телевизоре не отвечает. Проверьте, включён ли телевизор и подключён ли телефон к той же сети Wi-Fi."
+
+#: src/lib/api.ts
+msgid "The TV took too long to answer. Check it is on, then try again."
+msgstr "Телевизор слишком долго не отвечает. Проверьте, включён ли он, и попробуйте ещё раз."
+
+#: src/lib/api.ts
+msgid "Pair this phone with the TV first."
+msgstr "Сначала подключите этот телефон к телевизору."
+
+#: src/lib/api.ts
+msgid "That is too much to send to the TV at once."
+msgstr "Слишком много, чтобы отправить на телевизор за один раз."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "В Lounge на телевизоре произошла ошибка. Попробуйте ещё раз чуть позже."
+
+#: src/lib/api.ts
+msgid "The TV couldn't do that. Try again."
+msgstr "Телевизору не удалось это сделать. Попробуйте ещё раз."
+
+#: src/lib/api.ts
+msgid "That didn't work. Try again."
+msgstr "Не получилось. Попробуйте ещё раз."
+
+#: src/lib/giving.ts
+msgid "The source code"
+msgstr "Исходный код"
+
+#: src/lib/giving.ts
+msgid "Report a problem"
+msgstr "Сообщить о проблеме"
+
+#: src/lib/giving.ts
+msgid "What's new"
+msgstr "Что нового"
+
+#: src/lib/giving.ts
+msgid "Gingerbreadfork on X"
+msgstr "Gingerbreadfork в X"
+
+#: src/lib/state.svelte.ts src/pages/Remote.svelte
+msgid "Opened on the TV"
+msgstr "Открыто на телевизоре"
+
+#. {device} is the TV's name
+#: src/lib/state.svelte.ts
+msgid "Paired with {device}"
+msgstr "Подключено к «{device}»"
+
+#: src/lib/state.svelte.ts
+msgid "Connected"
+msgstr "Подключено"
+
+#: src/lib/state.svelte.ts
+msgid "Reconnecting…"
+msgstr "Нет связи…"
+
+#: src/lib/state.svelte.ts
+msgid "Connecting…"
+msgstr "Подключение…"
+
+#: src/lib/state.svelte.ts
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "Телевизор забыл этот телефон. Чтобы продолжить, подключите его снова."
+
+#: src/lib/state.svelte.ts
+msgid "This browser has forgotten its pairing with the TV. Pair it again to carry on."
+msgstr "Этот браузер забыл о подключении к телевизору. Чтобы продолжить, подключите его снова."
+
+#. {title} is the name of an app, a film or anything else on the home screen
+#: src/lib/state.svelte.ts
+msgid "Opening {title} on the TV"
+msgstr "Открывается на телевизоре: {title}"
+
+#: src/lib/words.ts
+msgid "Pin to the front of Your apps"
+msgstr "Закрепить в начале ряда «Ваши приложения»"
+
+#. under "Pin to the front of Your apps": what the app does once pinned
+#: src/lib/words.ts
+msgid "Stays put ahead of recent apps"
+msgstr "Останется перед недавними"
+
+#: src/lib/words.ts
+msgid "Unpin from Your apps"
+msgstr "Открепить от ряда «Ваши приложения»"
+
+#. under "Unpin from Your apps": the app moves with the ones opened lately
+#: src/lib/words.ts
+msgid "Follows what you open again"
+msgstr "Место снова зависит от того, что вы открываете"
+
+#: src/lib/words.ts
+msgid "Pin to the Stage"
+msgstr "Закрепить на Сцене"
+
+#. under "Pin to the Stage": where the pinned thing stays
+#: src/lib/words.ts
+msgid "Stays in the big pictures up top"
+msgstr "Останется вверху экрана"
+
+#: src/lib/words.ts
+msgid "Unpin from the Stage"
+msgstr "Открепить от Сцены"
+
+#. under "Unpin from the Stage": what follows for the place it held
+#: src/lib/words.ts
+msgid "What you watch takes its place"
+msgstr "Место займёт то, что вы смотрите"
+
+#. a menu choice; {title} is the name of the tile or row it hides
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/lib/words.ts src/pages/Layout.svelte
+msgid "Hide {title}"
+msgstr "Скрыть «{title}»"
+
+#. under "Hide {title}": the tile is left out of every row
+#: src/lib/words.ts
+msgid "Off every row until you show it"
+msgstr "Не появится ни в одном ряду, пока не вернёте"
+
+#. under "Hide everything from {source}": the app or plugin is left out of the Continue watching row
+#: src/lib/words.ts
+msgid "Off Continue watching until you show it"
+msgstr "Не появится в ряду «Продолжить просмотр», пока не вернёте"
+
+#: src/lib/words.ts
+msgid "Hide this row"
+msgstr "Скрыть этот ряд"
+
+#. under "Hide this row": the phone's Layout tab shows the row again
+#: src/lib/words.ts
+msgid "The Layout tab brings it back"
+msgstr "Вернуть можно на вкладке «Расположение»"
+
+#. a menu choice that opens a control's own settings
+#: src/lib/words.ts
+msgid "Adjust"
+msgstr "Настроить"
+
+#. under "Adjust": what the choice opens
+#: src/lib/words.ts
+msgid "Its own settings, here on the phone"
+msgstr "Его параметры, прямо на телефоне"
+
+#. two items of a list that goes on
+#: src/lib/words.ts
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#. the end of a list
+#: src/lib/words.ts
+msgid "{first} and {last}"
+msgstr "{first} и {last}"
+
+#. the mark between a whole number and its decimals, a comma in many languages
+#: src/lib/words.ts
+msgctxt "decimal mark"
+msgid "."
+msgstr ","
+
+#: src/lib/words.ts
+msgid "under a minute"
+msgstr "меньше минуты"
+
+#: src/lib/words.ts src/pages/Kids.svelte
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} минута"
+msgstr[1] "{n} минуты"
+msgstr[2] "{n} минут"
+
+#: src/lib/words.ts src/pages/Kids.svelte
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} час"
+msgstr[1] "{n} часа"
+msgstr[2] "{n} часов"
+
+#. a length of time; {minutes} is a count of minutes such as "5 minutes"
+#: src/lib/words.ts
+msgid "{n} hour {minutes}"
+msgid_plural "{n} hours {minutes}"
+msgstr[0] "{n} час {minutes}"
+msgstr[1] "{n} часа {minutes}"
+msgstr[2] "{n} часов {minutes}"
+
+#: src/lib/words.ts
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} день"
+msgstr[1] "{n} дня"
+msgstr[2] "{n} дней"
+
+#: src/lib/words.ts
+msgid "just now"
+msgstr "только что"
+
+#: src/lib/words.ts
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} минуту назад"
+msgstr[1] "{n} минуты назад"
+msgstr[2] "{n} минут назад"
+
+#: src/lib/words.ts
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} час назад"
+msgstr[1] "{n} часа назад"
+msgstr[2] "{n} часов назад"
+
+#: src/lib/words.ts
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} день назад"
+msgstr[1] "{n} дня назад"
+msgstr[2] "{n} дней назад"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte
+msgid "All apps"
+msgstr "Все приложения"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "Your TV"
+msgstr "Ваш телевизор"
+
+#: src/pages/Apps.svelte
+msgid "Find an app"
+msgstr "Найти приложение"
+
+#: src/pages/Apps.svelte
+msgid "Open {title} on the TV"
+msgstr "Открыть «{title}» на телевизоре"
+
+#: src/pages/Apps.svelte
+msgid "No app is called “{query}”."
+msgstr "Приложения «{query}» нет."
+
+#: src/pages/Apps.svelte
+msgid "The TV has no apps to open yet."
+msgstr "На телевизоре пока нет приложений, которые можно открыть."
+
+#: src/pages/Apps.svelte
+msgid "The TV isn't answering, so its apps can't be listed yet."
+msgstr "Телевизор не отвечает, поэтому список приложений пока недоступен."
+
+#: src/pages/Apps.svelte
+msgid "Reading the apps from the TV…"
+msgstr "Загрузка приложений с телевизора…"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "on"
+msgstr "включено"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "off"
+msgstr "выключено"
+
+#. read out after a tile's title, for something broadcast live
+#: src/pages/Home.svelte
+msgid "live"
+msgstr "в эфире"
+
+#. read out after a tile's title, for something pinned to the Stage
+#: src/pages/Home.svelte
+msgid "pinned to the Stage"
+msgstr "закреплено на Сцене"
+
+#. read out after a tile's title, for an app pinned to the front of Your apps
+#: src/pages/Home.svelte
+msgid "pinned"
+msgstr "закреплено"
+
+#: src/pages/Home.svelte
+msgid "What's on"
+msgstr "На экране"
+
+#: src/pages/Home.svelte
+msgid "{n} notification on the TV"
+msgid_plural "{n} notifications on the TV"
+msgstr[0] "{n} уведомление на телевизоре"
+msgstr[1] "{n} уведомления на телевизоре"
+msgstr[2] "{n} уведомлений на телевизоре"
+
+#: src/pages/Home.svelte
+msgid "Notifications on the TV"
+msgstr "Уведомления на телевизоре"
+
+#. shown once in Safari on an iPhone or iPad. "Home Screen" is where the iPhone keeps its apps, named as Safari's own "Add to Home Screen" names it
+#: src/pages/Home.svelte
+msgid "Safari can forget this pairing after a week without a visit. To keep it, add this page to the Home Screen and pair there."
+msgstr "Safari может забыть это подключение, если неделю не открывать страницу. Чтобы этого не случилось, добавьте её на экран «Домой» и подключитесь там."
+
+#. above a link another app shared with Lounge, which can then be opened on the TV
+#: src/pages/Home.svelte
+msgid "Shared with Lounge"
+msgstr "Отправлено в Lounge"
+
+#: src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte
+msgid "Not now"
+msgstr "Не сейчас"
+
+#. a button for what is playing on the TV: skips back to the track or episode before
+#: src/pages/Home.svelte
+msgid "Previous"
+msgstr "Предыдущий трек"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Pause"
+msgstr "Пауза"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Play"
+msgstr "Воспроизвести"
+
+#. a button for what is playing on the TV: skips to the next track or episode
+#: src/pages/Home.svelte
+msgid "Next"
+msgstr "Следующий трек"
+
+#. said after a button is pressed; {action} is the button's own label, such as "Play" or "Resume"
+#: src/pages/Home.svelte
+msgid "{action} on the TV"
+msgstr "Отправлено на телевизор: {action}"
+
+#: src/pages/Home.svelte
+msgid "Hold a tile to pin it to the Stage or the front of Your apps, or to hide it."
+msgstr "Удерживайте плитку, чтобы закрепить её на Сцене или в ряду «Ваши приложения» либо скрыть."
+
+#. Lounge's name for the big pictures at the top of the TV's home screen
+#: src/pages/Home.svelte
+msgid "Stage"
+msgstr "Сцена"
+
+#. a small label on something broadcast live
+#: src/pages/Home.svelte
+msgid "Live"
+msgstr "В эфире"
+
+#: src/pages/Home.svelte
+msgid "Open any app on the TV"
+msgstr "Открыть любое приложение на телевизоре"
+
+#: src/pages/Home.svelte src/pages/More.svelte
+msgid "Waiting for the TV…"
+msgstr "Ожидание телевизора…"
+
+#: src/pages/Kids.svelte
+msgid "Choose at least one app below first."
+msgstr "Сначала выберите ниже хотя бы одно приложение."
+
+#: src/pages/Kids.svelte
+msgid "Set a code below first, so Kids mode can be left on the TV."
+msgstr "Сначала задайте ниже код, чтобы на телевизоре можно было выйти из детского режима."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is off"
+msgstr "Детский режим выключен"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is on"
+msgstr "Детский режим включён"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode needs at least one app. Turn it off first."
+msgstr "Детскому режиму нужно хотя бы одно приложение. Сначала выключите режим."
+
+#: src/pages/Kids.svelte
+msgid "The code is set"
+msgstr "Код задан"
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "На сегодня осталось {hours} ч {minutes} мин"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "На сегодня осталась {n} минута"
+msgstr[1] "На сегодня остались {n} минуты"
+msgstr[2] "На сегодня осталось {n} минут"
+
+#: src/pages/Kids.svelte src/pages/More.svelte
+msgid "Kids mode"
+msgstr "Детский режим"
+
+#: src/pages/Kids.svelte
+msgid "On. The TV shows only the apps you allowed."
+msgstr "Включён. Телевизор показывает только разрешённые приложения."
+
+#: src/pages/Kids.svelte
+msgid "Off. Turn it on and the TV shows only the apps you allowed."
+msgstr "Выключен. Если включить, телевизор будет показывать только разрешённые приложения."
+
+#. {when} is a weekday and a time, such as "Friday 16:40"
+#: src/pages/Kids.svelte
+msgid "Someone told the TV the code was forgotten. Kids mode ends by itself on {when}."
+msgstr "На телевизоре отметили, что код забыт. Детский режим выключится сам: {when}."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode stays on"
+msgstr "Детский режим останется включённым"
+
+#: src/pages/Kids.svelte
+msgid "Keep Kids mode on"
+msgstr "Не выключать детский режим"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Время"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Пора спать. Телевизор вернётся в {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "Время на сегодня закончилось."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Время сна начнётся в {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "Ещё {n} минута"
+msgstr[1] "Ещё {n} минуты"
+msgstr[2] "Ещё {n} минут"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Лимит на день"
+
+#: src/pages/Kids.svelte src/pages/Plugins.svelte
+msgid "Off"
+msgstr "Выключено"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Считается, пока телевизор включён в детском режиме, но не во время заставки. Каждый день отсчёт начинается заново в {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Время сна"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Конец времени сна"
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "Часы телевизора не настроены. Пока это так, лимит на день и время сна в детском режиме не действуют."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Телевизор перезагрузился, и его часы ещё не проверены. Лимит на день и время сна начнут действовать, когда часы какое-то время будут идти верно или родители изменят настройки времени в детском режиме."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Время на часах телевизора изменилось. Время сна и новый день наступят, только когда часы какое-то время будут идти верно или родители изменят настройки времени в детском режиме."
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Когда время закончится, телевизор будет отдыхать, пока оно не появится снова. Что при этом блокируется, сказано в настройках детского режима на телевизоре."
+
+#: src/pages/Kids.svelte
+msgid "Apps children may open"
+msgstr "Приложения для детей"
+
+#: src/pages/Kids.svelte
+msgid "Everything else stays off the TV in Kids mode. What there is to watch shows only when it opens in one of these."
+msgstr "Всё остальное в детском режиме скрыто. Фильмы и передачи показываются, только если открываются в одном из этих приложений."
+
+#: src/pages/Kids.svelte
+msgid "Code"
+msgstr "Код"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
+msgstr "Чтобы выйти из детского режима, нажмите на пульте телевизора четыре стрелки кода. Забыли код? Задайте здесь новый."
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
+msgstr "Из детского режима выходят, нажав на пульте телевизора четыре стрелки кода. Код ещё не задан."
+
+#. read out as the arrows of a new code are tapped; {n} of {of}
+#: src/pages/Kids.svelte
+msgid "{n} of {of} chosen"
+msgstr "Выбрано: {n} из {of}"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Up"
+msgstr "Вверх"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Left"
+msgstr "Влево"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Right"
+msgstr "Вправо"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Down"
+msgstr "Вниз"
+
+#: src/pages/Kids.svelte
+msgid "Save code"
+msgstr "Сохранить код"
+
+#: src/pages/Kids.svelte
+msgid "Start again"
+msgstr "Начать заново"
+
+#: src/pages/Kids.svelte
+msgid "Set a new code"
+msgstr "Задать новый код"
+
+#: src/pages/Kids.svelte
+msgid "Set a code"
+msgstr "Задать код"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
+msgstr "Детский режим не видит, что происходит внутри приложения. Чтобы ограничить и это, включите в нём детский профиль."
+
+#: src/pages/Kids.svelte src/pages/Tell.svelte
+msgid "Asking the TV…"
+msgstr "Запрос к телевизору…"
+
+#: src/pages/Layout.svelte
+msgid "Saved to the TV"
+msgstr "Сохранено на телевизоре"
+
+#: src/pages/Layout.svelte
+msgid "Rows reordered"
+msgstr "Порядок рядов изменён"
+
+#. {name} is the title of a home screen row
+#: src/pages/Layout.svelte
+msgid "{name} hidden on the TV"
+msgstr "Ряд «{name}» скрыт на телевизоре"
+
+#: src/pages/Layout.svelte
+msgid "Rows back to their usual order"
+msgstr "Возвращён обычный порядок рядов"
+
+#. "Your apps" is the row's name: its pinned apps are in a new order
+#: src/pages/Layout.svelte
+msgid "Your apps reordered"
+msgstr "Порядок в ряду «Ваши приложения» изменён"
+
+#: src/pages/Layout.svelte
+msgid "{app} pinned to the front of Your apps"
+msgstr "Закреплено в начале ряда «Ваши приложения»: {app}"
+
+#: src/pages/Layout.svelte
+msgid "{app} unpinned from Your apps"
+msgstr "Откреплено от ряда «Ваши приложения»: {app}"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows pinned apps only"
+msgstr "В ряду «Ваши приложения» только закреплённые"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows {n} recent app"
+msgid_plural "Your apps shows {n} recent apps"
+msgstr[0] "Недавних в ряду «Ваши приложения»: {n}"
+msgstr[1] "Недавних в ряду «Ваши приложения»: {n}"
+msgstr[2] "Недавних в ряду «Ваши приложения»: {n}"
+
+#. {group} is the name of a group of apps just made; its apps are chosen next
+#: src/pages/Layout.svelte
+msgid "{group} made. Now choose its apps."
+msgstr "Группа «{group}» создана. Теперь выберите для неё приложения."
+
+#. {group} is the new name of a group of apps
+#: src/pages/Layout.svelte
+msgid "Renamed to {group}"
+msgstr "Новое название: {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} added to {group}"
+msgstr "Добавлено в группу «{group}»: {app}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} removed from {group}"
+msgstr "Убрано из группы «{group}»: {app}"
+
+#. the apps in a group are in a new order
+#: src/pages/Layout.svelte
+msgid "Group reordered"
+msgstr "Порядок в группе изменён"
+
+#. {group} is the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{group} deleted"
+msgstr "Группа «{group}» удалена"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} is back in Continue watching"
+msgstr "Источник «{source}» снова в ряду «Продолжить просмотр»"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} hidden from Continue watching"
+msgstr "Источник «{source}» скрыт в ряду «Продолжить просмотр»"
+
+#. {name} is the title of a row, an app, a film or anything else that was hidden
+#: src/pages/Layout.svelte
+msgid "{name} is back on the TV"
+msgstr "«{name}» снова на телевизоре"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "Nothing to continue now"
+msgstr "Сейчас нечего продолжать"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} видео"
+msgstr[1] "{n} видео"
+msgstr[2] "{n} видео"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, nothing to continue now"
+msgstr "Скрыто, сейчас нечего продолжать"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, {n} title"
+msgid_plural "Hidden, {n} titles"
+msgstr[0] "Скрыто, {n} видео"
+msgstr[1] "Скрыто, {n} видео"
+msgstr[2] "Скрыто, {n} видео"
+
+#: src/pages/Layout.svelte
+msgid "Home screen"
+msgstr "Главный экран"
+
+#: src/pages/Layout.svelte
+msgid "Saving…"
+msgstr "Сохранение…"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "Rows, top to bottom"
+msgstr "Ряды сверху вниз"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "{n} hidden"
+msgid_plural "{n} hidden"
+msgstr[0] "Скрыто: {n}"
+msgstr[1] "Скрыто: {n}"
+msgstr[2] "Скрыто: {n}"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "All shown"
+msgstr "Показаны все"
+
+#: src/pages/Layout.svelte
+msgid "Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show."
+msgstr "Чтобы изменить порядок, перетаскивайте ряды за точки. Пустой ряд не появляется на экране, пока ему нечего показать."
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden, {detail}"
+msgstr "Скрыто. {detail}"
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden"
+msgstr "Скрыто"
+
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/pages/Layout.svelte
+msgid "Show {title}"
+msgstr "Показать «{title}»"
+
+#: src/pages/Layout.svelte
+msgid "Put the rows back in their usual order"
+msgstr "Вернуть обычный порядок рядов"
+
+#. under the button "Put the rows back in their usual order": hidden rows stay hidden
+#: src/pages/Layout.svelte
+msgid "Keeps what you have hidden."
+msgstr "Скрытое останется скрытым."
+
+#. the heading over the things pinned to the Stage
+#: src/pages/Layout.svelte
+msgid "On the Stage"
+msgstr "На Сцене"
+
+#. "What's on" is the phone's first page; {choice} is the menu choice "Pin to the Stage"
+#: src/pages/Layout.svelte
+msgid "Pinned things stay among the big pictures at the top. Hold a tile on What's on and choose “{choice}”."
+msgstr "Закреплённое остаётся среди больших изображений вверху. Удерживайте плитку на странице «На экране» и выберите «{choice}»."
+
+#: src/pages/Layout.svelte
+msgid "Unpin"
+msgstr "Открепить"
+
+#: src/pages/Layout.svelte
+msgid "Your apps"
+msgstr "Ваши приложения"
+
+#: src/pages/Layout.svelte
+msgid "Pinned apps stay at the front in this order, then the apps you opened last. Everything else is in All apps on the TV, where holding OK on an app pins it."
+msgstr "Сначала идут закреплённые приложения в этом порядке, потом недавно открытые. Остальные — на экране «Все приложения» на телевизоре. Чтобы закрепить приложение там, удерживайте на нём OK."
+
+#: src/pages/Layout.svelte
+msgid "Recent apps shown after the pins"
+msgstr "Недавние приложения после закреплённых"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned only"
+msgstr "Без недавних"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "Ещё {n}"
+msgstr[1] "Ещё {n}"
+msgstr[2] "Ещё {n}"
+
+#. under the name of an app that is pinned to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned"
+msgstr "Закреплено"
+
+#: src/pages/Layout.svelte
+msgid "Find an app to pin"
+msgstr "Найти и закрепить приложение"
+
+#. a button that pins the app to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pin"
+msgstr "Закрепить"
+
+#: src/pages/Layout.svelte
+msgid "No app called “{query}”."
+msgstr "Приложения «{query}» нет."
+
+#. the heading over the groups of apps, each a row of its own on the TV
+#: src/pages/Layout.svelte
+msgid "App groups"
+msgstr "Группы приложений"
+
+#: src/pages/Layout.svelte
+msgid "A group is a row of apps on the TV under a name you give it, such as Kids or Sport. Drag it into place among the rows at the top of this page."
+msgstr "Группа — это ряд с приложениями на телевизоре. Название придумываете вы, например «Дети» или «Спорт». Перетащите её на нужное место среди рядов в начале этой страницы."
+
+#: src/pages/Layout.svelte
+msgid "No apps yet"
+msgstr "Приложений пока нет"
+
+#: src/pages/Layout.svelte
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} приложение"
+msgstr[1] "{n} приложения"
+msgstr[2] "{n} приложений"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Done"
+msgstr "Готово"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Edit"
+msgstr "Изменить"
+
+#. the label of the field that holds a group's name
+#: src/pages/Layout.svelte
+msgid "Name"
+msgstr "Название"
+
+#. a button that takes an app out of a group
+#: src/pages/Layout.svelte
+msgid "Remove"
+msgstr "Убрать"
+
+#. a button that puts an app in a group
+#: src/pages/Layout.svelte
+msgid "Add"
+msgstr "Добавить"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Delete this group"
+msgstr "Удалить эту группу"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Yes, delete this group"
+msgstr "Да, удалить эту группу"
+
+#: src/pages/Layout.svelte
+msgid "Its apps stay on the TV."
+msgstr "Приложения останутся на телевизоре."
+
+#. the field that names a new group of apps, and the button that makes it
+#: src/pages/Layout.svelte
+msgid "Name a new group"
+msgstr "Название новой группы"
+
+#: src/pages/Layout.svelte
+msgid "Make it"
+msgstr "Создать"
+
+#. the heading over the list of things hidden from every row
+#: src/pages/Layout.svelte
+msgctxt "heading"
+msgid "Hidden from every row"
+msgstr "Скрыто во всех рядах"
+
+#. "What's on" is the phone's first page, OK is the remote's button and Hide is the menu choice
+#: src/pages/Layout.svelte
+msgid "Nothing is hidden. Hold a tile on What's on, or OK on the TV, and choose Hide."
+msgstr "Ничего не скрыто. Удерживайте плитку на странице «На экране» или OK на пульте и выберите «Скрыть»."
+
+#. a button that puts a hidden thing back on the home screen
+#. a button that shows the words just typed as a pop-up on the TV
+#: src/pages/Layout.svelte src/pages/Remote.svelte
+msgid "Show"
+msgstr "Показать"
+
+#. the heading over the apps and plugins that bring titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "Continue watching comes from"
+msgstr "Источники ряда «Продолжить просмотр»"
+
+#: src/pages/Layout.svelte
+msgid "Nothing to continue yet. Apps and plugins are listed here once they bring something."
+msgstr "Пока нечего продолжать. Приложения и плагины появятся здесь, когда в них будет что досмотреть."
+
+#: src/pages/Layout.svelte
+msgid "Everything is shown unless you hide it here, or hold a tile and hide everything from its app."
+msgstr "Показывается всё, пока вы не скроете источник здесь или в действиях плитки. Чтобы открыть их, удерживайте плитку."
+
+#: src/pages/Layout.svelte
+msgid "Loading the layout…"
+msgstr "Загрузка рядов…"
+
+#: src/pages/More.svelte
+msgid "Key removed. Nothing can show pop-ups now."
+msgstr "Ключ удалён. Показывать сообщения теперь нельзя."
+
+#. the example title of a doorbell pop-up
+#: src/pages/More.svelte
+msgid "Someone is at the door"
+msgstr "Кто-то у двери"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copied"
+msgstr "Скопировано"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Couldn't copy it. Press and hold the text to copy it."
+msgstr "Не удалось скопировать. Чтобы скопировать текст, нажмите на него и удерживайте."
+
+#: src/pages/More.svelte
+msgid "Layout and settings restored on the TV"
+msgstr "Ряды и настройки восстановлены на телевизоре"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "The TV has forgotten this phone"
+msgstr "Телевизор забыл этот телефон"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "{name} forgotten"
+msgstr "Устройство «{name}» забыто"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "{coin} address copied"
+msgstr "Адрес {coin} скопирован"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "Couldn't copy it. Press and hold the address to copy it."
+msgstr "Не удалось скопировать. Чтобы скопировать адрес, нажмите на него и удерживайте."
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} MB"
+msgstr "{size} МБ"
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} KB"
+msgstr "{size} КБ"
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on this TV."
+msgstr "Lounge {version} на этом телевизоре."
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on {model}."
+msgstr "Lounge {version} на устройстве {model}."
+
+#. how many plugins are installed and how many of those are turned on
+#: src/pages/More.svelte
+msgid "{installed} installed, {on} on"
+msgstr "Установлено: {installed}, включено: {on}"
+
+#. diagnostics: how many films, apps and other things the TV holds
+#: src/pages/More.svelte
+msgid "Things Lounge knows about"
+msgstr "Элементов в Lounge"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "Last rebuild took"
+msgstr "Экран построен за"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "{n} ms"
+msgstr "{n} мс"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "Last change arrived"
+msgstr "Последнее изменение"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "never"
+msgstr "не было"
+
+#. diagnostics: the size of what Lounge keeps on the TV
+#: src/pages/More.svelte
+msgid "Saved data"
+msgstr "Сохранённые данные"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "Work waiting"
+msgstr "Заданий в очереди"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "none"
+msgstr "нет"
+
+#. diagnostics: how many requests the TV app has made of Lounge's core
+#: src/pages/More.svelte
+msgid "Requests answered"
+msgstr "Обработано запросов"
+
+#. diagnostics: how long Lounge has been running, such as "2 hours 5 minutes"
+#: src/pages/More.svelte
+msgid "Running for"
+msgstr "Время работы"
+
+#. diagnostics: a number that goes up each time the home screen changes
+#: src/pages/More.svelte
+msgid "Home screen version"
+msgstr "Версия главного экрана"
+
+#. diagnostics: how capable the TV's hardware is
+#: src/pages/More.svelte
+msgid "Device tier"
+msgstr "Класс устройства"
+
+#: src/pages/More.svelte src/pages/Settings.svelte
+msgid "TV settings"
+msgstr "Настройки Lounge"
+
+#: src/pages/More.svelte
+msgid "The theme, the sizes and the switches from Settings on the TV"
+msgstr "Тема, размеры и переключатели, как в настройках на телевизоре"
+
+#: src/pages/More.svelte
+msgid "Only the apps you choose on the TV, turned on and off from here"
+msgstr "Только выбранные приложения на телевизоре. Включается и выключается отсюда"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Tell your home"
+msgstr "Оповещать умный дом"
+
+#: src/pages/More.svelte
+msgid "Let Home Assistant know when something plays, pauses or the TV sleeps"
+msgstr "Сообщать Home Assistant о воспроизведении, паузе и спящем режиме телевизора"
+
+#: src/pages/More.svelte
+msgid "Back up"
+msgstr "Резервная копия"
+
+#: src/pages/More.svelte
+msgid "Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included."
+msgstr "Порядок рядов, скрытое, закреплённое, настройки плагинов, а также тема, фон и звуки телевизора в одном файле JSON. Паролей и личных адресов в нём нет."
+
+#: src/pages/More.svelte
+msgid "Download backup"
+msgstr "Скачать резервную копию"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restoring…"
+msgstr "Восстановление…"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restore {file}"
+msgstr "Восстановить из «{file}»"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#. a button that puts back the backup made at the time beside it
+#: src/pages/More.svelte
+msgid "Yes, replace the TV's layout and settings"
+msgstr "Да, заменить ряды и настройки телевизора"
+
+#: src/pages/More.svelte
+msgid "Restore from file"
+msgstr "Восстановить из файла"
+
+#: src/pages/More.svelte
+msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
+msgstr "При восстановлении ряды, закреплённое и скрытое на телевизоре заменятся тем, что записано в файле. Тема, фон и звуки тоже заменятся, если они там есть."
+
+#: src/pages/More.svelte
+msgid "The TV also keeps a backup of its own before each update."
+msgstr "Телевизор и сам сохраняет резервную копию перед каждым обновлением."
+
+#. a button that puts back the backup made at the time beside it
+#: src/pages/More.svelte
+msgid "Restore"
+msgstr "Восстановить"
+
+#: src/pages/More.svelte
+msgid "Paired phones"
+msgstr "Подключённые телефоны"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "This phone"
+msgstr "Этот телефон"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "Seen {when}"
+msgstr "Последняя связь: {when}"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Forget"
+msgstr "Забыть"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Yes, forget it"
+msgstr "Да, забыть"
+
+#: src/pages/More.svelte
+msgid "Pop-ups from your home"
+msgstr "Сообщения от умного дома"
+
+#: src/pages/More.svelte
+msgid "Home Assistant, or anything in your home that can call an address, can put a pop-up on the TV: the camera's picture when someone rings the door, say. It needs a key made here, which lets it show pop-ups and nothing else."
+msgstr "Home Assistant и любая другая система в доме, которая умеет отправлять запрос по адресу, может показать на телевизоре всплывающее сообщение, например изображение с камеры, когда звонят в дверь. Для этого нужен созданный здесь ключ. Он позволяет показывать сообщения и ничего больше."
+
+#: src/pages/More.svelte
+msgid "This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it."
+msgstr "Этот ключ показывается один раз. Вставьте текст ниже в configuration.yaml в Home Assistant и перезапустите его."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copy"
+msgstr "Скопировать"
+
+#: src/pages/More.svelte
+msgid "Then add this to the actions of an automation that runs when the bell rings, with your Home Assistant's address and your camera in place of the ones here."
+msgstr "Затем добавьте текст ниже в действия автоматизации, которая запускается по звонку в дверь. Замените в нём адрес Home Assistant и камеру на свои."
+
+#: src/pages/More.svelte
+msgid "Sent. Look at the TV."
+msgstr "Отправлено. Посмотрите на телевизор."
+
+#: src/pages/More.svelte
+msgid "Send a test pop-up"
+msgstr "Отправить пробное сообщение"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Make a new key"
+msgstr "Создать новый ключ"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Yes, the old key stops working"
+msgstr "Да, старый ключ перестанет работать"
+
+#: src/pages/More.svelte
+msgid "Remove the key"
+msgstr "Удалить ключ"
+
+#: src/pages/More.svelte
+msgid "Yes, remove it"
+msgstr "Да, удалить"
+
+#: src/pages/More.svelte
+msgid "Make a key"
+msgstr "Создать ключ"
+
+#: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "Для датчиков движения, дверей и других есть готовый проект. Когда команда выше добавлена, Home Assistant спросит, какие нужны датчики, текст сообщения и камера, и сам создаст автоматизацию."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Import the blueprint"
+msgstr "Импортировать проект"
+
+#: src/pages/More.svelte
+msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
+msgstr "Сообщение появляется поверх всего на экране, если на телевизоре в разделе «Расширенный доступ» выполнен шаг «Сообщения поверх других приложений». До этого оно видно только на главном экране."
+
+#: src/pages/More.svelte
+msgid "Diagnostics"
+msgstr "Диагностика"
+
+#: src/pages/More.svelte
+msgid "updates every 5 seconds"
+msgstr "обновляется раз в 5 секунд"
+
+#: src/pages/More.svelte
+msgid "Support Lounge"
+msgstr "Поддержать Lounge"
+
+#: src/pages/More.svelte
+msgid "No adverts. No tracking. No price."
+msgstr "Без рекламы. Без слежки. Бесплатно."
+
+#: src/pages/More.svelte
+msgid "This is the one thing Lounge asks for."
+msgstr "Это единственное, о чём просит Lounge."
+
+#: src/pages/More.svelte
+msgid "If it has earned its place on your TV, give what it has been worth to you. Even the price of a coffee keeps it going, and absolutely anything helps."
+msgstr "Если Lounge у вас прижился, поддержите его так, как сами сочтёте справедливым. Даже цена чашки кофе помогает ему развиваться, и пригодится любая сумма."
+
+#: src/pages/More.svelte
+msgid "Give with PayPal"
+msgstr "Поддержать через PayPal"
+
+#: src/pages/More.svelte
+msgid "You choose the amount. All of it goes straight to its maker, and Lounge stays just the same whether you give or not."
+msgstr "Сумму выбираете вы. Вся она идёт прямо автору, а Lounge останется таким же, поддержите вы его или нет."
+
+#: src/pages/More.svelte
+msgid "Copy address"
+msgstr "Скопировать адрес"
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Send only {coin} to this address."
+msgstr "Отправляйте на этот адрес только {coin}."
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Open it in a wallet"
+msgstr "Открыть в кошельке"
+
+#: src/pages/More.svelte
+msgid "About"
+msgstr "О приложении"
+
+#: src/pages/More.svelte
+msgid "A home screen for your TV, laid out around what you're watching. Free and open source under the MIT licence."
+msgstr "Главный экран для телевизора, где на первом месте то, что вы смотрите. Бесплатное приложение с открытым кодом по лицензии MIT."
+
+#: src/pages/More.svelte
+msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
+msgstr "Всё, что показывают эти страницы, передаётся между телефоном и телевизором по вашей домашней сети. Ссылки ниже и способы поддержки открываются в интернете."
+
+#: src/pages/More.svelte
+msgid "Open-source licences"
+msgstr "Лицензии открытого ПО"
+
+#. a label above the name of the person who makes Lounge
+#: src/pages/More.svelte
+msgid "Made by"
+msgstr "Автор"
+
+#: src/pages/More.svelte
+msgid "Forget this phone"
+msgstr "Забыть этот телефон"
+
+#: src/pages/More.svelte
+msgid "Yes, forget this phone"
+msgstr "Да, забыть этот телефон"
+
+#. {screen} is where "Phone companion" goes, the name of a screen in the TV's Settings
+#: src/pages/Pair.svelte
+msgid "In Settings on the TV, open {screen}. Scan the QR code, or type the six digits it shows."
+msgstr "Откройте на телевизоре настройки Lounge, раздел «{screen}». Отсканируйте QR-код или введите шесть цифр, которые там показаны."
+
+#: src/pages/Pair.svelte
+msgid "Pair with your TV"
+msgstr "Подключение к телевизору"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pairing…"
+msgstr "Подключение…"
+
+#: src/pages/Pair.svelte
+msgid "Phone companion"
+msgstr "Lounge на телефоне"
+
+#: src/pages/Pair.svelte
+msgid "Pairing code"
+msgstr "Код подключения"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pair"
+msgstr "Подключить"
+
+#: src/pages/Pair.svelte
+msgid "Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here."
+msgstr "Всё остаётся в вашей сети. Телевизор помнит этот телефон, пока вы не выберете «Забыть» на телевизоре или здесь, на вкладке «Ещё»."
+
+#. {ending} is where the file ending .lgp goes
+#: src/pages/Plugins.svelte
+msgid "A signed {ending} bundle, from a file on this phone or a link."
+msgstr "Подписанный пакет {ending}, из файла на телефоне или по ссылке."
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is on"
+msgstr "Плагин «{plugin}» включён"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is off"
+msgstr "Плагин «{plugin}» выключен"
+
+#: src/pages/Plugins.svelte
+msgid "Refreshing…"
+msgstr "Обновление данных…"
+
+#: src/pages/Plugins.svelte
+msgid "Asking for a new code…"
+msgstr "Запрос нового кода…"
+
+#. said once the TV has forgotten the account a plugin was signed in with
+#: src/pages/Plugins.svelte
+msgid "Signed out of {plugin}"
+msgstr "Выполнен выход: {plugin}"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} removed"
+msgstr "Плагин «{plugin}» удалён"
+
+#: src/pages/Plugins.svelte src/pages/Settings.svelte
+msgid "Saved"
+msgstr "Сохранено"
+
+#: src/pages/Plugins.svelte
+msgid "Fill in the settings, then turn it on."
+msgstr "Заполните настройки и включите плагин."
+
+#. said once a saved password, key or address has been removed from the TV
+#: src/pages/Plugins.svelte
+msgid "Removed"
+msgstr "Удалено"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} installed"
+msgstr "Плагин «{plugin}» установлен"
+
+#. stands in a password field that already has a value saved
+#: src/pages/Plugins.svelte
+msgid "•••••••• (saved)"
+msgstr "•••••••• (сохранено)"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Sign in"
+msgstr "Нужен вход"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Needs setup"
+msgstr "Нужна настройка"
+
+#. a plugin's state, in a small label beside its name: its last try failed
+#: src/pages/Plugins.svelte
+msgid "Problem"
+msgstr "Проблема"
+
+#. the state of a plugin or of one of its settings: turned on
+#. a plugin's state in the list: it is turned on.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "On"
+msgstr "Включено"
+
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update"
+msgstr "Выключено обновлением"
+
+#. the state of a plugin or of one of its settings: turned off
+#. a plugin's state in the list: it is turned off.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "Off"
+msgstr "Выключено"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."; {setting} is the label of one of its settings
+#: src/pages/Plugins.svelte
+msgid "what you enter in {setting}"
+msgstr "адрес из поля «{setting}»"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "any public site"
+msgstr "любой общедоступный сайт"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "devices on your home network"
+msgstr "устройства в домашней сети"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "this TV"
+msgstr "этот телевизор"
+
+#: src/pages/Plugins.svelte
+msgid "It can reach nothing."
+msgstr "Плагин никуда не подключается."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}, accepting a home server's own certificate."
+msgstr "Плагин подключается только сюда: {places}. Собственный сертификат домашнего сервера принимается."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}."
+msgstr "Плагин подключается только сюда: {places}."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} second while Lounge is on the TV's screen."
+msgid_plural "It refreshes every {n} seconds while Lounge is on the TV's screen."
+msgstr[0] "Данные обновляются раз в {n} секунду, пока Lounge на экране телевизора."
+msgstr[1] "Данные обновляются раз в {n} секунды, пока Lounge на экране телевизора."
+msgstr[2] "Данные обновляются раз в {n} секунд, пока Lounge на экране телевизора."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} minute while the TV is on."
+msgid_plural "It refreshes every {n} minutes while the TV is on."
+msgstr[0] "Данные обновляются раз в {n} минуту, пока телевизор включён."
+msgstr[1] "Данные обновляются раз в {n} минуты, пока телевизор включён."
+msgstr[2] "Данные обновляются раз в {n} минут, пока телевизор включён."
+
+#: src/pages/Plugins.svelte
+msgid "That plugin isn't installed on the TV any more."
+msgstr "Этого плагина больше нет на телевизоре."
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so this plugin can't be shown yet."
+msgstr "Телевизор не отвечает, поэтому плагин пока недоступен."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugin from the TV…"
+msgstr "Загрузка плагина с телевизора…"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}, by {publisher}"
+msgstr "Версия {version}, издатель: {publisher}"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}"
+msgstr "Версия {version}"
+
+#. a button; {page} is the name or address of a sign-in page
+#: src/pages/Plugins.svelte
+msgid "Open {page}"
+msgstr "Открыть {page}"
+
+#. between the button "Open {page}" and a sign-in code set large below: open the page and enter the code
+#: src/pages/Plugins.svelte
+msgid "and enter"
+msgstr "и введите код"
+
+#: src/pages/Plugins.svelte
+msgid "The TV carries on by itself once you have signed in."
+msgstr "После входа телевизор продолжит сам."
+
+#. for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "The AI model's server answered {when}"
+msgstr "Сервер модели ИИ ответил {when}"
+
+#. how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "{n} item, refreshed {when}"
+msgid_plural "{n} items, refreshed {when}"
+msgstr[0] "{n} элемент, обновлено {when}"
+msgstr[1] "{n} элемента, обновлено {when}"
+msgstr[2] "{n} элементов, обновлено {when}"
+
+#: src/pages/Plugins.svelte
+msgid "Fetching for the first time…"
+msgstr "Первая загрузка данных…"
+
+#. {places} lists the sites a plugin's update wants to connect to
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update, which also asks to reach {places}."
+msgstr "Выключено обновлением. Теперь плагин хочет подключаться ещё и сюда: {places}."
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn off"
+msgstr "Выключить"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Allow and turn on"
+msgstr "Разрешить и включить"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn on"
+msgstr "Включить"
+
+#: src/pages/Plugins.svelte
+msgid "Refresh now"
+msgstr "Обновить данные"
+
+#. a button beside a sign-in code: has the plugin ask its service for another code
+#: src/pages/Plugins.svelte
+msgid "Get a new code"
+msgstr "Получить новый код"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Sign out"
+msgstr "Выйти"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Yes, sign out"
+msgstr "Да, выйти"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "The settings stay as they are. A password saved there signs in again."
+msgstr "Настройки останутся как есть. С сохранённым там паролем вход выполнится снова."
+
+#. under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin
+#: src/pages/Plugins.svelte
+msgid "Finish typing and leave the field, and it turns on."
+msgstr "Закончите ввод и выйдите из поля, тогда плагин включится."
+
+#: src/pages/Plugins.svelte
+msgid "Settings"
+msgstr "Настройки"
+
+#. {label} is the label of a setting that may be left empty
+#: src/pages/Plugins.svelte
+msgid "{label} (optional)"
+msgstr "{label} (необязательно)"
+
+#: src/pages/Plugins.svelte
+msgid "On"
+msgstr "Включено"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgid "Remove what is saved"
+msgstr "Удалить сохранённое"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgctxt "what is saved"
+msgid "Yes, remove it"
+msgstr "Да, удалить"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgid "Log"
+msgstr "Журнал"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Hide"
+msgstr "Скрыть"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Show"
+msgstr "Показать"
+
+#: src/pages/Plugins.svelte
+msgid "Nothing logged yet."
+msgstr "В журнале пока пусто."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "It is told what you mark as watched or hide."
+msgstr "Плагин узнаёт, что вы отметили как просмотренное или скрыли."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "Updates are taken only from its publisher, whose key starts {key}."
+msgstr "Обновления принимаются только от издателя, чей ключ начинается с {key}."
+
+#: src/pages/Plugins.svelte
+msgid "Remove plugin"
+msgstr "Удалить плагин"
+
+#: src/pages/Plugins.svelte
+msgid "Yes, remove it and its settings"
+msgstr "Да, удалить вместе с настройками"
+
+#: src/pages/Plugins.svelte
+msgid "They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings."
+msgstr "Добавляют ряды, каналы и телегид из ваших сервисов. Каждый плагин подключается только к тем адресам, которые называет, и видит только свои настройки."
+
+#. under the name of a plugin that is on: how many things it brings to the TV
+#: src/pages/Plugins.svelte
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} элемент"
+msgstr[1] "{n} элемента"
+msgstr[2] "{n} элементов"
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so its plugins can't be listed yet."
+msgstr "Телевизор не отвечает, поэтому список плагинов пока недоступен."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugins on the TV…"
+msgstr "Загрузка плагинов с телевизора…"
+
+#: src/pages/Plugins.svelte
+msgid "No plugins yet. Install one below."
+msgstr "Плагинов пока нет. Установить плагин можно ниже."
+
+#: src/pages/Plugins.svelte
+msgid "Install a plugin"
+msgstr "Установить плагин"
+
+#: src/pages/Plugins.svelte
+msgid "Installing…"
+msgstr "Установка…"
+
+#: src/pages/Plugins.svelte
+msgid "Choose file"
+msgstr "Выбрать файл"
+
+#: src/pages/Plugins.svelte
+msgid "Link to a plugin"
+msgstr "Ссылка на плагин"
+
+#: src/pages/Plugins.svelte
+msgid "Install"
+msgstr "Установить"
+
+#: src/pages/Remote.svelte
+msgid "Shown on the TV"
+msgstr "Показано на телевизоре"
+
+#: src/pages/Remote.svelte
+msgid "Sent to Lounge on the TV"
+msgstr "Отправлено в Lounge на телевизоре"
+
+#: src/pages/Remote.svelte
+msgid "Searching the TV for “{query}”"
+msgstr "Поиск на телевизоре: «{query}»"
+
+#: src/pages/Remote.svelte
+msgid "Asked on the TV"
+msgstr "Вопрос задан на телевизоре"
+
+#: src/pages/Remote.svelte
+msgid "Nothing was heard. Press the microphone and speak."
+msgstr "Ничего не слышно. Нажмите на микрофон и говорите."
+
+#: src/pages/Remote.svelte
+msgid "The browser did not allow the microphone. The keyboard's own dictation works in the field."
+msgstr "Браузер не разрешил доступ к микрофону. В этом поле можно диктовать с клавиатуры телефона."
+
+#: src/pages/Remote.svelte
+msgid "Voice did not work this time. Try again, or use the keyboard."
+msgstr "Голосовой ввод не сработал. Попробуйте ещё раз или введите текст с клавиатуры."
+
+#: src/pages/Remote.svelte
+msgid "TV power and input"
+msgstr "Питание и входы телевизора"
+
+#: src/pages/Remote.svelte
+msgid "Direction pad"
+msgstr "Стрелки"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "OK"
+msgstr "OK"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Back"
+msgstr "Назад"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Home"
+msgstr "Домой"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Menu"
+msgstr "Меню"
+
+#: src/pages/Remote.svelte
+msgid "Playback and volume"
+msgstr "Воспроизведение и громкость"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Rewind"
+msgstr "Перемотка назад"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Play or pause"
+msgstr "Воспроизведение или пауза"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Fast forward"
+msgstr "Перемотка вперёд"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume down"
+msgstr "Тише"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Mute"
+msgstr "Без звука"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume up"
+msgstr "Громче"
+
+#: src/pages/Remote.svelte
+msgid "Type on the TV"
+msgstr "Ввод на телевизоре"
+
+#: src/pages/Remote.svelte
+msgid "Type, search or paste a link"
+msgstr "Текст, запрос или ссылка"
+
+#: src/pages/Remote.svelte
+msgid "Stop listening"
+msgstr "Перестать слушать"
+
+#: src/pages/Remote.svelte
+msgid "Speak"
+msgstr "Сказать"
+
+#. a button that types the text into the field open on the TV
+#: src/pages/Remote.svelte
+msgid "Type"
+msgstr "Ввести"
+
+#: src/pages/Remote.svelte
+msgid "Ask AI"
+msgstr "Спросить ИИ"
+
+#: src/pages/Remote.svelte
+msgid "Search the TV"
+msgstr "Найти на телевизоре"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."
+msgstr "Вставьте ссылку, чтобы открыть её на телевизоре, или введите вопрос, и функция «Спросить ИИ» ответит там же."
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV."
+msgstr "Вставьте ссылку, чтобы открыть её на телевизоре."
+
+#: src/pages/Remote.svelte
+msgid "Say it on the TV"
+msgstr "Сообщение на телевизор"
+
+#: src/pages/Remote.svelte
+msgid "A few words to show on the TV"
+msgstr "Несколько слов"
+
+#: src/pages/Remote.svelte
+msgid "It shows in the corner of the TV for a few seconds, over whatever is on."
+msgstr "Появится на несколько секунд в углу экрана, поверх того, что открыто."
+
+#: src/pages/Settings.svelte
+msgid "Rows, groups of apps and what is hidden are under Layout."
+msgstr "Ряды, группы приложений и скрытое находятся на вкладке «Расположение»."
+
+#: src/pages/Tell.svelte
+msgid "Something starts playing, or goes on to its next title"
+msgstr "Воспроизведение начинается или переходит к следующему"
+
+#: src/pages/Tell.svelte
+msgid "It is paused"
+msgstr "Воспроизведение ставится на паузу"
+
+#: src/pages/Tell.svelte
+msgid "It ends or is closed"
+msgstr "Воспроизведение заканчивается или закрывается"
+
+#: src/pages/Tell.svelte
+msgid "The TV wakes"
+msgstr "Телевизор включается"
+
+#: src/pages/Tell.svelte
+msgid "The TV goes to sleep"
+msgstr "Телевизор переходит в спящий режим"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver starts"
+msgstr "Заставка включается"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver ends"
+msgstr "Заставка выключается"
+
+#: src/pages/Tell.svelte
+msgid "Lounge's home screen comes to the front"
+msgstr "Открывается главный экран Lounge"
+
+#: src/pages/Tell.svelte
+msgid "Something is opened on the TV through Lounge"
+msgstr "Что-то открывают на телевизоре через Lounge"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode starts"
+msgstr "Детский режим включается"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode ends"
+msgstr "Детский режим выключается"
+
+#: src/pages/Tell.svelte
+msgid "A button on the remote that was given this job is pressed"
+msgstr "Нажимают кнопку пульта, которой назначено это действие"
+
+#: src/pages/Tell.svelte
+msgid "Saved. The TV tells that address from now on."
+msgstr "Сохранено. Теперь телевизор отправляет оповещения по этому адресу."
+
+#: src/pages/Tell.svelte
+msgid "The TV tells nothing any more"
+msgstr "Телевизор больше ничего не сообщает"
+
+#: src/pages/Tell.svelte
+msgid "The address took it"
+msgstr "Адрес принял запрос"
+
+#: src/pages/Tell.svelte
+msgid "The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there."
+msgstr "Телевизор может отправлять запрос по адресу в вашем доме, когда на нём что-то происходит: фильм начинается или ставится на паузу, телевизор включается или переходит в спящий режим, открывается приложение. Тогда Home Assistant или любая другая система, которая принимает вебхуки, может приглушить свет на время фильма. Пока вы не укажете адрес, ничего не отправляется, а потом отправляется только туда."
+
+#: src/pages/Tell.svelte
+msgid "Address to call"
+msgstr "Адрес для запросов"
+
+#: src/pages/Tell.svelte
+msgid "Send a test"
+msgstr "Проверить"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Stop telling"
+msgstr "Больше не оповещать"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Yes, forget the address"
+msgstr "Да, забыть адрес"
+
+#: src/pages/Tell.svelte
+msgid "Last told: {event}, {when}."
+msgstr "Последнее оповещение: {event}, {when}."
+
+#: src/pages/Tell.svelte
+msgid "Last try: {event}, {when}. {problem}"
+msgstr "Последняя попытка: {event}, {when}. {problem}"
+
+#: src/pages/Tell.svelte
+msgid "With Home Assistant"
+msgstr "Вместе с Home Assistant"
+
+#: src/pages/Tell.svelte
+msgid "Import the blueprint and choose a webhook ID in it, a name of your own that is hard to guess. The address to put above is your Home Assistant's address, then /api/webhook/, then that ID. The blueprint then asks what to do when something plays, is paused or ends, and when the TV wakes or sleeps."
+msgstr "Импортируйте проект и придумайте для него ID вебхука — любое название, которое трудно угадать. В поле выше укажите адрес Home Assistant, затем /api/webhook/ и этот ID. После этого проект спросит, что делать, когда воспроизведение начинается, ставится на паузу или заканчивается и когда телевизор включается или переходит в спящий режим."
+
+#: src/pages/Tell.svelte
+msgid "Home Assistant takes a call for any webhook ID, known to it or not, so a test that is taken does not show the ID is right. The trace of the automation does."
+msgstr "Home Assistant принимает запрос с любым ID вебхука, даже незнакомым, поэтому удачная проверка не значит, что ID верный. Верный ли он, покажет трассировка автоматизации."
+
+#: src/pages/Tell.svelte
+msgid "More examples"
+msgstr "Другие примеры"
+
+#: src/pages/Tell.svelte
+msgid "What the TV tells"
+msgstr "О чём сообщает телевизор"
+
+#: src/pages/Tell.svelte
+msgid "Each call is a POST with JSON like this. Every one says what happened and how the TV stands, so an automation needs no memory of its own."
+msgstr "Каждый запрос — это POST с таким JSON. В нём сказано, что произошло и в каком состоянии телевизор, поэтому автоматизации не нужно ничего запоминать."
+
+#: src/pages/Tell.svelte
+msgid "Playing, pausing and ending are what apps report of themselves, which Lounge sees through its access to notifications: Settings on the TV, then Access. For an address on your home network use http, unless its certificate is one the TV trusts."
+msgstr "О воспроизведении, паузе и окончании сообщают сами приложения, а Lounge узнаёт об этом благодаря доступу к уведомлениям. Он включается в настройках Lounge на телевизоре, раздел «Доступ». Для адреса в домашней сети используйте http, если только телевизор не доверяет его сертификату."
+
+#: src/pages/Tell.svelte
+msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
+msgstr "Чтобы назначить это действие кнопке пульта, откройте на телевизоре настройки Lounge, раздел «Пульт и звуки», затем «Кнопки пульта». Нажмите нужную кнопку и выберите «Оповещать умный дом»."

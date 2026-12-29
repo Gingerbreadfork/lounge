@@ -1,0 +1,278 @@
+# Lounge, podcasts: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/cache.rs
+msgid "The link {address} is not a podcast feed. Check it in the plugin's settings."
+msgstr "По ссылке {address} нет ленты подкаста. Проверьте ссылку в настройках плагина."
+
+#. {title} is a podcast's name.
+#: src/cache.rs
+msgid "{title} has no episodes with a file to play."
+msgstr "В подкасте «{title}» нет выпусков с файлом для воспроизведения."
+
+#: src/fetch.rs
+msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Лента по адресу {address} слишком большая, её не удалось прочитать даже частично. Нужны только новые выпуски: возможно, другая ссылка издателя ведёт к ленте поменьше."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Лента подкаста «{title}» слишком большая, её не удалось прочитать даже частично. Нужны только новые выпуски: возможно, другая ссылка издателя ведёт к ленте поменьше."
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
+msgstr "По адресу {address} ленты больше нет. Проверьте ссылку в настройках плагина."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Check the link in the plugin's settings."
+msgstr "Ленты подкаста «{title}» больше нет. Проверьте ссылку в настройках плагина."
+
+#: src/fetch.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "По адресу {address} ленты подкаста больше нет. Отпишитесь от него через его плитку на главном экране."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Stop following it from its tile on the home."
+msgstr "Ленты подкаста «{title}» больше нет. Отпишитесь от него через его плитку на главном экране."
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more."
+msgstr "По адресу {address} ленты больше нет."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone."
+msgstr "Ленты подкаста «{title}» больше нет."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Лента по адресу {address} не отвечает. Проверьте подключение телевизора к интернету или отпишитесь от подкаста через его плитку на главном экране."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Лента подкаста «{title}» не отвечает. Проверьте подключение телевизора к интернету или отпишитесь от подкаста через его плитку на главном экране."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Лента по адресу {address} не отвечает. Проверьте ссылку в настройках плагина и подключение телевизора к интернету."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Лента подкаста «{title}» не отвечает. Проверьте ссылку в настройках плагина и подключение телевизора к интернету."
+
+#: src/fetch.rs
+msgid "The feed at {address} answered with error {status}. Try again later."
+msgstr "Лента по адресу {address} отвечает ошибкой {status}. Попробуйте ещё раз позже."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} answered with error {status}. Try again later."
+msgstr "Лента подкаста «{title}» отвечает ошибкой {status}. Попробуйте ещё раз позже."
+
+#: src/following.rs
+msgid "There is no podcast feed at this podcast's address, so it can't be followed."
+msgstr "По адресу этого подкаста нет ленты, поэтому подписаться на него нельзя."
+
+#: src/following.rs
+msgid "Stop following"
+msgstr "Отписаться"
+
+#: src/following.rs
+msgid "Also added in the plugin's settings"
+msgstr "Добавлено и в настройках плагина"
+
+#: src/following.rs
+msgid "Added in the plugin's settings"
+msgstr "Добавлено в настройках плагина"
+
+#: src/following.rs
+msgid "Can't be followed"
+msgstr "Подписаться нельзя"
+
+#: src/following.rs
+msgid "There is no podcast feed at its address."
+msgstr "По его адресу нет ленты подкаста."
+
+#: src/following.rs
+msgid "Follow"
+msgstr "Подписаться"
+
+#: src/following.rs
+msgid "No podcast feed"
+msgstr "Нет ленты подкаста"
+
+#: src/following.rs
+msgid "There is no podcast feed at its address any more."
+msgstr "По его адресу ленты подкаста больше нет."
+
+#: src/following.rs
+msgid "Its episodes can't be shown, but it can be followed all the same."
+msgstr "Выпуски показать не удалось, но подписаться можно."
+
+#: src/following.rs
+msgid "Its episodes can't be shown. Try again later."
+msgstr "Выпуски показать не удалось. Попробуйте ещё раз позже."
+
+#: src/following.rs
+msgid "The feed didn't answer"
+msgstr "Лента не отвечает"
+
+#: src/following.rs src/lib.rs
+msgid "This podcast has no episodes to play yet."
+msgstr "В этом подкасте пока нечего слушать."
+
+#: src/following.rs
+msgid "Latest episodes"
+msgstr "Последние выпуски"
+
+#. {most} is always 200.
+#: src/following.rs
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "На телевизоре уже {most} подписок на подкасты, больше он не хранит. Отпишитесь от одного из них и попробуйте ещё раз."
+
+#: src/following.rs
+msgid "This episode is no longer in the podcast's feed."
+msgstr "Этого выпуска больше нет в ленте подкаста."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Эта плитка устарела. Обновите данные плагина и попробуйте ещё раз."
+
+#: src/lib.rs
+msgid "Podcasts"
+msgstr "Подкасты"
+
+#: src/lib.rs
+msgid "New episodes of the podcasts you follow, from their feeds, played in a player app such as VLC."
+msgstr "Новые выпуски ваших подкастов прямо из их лент. Играет приложение-плеер, например VLC."
+
+#: src/lib.rs
+msgid "New podcast episodes"
+msgstr "Новые выпуски подкастов"
+
+#: src/lib.rs
+msgid "Your podcasts"
+msgstr "Ваши подкасты"
+
+#: src/lib.rs
+msgid "Podcasts you follow"
+msgstr "Подписки на подкасты"
+
+#: src/lib.rs
+msgid "Feed links, Apple Podcasts links or a link to an OPML export, one per line or separated by commas. An OPML file from another podcast app can be pasted in whole. Podcasts can also be followed from Lounge's search."
+msgstr "Ссылки на ленты, ссылки Apple Podcasts или ссылка на экспорт OPML, по одной в строке или через запятую. Файл OPML из другого приложения для подкастов можно вставить целиком. Подписаться на подкаст можно и в поиске Lounge."
+
+#: src/lib.rs
+msgid "Episodes per podcast"
+msgstr "Выпусков из каждого подкаста"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Только за последние … дней"
+
+#: src/lib.rs
+msgid "0 shows each feed's newest episodes whatever their age."
+msgstr "При 0 показаны самые новые выпуски каждой ленты, когда бы они ни вышли."
+
+#: src/lib.rs
+msgid "Your podcasts row"
+msgstr "Ряд «Ваши подкасты»"
+
+#: src/lib.rs
+msgid "A tile per podcast that plays its latest episode."
+msgstr "Плитка для каждого подкаста, которая включает его последний выпуск."
+
+#: src/lib.rs
+msgid "Country for search"
+msgstr "Страна для поиска"
+
+#: src/lib.rs
+msgid "Two letters, like au or gb, so search finds the podcasts of your country first. Left empty, it follows your Apple links."
+msgstr "Две буквы, например au или gb, чтобы поиск сначала находил подкасты вашей страны. Если поле пустое, страна берётся из ваших ссылок Apple."
+
+#: src/lib.rs
+msgid "No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."
+msgstr "Подкастов пока нет. Подпишитесь на подкаст в поиске Lounge или добавьте в настройках плагина ссылку на ленту, ссылку Apple Podcasts или экспорт OPML."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} has no episodes to play yet."
+msgstr "В подкасте «{title}» пока нечего слушать."
+
+#. {piece} is a link typed into the plugin's settings.
+#: src/sources.rs
+msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
+msgstr "«{piece}» — ссылка Apple без идентификатора подкаста. Откройте страницу самого подкаста и скопируйте ссылку на неё."
+
+#. {piece} is the start of a link typed into the plugin's settings.
+#: src/sources.rs
+msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
+msgstr "Lounge не может загрузить ленту по ссылке «{piece}». Проверьте подкасты в настройках плагина."
+
+#: src/sources.rs
+msgid "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "Среди подкастов есть строка, которая не похожа ни на ссылку на ленту, ни на ссылку Apple Podcasts. Проверьте подкасты в настройках плагина."
+
+#: src/sources.rs
+msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."
+msgstr "Один из указанных подкастов есть только в Apple Podcasts, ленты у него нет."
+
+#. {title} is a podcast's name.
+#: src/sources.rs
+msgid "{title} is only on Apple Podcasts, with no feed to read."
+msgstr "Подкаст «{title}» есть только в Apple Podcasts, ленты у него нет."
+
+#: src/sources.rs
+msgid "Apple has no podcast with the id {id}. Check the link in the plugin's settings."
+msgstr "У Apple нет подкаста с идентификатором {id}. Проверьте ссылку в настройках плагина."
+
+#: src/sources.rs
+msgid "The list at {address} holds no podcast feeds. Check the link in the plugin's settings."
+msgstr "В списке по адресу {address} нет лент подкастов. Проверьте ссылку в настройках плагина."
+
+#: src/tiles.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} час"
+msgstr[1] "{n} часа"
+msgstr[2] "{n} часов"
+
+#: src/tiles.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} минута"
+msgstr[1] "{n} минуты"
+msgstr[2] "{n} минут"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/tiles.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#. {show} is a podcast's name and {length} how long the episode runs, such as "48 minutes".
+#: src/tiles.rs
+msgid "{show}, {length}"
+msgstr "{show}, {length}"
+
+#: src/tiles.rs
+msgid "No episodes to show"
+msgstr "Нет выпусков для показа"
+
+#: src/tiles.rs
+msgid "Episodes on their way"
+msgstr "Выпуски скоро появятся"
+
+#. {title} is the title of a podcast's newest episode.
+#: src/tiles.rs
+msgid "Latest: {title}"
+msgstr "Последний: {title}"

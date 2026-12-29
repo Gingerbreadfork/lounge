@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_menu_pane_title">Действия: %1$s</string>
+    <string name="tile_menu_dismiss_notice">Больше не показывать</string>
+    <string name="tile_menu_app_info">О приложении</string>
+    <string name="tile_menu_play_store">Открыть в Google Play</string>
+    <string name="tile_menu_uninstall">Удалить</string>
+    <string name="tile_menu_force_stop">Остановить</string>
+    <string name="tile_menu_force_stop_detail">Полностью закрывает приложение</string>
+    <string name="tile_menu_force_stopped">Приложение «%1$s» остановлено</string>
+    <string name="tile_menu_move_left">Сдвинуть влево</string>
+    <string name="tile_menu_move_right">Сдвинуть вправо</string>
+    <string name="tile_menu_adjust">Настроить</string>
+    <string name="tile_menu_pin_app">Закрепить в начале ряда «Ваши приложения»</string>
+    <string name="tile_menu_pin_app_detail">Останется перед недавними</string>
+    <string name="tile_menu_unpin_app">Открепить от ряда «Ваши приложения»</string>
+    <string name="tile_menu_unpin_app_detail">Место снова зависит от того, что вы открываете</string>
+    <string name="tile_menu_pin_stage">Закрепить на Сцене</string>
+    <string name="tile_menu_pin_stage_detail">Останется вверху экрана</string>
+    <string name="tile_menu_unpin_stage">Открепить от Сцены</string>
+    <string name="tile_menu_unpin_stage_detail">Место займёт то, что вы смотрите</string>
+    <string name="tile_menu_hide_detail">Не появится ни в одном ряду, пока не вернёте</string>
+    <string name="tile_menu_show_detail">Вернётся во все свои ряды</string>
+    <string name="tile_menu_hide_all_from">Скрыть всё из источника «%1$s»</string>
+    <string name="tile_menu_hide_all_from_detail">Не появится в ряду «Продолжить просмотр», пока не вернёте</string>
+    <string name="tile_menu_hide_row">Скрыть этот ряд</string>
+    <string name="tile_menu_hide_row_detail">Вернуть можно в настройках, раздел «Ряды»</string>
+    <string name="tile_menu_groups">Добавить в группу</string>
+    <string name="tile_menu_groups_detail">Ваш ряд с приложениями</string>
+    <string name="tile_menu_remove_from_group">Убрать из группы «%1$s»</string>
+    <string name="tile_menu_edit_group">Изменить эту группу</string>
+    <string name="tile_menu_edit_group_detail">Её название или приложения</string>
+    <string name="tile_menu_mark_watched">Отметить как просмотренное</string>
+    <string name="tile_menu_mark_watched_detail">Уйдёт из ряда «Продолжить просмотр» до нового просмотра</string>
+    <string name="tile_menu_rename">Переименовать</string>
+    <string name="tile_menu_rename_detail">Своё название в Lounge</string>
+    <string name="app_name_subtitle">Как это приложение называется в Lounge.</string>
+    <string name="app_name_label">Название</string>
+    <string name="app_name_own">Вернуть исходное название</string>
+    <string name="app_name_footnote">Это название видно только в Lounge. На экранах телевизора и в других приложениях остаётся то, которое дал автор.</string>
+</resources>

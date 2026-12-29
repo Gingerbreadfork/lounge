@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Сумерки</string>
+    <string name="themes_dusk_tagline">Ночь индиго, коралловая лампа</string>
+    <string name="themes_house_title">Зрительный зал</string>
+    <string name="themes_house_tagline">Тёплая слива, ламповый свет</string>
+    <string name="themes_hearth_title">Камин</string>
+    <string name="themes_hearth_tagline">Умбра и отблески огня</string>
+    <string name="themes_opera_title">Опера</string>
+    <string name="themes_opera_tagline">Красный бархат и позолота</string>
+    <string name="themes_marquee_title">Афиша</string>
+    <string name="themes_marquee_tagline">Тёмно-синий, огни вывески</string>
+    <string name="themes_green_room_title">Кулисы</string>
+    <string name="themes_green_room_tagline">Тёмная зелень, латунная лампа</string>
+    <string name="themes_moonlight_title">Лунный свет</string>
+    <string name="themes_moonlight_tagline">Холодный сланец в сиянии луны</string>
+    <string name="themes_graphite_title">Графит</string>
+    <string name="themes_graphite_tagline">Без цвета, тёплый белый</string>
+    <string name="themes_cabaret_title">Кабаре</string>
+    <string name="themes_cabaret_tagline">Чёрно-лиловый, розовый неон</string>
+    <string name="themes_aquarium_title">Аквариум</string>
+    <string name="themes_aquarium_tagline">Тёмная бирюза, свет аквариума</string>
+    <string name="themes_absinthe_title">Абсент</string>
+    <string name="themes_absinthe_tagline">Тёмная олива, зелёное золото</string>
+    <string name="themes_ultraviolet_title">Ультрафиолет</string>
+    <string name="themes_ultraviolet_tagline">Почти чёрный, свет УФ-лампы</string>
+    <string name="themes_blackout_title">Затемнение</string>
+    <string name="themes_blackout_tagline">Чистый чёрный для OLED</string>
+    <string name="themes_high_contrast_title">Высокий контраст</string>
+    <string name="themes_high_contrast_tagline">Чётче текст и контуры</string>
+</resources>

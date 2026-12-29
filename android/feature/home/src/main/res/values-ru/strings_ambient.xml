@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">Воспроизводится</string>
+    <string name="ambient_tv_own">Стандартная</string>
+    <string name="ambient_subtitle_ours">Изображения или медленная абстрактная анимация с часами. Картинка смещается и темнеет, чтобы беречь OLED-экран.</string>
+    <string name="ambient_subtitle_other">Изображения или медленная абстрактная анимация с часами, пока телевизором не пользуются.</string>
+    <string name="ambient_switching">Переключение…</string>
+    <string name="ambient_ok_puts_back">OK вернёт прежнюю заставку</string>
+    <string name="ambient_power_puts_back">Прежнюю заставку можно вернуть через расширенный доступ</string>
+    <string name="ambient_ok_makes_lounge">OK выберет заставку Lounge</string>
+    <string name="ambient_ok_opens_tv_settings">OK откроет настройки заставки на телевизоре: выберите там Lounge, затем нажмите «Назад»</string>
+    <string name="ambient_tv_did_not_take">В настройках телевизора выбрать заставку Lounge не удалось. OK откроет раздел «Расширенный доступ»: там это получится, если включить отладку по USB</string>
+    <string name="ambient_tv_cannot_choose">В настройках этого телевизора нельзя выбрать заставку. OK откроет раздел «Расширенный доступ»: там это получится, если включить отладку по USB</string>
+    <string name="ambient_ok_opens_power_setup">OK откроет раздел «Расширенный доступ», где можно выбрать заставку Lounge</string>
+    <string name="ambient_not_taken">Телевизор не принял изменение. Попробуйте ещё раз или откройте в настройках телевизора раздел «Система», затем «Заставка».</string>
+    <string name="ambient_style_title">Стиль</string>
+    <string name="ambient_style_pictures">Изображения</string>
+    <string name="ambient_style_pictures_about">Обложки и кадры с главного экрана</string>
+    <string name="ambient_style_mix">Микс</string>
+    <string name="ambient_style_mix_about">Все анимации вперемешку, по несколько минут каждая</string>
+    <string name="ambient_style_too_heavy">Анимация «%1$s» слишком тяжёлая для этого телевизора, вместо неё показаны «Изображения»</string>
+    <string name="ambient_style_not_drawn">Телевизору не удалось отобразить анимацию «%1$s», вместо неё показаны «Изображения»</string>
+    <string name="ambient_preview_title">Посмотреть на весь экран</string>
+    <string name="ambient_preview_subtitle">Любая кнопка вернёт сюда</string>
+    <string name="ambient_footnote_pictures">Изображения берутся с главного экрана, анимации телевизор рисует сам. Для этого ничего не скачивается.</string>
+    <string name="ambient_footnote_when">Когда включать заставку, решает телевизор. Чтобы это изменить, откройте в настройках телевизора раздел «Система», затем «Заставка».</string>
+    <string name="ambient_after_title">Включается через</string>
+    <string name="ambient_after_subtitle">Сколько телевизор ждёт без нажатий, прежде чем включить заставку</string>
+    <string name="ambient_after_needs_power">Изменить можно через расширенный доступ. OK откроет этот раздел.</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="one">%1$d минуту</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+</resources>

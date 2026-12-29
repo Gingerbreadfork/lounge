@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Что нового</string>
+    <string name="whats_new_row_about">Что появилось в каждой версии</string>
+    <string name="whats_new_unread">Новое</string>
+    <string name="whats_new_not_installed">Ещё не установлено</string>
+    <string name="whats_new_none">У этой версии нет описания.</string>
+    <string name="whats_new_in_english">Это описание на английском языке.</string>
+    <string name="whats_new_waiting">Ожидает установки</string>
+    <string name="whats_new_earlier">Предыдущие версии</string>
+</resources>

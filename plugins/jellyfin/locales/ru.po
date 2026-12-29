@@ -1,0 +1,87 @@
+# Lounge, jellyfin: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. Quick Connect, Dashboard and General are names in Jellyfin's own pages.
+#: src/lib.rs
+msgid "Quick Connect is turned off on this Jellyfin server. Turn it on in the Dashboard under General, or enter a username and password in the plugin's settings."
+msgstr "На этом сервере Jellyfin выключено быстрое подключение. Включите его в панели управления, раздел «Общие», или укажите имя пользователя и пароль в настройках плагина."
+
+#: src/lib.rs
+msgid "Continue watching, recently added and favourites from your Jellyfin server."
+msgstr "«Продолжить просмотр», недавно добавленное и избранное с сервера Jellyfin."
+
+#: src/lib.rs
+msgid "Recently added on Jellyfin"
+msgstr "Недавно добавленное в Jellyfin"
+
+#: src/lib.rs
+msgid "Favourites on Jellyfin"
+msgstr "Избранное в Jellyfin"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Адрес сервера"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8096"
+msgstr "Например, http://192.168.0.10:8096"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: src/lib.rs
+msgid "Leave empty to sign in with Quick Connect: this page shows a code to enter in Jellyfin on a phone or computer that is already signed in."
+msgstr "Оставьте пустым, чтобы войти через быстрое подключение: здесь появится код, введите его в Jellyfin на телефоне или компьютере, где вы уже вошли."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Пароль"
+
+#: src/lib.rs
+msgid "Open with"
+msgstr "Открывать в"
+
+#. at most 32 characters. The other options are apps' names.
+#: src/lib.rs
+msgid "The app on this TV"
+msgstr "Приложение на этом телевизоре"
+
+#. Wholphin is an app, and "Sign in automatically" is a setting in it; use the name the app itself shows in your language.
+#: src/lib.rs
+msgid "The app titles open in. It must be signed in to this server. Wholphin needs \"Sign in automatically\" on and a profile without a PIN."
+msgstr "Приложение, где открываются фильмы и сериалы. В нём нужно войти на этот сервер. В Wholphin включите «Автоматический вход» и выберите профиль без PIN-кода."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."
+msgstr "Вход в Jellyfin ещё не выполнен. Нажмите «Обновить данные», чтобы войти."
+
+#. a row's title on the TV's home. {library} is the name of a library on the Jellyfin server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Jellyfin"
+msgstr "Недавно добавленное: {library} в Jellyfin"
+
+#. {code} is a short code. Settings and Quick Connect are names in Jellyfin. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Sign in: on a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter {code}, then press Refresh now here."
+msgstr "Чтобы войти, на телефоне или компьютере, где вы уже вошли в Jellyfin, откройте «Параметры», «Быстрое подключение» и введите {code}, затем нажмите здесь «Обновить данные»."
+
+#. shown on the TV with the code.
+#: src/lib.rs
+msgid "On a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter this code."
+msgstr "На телефоне или компьютере, где вы уже вошли в Jellyfin, откройте «Параметры», «Быстрое подключение» и введите этот код."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "адрес сервера"
+
+#: src/lib.rs
+msgid "Jellyfin rejected the username or password. Check them in the plugin's settings."
+msgstr "Jellyfin не принимает имя пользователя или пароль. Проверьте их в настройках плагина."

@@ -1,0 +1,215 @@
+# Lounge, spotify: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Spotify просит делать паузу между запросами. Плагин попробует ещё раз при следующем обновлении данных."
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again within the hour."
+msgstr "Spotify просит делать паузу между запросами. Плагин попробует ещё раз в течение часа."
+
+#: src/lib.rs
+msgid "Spotify is asking for a long pause between requests. It tries again when the pause is over, which can take up to a day."
+msgstr "Spotify просит сделать долгую паузу между запросами. Плагин попробует ещё раз, когда она закончится. Это может занять до суток."
+
+#: src/lib.rs
+msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
+msgstr "Дневной лимит Spotify для этого приложения исчерпан. Он восстановится завтра."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Вход в Spotify больше не действует. Нажмите «Обновить данные», чтобы войти снова."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify says this sign-in doesn't cover what the plugin reads. Press Refresh now to sign in again."
+msgstr "Этот вход в Spotify не даёт плагину всех нужных прав. Нажмите «Обновить данные», чтобы войти снова."
+
+#: src/lib.rs
+msgid "Recently played, your playlists, saved albums and podcasts from your Spotify account, or any Spotify links you paste, opened in Spotify."
+msgstr "Недавно прослушанное, ваши плейлисты, сохранённые альбомы и подкасты из аккаунта Spotify или любые вставленные ссылки Spotify. Всё открывается в Spotify."
+
+#: src/lib.rs
+msgid "Recently played on Spotify"
+msgstr "Недавно прослушанное в Spotify"
+
+#: src/lib.rs
+msgid "Your playlists on Spotify"
+msgstr "Ваши плейлисты в Spotify"
+
+#: src/lib.rs
+msgid "Saved albums on Spotify"
+msgstr "Сохранённые альбомы в Spotify"
+
+#: src/lib.rs
+msgid "Your podcasts on Spotify"
+msgstr "Ваши подкасты в Spotify"
+
+#: src/lib.rs
+msgid "Your picks on Spotify"
+msgstr "Ваш выбор в Spotify"
+
+#: src/lib.rs
+msgid "Spotify links"
+msgstr "Ссылки Spotify"
+
+#. "Share" and "Copy link" are menu entries in the Spotify app.
+#: src/lib.rs
+msgid "Playlists, albums, artists or podcasts to keep on the home, one share link per line. Needs no account. Share, Copy link in Spotify gives you one."
+msgstr "Плейлисты, альбомы, исполнители и подкасты для главного экрана, по ссылке в строке. Аккаунт не нужен. Ссылку даст Spotify: «Поделиться», «Скопировать ссылку»."
+
+#: src/lib.rs
+msgid "Spotify Client ID"
+msgstr "Client ID для Spotify"
+
+#. {redirect} is a web address. "Web API" and "User Management" are names on Spotify's developer dashboard.
+#: src/lib.rs
+msgid "To show your own listening, playlists, albums and podcasts, make an app at Spotify and paste its Client ID here. At developer.spotify.com/dashboard, signed in with a Premium account, create an app: tick Web API and give it the redirect URI {redirect}, exactly. If another account will listen, add it under User Management. The sign-in link then appears here and on the TV."
+msgstr "Чтобы видеть здесь свою музыку, плейлисты, альбомы и подкасты, создайте приложение в Spotify и вставьте сюда его Client ID. Войдите на developer.spotify.com/dashboard с аккаунтом Premium и создайте приложение: отметьте Web API и укажите redirect URI точно так: {redirect}. Если слушать будут с другого аккаунта, добавьте его в разделе «User Management». После этого ссылка для входа появится здесь и на телевизоре."
+
+#: src/lib.rs
+msgid "Sign-in address"
+msgstr "Адрес после входа"
+
+#: src/lib.rs
+msgid "Paste the whole address of the page Spotify sends you to after you sign in. After you agree on the sign-in page, the browser goes to a page that can't be reached; that is expected, so copy its address from the address bar."
+msgstr "Вставьте целиком адрес страницы, на которую Spotify отправит вас после входа. Когда вы дадите согласие на странице входа, браузер перейдёт на страницу, которая не открывается. Так и должно быть: скопируйте её адрес из адресной строки."
+
+#: src/lib.rs
+msgid "Recently played row"
+msgstr "Ряд «Недавно прослушанное»"
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Ряд с плейлистами"
+
+#: src/lib.rs
+msgid "Saved albums row"
+msgstr "Ряд с сохранёнными альбомами"
+
+#: src/lib.rs
+msgid "Podcasts row"
+msgstr "Ряд с подкастами"
+
+#: src/lib.rs
+msgid "The shows you follow."
+msgstr "Подкасты, на которые вы подписаны."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."
+msgstr "Показывать пока нечего. Вставьте в настройках плагина ссылки Spotify или Client ID для своего аккаунта."
+
+#. "Sign-in address" is the name of one of this plugin's settings.
+#: src/lib.rs
+msgid "After you agree, copy the whole address of the page that can't be reached into the Sign-in address setting."
+msgstr "Когда дадите согласие, скопируйте целиком адрес страницы, которая не открывается, в параметр «Адрес после входа»."
+
+#. "Plugins" is a page of the phone companion and {link} a web address.
+#: src/lib.rs
+msgid "Sign in on your phone: in the phone companion open Plugins, then Spotify, and tap the link there, or open {link}."
+msgstr "Войдите на телефоне: на странице «Lounge на телефоне» откройте «Плагины», затем «Spotify» и нажмите там ссылку. Или откройте {link}."
+
+#: src/lib.rs
+msgid "Spotify ends every sign-in after six months, so it is time to sign in again."
+msgstr "Вход в Spotify действует полгода, поэтому пора войти снова."
+
+#: src/lib.rs
+msgid "The sign-in was declined on the phone."
+msgstr "Вход отклонён на телефоне."
+
+#. {why} is a sentence or two of its own saying what went wrong.
+#: src/lib.rs
+msgid "Couldn't renew the Spotify sign-in. {why}"
+msgstr "Не удалось продлить вход в Spotify. {why}"
+
+#: src/lib.rs
+msgid "Spotify does not know this Client ID. Check it against the app in the developer dashboard."
+msgstr "Spotify не знает этого Client ID. Сверьте его с приложением в панели разработчика."
+
+#. {redirect} is a web address.
+#: src/lib.rs
+msgid "The app's redirect URI must be {redirect}, exactly. Set it in the app's dashboard, then sign in again."
+msgstr "Redirect URI приложения должен быть точно таким: {redirect}. Укажите его в панели приложения и войдите снова."
+
+#: src/lib.rs
+msgid "That sign-in came from an earlier link."
+msgstr "Этот вход выполнен по старой ссылке."
+
+#: src/lib.rs
+msgid "That sign-in address did not work; a code is good for a few minutes and once."
+msgstr "Этот адрес не сработал: код действует несколько минут и только один раз."
+
+#: src/lib.rs
+msgid "Spotify doesn't know this Client ID. Check it in the plugin's settings."
+msgstr "Spotify не знает этого Client ID. Проверьте его в настройках плагина."
+
+#. "User Management" is a page of Spotify's developer dashboard.
+#: src/lib.rs
+msgid "Spotify's app is in development mode and this account is not on its list. Add the account under User Management in the app's dashboard."
+msgstr "Приложение Spotify работает в режиме разработки, и этого аккаунта нет в его списке. Добавьте аккаунт в разделе «User Management» в панели приложения."
+
+#: src/lib.rs
+msgid "Spotify needs the account that made the app to have Premium. Make the app with a Premium account, then paste its Client ID in the plugin's settings."
+msgstr "Spotify требует, чтобы у аккаунта, создавшего приложение, был Premium. Создайте приложение с аккаунтом Premium и вставьте его Client ID в настройках плагина."
+
+#: src/lib.rs
+msgid "Spotify refused the request. Check the app in the developer dashboard."
+msgstr "Spotify отклоняет запрос. Проверьте приложение в панели разработчика."
+
+#: src/lib.rs
+msgid "Artist"
+msgstr "Исполнитель"
+
+#. Spotify's own name for the songs a person has liked, as the Spotify app shows it.
+#: src/lib.rs
+msgid "Liked Songs"
+msgstr "Любимые треки"
+
+#: src/lib.rs
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} трек"
+msgstr[1] "{n} трека"
+msgstr[2] "{n} треков"
+
+#. {owner} is the name of the person whose playlist it is.
+#: src/lib.rs
+msgid "{owner}, {n} song"
+msgid_plural "{owner}, {n} songs"
+msgstr[0] "{owner}, {n} трек"
+msgstr[1] "{owner}, {n} трека"
+msgstr[2] "{owner}, {n} треков"
+
+#: src/lib.rs
+msgid "Playlist"
+msgstr "Плейлист"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} выпуск"
+msgstr[1] "{n} выпуска"
+msgstr[2] "{n} выпусков"
+
+#: src/lib.rs
+msgid "Album"
+msgstr "Альбом"
+
+#: src/lib.rs
+msgid "Podcast"
+msgstr "Подкаст"
+
+#: src/lib.rs
+msgid "Episode"
+msgstr "Выпуск"
+
+#: src/lib.rs
+msgid "Song"
+msgstr "Трек"

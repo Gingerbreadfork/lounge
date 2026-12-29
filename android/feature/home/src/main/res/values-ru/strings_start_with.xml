@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_with_about">Открывается само, когда телевизор включается или выходит из спящего режима с Lounge на экране. Кнопка «Домой» по-прежнему ведёт в Lounge.</string>
+    <string name="start_with_home">Главный экран Lounge</string>
+    <string name="start_with_home_about">Само ничего не открывается</string>
+    <string name="start_with_inputs">Входы</string>
+    <string name="start_with_apps">Приложения</string>
+    <string name="start_with_missing">Сейчас этого нет на телевизоре</string>
+</resources>

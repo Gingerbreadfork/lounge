@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">Ряды главного экрана</string>
+    <string name="rows_sheet_subtitle">OK показывает или скрывает ряд. Удерживайте OK, чтобы взять ряд: «Вверх» и «Вниз» двигают его, а OK или «Назад» оставляет на новом месте.</string>
+    <string name="rows_sheet_loading">Загрузка…</string>
+    <string name="rows_sheet_moving">Перемещение</string>
+    <string name="rows_sheet_shown">Показано</string>
+    <string name="rows_sheet_empty">Пусто</string>
+    <string name="rows_sheet_reset">Вернуть обычный порядок рядов</string>
+    <string name="rows_sheet_reset_confirm">Да, вернуть</string>
+    <string name="rows_sheet_reset_keeps">Скрытое останется скрытым</string>
+    <string name="rows_sheet_reset_done">Готово. Скрытое осталось скрытым.</string>
+    <string name="rows_sheet_hidden_group">Скрыто во всех рядах</string>
+    <string name="rows_sheet_hidden_none">Ничего не скрыто. Удерживайте OK на любой плитке и выберите «Скрыть».</string>
+    <string name="rows_sheet_continue_group">Источники ряда «Продолжить просмотр»</string>
+    <string name="rows_sheet_continue_none">Пока нечего продолжать. Приложения и плагины появятся здесь, когда в них будет что досмотреть.</string>
+    <string name="rows_sheet_source_nothing">Сейчас нечего продолжать</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="one">%1$d видео</item>
+        <item quantity="few">%1$d видео</item>
+        <item quantity="many">%1$d видео</item>
+        <item quantity="other">%1$d видео</item>
+    </plurals>
+    <string name="rows_sheet_footnote">Пустой ряд не появляется на экране, пока ему нечего показать.</string>
+    <string name="rows_sheet_footnote_channels">Ряды, которые публикуют приложения, включаются в настройках, раздел «Каналы приложений».</string>
+</resources>

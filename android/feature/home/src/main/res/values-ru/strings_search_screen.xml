@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_screen_field">Поиск на телевизоре</string>
+    <string name="search_screen_clear">Очистить</string>
+    <string name="search_screen_hint_empty">Вводите текст пультом. Результаты меняются по мере ввода.</string>
+    <string name="search_screen_hint_empty_voice">Вводите текст пультом или выберите «Сказать» и произнесите запрос. Результаты меняются по мере ввода.</string>
+    <string name="search_screen_no_match">По запросу «%1$s» пока ничего не найдено.</string>
+    <string name="search_screen_hint_results">К результатам переводит клавиша поиска на клавиатуре или кнопка «Вниз».</string>
+    <string name="search_screen_row_apps">Приложения</string>
+    <string name="search_screen_row_continue">Продолжить просмотр</string>
+    <string name="search_screen_row_your_apps">Ваши приложения</string>
+</resources>

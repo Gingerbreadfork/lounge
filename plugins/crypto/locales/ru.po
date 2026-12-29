@@ -1,0 +1,64 @@
+# Lounge, crypto: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Crypto prices"
+msgstr "Курсы криптовалют"
+
+#: src/lib.rs
+msgid "What the coins you follow cost now and how each moved in 24 hours, powered by CoinGecko."
+msgstr "Сколько сейчас стоят выбранные монеты и как изменилась каждая за 24 часа. Данные CoinGecko."
+
+#: src/lib.rs
+msgid "Crypto prices from CoinGecko"
+msgstr "Курсы криптовалют из CoinGecko"
+
+#: src/lib.rs
+msgid "Coins"
+msgstr "Монеты"
+
+#: src/lib.rs
+msgid "Tickers or names with commas between them, as in BTC, ETH, Dogecoin. Left empty, the ten largest are shown, leaving out stablecoins."
+msgstr "Тикеры или названия через запятую, например BTC, ETH, Dogecoin. Если поле пустое, показаны десять крупнейших монет без стейблкоинов."
+
+#: src/lib.rs
+msgid "Currency"
+msgstr "Валюта"
+
+#: src/lib.rs
+msgid "{service} knows none of the coins named in this plugin's settings. Use tickers with commas between them, as in BTC, ETH."
+msgstr "{service} не знает ни одной монеты из настроек плагина. Укажите тикеры через запятую, например BTC, ETH."
+
+#. a coin's price and its change over a day, as in "$44,168, −3.6%". {direction} is a plus or minus sign, or nothing.
+#: src/lib.rs
+msgid "{price}, {direction}{change}%"
+msgstr "{price}, {direction}{change} %"
+
+#. how a price is written, as in $44,168. {sign} is the currency's sign and {amount} the number.
+#: src/lib.rs
+msgctxt "price"
+msgid "{sign}{amount}"
+msgstr "{amount} {sign}"
+
+#. a price in billions, kept short, as in $1.70B. {number} is the number.
+#: src/lib.rs
+msgctxt "billions"
+msgid "{number}B"
+msgstr "{number} млрд"
+
+#. a price in millions, kept short, as in $6.90M. {number} is the number.
+#: src/lib.rs
+msgctxt "millions"
+msgid "{number}M"
+msgstr "{number} млн"
+
+#. one thousand as the language writes it, such as 1.000 or 1 000. Prices set off their thousands the same way.
+#: src/lib.rs src/tests.rs
+msgctxt "a number"
+msgid "1,000"
+msgstr "1 000"

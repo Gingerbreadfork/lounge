@@ -1,0 +1,91 @@
+# Lounge, trakt: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Trakt no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Вход в Trakt больше не действует. Он продлится при следующем обновлении данных, а чтобы не ждать, нажмите «Обновить данные»."
+
+#: src/lib.rs
+msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Trakt просит делать паузу между запросами. Плагин попробует ещё раз при следующем обновлении данных."
+
+#. developer.trakt.tv/apps is where a Trakt app is made, and where its owner links a GitHub account.
+#: src/lib.rs
+msgid "Trakt refused this Client ID. Check it against your app at developer.trakt.tv/apps, and link your GitHub account there: Trakt refuses an app without one."
+msgstr "Trakt не принимает этот Client ID. Сверьте его с приложением на developer.trakt.tv/apps и привяжите там аккаунт GitHub: без него Trakt отклоняет приложения."
+
+#: src/lib.rs
+msgid "Continue watching, up next and your watchlist from Trakt, across every service."
+msgstr "«Продолжить просмотр», «На очереди» и список «К просмотру» из Trakt, со всех сервисов."
+
+#: src/lib.rs
+msgid "Up next on Trakt"
+msgstr "На очереди в Trakt"
+
+#: src/lib.rs
+msgid "Watchlist on Trakt"
+msgstr "К просмотру в Trakt"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#: src/lib.rs
+msgid "At developer.trakt.tv/apps link your GitHub account, create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "На developer.trakt.tv/apps привяжите аккаунт GitHub, создайте приложение (любое название, redirect urn:ietf:wg:oauth:2.0:oob) и скопируйте его Client ID."
+
+#: src/lib.rs
+msgid "Client secret"
+msgstr "Client secret"
+
+#: src/lib.rs
+msgid "Only for an older Trakt app that has one. Leave it empty for a new app."
+msgstr "Только для старого приложения Trakt, у которого он есть. Для нового оставьте поле пустым."
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "Ряд «На очереди»"
+
+#: src/lib.rs
+msgid "The next episode of each show you are part-way through."
+msgstr "Следующая серия каждого сериала, который вы смотрите."
+
+#: src/lib.rs
+msgid "Watchlist row"
+msgstr "Ряд «К просмотру»"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Открывать в поиске телевизора"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it."
+msgstr "Включено: фильм или сериал откроется в поиске телевизора, а Google TV подскажет, где его смотреть. Выключено: Lounge поищет его в приложениях и плагинах."
+
+#: src/lib.rs
+msgid "Could not renew the Trakt sign-in. It tries again on the next refresh."
+msgstr "Не удалось продлить вход в Trakt. Плагин попробует ещё раз при следующем обновлении данных."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
+msgstr "Вход отклонён на trakt.tv. Нажмите «Обновить данные», чтобы получить новый код."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt не принимает Client secret. Сверьте его с приложением на developer.trakt.tv/apps или удалите, если у приложения его нет."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt отклоняет вход для вашего приложения Trakt. Если у приложения на developer.trakt.tv/apps есть Client secret, укажите его в настройках плагина."

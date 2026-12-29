@@ -52,6 +52,7 @@ ANDROID_QUANTITIES = {
     "pl": ["one", "few", "many", "other"],
     "cs": ["one", "few", "many", "other"],
     "ro": ["one", "few", "other"],
+    "ru": ["one", "few", "many", "other"],
     "id": ["other"],
 }
 
