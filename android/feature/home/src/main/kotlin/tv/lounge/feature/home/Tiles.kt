@@ -626,7 +626,7 @@ private fun AppBannerContent(tile: Tile, filter: () -> androidx.compose.ui.graph
                     RunningTitle(tile.title, LoungeTheme.typography.title, nameWidth, focused)
                 }
                 // Two tiles have a line under the name: All apps says how many it opens onto, a hidden app that it is hidden.
-                (tile.subtitle ?: if (tile.hidden) stringResource(DesignR.string.common_hidden) else null)?.let { Text(it, style = LoungeTheme.typography.caption, color = colors.dust, maxLines = 1) }
+                (tile.subtitle ?: if (tile.hidden) stringResource(DesignR.string.common_hidden) else null)?.let { Text(it, style = LoungeTheme.typography.caption, color = colors.dust, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
