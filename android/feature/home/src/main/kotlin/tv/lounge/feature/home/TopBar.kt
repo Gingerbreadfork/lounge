@@ -106,6 +106,9 @@ import tv.lounge.feature.home.plugins.takesFocus
 import tv.lounge.feature.home.tv.label
 import tv.lounge.feature.home.tv.rememberConnection
 
+/** The room above and below the words that say when Kids mode ends. */
+private val KIDS_LINE_PADDING = 8.dp
+
 /**
  * Top bar (DESIGN.md §5.1): the mark on the left; Search, Speak, TV controls, Settings and the clock on
  * the right, with what is playing, what apps have posted, a missing network and a Bluetooth device
@@ -151,11 +154,17 @@ fun TopBar(
     val scope = rememberCoroutineScope()
     val nudgePx = with(LocalDensity.current) { 6.dp.toPx() }
     val resources = LocalResources.current
+    // The bar grows with large text rather than cutting the clock or the Kids mode line.
+    val type = LoungeTheme.typography
+    val kidsLine = kids && kidsEndsAt != null
+    val barHeight = with(LocalDensity.current) {
+        maxOf(Dimens.topBarHeight, type.clock.lineHeight.toDp(), if (kidsLine) type.meta.lineHeight.toDp() + KIDS_LINE_PADDING * 2 else 0.dp)
+    }
     Row(
         modifier
             .fillMaxWidth()
             .padding(start = Dimens.safeX, end = Dimens.safeX, top = Dimens.safeY)
-            .height(Dimens.topBarHeight)
+            .height(barHeight)
             .onFocusChanged { if (it.hasFocus) onFocused() }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -174,13 +183,13 @@ fun TopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Mark(rememberHoliday(LocalHolidayMarks.current), kids)
-        if (kids && kidsEndsAt != null) {
+        if (kidsLine) {
             Text(
-                resetShort(kidsEndsAt),
+                resetShort(kidsEndsAt!!),
                 style = LoungeTheme.typography.meta,
                 color = LoungeTheme.colors.houselight,
                 maxLines = 1,
-                modifier = Modifier.padding(start = 28.dp).clip(RoundedCornerShape(12.dp)).background(LoungeTheme.colors.curtain).padding(horizontal = 14.dp, vertical = 8.dp),
+                modifier = Modifier.padding(start = 28.dp).clip(RoundedCornerShape(12.dp)).background(LoungeTheme.colors.curtain).padding(horizontal = 14.dp, vertical = KIDS_LINE_PADDING),
             )
         }
         BarButtons(Modifier.weight(1f).padding(start = 28.dp)) {
