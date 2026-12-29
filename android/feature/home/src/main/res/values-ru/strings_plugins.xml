@@ -76,4 +76,10 @@
     <string name="plugins_setting_not_set">Не задано</string>
     <string name="plugins_setting_saved">Сохранено</string>
     <string name="plugins_setting_not_set_uses">Не задано, используется %1$s</string>
+    <string name="plugins_sign_out">Выйти из аккаунта</string>
+    <string name="plugins_sign_out_confirm">Да, выйти</string>
+    <string name="plugins_sign_out_keeps">Настройки сохранятся. Если в них есть пароль, вход произойдёт автоматически.</string>
+    <string name="plugins_signed_out">Вы вышли из %1$s</string>
+    <string name="plugins_setting_remove_saved">Удалить сохранённые данные</string>
+    <string name="plugins_setting_remove_saved_yes">Да, удалить</string>
 </resources>

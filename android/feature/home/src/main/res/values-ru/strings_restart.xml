@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Перезагрузить телевизор</string>
+    <string name="restart_tv_confirm">Да, перезагрузить телевизор</string>
+    <string name="restart_tv_subtitle">Выключить телевизор и снова включить</string>
+    <string name="restart_tv_needs_power_setup">Нужна расширенная настройка. Нажмите OK, чтобы открыть её.</string>
+    <string name="restart_tv_restarting">Перезагрузка…</string>
+    <string name="restart_tv_did_not_restart">Телевизор не перезагрузился. Выберите «Перезагрузить» в настройках телевизора.</string>
+    <string name="restart_lounge_title">Перезапустить Lounge</string>
+    <string name="restart_lounge_subtitle">Закрыть и снова открыть Lounge, если что-то отображается неверно</string>
+</resources>

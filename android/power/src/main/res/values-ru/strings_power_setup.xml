@@ -18,7 +18,7 @@
     <string name="power_setup_notifications_title">Разрешить доступ к уведомлениям</string>
     <string name="power_setup_notifications_detail">Lounge увидит, что играет, сможет этим управлять и показывать сообщения приложений.</string>
     <string name="power_setup_buttons_title">Разрешить Lounge видеть нажатия кнопок</string>
-    <string name="power_setup_buttons_detail">Кнопка пульта сможет открывать что-то другое.</string>
+    <string name="power_setup_buttons_detail">Позволяет переназначать кнопки пульта. Lounge также получит доступ к изменению защищённых настроек телевизора. Он нужен только для перезапуска службы, если её остановит обновление.</string>
     <string name="power_setup_usage_title">Разрешить доступ к истории использования</string>
     <string name="power_setup_usage_detail">«Ваши приложения» будут учитывать, что вы открываете.</string>
     <string name="power_setup_overlay_title">Показывать окна поверх других приложений</string>
@@ -51,4 +51,8 @@
     <string name="power_setup_select_detail">Переключает телевизор на %1$s.</string>
     <string name="power_setup_saver_after_title">Когда включать заставку</string>
     <string name="power_setup_saver_after_detail">Сколько телевизор ждёт без нажатий.</string>
+    <string name="power_setup_home_network_title">Разрешить доступ к домашней сети</string>
+    <string name="power_setup_home_network_detail">Даёт Lounge на телефоне и плагинам доступ к домашним устройствам.</string>
+    <string name="power_setup_restart_title">Перезагрузить телевизор</string>
+    <string name="power_setup_restart_detail">Выключает телевизор и снова включает его.</string>
 </resources>

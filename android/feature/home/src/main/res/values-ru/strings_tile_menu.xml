@@ -35,4 +35,7 @@
     <string name="app_name_label">Название</string>
     <string name="app_name_own">Использовать исходное название</string>
     <string name="app_name_footnote">Это название видит только Lounge. Экраны телевизора и другие приложения называют его так, как назвал разработчик.</string>
+    <string name="tile_menu_force_stop">Остановить принудительно</string>
+    <string name="tile_menu_force_stop_detail">Полностью закрыть приложение</string>
+    <string name="tile_menu_force_stopped">Остановлено: %1$s</string>
 </resources>

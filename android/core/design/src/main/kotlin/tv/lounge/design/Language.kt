@@ -36,6 +36,7 @@ object Language {
         Shipped("pt-BR", "Português (Brasil)"),
         Shipped("pt-PT", "Português (Portugal)"),
         Shipped("ro", "Română"),
+        Shipped("ru", "Русский"),
         Shipped("tr", "Türkçe"),
     )
 

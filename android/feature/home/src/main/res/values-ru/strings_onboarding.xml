@@ -26,8 +26,6 @@
     <string name="onboarding_home_working">Выполняется…</string>
     <string name="onboarding_home_failed">Не сработало</string>
     <string name="onboarding_home_do">Сделать</string>
-    <string name="onboarding_home_connect_first">Сначала подключите</string>
-    <string name="onboarding_home_not_taken">Android не сделал Lounge главным экраном. Повторите или откройте в настройках «Главный экран по умолчанию», там есть другие способы.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Стандартный главный экран телевизора открывается раньше выбранного, поэтому Lounge отключит и %1$s. Ничего не удаляется; чтобы включить обратно, откройте в настройках «Расширенная настройка», и сделайте это до удаления Lounge.</item>
         <item quantity="few">Стандартные главные экраны телевизора открываются раньше выбранного, поэтому Lounge отключит и %1$s. Ничего не удаляется; чтобы включить их обратно, откройте в настройках «Расширенная настройка», и сделайте это до удаления Lounge.</item>
@@ -51,4 +49,7 @@
     <string name="onboarding_done_reach_guide_controls">Вверх от витрины — поиск, телегид, управление ТВ и настройки.</string>
     <string name="onboarding_done_back">«Назад» всегда поднимает на уровень выше; из рядов возвращает к витрине.</string>
     <string name="onboarding_done_plugins">Плагины подключают медиасервер, эфирное ТВ и свет в доме. Откройте в настройках «Плагины».</string>
+    <string name="onboarding_home_other_ways">Другие способы</string>
+    <string name="onboarding_home_without_debugging">Кнопка «Домой» может открывать Lounge даже без отладки по USB.</string>
+    <string name="onboarding_done_body_apps">Чтобы вернуться к витрине, откройте Lounge в списке приложений телевизора. Настроить кнопку «Домой» можно в разделе «Главный экран по умолчанию». Для меню плитки удерживайте OK. Основное — в настройках, остальное — на телефоне.</string>
 </resources>

@@ -10,4 +10,9 @@
     <string name="backends_shizuku_not_running">Shizuku не смог это выполнить. Откройте Shizuku и проверьте, что он работает.</string>
     <string name="power_setup_kids_hold_title">Не давать открывать другие приложения в детском режиме</string>
     <string name="power_setup_kids_release_title">Снова разрешить приложения, закрытые детским режимом</string>
+    <string name="power_setup_force_stop_title">Принудительно остановить %1$s</string>
+    <string name="power_setup_kids_close_title">Закрывать приложения, когда истекает время в детском режиме</string>
+    <string name="power_setup_kids_awake_title">Проверять, используется ли телевизор, для детского режима</string>
+    <string name="power_setup_saver_start_title">Запустить заставку</string>
+    <string name="power_setup_saver_end_title">Остановить заставку</string>
 </resources>

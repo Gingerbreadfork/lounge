@@ -80,4 +80,13 @@
     <string name="power_controls_play_pause">Пуск или пауза</string>
     <string name="power_controls_footnote_ready">Lounge передаёт команды по HDMI-кабелю, а телевизор сам решает, что делать.</string>
     <string name="power_controls_footnote_not_ready">Громкость меняется на телевизоре или саундбаре так же, как кнопками пульта.</string>
+    <string name="power_no_developer_options">Отсюда нельзя открыть параметры разработчика. Найдите их в настройках телевизора.</string>
+    <string name="power_sleep_timer_warning_unseen">Пока предупреждение за минуту до выключения нельзя показать поверх других приложений. OK — разрешить.</string>
+    <string name="power_sleep_timer_failed">В прошлый раз таймер не выключил телевизор. Проверьте, включена ли отладка по USB и подключена ли расширенная настройка. Затем снова задайте таймер.</string>
+    <string name="power_sleep_timer_ending">Телевизор выключится через минуту</string>
+    <string name="power_sleep_timer_more">Нажмите любую кнопку, чтобы добавить 15 минут</string>
+    <string name="power_controls_volume_about">OK выключает звук, повторное нажатие возвращает его</string>
+    <string name="power_controls_volume_muted">Звук выключен</string>
+    <string name="power_controls_at_home">Дома</string>
+    <string name="power_controls_not_connected">Часть функций недоступна. Подключите расширенную настройку в настройках Lounge.</string>
 </resources>

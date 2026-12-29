@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Это приложение сейчас ничего не воспроизводит</string>
     <string name="android_platform_no_player">Нет проигрывателя, который откроет этот поток. Установите VLC или другой проигрыватель.</string>
     <string name="android_platform_no_video_player">Нет видеопроигрывателя, который откроет этот поток. Установите VLC или другой проигрыватель.</string>
+    <string name="android_platform_lite_on">Включён облегчённый режим. Отключить его можно в разделе «Настройки» → «Внешний вид»</string>
 </resources>

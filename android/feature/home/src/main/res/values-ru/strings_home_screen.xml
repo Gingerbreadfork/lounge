@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Lounge обновлён до %1$s. Что нового — в настройках</string>
-    <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s слишком тяжёл для этого телевизора, поэтому фон неподвижен</string>
     <string name="home_screen_background_not_drawn">%1$s не получилось нарисовать на этом телевизоре, поэтому фон неподвижен</string>
-    <string name="home_screen_hidden">Скрыто из всех рядов</string>
+    <string name="home_screen_hidden">Скрыто во всех рядах. «Назад» — отменить</string>
     <string name="home_screen_shown">Снова показано во всех рядах</string>
-    <string name="home_screen_source_hidden">Всё из %1$s скрыто. Вернуть можно в «Настройки → Ряды»</string>
-    <string name="home_screen_row_hidden">«%1$s» скрыт. Вернуть можно в «Настройки → Ряды»</string>
-    <string name="home_screen_row_hidden_unnamed">Ряд скрыт. Вернуть можно в «Настройки → Ряды»</string>
+    <string name="home_screen_source_hidden">Всё из %1$s скрыто. «Назад» — отменить. Вернуть позже можно в разделе «Настройки» → «Ряды»</string>
+    <string name="home_screen_row_hidden">Ряд «%1$s» скрыт. «Назад» — отменить. Вернуть позже можно в разделе «Настройки» → «Ряды»</string>
+    <string name="home_screen_row_hidden_unnamed">Ряд скрыт. «Назад» — отменить. Вернуть позже можно в разделе «Настройки» → «Ряды»</string>
     <string name="home_screen_pinned_app">Закреплено в начале «Ваших приложений»</string>
     <string name="home_screen_unpinned_app">Откреплено от «Ваших приложений»</string>
     <string name="home_screen_pinned_stage">Закреплено на витрине</string>
@@ -43,4 +41,5 @@
     <string name="home_screen_cant_listen">Телевизор не смог начать слушать. Повторите.</string>
     <string name="home_screen_accessory_low">%1$s: батарея садится, осталось %2$s.</string>
     <string name="home_screen_marked_watched">Отмечено как просмотренное</string>
+    <string name="home_screen_undone">Снова видно</string>
 </resources>

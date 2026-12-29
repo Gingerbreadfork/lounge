@@ -245,7 +245,7 @@ fn several_libraries_each_have_a_row_and_one_keeps_the_row_it_had() {
     drop(tv);
 
     // A heading keeps to its length in every language whatever the library is called, and an id to its letters.
-    for lang in ["en", "cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "tr"] {
+    for lang in ["en", "cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr"] {
         let heading = sdk::words::in_language(lang, &[<Plex as sdk::Plugin>::locales()], || library_title(&"Extraordinarily long library name ".repeat(3)));
         assert!(heading.chars().count() <= 60 && heading.contains('…'), "{lang}: {heading}");
     }

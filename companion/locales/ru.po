@@ -34,7 +34,7 @@ msgstr "Ещё"
 msgid "Sections"
 msgstr "Разделы"
 
-#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte src/pages/Home.svelte
 msgid "Close"
 msgstr "Закрыть"
 
@@ -338,6 +338,10 @@ msgstr "Подключение…"
 msgid "The TV has forgotten this phone. Pair it again to carry on."
 msgstr "Телевизор забыл этот телефон. Привяжите его снова, чтобы продолжить."
 
+#: src/lib/state.svelte.ts
+msgid "This browser has forgotten its pairing with the TV. Pair it again to carry on."
+msgstr "Браузер забыл этот телевизор. Привяжите его заново."
+
 #. {title} is the name of an app, a film or anything else on the home screen
 #: src/lib/state.svelte.ts
 msgid "Opening {title} on the TV"
@@ -435,14 +439,14 @@ msgstr ","
 msgid "under a minute"
 msgstr "меньше минуты"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} минута"
 msgstr[1] "{n} минуты"
 msgstr[2] "{n} минут"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} час"
@@ -561,6 +565,11 @@ msgstr[2] "{n} уведомлений на телевизоре"
 msgid "Notifications on the TV"
 msgstr "Уведомления на телевизоре"
 
+#. shown once in Safari on an iPhone or iPad. "Home Screen" is where the iPhone keeps its apps, named as Safari's own "Add to Home Screen" names it
+#: src/pages/Home.svelte
+msgid "Safari can forget this pairing after a week without a visit. To keep it, add this page to the Home Screen and pair there."
+msgstr "Если неделю не открывать эту страницу, Safari может забыть телевизор. Добавьте страницу на экран «Домой» и привяжите телевизор оттуда."
+
 #. above a link another app shared with Lounge, which can then be opened on the TV
 #: src/pages/Home.svelte
 msgid "Shared with Lounge"
@@ -641,6 +650,18 @@ msgstr "Детскому режиму нужно хотя бы одно прил
 msgid "The code is set"
 msgstr "Код задан"
 
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "На сегодня осталось {hours} ч {minutes} мин"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "На сегодня осталась {n} минута"
+msgstr[1] "На сегодня осталось {n} минуты"
+msgstr[2] "На сегодня осталось {n} минут"
+
 #: src/pages/Kids.svelte src/pages/More.svelte
 msgid "Kids mode"
 msgstr "Детский режим"
@@ -665,6 +686,68 @@ msgstr "Детский режим остаётся включённым"
 #: src/pages/Kids.svelte
 msgid "Keep Kids mode on"
 msgstr "Оставить детский режим"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Время"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Пора спать. Телевизор снова заработает в {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "На сегодня время закончилось."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Пора спать в {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "Ещё {n} минута"
+msgstr[1] "Ещё {n} минуты"
+msgstr[2] "Ещё {n} минут"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Время на день"
+
+#: src/pages/Kids.svelte src/pages/Plugins.svelte
+msgid "Off"
+msgstr "Выкл"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Учитывается время работы телевизора в детском режиме без заставки. Счётчик обнуляется каждый день в {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Время сна"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Подъём"
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "Часы телевизора не настроены. До настройки дневной лимит и время сна в детском режиме не действуют."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "После перезапуска телевизора точность часов ещё не подтверждена. Дневной лимит и время сна начнут действовать, когда часы стабилизируются или взрослый изменит настройки времени в детском режиме."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Время на телевизоре изменилось. Время сна и отсчёт нового дня возобновятся, когда часы стабилизируются или взрослый изменит настройки времени в детском режиме."
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Когда время закончится, телевизор заблокируется до следующего сеанса. Что именно будет заблокировано, указано в настройках детского режима на телевизоре."
 
 #: src/pages/Kids.svelte
 msgid "Apps children may open"
@@ -1232,6 +1315,7 @@ msgid "Restore {file}"
 msgstr "Восстановить {file}"
 
 #. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#. a button that puts back the backup made at the time beside it
 #: src/pages/More.svelte
 msgid "Yes, replace the TV's layout and settings"
 msgstr "Да, заменить расположение и настройки телевизора"
@@ -1243,6 +1327,15 @@ msgstr "Восстановить из файла"
 #: src/pages/More.svelte
 msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
 msgstr "Восстановление заменяет ряды, закреплённое и скрытое на телевизоре тем, что в файле, а также тему, фон и звуки, если они там есть."
+
+#: src/pages/More.svelte
+msgid "The TV also keeps a backup of its own before each update."
+msgstr "Перед каждым обновлением телевизор сам сохраняет резервную копию."
+
+#. a button that puts back the backup made at the time beside it
+#: src/pages/More.svelte
+msgid "Restore"
+msgstr "Восстановить"
 
 #: src/pages/More.svelte
 msgid "Paired phones"
@@ -1388,6 +1481,10 @@ msgstr "Главный экран для телевизора, устроенн�
 msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
 msgstr "Всё, что показывают эти страницы, идёт между телефоном и телевизором по вашей собственной сети. Ссылки ниже и способы помочь открываются в интернете."
 
+#: src/pages/More.svelte
+msgid "Open-source licences"
+msgstr "Лицензии открытого ПО"
+
 #. a label above the name of the person who makes Lounge
 #: src/pages/More.svelte
 msgid "Made by"
@@ -1410,6 +1507,11 @@ msgstr "На телевизоре в настройках откройте «{sc
 msgid "Pair with your TV"
 msgstr "Привязка к телевизору"
 
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pairing…"
+msgstr "Привязка…"
+
 #: src/pages/Pair.svelte
 msgid "Phone companion"
 msgstr "Lounge на телефоне"
@@ -1417,11 +1519,6 @@ msgstr "Lounge на телефоне"
 #: src/pages/Pair.svelte
 msgid "Pairing code"
 msgstr "Код привязки"
-
-#. the button that pairs this phone with the TV, and what it says while it does
-#: src/pages/Pair.svelte
-msgid "Pairing…"
-msgstr "Привязка…"
 
 #. the button that pairs this phone with the TV, and what it says while it does
 #: src/pages/Pair.svelte
@@ -1453,6 +1550,11 @@ msgstr "Обновление…"
 msgid "Asking for a new code…"
 msgstr "Запрашиваем новый код…"
 
+#. said once the TV has forgotten the account a plugin was signed in with
+#: src/pages/Plugins.svelte
+msgid "Signed out of {plugin}"
+msgstr "Вы вышли из {plugin}"
+
 #: src/pages/Plugins.svelte
 msgid "{plugin} removed"
 msgstr "{plugin} удалён"
@@ -1460,6 +1562,15 @@ msgstr "{plugin} удалён"
 #: src/pages/Plugins.svelte src/pages/Settings.svelte
 msgid "Saved"
 msgstr "Сохранено"
+
+#: src/pages/Plugins.svelte
+msgid "Fill in the settings, then turn it on."
+msgstr "Заполните настройки и включите плагин."
+
+#. said once a saved password, key or address has been removed from the TV
+#: src/pages/Plugins.svelte
+msgid "Removed"
+msgstr "Удалено"
 
 #: src/pages/Plugins.svelte
 msgid "{plugin} installed"
@@ -1609,10 +1720,6 @@ msgstr "Первая загрузка…"
 msgid "Turned off by its update, which also asks to reach {places}."
 msgstr "Выключен своим обновлением: оно просит доступ ещё и к {places}."
 
-#: src/pages/Plugins.svelte
-msgid "Fill in the settings, then turn it on."
-msgstr "Заполните настройки и включите плагин."
-
 #. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
 #: src/pages/Plugins.svelte
 msgid "Turn off"
@@ -1637,6 +1744,26 @@ msgstr "Обновить сейчас"
 msgid "Get a new code"
 msgstr "Получить новый код"
 
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Sign out"
+msgstr "Выйти из аккаунта"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Yes, sign out"
+msgstr "Да, выйти"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "The settings stay as they are. A password saved there signs in again."
+msgstr "Настройки сохранятся. Если в них есть пароль, вход произойдёт автоматически."
+
+#. under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin
+#: src/pages/Plugins.svelte
+msgid "Finish typing and leave the field, and it turns on."
+msgstr "Завершите ввод и выйдите из поля. Плагин включится сам."
+
 #: src/pages/Plugins.svelte
 msgid "Settings"
 msgstr "Настройки"
@@ -1650,9 +1777,16 @@ msgstr "{label} (необязательно)"
 msgid "On"
 msgstr "Вкл"
 
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
 #: src/pages/Plugins.svelte
-msgid "Off"
-msgstr "Выкл"
+msgid "Remove what is saved"
+msgstr "Удалить сохранённые данные"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgctxt "what is saved"
+msgid "Yes, remove it"
+msgstr "Да, удалить"
 
 #. the heading over what a plugin has written down while working, and the button that hides or shows it
 #: src/pages/Plugins.svelte

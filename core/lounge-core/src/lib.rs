@@ -45,6 +45,7 @@ pub(crate) const CATALOGS: lounge_words::Catalogs = &[
     ("pt-BR", include_str!("../../locales/pt-BR.po")),
     ("pt-PT", include_str!("../../locales/pt-PT.po")),
     ("ro", include_str!("../../locales/ro.po")),
+    ("ru", include_str!("../../locales/ru.po")),
     ("tr", include_str!("../../locales/tr.po")),
 ];
 

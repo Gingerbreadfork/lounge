@@ -22,4 +22,5 @@
         <item quantity="other">%1$d названия</item>
     </plurals>
     <string name="rows_sheet_footnote">Пустой ряд не показывается, пока в нём ничего не появится.</string>
+    <string name="rows_sheet_footnote_channels">Ряды от приложений можно включить в настройках, в разделе «Каналы приложений».</string>
 </resources>

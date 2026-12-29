@@ -15,6 +15,11 @@ msgstr "Trakt больше не принимает этот вход; он пр�
 msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
 msgstr "Trakt просит паузу между запросами. Плагин повторит при следующем обновлении."
 
+#. developer.trakt.tv/apps is where a Trakt app is made, and where its owner links a GitHub account.
+#: src/lib.rs
+msgid "Trakt refused this Client ID. Check it against your app at developer.trakt.tv/apps, and link your GitHub account there: Trakt refuses an app without one."
+msgstr "Trakt отклонил Client ID. Сверьте его с данными приложения на developer.trakt.tv/apps и привяжите там аккаунт GitHub. Без него Trakt не примет приложение."
+
 #: src/lib.rs
 msgid "Continue watching, up next and your watchlist from Trakt, across every service."
 msgstr "«Продолжить просмотр», следующие серии и список к просмотру из Trakt, со всех сервисов."
@@ -32,12 +37,16 @@ msgid "Client ID"
 msgstr "Client ID"
 
 #: src/lib.rs
-msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
-msgstr "На trakt.tv/oauth/applications создайте приложение (любое имя, redirect urn:ietf:wg:oauth:2.0:oob) и скопируйте его Client ID и Client Secret."
+msgid "At developer.trakt.tv/apps link your GitHub account, create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "На developer.trakt.tv/apps привяжите аккаунт GitHub, создайте приложение с любым именем и адресом перенаправления urn:ietf:wg:oauth:2.0:oob и скопируйте Client ID."
 
 #: src/lib.rs
 msgid "Client secret"
 msgstr "Client Secret"
+
+#: src/lib.rs
+msgid "Only for an older Trakt app that has one. Leave it empty for a new app."
+msgstr "Только для старых приложений Trakt с секретным ключом. Для нового приложения оставьте поле пустым."
 
 #: src/lib.rs
 msgid "Up next row"
@@ -68,16 +77,15 @@ msgstr "Не удалось продлить вход в Trakt. Плагин п�
 msgid "client ID"
 msgstr "Client ID"
 
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgid "client secret"
-msgstr "Client Secret"
-
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "Вход отклонён на trakt.tv. Нажмите «Обновить сейчас», чтобы получить новый код."
 
 #: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
-msgstr "Trakt не знает этот Client ID. Сверьте его с приложением на trakt.tv/oauth/applications."
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt отклонил секретный ключ. Сверьте его с данными приложения на developer.trakt.tv/apps или очистите поле, если ключа нет."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt отклонил вход через ваше приложение. Если на developer.trakt.tv/apps у приложения есть секретный ключ, укажите его в настройках плагина."

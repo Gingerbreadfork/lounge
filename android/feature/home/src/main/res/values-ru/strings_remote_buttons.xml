@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Кнопки пульта Lounge</string>
     <string name="remote_buttons_service_summary">Кнопка пульта сможет открывать что-то другое</string>
-    <string name="remote_buttons_service_about">Lounge узнаёт, какие кнопки пульта нажаты, чтобы выбранная кнопка открывала приложение, вход или главный экран Lounge. Он не читает ничего с экрана.</string>
+    <string name="remote_buttons_service_about">Lounge узнаёт о нажатиях кнопок пульта, чтобы выбранная кнопка открывала приложение, вход или главный экран Lounge, а любая кнопка могла продлить таймер сна. Содержимое экрана Lounge не читает.</string>
     <string name="remote_buttons_title">Кнопки пульта</string>
     <string name="remote_buttons_subtitle">Назначить кнопке другое действие, например открыть приложение</string>
     <plurals name="remote_buttons_changed">
@@ -26,8 +26,7 @@
     <string name="remote_buttons_access_failed">Расширенной настройке не удалось это включить. Поищите в разделе «Спец. возможности» в настройках телевизора.</string>
     <string name="remote_buttons_access_off">Кнопки снова делают своё</string>
     <string name="remote_buttons_access_warning">Android предупредит, что такая служба может видеть, что печатается на клавиатуре. Он пишет так про любую службу, которая узнаёт о нажатиях.</string>
-    <string name="remote_buttons_access_only">Lounge только проверяет, не изменена ли нажатая кнопка, и ничего не записывает. Вне этой страницы он узнаёт о нажатиях, только пока есть изменённые кнопки.</string>
-    <string name="remote_buttons_off_word">Изменённые кнопки пульта пока делают своё прежнее, потому что Android выключил «Нажатия кнопок». Разрешите снова в настройках, в разделе «Кнопки пульта».</string>
+    <string name="remote_buttons_access_only">Lounge проверяет, нажата ли переназначенная кнопка или «Домой», если вы настроили её для запуска Lounge. Нажатия не записываются. Вне этой страницы Lounge получает их только при таких назначениях и в последнюю минуту таймера сна, когда любая кнопка продлевает время.</string>
     <string name="remote_buttons_job_about">Выберите, что открывает эта кнопка. Чтобы изменить другую, нажмите её.</string>
     <string name="remote_buttons_job_own">Обычное действие</string>
     <string name="remote_buttons_job_own_about">Lounge эту кнопку не трогает</string>
@@ -59,4 +58,18 @@
     <string name="remote_buttons_job_ask_about">Выводит Lounge на экран и слушает ваш вопрос</string>
     <string name="remote_buttons_job_tell">Сообщить дому</string>
     <string name="remote_buttons_job_tell_about">Дом узнаёт о нажатии, чтобы переключить лампу или запустить сцену</string>
+    <string name="remote_buttons_access_hint_again">«Кнопки пульта Lounge» — в конце списка. Выключите и снова включите службу, затем нажмите «Назад».</string>
+    <string name="remote_buttons_access_hint_restricted">«Кнопки пульта Lounge» — в конце списка. Если переключатель недоступен, сначала выберите «Разрешить доступ к настройкам» на странице Lounge в разделе «Приложения». Включите службу и нажмите «Назад».</string>
+    <string name="remote_buttons_home_title">«Домой» открывает Lounge</string>
+    <string name="remote_buttons_home_about">Lounge не выбран главным экраном. Это можно сделать через расширенную настройку. Если не получится, назначьте Lounge на кнопку «Домой» через «Нажатия кнопок». Удержание по-прежнему откроет стандартный экран.</string>
+    <string name="remote_buttons_home_on_about">Нажатие «Домой» открывает Lounge, удержание — стандартный экран телевизора. После полного выключения при запуске телевизора Lounge откроется один раз, если до этого не получит нажатие кнопки.</string>
+    <string name="remote_buttons_home_is_home">Теперь Lounge — главный экран. Кнопка «Домой» открывает его и без этой функции.</string>
+    <string name="remote_buttons_home_try">Нажмите «Домой» на пульте. Если откроется стандартный экран телевизора, вернитесь в Lounge, чтобы посмотреть результат.</string>
+    <string name="remote_buttons_home_works">«Домой» открывает Lounge. Удерживайте кнопку для перехода на стандартный экран телевизора.</string>
+    <string name="remote_buttons_home_unseen">С момента включения функции или обновления телевизора Lounge ещё не получал нажатий «Домой». Нажмите кнопку для проверки.</string>
+    <string name="remote_buttons_home_not_reached">Lounge ещё не получил нажатие «Домой». Если вы нажали кнопку и попали на стандартный экран, телевизор оставляет её за собой. Эту функцию можно отключить.</string>
+    <string name="remote_buttons_home_off">«Домой» снова открывает стандартный экран</string>
+    <string name="remote_buttons_home_needs_access">Включите «Нажатия кнопок» в последней строке этого раздела.</string>
+    <string name="remote_buttons_job_controls_about">Громкость, таймер сна и управление домом поверх видео. Нажмите ещё раз, чтобы закрыть.</string>
+    <string name="remote_buttons_job_screensaver_about">Запуск сразу. Любая кнопка завершит показ</string>
 </resources>

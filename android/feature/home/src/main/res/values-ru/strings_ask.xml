@@ -37,7 +37,6 @@
     <string name="ask_did_mute">Спросить ИИ: звук выключен</string>
     <string name="ask_confirm_turn_on">Включить: %1$s?</string>
     <string name="ask_confirm_turn_off">Выключить: %1$s?</string>
-    <string name="ask_confirm_switch">Переключить: %1$s?</string>
     <string name="ask_confirm_run">Запустить: %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Поставить таймер сна на %1$d минуту?</item>
@@ -78,4 +77,7 @@
     <string name="ask_footnote_sent_alone">Если включить, ваш вопрос уходит в %1$s и больше никуда. Ничего о телевизоре вместе с ним не уходит.</string>
     <string name="ask_footnote_wrong">Модель ИИ может ошибаться.</string>
     <string name="ask_did_already">Уже так, как вы просили</string>
+    <string name="ask_confirm_press">Нажать «%1$s»?</string>
+    <string name="ask_confirm_one_at_a_time">По одному действию за раз. Об остальном спросите ещё раз.</string>
+    <string name="ask_aloud_no_voice">На телевизоре нет голоса для языка Lounge. Ответы не будут озвучены.</string>
 </resources>

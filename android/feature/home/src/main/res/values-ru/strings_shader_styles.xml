@@ -40,4 +40,24 @@
     <string name="shader_styles_snow_description">Улица с фонарями под снегопадом</string>
     <string name="shader_styles_local_description">Из папки заставок этого телевизора</string>
     <string name="shader_styles_local_origin">Этот телевизор</string>
+    <string name="shader_styles_palace_name">Кинодворец</string>
+    <string name="shader_styles_palace_description">Занавес старого кинотеатра раздвигается перед сеансом</string>
+    <string name="shader_styles_matinee_name">Дневной сеанс</string>
+    <string name="shader_styles_matinee_description">Луч проектора над пустым залом</string>
+    <string name="shader_styles_noir_name">Нуар</string>
+    <string name="shader_styles_noir_description">Неон сквозь жалюзи и редкие машины за окном</string>
+    <string name="shader_styles_jellyfish_name">Медузы</string>
+    <string name="shader_styles_jellyfish_description">В тёмной воде медузы светятся изнутри</string>
+    <string name="shader_styles_dunes_name">Дюны</string>
+    <string name="shader_styles_dunes_description">Последние лучи солнца на дюне. Ветер сдувает песок с гребня</string>
+    <string name="shader_styles_theatre_name">Игрушечный театр</string>
+    <string name="shader_styles_theatre_description">Бумажный кораблик на картонных волнах</string>
+    <string name="shader_styles_koi_name">Карпы кои</string>
+    <string name="shader_styles_koi_description">Карпы скользят под листьями кувшинок</string>
+    <string name="shader_styles_deco_name">Ар-деко</string>
+    <string name="shader_styles_deco_description">Золочёные веера в свете проплывающих мимо фонарей</string>
+    <string name="shader_styles_train_name">Ночной поезд</string>
+    <string name="shader_styles_train_description">Поезд на виадуке при свете луны. Всё в крупных пикселях</string>
+    <string name="shader_styles_bounce_name">Отскок</string>
+    <string name="shader_styles_bounce_description">Диван Lounge плывёт от края до края. Следите за углами</string>
 </resources>

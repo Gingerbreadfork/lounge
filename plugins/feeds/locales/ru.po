@@ -1,0 +1,129 @@
+# Lounge, feeds: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "Ленты новостей"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "Свежие заголовки из выбранных лент RSS, Atom и JSON с иллюстрациями и кратким описанием."
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "Заголовки из ваших лент"
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "Адреса лент"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "Адреса лент RSS, Atom или JSON через пробел. Если на сайте есть ссылка на ленту, подойдёт и адрес сайта."
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "Ряды"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "Один ряд заголовков"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "По ряду на ленту"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "Открывать статьи в браузере"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "Если на телевизоре есть браузер, у каждой статьи появится строка для перехода на её страницу."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "адрес ленты"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Лимит адресов лент — {most}. Остальные адреса пропускаются."
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "Заголовок"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "Кратко"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "Открыть статью"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "Этой новости больше нет в ленте."
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "Один из адресов лент указан неверно. Адрес должен начинаться с https://."
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "На {host} по этому адресу нет ленты. Укажите адрес ленты RSS или Atom с сайта."
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "Даже начало ленты на {host} превышает лимит плагина."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "Сервер {host} перенаправляет на недоступный плагину адрес. Укажите прямой адрес ленты."
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "Сайт {host} не отдал ленту телевизору. Некоторые сайты открывают ленты только в браузере."
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "На {host} по этому адресу больше нет ленты. Проверьте адрес в настройках плагина."
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}, {age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "только что"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} минуту назад"
+msgstr[1] "{n} минуты назад"
+msgstr[2] "{n} минут назад"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} час назад"
+msgstr[1] "{n} часа назад"
+msgstr[2] "{n} часов назад"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} день назад"
+msgstr[1] "{n} дня назад"
+msgstr[2] "{n} дней назад"

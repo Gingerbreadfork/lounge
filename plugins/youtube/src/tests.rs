@@ -1106,6 +1106,7 @@ fn the_rows_help_fits_the_tv_whole_in_every_language() {
         include_str!("../locales/pt-BR.po"),
         include_str!("../locales/pt-PT.po"),
         include_str!("../locales/ro.po"),
+        include_str!("../locales/ru.po"),
         include_str!("../locales/tr.po"),
     ];
     for po in catalogs {

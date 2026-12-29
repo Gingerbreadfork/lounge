@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Удалить Lounge</string>
+    <string name="remove_row_subtitle">Восстановить настройки телевизора и удалить Lounge</string>
+    <string name="remove_title">Удалить Lounge</string>
+    <string name="remove_subtitle">Сначала Lounge отменит внесённые изменения, затем Android попросит подтвердить удаление.</string>
+    <string name="remove_checking">Проверяем, что изменил Lounge</string>
+    <string name="remove_unreadable">Не удалось прочитать настройки телевизора</string>
+    <string name="remove_unreadable_subtitle">OK — проверить ещё раз</string>
+    <string name="remove_put_back_heading">Сначала восстановить</string>
+    <string name="remove_nothing">Здесь нечего восстанавливать.</string>
+    <string name="remove_held_title">Разблокировать приложения детского режима</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">Заблокировано %1$d приложение.</item>
+        <item quantity="few">Заблокированы %1$d приложения.</item>
+        <item quantity="many">Заблокировано %1$d приложений.</item>
+        <item quantity="other">Заблокированы %1$d приложения.</item>
+    </plurals>
+    <string name="remove_step_put_back">Восстановить</string>
+    <string name="remove_step_running">Восстановление</string>
+    <string name="remove_step_done">Готово</string>
+    <string name="remove_step_failed">Не удалось</string>
+    <string name="remove_step_not_taken">Изменения Lounge остались в силе. Повторите попытку или отмените их через расширенную настройку.</string>
+    <string name="remove_connect_first">Сначала подключите расширенную настройку</string>
+    <string name="remove_connect_first_subtitle">Для восстановления нужна расширенная настройка</string>
+    <string name="remove_go">Восстановить и удалить</string>
+    <string name="remove_go_confirm">Да, восстановить и удалить</string>
+    <string name="remove_working">Восстанавливаем настройки</string>
+    <string name="remove_uninstall">Удалить Lounge</string>
+    <string name="remove_uninstall_confirm">Да, удалить Lounge</string>
+    <string name="remove_uninstall_anyway">Удалить без восстановления</string>
+    <string name="remove_uninstall_anyway_confirm">Да, удалить без восстановления</string>
+    <string name="remove_footnote_goes">Настройки и разрешения Lounge удалятся вместе со службой «Кнопки пульта». Отладка по USB останется включённой, пока вы не отключите её в параметрах разработчика.</string>
+    <string name="remove_footnote_keep">Если решите оставить Lounge, его можно снова сделать главным экраном через расширенную настройку.</string>
+</resources>

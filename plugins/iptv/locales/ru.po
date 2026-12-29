@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Адрес телегида (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Оставьте пустым, чтобы использовать телегид, указанный в плейлисте, или собственный телегид провайдера Xtream. Подходит обычный XMLTV и .gz."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own."
+msgstr "Оставьте поле пустым, чтобы использовать телегид из плейлиста или от провайдера Xtream."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -48,12 +48,64 @@ msgid "The playlist has no channels in the group \"{group}\". Check the group's 
 msgstr "В плейлисте нет каналов в группе «{group}». Проверьте название группы в настройках плагина."
 
 #: src/lib.rs
+msgid "The playlist's groups with the most channels are: {groups}."
+msgstr "Больше всего каналов в группах: {groups}."
+
+#: src/lib.rs
 msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
 msgstr "В плейлисте нет каналов. Проверьте адрес плейлиста в настройках плагина."
 
 #: src/lib.rs
+msgid "The playlist has {total} channels and the TV shows the first {shown}. Choose a group in the plugin's settings to see others."
+msgstr "Всего каналов в плейлисте: {total}. Показаны первые {shown}. Чтобы увидеть другие, выберите группу в настройках плагина."
+
+#: src/lib.rs
+msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Из-за большого числа каналов не осталось места для телегида. Выберите группу поменьше в настройках плагина."
+
+#: src/lib.rs
+msgid "The guide is too large for the TV to read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Телегид слишком велик для телевизора. Каналы показаны без него. Попросите у провайдера телегид поменьше, например на меньшее число дней."
+
+#: src/lib.rs
+msgid "The TV ran out of time reading the guide, so some channels show without it. It tries again within the hour."
+msgstr "Телевизор не успел прочитать телегид для всех каналов. Следующая попытка — в течение часа."
+
+#: src/lib.rs
+msgid "The TV keeps running out of time reading the guide, so some channels show without it. It tries again every few hours."
+msgstr "Телевизор раз за разом не успевает прочитать телегид для всех каналов. Попытки повторяются каждые несколько часов."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Choose a group with fewer channels in the plugin's settings, or ask your provider for a smaller guide."
+msgstr "Телегид слишком велик, поэтому у части каналов нет программы. Выберите группу поменьше в настройках плагина или попросите у провайдера телегид меньшего размера."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Телегид слишком велик, поэтому у части каналов нет программы. Попросите у провайдера телегид поменьше, например на меньшее число дней."
+
+#: src/lib.rs
+msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Из-за большого числа каналов поместилась лишь часть телегида. Выберите группу поменьше в настройках плагина."
+
+#: src/lib.rs
+msgid "The guide names none of the playlist's channels, so they show without it."
+msgstr "В телегиде нет каналов из плейлиста. Каналы показаны без программы."
+
+#: src/lib.rs
+msgid "The guide didn't come through, so the channels show without it."
+msgstr "Не удалось получить телегид. Каналы показаны без программы."
+
+#: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "Плейлист больше 8 МБ, которые плагин может прочитать. Попросите у провайдера плейлист поменьше, например только с эфирными каналами."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Телегид превышает лимит плагина в 8 МБ. Каналы показаны без программы. Попросите у провайдера телегид поменьше, например на меньшее число дней."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "Телегид превышает лимит плагина в 8 МБ. Каналы показаны без программы. Для файлов .gz лимит выше. Если у провайдера есть такой файл, укажите его адрес в настройках плагина."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

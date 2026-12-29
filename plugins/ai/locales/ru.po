@@ -55,16 +55,16 @@ msgid "This plugin can't open that."
 msgstr "Этот плагин не умеет это открывать."
 
 #: src/lib.rs
-msgid "The server lists no models."
-msgstr "Сервер не показывает ни одной модели."
-
-#: src/lib.rs
 msgid "{model} answered in {seconds} seconds."
 msgstr "{model} ответила за {seconds} с."
 
 #: src/lib.rs
 msgid "On this server"
 msgstr "На этом сервере"
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "Сервер не показывает ни одной модели."
 
 #: src/lib.rs
 msgid "In use"
@@ -130,3 +130,7 @@ msgstr "Сервер модели ИИ {address} ответил ошибкой {
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "Сервер {address} не показывает ни одной модели. Укажите название модели в настройках плагина."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "Теперь вместо {old} отвечает {new}. Выбрать другую модель можно в настройках плагина."

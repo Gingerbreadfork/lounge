@@ -75,6 +75,11 @@ msgstr "Самые новые."
 msgid "Tvheadend has no enabled channels. Map some services to channels in Tvheadend first."
 msgstr "В Tvheadend нет включённых каналов. Сначала сопоставьте сервисы с каналами в Tvheadend."
 
+#. shown on the plugin's page. The persistent auth token is one of this plugin's settings; name it as its label does.
+#: src/lib.rs
+msgid "Without a persistent auth token, Tvheadend may refuse the streams and pictures the TV asks for. Add the token in the plugin's settings."
+msgstr "Без постоянного токена доступа Tvheadend может не отдать телевизору потоки и изображения. Добавьте токен в настройках плагина."
+
 #. {algorithm} is a technical name as the server sent it, such as SHA-256.
 #: src/lib.rs
 msgid "Tvheadend asks for Digest sign-in with {algorithm}, which the plugin cannot answer. In Tvheadend's general settings, set the digest hash type to MD5."
@@ -109,6 +114,16 @@ msgstr "В Tvheadend нет тега канала «{name}». Проверьте
 #: src/lib.rs
 msgid "{when}, {channel}"
 msgstr "{when}, {channel}"
+
+#. a search result for a programme still to come. {when} is a phrase such as "Starts in 20 minutes", and {channel} is a channel's name. The last sentence says what a press on the result does: it plays that channel at once, with whatever is on it now.
+#: src/lib.rs
+msgid "{when}, {channel}. Opens the channel now."
+msgstr "{when}, {channel}. Откроется прямой эфир."
+
+#. a search result for a programme still to come. {when} is a phrase such as "Starts in 20 minutes". The last sentence says what a press on the result does: it plays the channel at once, with whatever is on it now.
+#: src/lib.rs
+msgid "{when}. Opens the channel now."
+msgstr "{when}. Откроется прямой эфир."
 
 #. said of a programme that is being broadcast at this moment.
 #: src/lib.rs

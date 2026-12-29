@@ -56,4 +56,55 @@
         <item quantity="many">Неверный код. Осталось %1$d попыток.</item>
         <item quantity="other">Неверный код. Осталось %1$d попытки.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge не выбран главным экраном. Служба «Нажатия кнопок» открывает Lounge по кнопке «Домой», но при удержании откроется стандартный экран телевизора вне детского режима. Выберите Lounge главным экраном через расширенную настройку.</string>
+    <string name="kids_time_group">Время</string>
+    <string name="kids_daily_title">Время на день</string>
+    <string name="kids_daily_about">Учитывается время работы телевизора в детском режиме без заставки. Счётчик обнуляется каждый день в %1$s.</string>
+    <string name="kids_bedtime_title">Время сна</string>
+    <string name="kids_bedtime_about">С этого времени до утра детский режим на паузе</string>
+    <string name="kids_morning_title">Подъём</string>
+    <string name="kids_morning_about">В это время приложения снова станут доступны</string>
+    <string name="kids_limits_locked">Когда время закончится, даже разрешённые приложения заблокируются до следующего сеанса. Открытое приложение закроется.</string>
+    <string name="kids_limits_open">Когда время закончится, Lounge напомнит об отдыхе. В уже открытом приложении воспроизведение продолжится.</string>
+    <string name="kids_warning_unseen">Пока предупреждение об окончании времени нельзя показать поверх других приложений. OK — разрешить.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d час</item>
+        <item quantity="few">%1$d часа</item>
+        <item quantity="many">%1$d часов</item>
+        <item quantity="other">%1$d часа</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">Осталась %1$d минута просмотра</item>
+        <item quantity="few">Осталось %1$d минуты просмотра</item>
+        <item quantity="many">Осталось %1$d минут просмотра</item>
+        <item quantity="other">Осталось %1$d минуты просмотра</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">До сна %1$d минута</item>
+        <item quantity="few">До сна %1$d минуты</item>
+        <item quantity="many">До сна %1$d минут</item>
+        <item quantity="other">До сна %1$d минуты</item>
+    </plurals>
+    <string name="kids_warn_message">Пора выбрать, на чём остановиться.</string>
+    <string name="kids_rest_day">На сегодня время просмотра закончилось.</string>
+    <string name="kids_rest_bedtime">Пора спать. Телевизор снова заработает в %1$s.</string>
+    <string name="kids_code_rest_body">Введите код из четырёх стрелок, чтобы добавить время или выйти из детского режима.</string>
+    <string name="kids_rest_more_title">Добавить время?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">Ещё %1$d минута</item>
+        <item quantity="few">Ещё %1$d минуты</item>
+        <item quantity="many">Ещё %1$d минут</item>
+        <item quantity="other">Ещё %1$d минуты</item>
+    </plurals>
+    <string name="kids_rest_leave">Выйти из детского режима</string>
+    <string name="kids_held_home">После перерыва некоторые приложения остались заблокированы. Подключите расширенную настройку, чтобы разблокировать их.</string>
+    <string name="kids_clock_waiting">Время на телевизоре изменилось. Время сна и отсчёт нового дня возобновятся, когда часы стабилизируются или взрослый изменит настройки времени в детском режиме.</string>
+    <string name="kids_clock_unset">Часы телевизора не настроены. До настройки дневной лимит и время сна в детском режиме не действуют.</string>
+    <string name="kids_clock_after_start">После перезапуска телевизора точность часов ещё не подтверждена. Дневной лимит и время сна начнут действовать, когда часы стабилизируются или взрослый изменит настройки времени в детском режиме.</string>
 </resources>

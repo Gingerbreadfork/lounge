@@ -310,7 +310,7 @@ The whole design system is in [DESIGN.md](DESIGN.md).
 
 Lounge follows the TV's language, or the one you choose in Settings: English, Czech, Dutch,
 Filipino, French, German, Hungarian, Indonesian, Italian, Polish, Portuguese (Brazil's and
-Portugal's), Romanian, Spanish and Turkish. The phone and the plugins follow suit. To fix a
+Portugal's), Romanian, Russian, Spanish and Turkish. The phone and the plugins follow suit. To fix a
 translation or add a language, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 <p align="center">

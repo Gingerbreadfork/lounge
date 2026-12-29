@@ -2,7 +2,7 @@
 
 Lounge is written in English and translated into Czech, Dutch, Filipino, French, German,
 Hungarian, Indonesian, Italian, Polish, Brazilian Portuguese, European Portuguese, Romanian,
-Spanish and Turkish. It follows the TV's language, and Settings has a
+Russian, Spanish and Turkish. It follows the TV's language, and Settings has a
 Language choice for a TV set to something else. The phone app follows the TV.
 
 This page says where the text lives, how to write text so it can be translated, how each
@@ -18,7 +18,8 @@ language should sound, and how to add a language.
 | Each plugin (`plugins/<name>/`) | the Rust source, inside `t!` | `plugins/<name>/locales/<tag>.po` |
 | The phone app (`companion/`) | the TypeScript and Svelte source, inside `t(...)` | `companion/locales/<tag>.po` |
 
-The tags are `de`, `es`, `fr`, `it`, `nl`, `pt-BR` and `pt-PT`. Text with no translation is
+The tags are `cs`, `de`, `es`, `fil`, `fr`, `hu`, `id`, `it`, `nl`, `pl`, `pt-BR`, `pt-PT`, `ro`, `ru`
+and `tr`. Text with no translation is
 shown in English, so a half-finished language never shows a blank.
 
 The TV decides the language. Its resources carry a `language_tag` string, the home screen hands
@@ -139,6 +140,7 @@ it for a TV in their living room, never word for word.
 | | Addressing the person | Notes |
 |---|---|---|
 | German | `du`, lowercase | Buttons are infinitives ("Öffnen", "Ausblenden"). Compound nouns over genitive chains. „Quotes“ like this. |
+| Russian | `вы`, lowercase | Buttons are infinitives ("Открыть", "Скрыть"), as Android TV writes them. «Quotes» like this. Counts take three forms (one, few, many). |
 | Spanish | `tú` | Neutral Spanish that reads well in Spain and the Americas; avoid "vosotros" and regional words. Buttons are infinitives ("Abrir"). Opening ¿ and ¡ where the sentence needs them. «Quotes» or "quotes" as the English has them. |
 | French | `vous` | Buttons are infinitives ("Ouvrir", "Masquer"). A no-break space (U+00A0) before `:` `;` `?` `!` and inside « quotes ». Apostrophes are typographic (’). |
 | Italian | `tu` | Buttons are imperatives, as Italian TVs and phones write them ("Apri", "Nascondi", "Annulla"). "Quotes" like the English. |
@@ -260,72 +262,72 @@ does.
 
 The same words in the other languages:
 
-| English | cs | fil | hu | id | pl | ro | tr |
-|---|---|---|---|---|---|---|---|
-| Lounge | Lounge (m.; "aplikace Lounge" where a case is needed) | Lounge | Lounge (a Lounge, a Lounge-ot) | Lounge | Lounge (not declined; "aplikacja Lounge" where a case is needed) | Lounge | Lounge |
-| Stage | Pódium | Entablado | Színpad | Sorotan | Scena (capitalised: "na Scenie", "Przypnij do Sceny") | Vitrină (Vitrina; "Fixați în Vitrină") | Vitrin |
-| row | řada | hilera | sor | baris | rząd | rând (rânduri) | sıra |
-| tile | dlaždice | tile | kártya | kartu | kafelek | card (carduri) | kutucuk |
-| app | aplikace | app (mga app) | alkalmazás | aplikasi | aplikacja | aplicație (aplicații) | uygulama |
-| Continue watching | Pokračovat ve sledování | Ituloy ang panonood | Nézd tovább | Lanjutkan menonton | Kontynuuj oglądanie (in a sentence: rząd „Kontynuuj oglądanie”) | Continuați vizionarea | İzlemeye devam et |
-| Your apps | Vaše aplikace | Iyong mga app | Alkalmazásaid (in sentences: az Alkalmazásaid sor) | Aplikasi Anda | Twoje aplikacje | Aplicațiile dvs. | Uygulamalarınız |
-| All apps | Všechny aplikace | Lahat ng app | Összes alkalmazás | Semua aplikasi | Wszystkie aplikacje (small tile: Aplikacje) | Toate aplicațiile | Tüm uygulamalar |
-| group | skupina | grupo | csoport | grup | grupa | grup (grupuri) | grup |
-| Games | Hry | Mga laro | Játékok | Game | Gry | Jocuri | Oyunlar |
-| Live now | Právě živě | Live ngayon | Most élőben | Sedang tayang | Teraz na żywo | În direct | Şu an canlı |
-| Inputs | Vstupy | Mga input | Bemenetek | Input | Wejścia | Intrări | Girişler |
-| TV controls | Ovládání TV | Mga kontrol ng TV | TV-vezérlés | Kontrol TV | Sterowanie | Comenzi TV | TV kontrolleri |
-| the TV | televize (TV where space is tight) | ang TV | a tévé | TV | telewizor | televizorul | TV (TV'yi, TV'de, TV'nizde) |
-| the phone | telefon | ang telepono | a telefon | ponsel | telefon | telefonul | telefon (telefonunuz) |
-| Up next | Další díl | Susunod | Következik | Berikutnya | Następne | Urmează | Sıradaki |
-| Pictures | Obrázky | Mga larawan | Képek | Gambar | Obrazy | Imagini | Görseller |
-| plugin | plugin (m., pl. pluginy) | plugin (mga plugin) | bővítmény (a bővítmény, a bővítmények) | plugin | wtyczka | plugin (pluginul, pluginuri) | eklenti (eklentiler) |
-| Phone companion | Lounge v telefonu | Lounge sa telepono | Lounge a telefonon | Lounge di ponsel | Lounge na telefonie | Lounge pe telefon | Telefonda Lounge |
-| Power Setup | Pokročilé nastavení | Advanced na setup | Haladó beállítás | Penyiapan lanjutan | Konfiguracja zaawansowana | Configurare avansată (in a sentence: Configurarea avansată) | Gelişmiş kurulum |
-| Settings | Nastavení | Mga Setting | Beállítások | Setelan | Ustawienia | Setări | Ayarlar |
-| Ask AI | Zeptat se AI | Magtanong sa AI | Kérdezd az MI-t | Tanya AI | Zapytaj AI | Întrebați AI-ul | Yapay zekaya sor |
-| AI model | model AI | AI model | MI-modell | model AI | model AI | model AI | yapay zeka modeli |
-| Speak | Mluvit | Magsalita | Beszéd | Bicara | Mów | Vorbiți | Konuş |
-| Search | Hledat | Maghanap / Paghahanap | Keresés | Cari | Szukaj (the screen: Wyszukiwanie) | Căutare | Ara (button) / Arama (screen) |
-| TV guide / the guide | TV program | Gabay sa TV / ang gabay | Műsorújság / a műsorújság | Panduan TV | Program TV | Ghid TV / ghidul | TV rehberi / rehber |
-| programme | pořad | programa | műsor | acara | program | emisiune | program |
-| channel | kanál | channel | csatorna | saluran | kanał | canal | kanal |
-| Notifications | Oznámení | Mga notification | Értesítések | Notifikasi | Powiadomienia | Notificări | Bildirimler |
-| Now playing | Právě hraje | Nagpe-play ngayon | Épp megy | Sedang diputar | Teraz odtwarzane | Se redă acum | Şimdi oynatılıyor |
-| Theme | Motiv | Tema | Téma | Tema | Motyw | Temă | Tema |
-| Background | Pozadí | Background | Háttér | Latar belakang | Tło | Fundal | Arka plan |
-| scene | scéna | eksena | jelenet | suasana | sceneria (never "scena", which is the Stage) | scenă | sahne |
-| Screensaver | Spořič obrazovky | Screensaver | Képernyővédő | Screensaver | Wygaszacz ekranu | Economizor de ecran | Ekran koruyucu |
-| Lite mode | Odlehčený režim | Lite mode | Könnyített mód | Mode ringan | Tryb lekki | Mod ușor | Hafif mod |
-| Reduce motion | Omezit pohyb | Bawasan ang galaw | Kevesebb mozgás | Kurangi gerakan | Ogranicz animacje | Reducere mișcare | Hareketi azalt |
-| Sounds | Zvuky | Mga tunog | Hangok | Suara | Dźwięki | Sunete | Sesler |
-| home screen | domovská obrazovka | home screen | kezdőképernyő | layar utama | ekran główny | ecran de pornire | ana ekran |
-| Hide / Show / Hidden | Skrýt / Zobrazit / Skryto | Itago / Ipakita / Nakatago | Elrejtés / Megjelenítés / Rejtett | Sembunyikan / Tampilkan / Disembunyikan | Ukryj / Pokaż / Ukryte | Ascundeți / Afișați / Ascuns | Gizle / Göster / Gizli |
-| Pin / Unpin / pinned | Připnout / Odepnout / připnuto | I-pin / I-unpin / naka-pin | Kitűzés / Levétel / kitűzve | Sematkan / Lepas sematan / disematkan | Przypnij / Odepnij / przypięte | Fixați / Anulați fixarea / fixat | Sabitle / Sabitlemeyi kaldır / sabitlenmiş |
-| On / Off | Zapnuto / Vypnuto | Naka-on / Naka-off | Be / Ki | Aktif / Nonaktif | Włączone / Wyłączone | Activat / Dezactivat | Açık / Kapalı |
-| Refresh / Refresh now | Obnovit / Obnovit nyní | I-refresh / I-refresh ngayon | Frissítés / Frissítés most | Muat ulang / Muat ulang sekarang | Odśwież / Odśwież teraz | Actualizați / Actualizați acum | Yenile / Şimdi yenile |
-| Set up | Nastavit | I-set up | Beállítás | Siapkan | Skonfiguruj | Configurați | Kur (button) / kurulum |
-| Pair / pairing code | Spárovat / párovací kód | Ipares / code sa pagpapares | Párosítás / párosítókód | Sambungkan / kode penyambungan | Sparuj / kod parowania | Asociați / cod de asociere | Eşle / eşleme kodu |
-| Remote | Ovladač | Remote | Távirányító | Remote | Pilot | Telecomandă | Kumanda |
-| Layout | Rozvržení | Layout | Elrendezés | Tata letak | Układ | Aranjare | Düzen |
-| TV listings | data TV programu | iskedyul ng TV | TV-műsoradatok | jadwal TV | Ramówka | programul TV | TV yayın akışı |
-| Notification access | Přístup k oznámením | Access sa notification | Értesítési hozzáférés | Akses notifikasi | Dostęp do powiadomień | Acces la notificări | Bildirim erişimi |
-| Usage access | Přístup k údajům o využití | Access sa paggamit | Használati hozzáférés | Akses penggunaan | Dostęp do danych o użytkowaniu | Acces la datele de utilizare | Kullanım erişimi |
-| USB debugging | Ladění přes USB | Pag-debug ng USB | USB-hibakeresés | Proses debug USB | Debugowanie USB | Remedierea erorilor prin USB | USB hata ayıklama |
-| Developer options | Pro vývojáře | Mga opsyon ng developer | Fejlesztői beállítások | Opsi developer | Opcje programistyczne | Opțiuni pentru dezvoltatori | Geliştirici seçenekleri |
-| Updates | Aktualizace | Mga update | Frissítések | Update | Aktualizacje | Actualizări | Güncellemeler |
-| About Lounge | O aplikaci Lounge | Tungkol sa Lounge | A Lounge névjegye | Tentang Lounge | O aplikacji Lounge | Despre Lounge | Lounge hakkında |
-| Support Lounge | Podpořit Lounge | Suportahan ang Lounge | A Lounge támogatása | Dukung Lounge | Wesprzyj Lounge | Sprijiniți Lounge | Lounge'u destekle |
-| Options | Možnosti | Mga opsyon | Lehetőségek | Opsi | Opcje | Opțiuni | Seçenekler |
-| source | zdroj | pinagmulan | forrás | sumber | źródło | sursă | kaynak |
-| Open / Watch / Continue | Otevřít / Sledovat / Pokračovat | Buksan / Panoorin / Ituloy | Megnyitás / Megtekintés / Folytatás | Buka / Tonton / Lanjutkan | Otwórz / Oglądaj / Kontynuuj | Deschideți / Vizionați / Continuați | Aç / İzle / Devam et |
-| Play | Hrát / Přehrát | Laruin / I-play | Indítás / Lejátszás | Main / Putar | Graj / Odtwórz | Jucați / Redați | Oyna / Oynat |
-| OK, Back, Home | OK, Zpět, Domů | OK, Bumalik, Home | OK, Vissza, Kezdőlap | OK, Kembali, Home | OK, Wstecz, Home ("przycisk Wstecz", "przycisk Home" in sentences) | OK, Înapoi, Home | OK, Geri, Ana ekran |
-| Hold OK | Podržte OK | Pindutin nang matagal ang OK | Tartsd lenyomva az OK gombot (short hint: Tartsd nyomva az OK-t) | Tahan OK | Przytrzymaj OK | Țineți apăsat OK | OK tuşunu basılı tutun |
-| Season 2, Episode 4 / S2 E4 | Série 2, díl 4 / S2 D4 | Season 2, Episode 4 / S2 E4 | 2. évad, 4. rész / 2. évad 4. rész | Musim 2, Episode 4 / M2 E4 | Sezon 2, odcinek 4 / S2 O4 | Sezonul 2, episodul 4 / S2 E4 | Sezon 2, Bölüm 4 / S2 B4 |
-| film / series / episode | film / seriál / díl | pelikula / serye / episode | film / sorozat / rész | film / serial / episode | film / serial / odcinek | film / serial / episod | film / dizi / bölüm |
-| server address | adresa serveru | address ng server | szervercím | alamat server | adres serwera | adresa serverului | sunucu adresi |
-| sign in | přihlásit se | mag-sign in | bejelentkezés (verb: jelentkezz be) | login | zaloguj się (verb: zalogować się; the act: logowanie) | conectați-vă | oturum aç |
+| English | cs | fil | hu | id | pl | ro | ru | tr |
+|---|---|---|---|---|---|---|---|---|
+| Lounge | Lounge (m.; "aplikace Lounge" where a case is needed) | Lounge | Lounge (a Lounge, a Lounge-ot) | Lounge | Lounge (not declined; "aplikacja Lounge" where a case is needed) | Lounge | Lounge | Lounge |
+| Stage | Pódium | Entablado | Színpad | Sorotan | Scena (capitalised: "na Scenie", "Przypnij do Sceny") | Vitrină (Vitrina; "Fixați în Vitrină") | Витрина | Vitrin |
+| row | řada | hilera | sor | baris | rząd | rând (rânduri) | ряд | sıra |
+| tile | dlaždice | tile | kártya | kartu | kafelek | card (carduri) | плитка | kutucuk |
+| app | aplikace | app (mga app) | alkalmazás | aplikasi | aplikacja | aplicație (aplicații) | приложение | uygulama |
+| Continue watching | Pokračovat ve sledování | Ituloy ang panonood | Nézd tovább | Lanjutkan menonton | Kontynuuj oglądanie (in a sentence: rząd „Kontynuuj oglądanie”) | Continuați vizionarea | Продолжить просмотр | İzlemeye devam et |
+| Your apps | Vaše aplikace | Iyong mga app | Alkalmazásaid (in sentences: az Alkalmazásaid sor) | Aplikasi Anda | Twoje aplikacje | Aplicațiile dvs. | Ваши приложения | Uygulamalarınız |
+| All apps | Všechny aplikace | Lahat ng app | Összes alkalmazás | Semua aplikasi | Wszystkie aplikacje (small tile: Aplikacje) | Toate aplicațiile | Все приложения | Tüm uygulamalar |
+| group | skupina | grupo | csoport | grup | grupa | grup (grupuri) | группа | grup |
+| Games | Hry | Mga laro | Játékok | Game | Gry | Jocuri | Игры | Oyunlar |
+| Live now | Právě živě | Live ngayon | Most élőben | Sedang tayang | Teraz na żywo | În direct | Сейчас в эфире | Şu an canlı |
+| Inputs | Vstupy | Mga input | Bemenetek | Input | Wejścia | Intrări | Входы | Girişler |
+| TV controls | Ovládání TV | Mga kontrol ng TV | TV-vezérlés | Kontrol TV | Sterowanie | Comenzi TV | Управление ТВ | TV kontrolleri |
+| the TV | televize (TV where space is tight) | ang TV | a tévé | TV | telewizor | televizorul | телевизор | TV (TV'yi, TV'de, TV'nizde) |
+| the phone | telefon | ang telepono | a telefon | ponsel | telefon | telefonul | телефон | telefon (telefonunuz) |
+| Up next | Další díl | Susunod | Következik | Berikutnya | Następne | Urmează | Далее | Sıradaki |
+| Pictures | Obrázky | Mga larawan | Képek | Gambar | Obrazy | Imagini | Картинки | Görseller |
+| plugin | plugin (m., pl. pluginy) | plugin (mga plugin) | bővítmény (a bővítmény, a bővítmények) | plugin | wtyczka | plugin (pluginul, pluginuri) | плагин | eklenti (eklentiler) |
+| Phone companion | Lounge v telefonu | Lounge sa telepono | Lounge a telefonon | Lounge di ponsel | Lounge na telefonie | Lounge pe telefon | Lounge на телефоне | Telefonda Lounge |
+| Power Setup | Pokročilé nastavení | Advanced na setup | Haladó beállítás | Penyiapan lanjutan | Konfiguracja zaawansowana | Configurare avansată (in a sentence: Configurarea avansată) | Расширенная настройка | Gelişmiş kurulum |
+| Settings | Nastavení | Mga Setting | Beállítások | Setelan | Ustawienia | Setări | Настройки | Ayarlar |
+| Ask AI | Zeptat se AI | Magtanong sa AI | Kérdezd az MI-t | Tanya AI | Zapytaj AI | Întrebați AI-ul | Спросить ИИ | Yapay zekaya sor |
+| AI model | model AI | AI model | MI-modell | model AI | model AI | model AI | модель ИИ | yapay zeka modeli |
+| Speak | Mluvit | Magsalita | Beszéd | Bicara | Mów | Vorbiți | Сказать | Konuş |
+| Search | Hledat | Maghanap / Paghahanap | Keresés | Cari | Szukaj (the screen: Wyszukiwanie) | Căutare | Поиск | Ara (button) / Arama (screen) |
+| TV guide / the guide | TV program | Gabay sa TV / ang gabay | Műsorújság / a műsorújság | Panduan TV | Program TV | Ghid TV / ghidul | Телегид | TV rehberi / rehber |
+| programme | pořad | programa | műsor | acara | program | emisiune | передача | program |
+| channel | kanál | channel | csatorna | saluran | kanał | canal | канал | kanal |
+| Notifications | Oznámení | Mga notification | Értesítések | Notifikasi | Powiadomienia | Notificări | Уведомления | Bildirimler |
+| Now playing | Právě hraje | Nagpe-play ngayon | Épp megy | Sedang diputar | Teraz odtwarzane | Se redă acum | Сейчас играет | Şimdi oynatılıyor |
+| Theme | Motiv | Tema | Téma | Tema | Motyw | Temă | Тема | Tema |
+| Background | Pozadí | Background | Háttér | Latar belakang | Tło | Fundal | Фон | Arka plan |
+| scene | scéna | eksena | jelenet | suasana | sceneria (never "scena", which is the Stage) | scenă | сцена | sahne |
+| Screensaver | Spořič obrazovky | Screensaver | Képernyővédő | Screensaver | Wygaszacz ekranu | Economizor de ecran | Заставка | Ekran koruyucu |
+| Lite mode | Odlehčený režim | Lite mode | Könnyített mód | Mode ringan | Tryb lekki | Mod ușor | Облегчённый режим | Hafif mod |
+| Reduce motion | Omezit pohyb | Bawasan ang galaw | Kevesebb mozgás | Kurangi gerakan | Ogranicz animacje | Reducere mișcare | Меньше анимации | Hareketi azalt |
+| Sounds | Zvuky | Mga tunog | Hangok | Suara | Dźwięki | Sunete | Звуки | Sesler |
+| home screen | domovská obrazovka | home screen | kezdőképernyő | layar utama | ekran główny | ecran de pornire | главный экран | ana ekran |
+| Hide / Show / Hidden | Skrýt / Zobrazit / Skryto | Itago / Ipakita / Nakatago | Elrejtés / Megjelenítés / Rejtett | Sembunyikan / Tampilkan / Disembunyikan | Ukryj / Pokaż / Ukryte | Ascundeți / Afișați / Ascuns | Скрыть / Показать / Скрыто | Gizle / Göster / Gizli |
+| Pin / Unpin / pinned | Připnout / Odepnout / připnuto | I-pin / I-unpin / naka-pin | Kitűzés / Levétel / kitűzve | Sematkan / Lepas sematan / disematkan | Przypnij / Odepnij / przypięte | Fixați / Anulați fixarea / fixat | Закрепить / Открепить / закреплено | Sabitle / Sabitlemeyi kaldır / sabitlenmiş |
+| On / Off | Zapnuto / Vypnuto | Naka-on / Naka-off | Be / Ki | Aktif / Nonaktif | Włączone / Wyłączone | Activat / Dezactivat | Вкл / Выкл | Açık / Kapalı |
+| Refresh / Refresh now | Obnovit / Obnovit nyní | I-refresh / I-refresh ngayon | Frissítés / Frissítés most | Muat ulang / Muat ulang sekarang | Odśwież / Odśwież teraz | Actualizați / Actualizați acum | Обновить / Обновить сейчас | Yenile / Şimdi yenile |
+| Set up | Nastavit | I-set up | Beállítás | Siapkan | Skonfiguruj | Configurați | Настроить | Kur (button) / kurulum |
+| Pair / pairing code | Spárovat / párovací kód | Ipares / code sa pagpapares | Párosítás / párosítókód | Sambungkan / kode penyambungan | Sparuj / kod parowania | Asociați / cod de asociere | Привязать / код привязки | Eşle / eşleme kodu |
+| Remote | Ovladač | Remote | Távirányító | Remote | Pilot | Telecomandă | Пульт | Kumanda |
+| Layout | Rozvržení | Layout | Elrendezés | Tata letak | Układ | Aranjare | Расположение | Düzen |
+| TV listings | data TV programu | iskedyul ng TV | TV-műsoradatok | jadwal TV | Ramówka | programul TV | телепрограмма | TV yayın akışı |
+| Notification access | Přístup k oznámením | Access sa notification | Értesítési hozzáférés | Akses notifikasi | Dostęp do powiadomień | Acces la notificări | Доступ к уведомлениям | Bildirim erişimi |
+| Usage access | Přístup k údajům o využití | Access sa paggamit | Használati hozzáférés | Akses penggunaan | Dostęp do danych o użytkowaniu | Acces la datele de utilizare | Доступ к истории использования | Kullanım erişimi |
+| USB debugging | Ladění přes USB | Pag-debug ng USB | USB-hibakeresés | Proses debug USB | Debugowanie USB | Remedierea erorilor prin USB | Отладка по USB | USB hata ayıklama |
+| Developer options | Pro vývojáře | Mga opsyon ng developer | Fejlesztői beállítások | Opsi developer | Opcje programistyczne | Opțiuni pentru dezvoltatori | Для разработчиков | Geliştirici seçenekleri |
+| Updates | Aktualizace | Mga update | Frissítések | Update | Aktualizacje | Actualizări | Обновления | Güncellemeler |
+| About Lounge | O aplikaci Lounge | Tungkol sa Lounge | A Lounge névjegye | Tentang Lounge | O aplikacji Lounge | Despre Lounge | О Lounge | Lounge hakkında |
+| Support Lounge | Podpořit Lounge | Suportahan ang Lounge | A Lounge támogatása | Dukung Lounge | Wesprzyj Lounge | Sprijiniți Lounge | Поддержать Lounge | Lounge'u destekle |
+| Options | Možnosti | Mga opsyon | Lehetőségek | Opsi | Opcje | Opțiuni | Действия | Seçenekler |
+| source | zdroj | pinagmulan | forrás | sumber | źródło | sursă | источник | kaynak |
+| Open / Watch / Continue | Otevřít / Sledovat / Pokračovat | Buksan / Panoorin / Ituloy | Megnyitás / Megtekintés / Folytatás | Buka / Tonton / Lanjutkan | Otwórz / Oglądaj / Kontynuuj | Deschideți / Vizionați / Continuați | Открыть / Смотреть / Продолжить | Aç / İzle / Devam et |
+| Play | Hrát / Přehrát | Laruin / I-play | Indítás / Lejátszás | Main / Putar | Graj / Odtwórz | Jucați / Redați | Играть / Воспроизвести | Oyna / Oynat |
+| OK, Back, Home | OK, Zpět, Domů | OK, Bumalik, Home | OK, Vissza, Kezdőlap | OK, Kembali, Home | OK, Wstecz, Home ("przycisk Wstecz", "przycisk Home" in sentences) | OK, Înapoi, Home | OK, Назад, Домой | OK, Geri, Ana ekran |
+| Hold OK | Podržte OK | Pindutin nang matagal ang OK | Tartsd lenyomva az OK gombot (short hint: Tartsd nyomva az OK-t) | Tahan OK | Przytrzymaj OK | Țineți apăsat OK | Удерживайте OK | OK tuşunu basılı tutun |
+| Season 2, Episode 4 / S2 E4 | Série 2, díl 4 / S2 D4 | Season 2, Episode 4 / S2 E4 | 2. évad, 4. rész / 2. évad 4. rész | Musim 2, Episode 4 / M2 E4 | Sezon 2, odcinek 4 / S2 O4 | Sezonul 2, episodul 4 / S2 E4 | Сезон 2, серия 4 / S2 E4 | Sezon 2, Bölüm 4 / S2 B4 |
+| film / series / episode | film / seriál / díl | pelikula / serye / episode | film / sorozat / rész | film / serial / episode | film / serial / odcinek | film / serial / episod | фильм / сериал / серия | film / dizi / bölüm |
+| server address | adresa serveru | address ng server | szervercím | alamat server | adres serwera | adresa serverului | адрес сервера | sunucu adresi |
+| sign in | přihlásit se | mag-sign in | bejelentkezés (verb: jelentkezz be) | login | zaloguj się (verb: zalogować się; the act: logowanie) | conectați-vă | войти | oturum aç |
 
 ## Adding a language
 
@@ -333,8 +335,9 @@ The same words in the other languages:
    language (`sv`, `pt-BR`).
 2. `tools/words.py sync --add sv` starts a catalog for it beside every other one.
 3. Add it to the lists that ship catalogs: `CATALOGS` in `core/lounge-core/src/lib.rs`,
-   `LOCALES` and `locales!` in `plugins/sdk/src/lib.rs`. The phone app picks its catalog up
-   from `companion/locales` by itself.
+   `LOCALES` and `locales!` in `plugins/sdk/src/lib.rs` and `LOUNGE_LANGUAGES`
+   in `plugins/lgp-tool/src/words.rs`. Run `node tools/country-names.mjs` for Radio.
+   The phone app picks its catalog up from `companion/locales` by itself.
 4. Add `values-sv/` beside each `values/` under `android/`, with every string and plural
    translated, and `language_tag` set to the tag in `core/design`. Add the folder's qualifier
    to `localeFilters` in `android/app/build.gradle.kts`. Where Android's qualifier is not the

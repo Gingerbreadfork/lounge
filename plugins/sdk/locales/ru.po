@@ -64,6 +64,11 @@ msgstr "Телегид не загрузился, поэтому телевиз�
 msgid "{service} didn't answer at {address}. Check the server, then try again."
 msgstr "{service} не ответил по адресу {address}. Проверьте сервер и повторите."
 
+#. {address} is a server's address, such as nas:8920. A public authority is one that signs certificates for websites, such as Let's Encrypt.
+#: plugins/sdk/src/lib.rs
+msgid "Lounge couldn't trust the certificate of the server at {address}. Use the server's http:// address, or give it a certificate from a public authority."
+msgstr "Lounge не доверяет сертификату сервера {address}. Укажите адрес с http:// или установите на сервер сертификат общедоступного центра сертификации."
+
 #: plugins/sdk/src/lib.rs
 msgid "{service} at {address} answered with error {status}. Check the server, then try again."
 msgstr "{service} по адресу {address} ответил ошибкой {status}. Проверьте сервер и повторите."
@@ -92,3 +97,7 @@ msgstr "{service} ответил ошибкой {status}. Повторите п�
 #: plugins/sdk/src/lib.rs
 msgid "Add the {label} in the plugin's settings."
 msgstr "Заполните в настройках плагина: {label}."
+
+#: plugins/sdk/src/pieces.rs
+msgid "The plugin reached the 128 MB it may read in pieces, so it stopped early."
+msgstr "Плагин прервал загрузку. При чтении по частям доступно до 128 МБ."

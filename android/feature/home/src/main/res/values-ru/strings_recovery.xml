@@ -13,4 +13,7 @@
     <string name="recovery_turn_home_on">Снова включить %1$s</string>
     <string name="recovery_home_stuck">%1$s не открылся. Найдите его в настройках телевизора, в разделе «Приложения».</string>
     <string name="recovery_still_wont_open">Всё равно не открывается.</string>
+    <string name="recovery_crashed">Lounge несколько раз подряд закрылся при запуске. Автоматические попытки приостановлены. Проверьте, нет ли обновления с исправлением, или попробуйте запустить Lounge ещё раз.</string>
+    <string name="recovery_look_for_update">Проверить обновления</string>
+    <string name="recovery_no_update">Более новой версии пока нет.</string>
 </resources>
