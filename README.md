@@ -295,7 +295,8 @@ request that adds it under `plugins/` once it passes the
 The idea is a dim living room at night with one bright thing in it. The backdrop is dark and the
 focused tile is the lamp: its artwork's colour spills onto the wall around it, and after twenty
 seconds without the remote the lights go down. Fourteen themes change the walls and the lamp and
-nothing else.
+nothing else, and you can make more of your own: choose a colour for the walls and one for the lamp
+in Settings, under Look, and Lounge works out the rest so that everything stays easy to read.
 
 <p align="center">
   <img src="docs/readme/themes.svg" width="100%" alt="The fourteen themes one after another: Dusk, House, Hearth, Opera, Marquee, Green room, Moonlight, Graphite, Cabaret, Aquarium, Absinthe, Ultraviolet, Blackout and High contrast. Each changes the colour of the wall and of the lamp, and the rest of the screen stays as it is.">

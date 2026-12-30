@@ -23,7 +23,7 @@ class PrefsBackupTest {
         // A TV nobody has changed says each setting's default, with the two it follows the TV on.
         assertEquals(
             mapOf(
-                "theme" to "Dusk", "sounds" to "true", "lite_mode" to "auto", "reduced_motion" to "auto",
+                "theme" to "Dusk", "own_themes" to "", "sounds" to "true", "lite_mode" to "auto", "reduced_motion" to "auto",
                 "sounds_volume" to "Full", "sounds_moving" to "true", "sounds_opening" to "true", "sounds_going_back" to "true", "sounds_pop_ups" to "true",
                 "lite_keeps_moving_light" to "false", "lite_keeps_tile_light" to "false", "lite_keeps_fades" to "false",
                 "lite_keeps_screensaver_motion" to "false", "lite_keeps_now_playing_bars" to "false", "lite_keeps_every_row" to "false",
@@ -51,7 +51,7 @@ class PrefsBackupTest {
         assertEquals(false, prefs.notifications.first().shown)
         prefs.setCompanionEnabled(true)
         val backup = mapOf(
-            "theme" to "Opera", "sounds" to "false", "lite_mode" to "true", "reduced_motion" to "false",
+            "theme" to "Opera", "own_themes" to "", "sounds" to "false", "lite_mode" to "true", "reduced_motion" to "false",
             "sounds_volume" to "Quiet", "sounds_moving" to "true", "sounds_opening" to "false", "sounds_going_back" to "true", "sounds_pop_ups" to "false",
             "lite_keeps_moving_light" to "false", "lite_keeps_tile_light" to "true", "lite_keeps_fades" to "false",
             "lite_keeps_screensaver_motion" to "false", "lite_keeps_now_playing_bars" to "true", "lite_keeps_every_row" to "false",

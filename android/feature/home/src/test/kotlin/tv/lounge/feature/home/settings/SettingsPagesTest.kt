@@ -51,11 +51,13 @@ class SettingsPagesTest {
     private val prefs = Prefs(context)
     private val opened = mutableListOf<SettingsSection>()
     private var liteOpened = 0
+    private var ownThemesOpened = 0
+    private val themesSet = mutableListOf<Prefs.Theme>()
     private var soundsOpened = 0
     private val recentSet = mutableListOf<Int>()
     private val backdropSet = mutableListOf<String>()
 
-    private fun show(section: SettingsSection?, cameFrom: Overlay? = null, ui: Prefs.UiPrefs = Prefs.UiPrefs(), known: Boolean = true, power: PowerSetup? = null) {
+    private fun show(section: SettingsSection?, cameFrom: Overlay? = null, ui: Prefs.UiPrefs = Prefs.UiPrefs(), known: Boolean = true, power: PowerSetup? = null, theme: Prefs.Theme = Prefs.Theme.Dusk) {
         val first = FocusRequester()
         rule.setContent {
             LoungeTheme {
@@ -66,7 +68,7 @@ class SettingsPagesTest {
                             section = section,
                             onSection = { opened += it },
                             ui = ui,
-                            theme = Prefs.Theme.Dusk,
+                            theme = theme,
                             sounds = true,
                             lite = null,
                             reducedMotion = null,
@@ -75,9 +77,10 @@ class SettingsPagesTest {
                             enabledChannels = 0.takeIf { known },
                             enabledPlugins = 2.takeIf { known },
                             diagnostics = { error("not asked for") },
-                            onSetTheme = {},
+                            onSetTheme = { themesSet += it },
                             onSounds = { soundsOpened++ },
                             onLite = { liteOpened++ },
+                            onOwnThemes = { ownThemesOpened++ },
                             onSetReducedMotion = {},
                             onSetShowMobileApps = {},
                             onRequestPermission = {},
@@ -238,6 +241,49 @@ class SettingsPagesTest {
     fun backFromTheLiteSheetLandsOnItsRow() {
         show(SettingsSection.Look, cameFrom = Overlay.Lite)
         rule.onNode(isFocused()).assert(hasText("Lite mode"))
+    }
+
+    @Test
+    fun yourThemesSaysHowManyThereAreAndOpensThem() {
+        show(SettingsSection.Look)
+        rule.onNode(hasText("Your themes")).assert(hasText("None yet"))
+        press("Your themes")
+        assertEquals(1, ownThemesOpened)
+    }
+
+    @Test
+    fun backFromYourThemesLandsOnItsRow() {
+        val sea = Prefs.OwnTheme("1", "Sea", "Cyan.Rich.Dark.Amber.Bright")
+        show(SettingsSection.Look, cameFrom = Overlay.OwnThemes, ui = Prefs.UiPrefs(ownThemes = listOf(sea, sea.copy(id = "2", name = "Cave"))))
+        rule.onNode(isFocused()).assert(hasText("Your themes")).assert(hasText("2 themes"))
+    }
+
+    @Test
+    fun theThemeRowGoesOnFromTheBuiltInThemesToThePersonsOwn() {
+        val sea = Prefs.OwnTheme("1", "Sea", "Cyan.Rich.Dark.Amber.Bright")
+        runBlocking { prefs.addOwnTheme(sea) }
+        try {
+            // After the last built-in theme comes the first of the person's own.
+            show(SettingsSection.Look, ui = Prefs.UiPrefs(ownThemes = listOf(sea)), theme = Prefs.Theme.HighContrast)
+            rule.onNode(hasText("Theme")).assert(hasText("High contrast"))
+            press("Theme")
+            assertEquals(emptyList<Prefs.Theme>(), themesSet)
+            rule.waitUntil(5_000) { runBlocking { prefs.all.first().ownTheme } == sea }
+        } finally {
+            runBlocking {
+                prefs.deleteOwnTheme(sea.id)
+                prefs.setTheme(Prefs.Theme.Dusk)
+            }
+        }
+    }
+
+    @Test
+    fun afterThePersonsOwnThemesTheThemeRowStartsAgain() {
+        val sea = Prefs.OwnTheme("1", "Sea", "Cyan.Rich.Dark.Amber.Bright")
+        show(SettingsSection.Look, ui = Prefs.UiPrefs(ownThemes = listOf(sea), ownTheme = sea), theme = Prefs.Theme.Opera)
+        rule.onNode(hasText("Theme")).assert(hasText("Sea"))
+        press("Theme")
+        assertEquals(listOf(Prefs.Theme.Dusk), themesSet)
     }
 
     @Test

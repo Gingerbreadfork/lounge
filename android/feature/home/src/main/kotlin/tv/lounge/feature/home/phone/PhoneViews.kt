@@ -12,7 +12,9 @@ import tv.lounge.core.CoreClient
 import tv.lounge.core.DeviceTier
 import tv.lounge.core.LayoutCommand
 import tv.lounge.core.PlatformException
+import tv.lounge.design.OwnRoom
 import tv.lounge.design.R as DesignR
+import tv.lounge.design.toArgbInt
 import tv.lounge.platform.AppNotification
 import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.NotificationSource
@@ -23,6 +25,7 @@ import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.hasNotificationAccess
 import tv.lounge.feature.home.kids.clock
 import tv.lounge.feature.home.movingLightPossible
+import tv.lounge.feature.home.ownRoom
 import tv.lounge.feature.home.visualsFor
 import tv.lounge.design.tvSoundEffectsOn
 import tv.lounge.feature.home.settings.soundsSilentLine
@@ -38,9 +41,18 @@ import tv.lounge.feature.home.tv.label
 
 /**
  * One of the TV's settings as a paired phone shows it: its words, what it is set to and what it
- * can be set to. [switch] is one that is simply on or off.
+ * can be set to. [switch] is one that is simply on or off, and [colour] one whose value is any
+ * colour, written as #rrggbb.
  */
-internal data class PhoneSetting(val key: String, val title: String, val about: String?, val value: String, val choices: List<Pair<String, String>>, val switch: Boolean = false)
+internal data class PhoneSetting(
+    val key: String,
+    val title: String,
+    val about: String?,
+    val value: String,
+    val choices: List<Pair<String, String>>,
+    val switch: Boolean = false,
+    val colour: Boolean = false,
+)
 
 /** A group of settings as the phone shows it, with a [note] under its title where one is needed. */
 internal data class PhoneGroup(val title: String, val settings: List<PhoneSetting>, val note: String? = null)
@@ -89,13 +101,14 @@ class PhoneSettings(
         fun switch(key: String, @StringRes title: Int, @StringRes about: Int?) = PhoneSetting(key, text(title), about?.let(::text), now[key] ?: "false", onOff, switch = true)
         fun choice(key: String, @StringRes title: Int, @StringRes about: Int?, choices: List<Pair<String, String>>) =
             PhoneSetting(key, text(title), about?.let(::text), now[key].orEmpty(), choices)
-        val themes = Prefs.Theme.entries.map { it.name to text(it.title) }
+        val themes = Prefs.Theme.entries.map { it.name to text(it.title) } + ui.ownThemes.map { Prefs.OWN_THEME_MARK + it.id to it.name }
+        val own = ui.ownTheme?.ownRoom()
         val backgrounds = listOf(Prefs.STILL_BACKDROP to text(R.string.sheets_background_still)) + scenes().map { it.id to it.nameIn(context.resources) }
         val sizes = listOf("Normal" to text(R.string.sheets_size_normal), "Large" to text(R.string.sheets_size_large), "Largest" to text(R.string.sheets_size_largest))
         val holds = listOf("Short" to text(R.string.sheets_hold_time_short), "Normal" to text(R.string.sheets_hold_time_normal), "Long" to text(R.string.sheets_hold_time_long))
         val volumes = Prefs.SoundVolume.entries.map { it.name to text(it.word()) }
         fun following(@StringRes follows: Int) = listOf(Prefs.AUTOMATIC to text(follows)) + onOff
-        return listOf(
+        return listOfNotNull(
             PhoneGroup(text(R.string.sheets_group_home), listOfNotNull(
                 switch(Prefs.KEY_SHOW_STAGE, R.string.sheets_stage_title, R.string.sheets_stage_subtitle),
                 if (hasTvControls()) switch(Prefs.KEY_SHOW_TV_CONTROLS, DesignR.string.common_tv_controls, R.string.sheets_tv_controls_subtitle) else null,
@@ -113,6 +126,22 @@ class PhoneSettings(
                 choice(Prefs.KEY_LITE_MODE, R.string.sheets_lite_title, R.string.sheets_lite_on, following(R.string.sheets_automatic)),
                 choice(Prefs.KEY_REDUCED_MOTION, R.string.sheets_reduce_motion_title, R.string.sheets_reduce_motion_subtitle, following(R.string.sheets_follow_system)),
             )),
+            // The person's own theme in use, under its name, with the rows its sheet on the TV has.
+            own?.let { room ->
+                fun colours(key: String, @StringRes title: Int, @StringRes about: Int, now: Enum<*>, choices: List<Pair<String, Int>>) =
+                    PhoneSetting(key, text(title), text(about), now.name, choices.map { (name, word) -> name to text(word) })
+                fun picker(key: String, @StringRes about: Int, shown: androidx.compose.ui.graphics.Color) =
+                    PhoneSetting(key, text(R.string.own_colour_any), text(about), "#%06x".format(shown.toArgbInt() and 0xFFFFFF), emptyList(), colour = true)
+                PhoneGroup(ui.ownTheme?.name.orEmpty(), listOfNotNull(
+                    colours(OWN_WALLS, R.string.own_theme_walls, R.string.own_theme_walls_about, room.walls, OwnRoom.Walls.entries.map { it.name to it.word }),
+                    if (room.walls == OwnRoom.Walls.Picked) picker(OWN_WALLS_PICK, R.string.own_theme_walls_about, room.wallSample) else null,
+                    if (room.walls.hue == null) null else colours(OWN_STRENGTH, R.string.own_theme_strength, R.string.own_theme_strength_about, room.strength, OwnRoom.Strength.entries.map { it.name to it.word }),
+                    colours(OWN_DEPTH, R.string.own_theme_depth, R.string.own_theme_depth_about, room.depth, OwnRoom.Depth.entries.map { it.name to it.word }),
+                    colours(OWN_LAMP, R.string.own_theme_lamp, R.string.own_theme_lamp_about, room.lamp, OwnRoom.Lamp.entries.map { it.name to it.word }),
+                    if (room.lamp == OwnRoom.Lamp.Picked) picker(OWN_LAMP_PICK, R.string.own_theme_lamp_about, room.lampSample) else null,
+                    colours(OWN_GLOW, R.string.own_theme_glow, R.string.own_theme_glow_about, room.glow, OwnRoom.Glow.entries.map { it.name to it.word }),
+                ))
+            },
             // What Lite mode leaves out, under the TV sheet's own label, and while it is off a line saying they wait for it.
             PhoneGroup(
                 text(R.string.sheets_lite_group),
@@ -152,7 +181,7 @@ class PhoneSettings(
                     "settings",
                     JSONArray(
                         settings.map { s ->
-                            JSONObject().put("key", s.key).put("title", s.title).put("about", s.about ?: JSONObject.NULL).put("value", s.value).put("switch", s.switch)
+                            JSONObject().put("key", s.key).put("title", s.title).put("about", s.about ?: JSONObject.NULL).put("value", s.value).put("switch", s.switch).put("colour", s.colour)
                                 .put("choices", JSONArray(s.choices.map { (value, label) -> JSONObject().put("value", value).put("label", label) }))
                         },
                     ),
@@ -164,11 +193,31 @@ class PhoneSettings(
     /** Sets [key] to [value] when both are among what [groups] offers. Anything else is refused in a sentence. */
     suspend fun set(key: String, value: String) {
         val setting = groups().flatMap { it.settings }.firstOrNull { it.key == key }
-        if (setting == null || setting.choices.none { it.first == value }) throw PlatformException.Failed(text(R.string.phone_views_no_setting))
+        val offered = setting != null && if (setting.colour) HEX_COLOUR.matches(value) else setting.choices.any { it.first == value }
+        if (!offered) throw PlatformException.Failed(text(R.string.phone_views_no_setting))
         when (key) {
             APPS_ONLY -> {
                 asked = (value == "true") to clock()
                 setAppsOnly(value == "true")
+            }
+            OWN_WALLS, OWN_STRENGTH, OWN_DEPTH, OWN_LAMP, OWN_GLOW, OWN_WALLS_PICK, OWN_LAMP_PICK -> {
+                val theme = prefs.all.first().ownTheme ?: throw PlatformException.Failed(text(R.string.phone_views_no_setting))
+                // The one part is changed in the theme as it is kept, so a change made on the TV at the same moment stays.
+                val saved = prefs.changeOwnTheme(theme.id) { kept ->
+                    val room = kept.ownRoom()
+                    val changed = when (key) {
+                        OWN_WALLS -> OwnRoom.Walls.valueOf(value).let { if (it == OwnRoom.Walls.Picked) room.pickingWalls() else room.copy(walls = it) }
+                        // A grey has no hue of its own, so the one there was stays.
+                        OWN_WALLS_PICK -> OwnRoom.picked(value.drop(1).toInt(16)).let { (hue, colour) -> room.copy(walls = OwnRoom.Walls.Picked, wallHue = if (colour == 0) room.wallHue else hue, wallColour = colour) }
+                        OWN_LAMP_PICK -> OwnRoom.picked(value.drop(1).toInt(16)).let { (hue, colour) -> room.copy(lamp = OwnRoom.Lamp.Picked, lampHue = if (colour == 0) room.lampHue else hue, lampColour = colour) }
+                        OWN_STRENGTH -> room.copy(strength = OwnRoom.Strength.valueOf(value))
+                        OWN_DEPTH -> room.copy(depth = OwnRoom.Depth.valueOf(value))
+                        OWN_LAMP -> OwnRoom.Lamp.valueOf(value).let { if (it == OwnRoom.Lamp.Picked) room.pickingLamp() else room.copy(lamp = it) }
+                        else -> room.copy(glow = OwnRoom.Glow.valueOf(value))
+                    }
+                    kept.copy(room = changed.spec)
+                }
+                if (!saved) throw notSaved()
             }
             // Turned on again, the hint is owed in full, as it is from the TV.
             Prefs.KEY_HOLD_HINTS -> if (!prefs.setHoldHints(value == "true")) throw notSaved()
@@ -185,6 +234,16 @@ class PhoneSettings(
     private companion object {
         /** Kept by the core with the layout, and not with the settings a backup names. */
         const val APPS_ONLY = "apps_only"
+
+        // The parts of the person's own theme in use, which a backup carries as one word.
+        const val OWN_WALLS = "own_walls"
+        const val OWN_STRENGTH = "own_strength"
+        const val OWN_DEPTH = "own_depth"
+        const val OWN_LAMP = "own_lamp"
+        const val OWN_GLOW = "own_glow"
+        const val OWN_WALLS_PICK = "own_walls_pick"
+        const val OWN_LAMP_PICK = "own_lamp_pick"
+        val HEX_COLOUR = Regex("#[0-9a-fA-F]{6}")
 
         /** How long a change asked of the core may take to show in what it reports. */
         const val CORE_CATCHES_UP_MS = 5_000L

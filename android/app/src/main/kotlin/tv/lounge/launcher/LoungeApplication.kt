@@ -19,7 +19,6 @@ import tv.lounge.core.DeviceTier
 import tv.lounge.core.setStorageAside
 import tv.lounge.design.GlowMasks
 import tv.lounge.design.LoungeFonts
-import tv.lounge.design.LoungeThemeVariant
 import tv.lounge.design.LoungeVisuals
 import tv.lounge.design.SpillMask
 import tv.lounge.design.colors
@@ -37,6 +36,7 @@ import tv.lounge.platform.PanelSize
 import tv.lounge.platform.Prefs
 import tv.lounge.platform.StartGuard
 import tv.lounge.feature.home.notifications.tellsLastMinute
+import tv.lounge.feature.home.palette
 import tv.lounge.feature.home.settings.soundChoice
 import tv.lounge.feature.home.visualsFor
 
@@ -50,10 +50,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     override val power: tv.lounge.power.PowerSetup by lazy { tv.lounge.power.PowerSetup(this) }
 
     /** The colours of the theme chosen now, for what is drawn outside the screens. */
-    private fun themeColors(): tv.lounge.design.LoungeColors {
-        val chosen = (theme ?: startPrefs?.theme ?: Prefs.Theme.Dusk).name
-        return runCatching { LoungeThemeVariant.valueOf(chosen) }.getOrDefault(LoungeThemeVariant.Dusk).colors()
-    }
+    private fun themeColors(): tv.lounge.design.LoungeColors = theme ?: startPrefs?.palette() ?: tv.lounge.design.LoungeColors.Dusk
 
     /** Pop-ups from the home, in the theme chosen now. */
     val alerts: tv.lounge.feature.home.notifications.AlertPopups by lazy {
@@ -65,8 +62,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     val lastMinute: tv.lounge.feature.home.notifications.LastMinuteCard by lazy {
         tv.lounge.feature.home.notifications.LastMinuteCard(this, alerts, ::themeColors) { power.sleepTimer.set(MORE_MINUTES) }
     }
-    /** The theme as last saved, once the preferences have been read. */
-    @Volatile private var theme: Prefs.Theme? = null
+    /** The colours of the theme as last saved, once the preferences have been read. */
+    @Volatile private var theme: tv.lounge.design.LoungeColors? = null
     /** The sounds as last saved, which a pop-up's chime obeys, or null until the preferences have been read. */
     @Volatile private var sounds: tv.lounge.design.SoundChoice? = null
     val tier: DeviceTier by lazy { DeviceTierDetector.detect(this) }
@@ -346,7 +343,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             prefs.all.collect {
                 nowPrefs = it
                 tv.lounge.design.Language.choose(it.language)
-                theme = it.theme
+                theme = it.palette()
                 sounds = it.soundChoice()
                 looks(visualsFor(tier, it.liteMode, it.liteKeeps))
             }

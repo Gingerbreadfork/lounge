@@ -82,6 +82,10 @@ sealed interface Overlay {
     data object Ambient : Overlay
     /** Lite mode and the things it leaves out, each of which may be kept. */
     data object Lite : Overlay
+    /** The themes the person has made. */
+    data object OwnThemes : Overlay
+    /** One of the person's themes, by its id: its colours, its name and the row that deletes it. */
+    data class OwnTheme(val id: String) : Overlay
     /** Lounge's sounds: on or off, how loud, and which of them play. */
     data object Sounds : Overlay
     /** The screensaver drawn in-app, until any key. */

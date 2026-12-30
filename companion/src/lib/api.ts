@@ -35,8 +35,8 @@ export type PanelRow = {
 export type Panel = { title: string; subtitle?: string | null; footnote?: string | null; rows: PanelRow[] };
 /** One of the TV's power or input controls; `group` is the label it sits under, and `detail` says why it last failed. */
 export type TvControl = { id: string; title: string; value?: string | null; group?: string | null; glyph: string; detail?: string | null };
-/** One of the TV's settings in the TV's own words. A `switch` is set to "true" or "false". */
-export type TvSetting = { key: string; title: string; about?: string | null; value: string; switch?: boolean; choices: { value: string; label: string }[] };
+/** One of the TV's settings in the TV's own words. A `switch` is set to "true" or "false", and a `colour` to any colour as #rrggbb. */
+export type TvSetting = { key: string; title: string; about?: string | null; value: string; switch?: boolean; colour?: boolean; choices: { value: string; label: string }[] };
 /** A group's `note` says something of all its settings, such as when they apply. */
 export type TvSettings = { groups: { title: string; note?: string | null; settings: TvSetting[] }[] };
 export type TvNotification = { key: string; app: string; title: string; text: string; postedAt: number; dismissible: boolean };

@@ -138,6 +138,50 @@ class Prefs internal constructor(
 
     enum class Theme { Dusk, House, Hearth, Opera, Marquee, GreenRoom, Moonlight, Graphite, Cabaret, Aquarium, Absinthe, Ultraviolet, Blackout, HighContrast }
 
+    /**
+     * A theme of the person's own: the name they gave it and its [room], the walls and the lamp it
+     * is made of, in the word the design reads a room from.
+     */
+    data class OwnTheme(val id: String, val name: String, val room: String) {
+        companion object {
+            /** How many themes of their own a person may keep. */
+            const val MOST = 8
+            const val MAX_NAME = 32
+            private val ID = Regex("[a-z0-9]{1,8}")
+            private val ROOM = Regex("[A-Za-z]{1,16}(\\.[A-Za-z]{1,16}){4}((\\.[0-9]{1,3}){4})?")
+
+            /**
+             * A name as it is kept: on one line, without spaces at its ends, and no longer than fits
+             * a row. It is cut between whole characters, and half of a character is left out.
+             */
+            fun named(name: String): String {
+                val whole = name.codePoints().toArray().filter { !Character.isISOControl(it) && it !in Character.MIN_SURROGATE.code..Character.MAX_SURROGATE.code }
+                fun text(points: List<Int>) = buildString { points.forEach(::appendCodePoint) }
+                return text(text(whole).trim().codePoints().toArray().take(MAX_NAME)).trim()
+            }
+
+            /** The themes as one text, a line each. */
+            fun encode(themes: List<OwnTheme>): String = themes.joinToString("\n") { "${it.id}\t${it.room}\t${named(it.name)}" }
+
+            /** The themes [text] holds, or null when any line of it is not one. An empty text holds none. */
+            fun decodeStrict(text: String): List<OwnTheme>? {
+                val lines = text.split('\n').filter { it.isNotEmpty() }
+                if (lines.size > MOST) return null
+                val themes = lines.map { line ->
+                    val parts = line.split('\t', limit = 3)
+                    if (parts.size != 3 || !ID.matches(parts[0]) || !ROOM.matches(parts[1]) || named(parts[2]).isEmpty()) return null
+                    OwnTheme(parts[0], named(parts[2]), parts[1])
+                }
+                return themes.takeIf { all -> all.map { it.id }.toSet().size == all.size }
+            }
+
+            fun decode(text: String?): List<OwnTheme> = text?.let(::decodeStrict).orEmpty()
+
+            /** An id none of [themes] has, or null when there is no room for another theme. */
+            fun freeId(themes: List<OwnTheme>): String? = (1..MOST).map { it.toString() }.firstOrNull { id -> themes.none { it.id == id } }
+        }
+    }
+
     /** How long OK is held before it opens a tile's options. Normal follows the TV's own time. */
     enum class HoldTime(val ms: Long?) { Short(300L), Normal(null), Long(900L) }
 
@@ -174,6 +218,10 @@ class Prefs internal constructor(
     /** Every UI preference at once, so the screen recomposes once per change rather than once per key. */
     data class UiPrefs(
         val theme: Theme = Theme.Dusk,
+        /** The themes of the person's own, in the order they were made. */
+        val ownThemes: List<OwnTheme> = emptyList(),
+        /** The one of [ownThemes] in use, in place of [theme]. */
+        val ownTheme: OwnTheme? = null,
         /** Whether Lounge's sounds play, or null for the same as the TV's own system sounds. */
         val sounds: Boolean? = true,
         val soundsVolume: SoundVolume = SoundVolume.Full,
@@ -252,6 +300,8 @@ class Prefs internal constructor(
     private fun uiPrefs(p: Preferences, tv: Preferences): UiPrefs =
         UiPrefs(
             theme = runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk),
+            ownThemes = OwnTheme.decode(p[OWN_THEMES]),
+            ownTheme = p[OWN_THEME]?.let { id -> OwnTheme.decode(p[OWN_THEMES]).firstOrNull { it.id == id } },
             sounds = soundsIn(p),
             soundsVolume = named(p[SOUNDS_VOLUME], SoundVolume.Full),
             soundsOff = Sound.entries.filterTo(HashSet()) { p[it.pref] == false },
@@ -668,7 +718,63 @@ class Prefs internal constructor(
     suspend fun setBundledPluginsStamp(stamp: Long) { note(tvStore) { it[BUNDLED_PLUGINS_STAMP] = stamp } }
 
     suspend fun setShowMobileApps(on: Boolean) { choose { it[SHOW_MOBILE_APPS] = on } }
-    suspend fun setTheme(theme: Theme) { choose { it[THEME] = theme.name } }
+    /** Puts one of the built-in themes in use. */
+    suspend fun setTheme(theme: Theme) {
+        choose {
+            it[THEME] = theme.name
+            it.remove(OWN_THEME)
+        }
+    }
+
+    /** Puts the person's own theme with this id in use, when there is one. */
+    suspend fun useOwnTheme(id: String) { choose { p -> if (OwnTheme.decode(p[OWN_THEMES]).any { it.id == id }) p[OWN_THEME] = id } }
+
+    /**
+     * Keeps a new theme of the person's own, and with [use] puts it in use. False when it could not
+     * be saved, its id is taken or there is no room for another.
+     */
+    suspend fun addOwnTheme(theme: OwnTheme, use: Boolean = false): Boolean {
+        var kept = false
+        val saved = choose { p ->
+            val themes = OwnTheme.decode(p[OWN_THEMES])
+            val next = themes + theme.copy(name = OwnTheme.named(theme.name))
+            kept = themes.none { it.id == theme.id } && OwnTheme.decodeStrict(OwnTheme.encode(next)) != null
+            if (kept) {
+                p[OWN_THEMES] = OwnTheme.encode(next)
+                if (use) p[OWN_THEME] = theme.id
+            }
+        }
+        return saved && kept
+    }
+
+    /**
+     * Changes the person's own theme with this id as [change] says. The change is made to the theme
+     * as it is kept at that moment, so two changes one after the other both hold. False when there
+     * is no such theme, or the change could not be saved. A name left empty keeps the old one.
+     */
+    suspend fun changeOwnTheme(id: String, change: (OwnTheme) -> OwnTheme): Boolean {
+        var kept = false
+        val saved = choose { p ->
+            val themes = OwnTheme.decode(p[OWN_THEMES])
+            val next = themes.map { theme ->
+                if (theme.id != id) return@map theme
+                val changed = change(theme)
+                changed.copy(id = id, name = OwnTheme.named(changed.name).ifEmpty { theme.name })
+            }
+            kept = themes.any { it.id == id } && OwnTheme.decodeStrict(OwnTheme.encode(next)) != null
+            if (kept) p[OWN_THEMES] = OwnTheme.encode(next)
+        }
+        return saved && kept
+    }
+
+    /**
+     * Forgets the person's own theme with this id, and says whether that was saved. The built-in
+     * theme last chosen takes its place if it was in use.
+     */
+    suspend fun deleteOwnTheme(id: String): Boolean = choose { p ->
+        p[OWN_THEMES] = OwnTheme.encode(OwnTheme.decode(p[OWN_THEMES]).filter { it.id != id })
+        if (p[OWN_THEME] == id) p.remove(OWN_THEME)
+    }
     /** Chooses a language over the TV's own by its tag; null follows the TV again. */
     suspend fun setLanguage(tag: String?) { choose { if (tag == null) it.remove(LANGUAGE) else it[LANGUAGE] = tag } }
     /** Turns the sounds on or off, or with null has them follow the TV's own system sounds. */
@@ -702,8 +808,14 @@ class Prefs internal constructor(
     suspend fun exported(): Map<String, String> {
         val p = data.first()
         val setupDone = tvData.first()[ONBOARDING_DONE] ?: false
+        val ownThemes = OwnTheme.decode(p[OWN_THEMES])
         return mapOf(
-            THEME.name to runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk).name,
+            // One of the person's own themes in use is named by its id, after a mark no built-in theme has.
+            THEME.name to (
+                ownThemes.firstOrNull { it.id == p[OWN_THEME] }?.let { OWN_THEME_MARK + it.id }
+                    ?: runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk).name
+                ),
+            OWN_THEMES.name to OwnTheme.encode(ownThemes),
             SOUNDS.name to (soundsIn(p)?.toString() ?: AUTOMATIC),
             SOUNDS_VOLUME.name to named(p[SOUNDS_VOLUME], SoundVolume.Full).name,
             LITE_MODE.name to (p[LITE_MODE]?.toString() ?: AUTOMATIC),
@@ -733,7 +845,22 @@ class Prefs internal constructor(
      */
     suspend fun restore(values: Map<String, String>) {
         store.edit { p ->
-            values[THEME.name]?.takeIf { name -> Theme.entries.any { it.name == name } }?.let { p[THEME] = it }
+            // The person's own themes come first, since the theme in use may be one of them. A file
+            // with none leaves the TV's own as they are.
+            values[OWN_THEMES.name]?.let(OwnTheme::decodeStrict)?.takeIf { it.isNotEmpty() }?.let { themes ->
+                p[OWN_THEMES] = OwnTheme.encode(themes)
+                if (themes.none { it.id == p[OWN_THEME] }) p.remove(OWN_THEME)
+            }
+            values[THEME.name]?.let { name ->
+                val own = name.removePrefix(OWN_THEME_MARK).takeIf { name.startsWith(OWN_THEME_MARK) }
+                when {
+                    own != null -> if (OwnTheme.decode(p[OWN_THEMES]).any { it.id == own }) p[OWN_THEME] = own
+                    Theme.entries.any { it.name == name } -> {
+                        p[THEME] = name
+                        p.remove(OWN_THEME)
+                    }
+                }
+            }
             values[SOUNDS.name]?.let { value ->
                 if (value == AUTOMATIC) {
                     p[SOUNDS_FOLLOW_TV] = true
@@ -782,6 +909,10 @@ class Prefs internal constructor(
 
         // The names a backup, and a paired phone, know these settings by.
         const val KEY_THEME = "theme"
+        const val KEY_OWN_THEMES = "own_themes"
+
+        /** What stands before the id of one of the person's own themes where a theme is named. */
+        const val OWN_THEME_MARK = "own:"
         const val KEY_BACKDROP = "backdrop"
         const val KEY_SOUNDS = "sounds"
         const val KEY_SOUNDS_VOLUME = "sounds_volume"
@@ -812,6 +943,8 @@ class Prefs internal constructor(
         private const val MAX_HIDDEN_APPS = 200
         private val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*")
         private val THEME = stringPreferencesKey(KEY_THEME)
+        private val OWN_THEMES = stringPreferencesKey(KEY_OWN_THEMES)
+        private val OWN_THEME = stringPreferencesKey("own_theme")
         private val LANGUAGE = stringPreferencesKey("language")
         private val SOUNDS = booleanPreferencesKey(KEY_SOUNDS)
         // Beside the sounds' own switch, which keeps the type the released versions read it with.

@@ -65,7 +65,7 @@
   </header>
 
   {#if settings}
-    {#each settings.groups as group (group.title)}
+    {#each settings.groups as group (group.settings[0]?.key ?? group.title)}
       <section class="section">
         <div class="section-head"><h3>{group.title}</h3></div>
         {#if group.note}<p class="caption">{group.note}</p>{/if}
@@ -79,6 +79,12 @@
               </span>
               <span class="toggle" class:on></span>
             </button>
+          {:else if s.colour}
+            <div class="field">
+              <label for={s.key}>{s.title}</label>
+              <input id={s.key} class="colour" type="color" value={s.value} disabled={saving !== null} onchange={(e) => set(s, (e.target as HTMLInputElement).value)} />
+              {#if s.about}<p class="caption">{s.about}</p>{/if}
+            </div>
           {:else}
             <div class="field">
               <label for={s.key}>{s.title}</label>
@@ -104,4 +110,5 @@
   .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .list-row .title { white-space: normal; }
   .about { white-space: normal; }
+  .colour { padding: 6px; }
 </style>

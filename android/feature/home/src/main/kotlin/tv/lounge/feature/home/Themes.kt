@@ -3,6 +3,7 @@ package tv.lounge.feature.home
 import androidx.annotation.StringRes
 import tv.lounge.design.LoungeColors
 import tv.lounge.design.LoungeThemeVariant
+import tv.lounge.design.OwnRoom
 import tv.lounge.design.colors
 import tv.lounge.platform.Prefs
 
@@ -48,3 +49,12 @@ val Prefs.Theme.tagline: Int
 fun Prefs.Theme.variant(): LoungeThemeVariant = LoungeThemeVariant.valueOf(name)
 
 fun Prefs.Theme.palette(): LoungeColors = variant().colors()
+
+/** The room one of the person's own themes is. A word that names none gives the plain one. */
+fun Prefs.OwnTheme.ownRoom(): OwnRoom = OwnRoom.parse(room) ?: OwnRoom()
+
+/** The colours of the person's own theme in use, or null while a built-in one is. */
+fun Prefs.UiPrefs.ownColors(): LoungeColors? = ownTheme?.ownRoom()?.colors()
+
+/** The colours of the theme in use. */
+fun Prefs.UiPrefs.palette(): LoungeColors = ownColors() ?: theme.palette()

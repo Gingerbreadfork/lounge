@@ -22,6 +22,7 @@ import tv.lounge.platform.AppNotification
 import tv.lounge.platform.NotificationSource
 import tv.lounge.platform.Prefs
 import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.ownRoom
 import tv.lounge.feature.home.kids.clock
 import tv.lounge.feature.home.screensaver.ShaderStyle
 
@@ -207,6 +208,62 @@ class PhoneViewsTest {
             }
         } finally {
             prefs.restore(before)
+        }
+    }
+
+    @Test
+    fun thePersonsOwnThemesAreAmongTheThemesAndTheOneInUseCanBeChanged() = runBlocking<Unit> {
+        val phone = settings()
+        fun setting(key: String) = runBlocking { phone.groups().flatMap { it.settings }.firstOrNull { it.key == key } }
+        try {
+            prefs.addOwnTheme(Prefs.OwnTheme("1", "Sea", "Cyan.Rich.Dark.Amber.Bright"))
+            assertEquals("own:1" to "Sea", setting("theme")!!.choices.last())
+            // The colours are offered only while one of the person's own themes is in use.
+            assertEquals(null, setting("own_walls"))
+            val refused = assertThrows(PlatformException.Failed::class.java) { runBlocking { phone.set("own_walls", "Blue") } }
+            assertEquals("The TV doesn't have that setting.", refused.detail)
+
+            phone.set("theme", "own:1")
+            assertEquals("own:1", setting("theme")!!.value)
+            assertEquals("Sea", phone.groups().first { group -> group.settings.any { it.key == "own_walls" } }.title)
+            assertEquals("Cyan" to "Cyan", setting("own_walls")!!.let { it.value to it.choices.first { (value, _) -> value == it.value }.second })
+            assertEquals(listOf("Orange", "Amber", "Yellow", "Lime", "Cyan", "Sky blue", "Blue", "Violet", "Magenta", "Pink", "White", "Any colour"), setting("own_lamp")!!.choices.map { it.second })
+            // Any colour brings a picker, which starts at the colour the lamp was and takes any other.
+            assertEquals(null, setting("own_lamp_pick"))
+            phone.set("own_lamp", "Picked")
+            assertEquals(true, setting("own_lamp_pick")!!.colour)
+            assertEquals("Any colour", setting("own_lamp_pick")!!.title)
+            assertEquals(38 to 95, prefs.all.first().ownTheme!!.ownRoom().let { it.lampHue to it.lampColour })
+            phone.set("own_lamp_pick", "#00FF00")
+            assertEquals(120 to 100, prefs.all.first().ownTheme!!.ownRoom().let { it.lampHue to it.lampColour })
+            assertEquals("#29ff29", setting("own_lamp_pick")!!.value)
+            for (bad in listOf("green", "#00ff0", "00ff00", "#00ff00ff")) assertThrows(PlatformException.Failed::class.java) { runBlocking { phone.set("own_lamp_pick", bad) } }
+            // The walls have none until they too are any colour.
+            assertThrows(PlatformException.Failed::class.java) { runBlocking { phone.set("own_walls_pick", "#102030") } }
+            phone.set("own_walls", "Picked")
+            phone.set("own_walls_pick", "#102030")
+            assertEquals(210 to 50, prefs.all.first().ownTheme!!.ownRoom().let { it.wallHue to it.wallColour })
+            // A grey keeps the hue there was, and a pale tint is a little colour.
+            phone.set("own_walls_pick", "#808080")
+            assertEquals(210 to 0, prefs.all.first().ownTheme!!.ownRoom().let { it.wallHue to it.wallColour })
+            phone.set("own_lamp_pick", "#ffe4e1")
+            assertTrue(prefs.all.first().ownTheme!!.ownRoom().lampColour in 20..40)
+            // A named colour chosen over a picked one leaves the pick to come back to.
+            phone.set("own_lamp", "Pink")
+            phone.set("own_lamp", "Picked")
+            assertEquals(6, prefs.all.first().ownTheme!!.ownRoom().lampHue)
+            phone.set("own_lamp", "Pink")
+            phone.set("own_walls", "Grey")
+            phone.set("own_lamp", "Pink")
+            phone.set("own_depth", "Black")
+            phone.set("own_glow", "Soft")
+            assertEquals("Grey.Rich.Black.Pink.Soft", prefs.all.first().ownTheme?.room?.split('.')?.take(5)?.joinToString("."))
+            // Grey walls have no colour to be faint or rich.
+            assertEquals(null, setting("own_strength"))
+            assertThrows(PlatformException.Failed::class.java) { runBlocking { phone.set("own_lamp", "Red") } }
+        } finally {
+            prefs.deleteOwnTheme("1")
+            prefs.setTheme(Prefs.Theme.Dusk)
         }
     }
 

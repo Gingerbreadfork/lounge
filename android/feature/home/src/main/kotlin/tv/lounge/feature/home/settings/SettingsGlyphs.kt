@@ -33,6 +33,13 @@ internal object SettingsGlyphs {
         path(fill = SolidColor(Color.White), stroke = null, pathBuilder = d)
     }
 
+    /** A drop of paint: the themes the person has made. */
+    val OwnThemes: ImageVector by lazy {
+        icon("own-themes") {
+            stroke { moveTo(14f, 4f); curveTo(14f, 4f, 6.5f, 12f, 6.5f, 16.5f); arcTo(7.5f, 7.5f, 0f, false, false, 21.5f, 16.5f); curveTo(21.5f, 12f, 14f, 4f, 14f, 4f); close() }
+        }
+    }
+
     /** A globe: the language Lounge is shown in. */
     val Language: ImageVector by lazy {
         icon("language") {

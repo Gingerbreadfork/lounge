@@ -284,6 +284,7 @@ class PrefsThisTvTest {
         prefs.setBundledPluginsStamp(5)
         prefs.setShowMobileApps(true)
         prefs.setTheme(Prefs.Theme.Opera)
+        prefs.addOwnTheme(Prefs.OwnTheme("1", "Sea", "Cyan.Rich.Dark.Amber.Bright"), use = true)
         prefs.setLanguage("de")
         prefs.setSounds(null)
         prefs.setSoundsVolume(Prefs.SoundVolume.Quiet)
@@ -293,7 +294,7 @@ class PrefsThisTvTest {
         prefs.setReducedMotion(true)
         assertEquals(
             setOf(
-                "theme", "language", "sounds_follow_tv", "sounds_volume", "lite_mode", "reduced_motion", "show_mobile_apps", "ambient_style", "backdrop", "all_apps_sort",
+                "theme", "own_themes", "own_theme", "language", "sounds_follow_tv", "sounds_volume", "lite_mode", "reduced_motion", "show_mobile_apps", "ambient_style", "backdrop", "all_apps_sort",
                 "notifications", "notifications_hidden", "hold_hints_left", "show_stage", "show_tv_controls", "show_clock", "holiday_marks", "hold_time", "text_size", "large_tiles",
                 "ask_aloud", "ask_examples_left", "notes_seen",
             ) + Prefs.Sound.entries.map { sound -> sound.key } + Prefs.LiteKeep.entries.map { keep -> keep.key },

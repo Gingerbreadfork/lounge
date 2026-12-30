@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 import tv.lounge.core.CoreClient
 import tv.lounge.core.LayoutCommand
 import tv.lounge.design.LoungeTheme
+import tv.lounge.design.OwnRoom
 import tv.lounge.design.sounds
 import tv.lounge.platform.AndroidPlatform
 import tv.lounge.platform.HomeButton
@@ -71,6 +72,8 @@ import tv.lounge.feature.home.settings.HOME_NOT_TAKEN
 import tv.lounge.feature.home.settings.HomeRoleSheet
 import tv.lounge.feature.home.settings.LanguageSheet
 import tv.lounge.feature.home.settings.LiteSheet
+import tv.lounge.feature.home.settings.OwnThemeSheet
+import tv.lounge.feature.home.settings.OwnThemesSheet
 import tv.lounge.feature.home.settings.SettingsSection
 import tv.lounge.feature.home.settings.SoundsSheet
 import tv.lounge.feature.home.settings.tvSoundsOn
@@ -191,6 +194,7 @@ internal fun SheetContent(
                     onSetTheme = { t -> scope.launch { prefs.setTheme(t) } },
                     onSounds = { open(Overlay.Sounds) },
                     onLite = { open(Overlay.Lite) },
+                    onOwnThemes = { open(Overlay.OwnThemes) },
                     onSetReducedMotion = { on -> scope.launch { prefs.setReducedMotion(on) } },
                     onSetShowMobileApps = { on -> scope.launch { prefs.setShowMobileApps(on) } },
                     // Settings stays open: Android's dialog comes up over it, and the rows read again on return.
@@ -407,6 +411,48 @@ internal fun SheetContent(
             onKeep = { keep, kept -> scope.launch { prefs.setLiteKeep(keep, kept) } },
             firstFocus = first,
         )
+        Overlay.OwnThemes -> {
+            // A second press while a theme is being made would make the same one again.
+            var making by remember { mutableStateOf(false) }
+            OwnThemesSheet(
+                themes = uiPrefs.ownThemes,
+                inUse = uiPrefs.ownTheme?.id,
+                onOpen = { theme ->
+                    scope.launch { prefs.useOwnTheme(theme.id) }
+                    open(Overlay.OwnTheme(theme.id))
+                },
+                onMake = {
+                    val id = Prefs.OwnTheme.freeId(uiPrefs.ownThemes)
+                    if (id != null && !making) {
+                        making = true
+                        // One of the person's own themes is copied as it is. A built-in one starts the nearest room to it.
+                        val room = uiPrefs.ownTheme?.ownRoom() ?: OwnRoom.nearest(uiPrefs.palette())
+                        val made = Prefs.OwnTheme(id, context.getString(R.string.own_theme_default_name, id.toInt()), room.spec)
+                        scope.launch {
+                            val kept = prefs.addOwnTheme(made, use = true)
+                            making = false
+                            if (kept) open(Overlay.OwnTheme(id))
+                        }
+                    }
+                },
+                firstFocus = first,
+                returnTo = (cameFrom as? Overlay.OwnTheme)?.id,
+            )
+        }
+        is Overlay.OwnTheme -> {
+            val theme = uiPrefs.ownThemes.firstOrNull { it.id == overlay.id }
+            // A theme deleted from elsewhere leaves nothing to change here.
+            LaunchedEffect(theme == null, uiPrefs.loaded) { if (theme == null && uiPrefs.loaded) back(overlay) }
+            theme?.let { shown ->
+                OwnThemeSheet(
+                    theme = shown,
+                    onRoom = { how -> scope.launch { prefs.changeOwnTheme(shown.id) { it.copy(room = how(it.ownRoom()).spec) } } },
+                    onRename = { name -> scope.launch { prefs.changeOwnTheme(shown.id) { it.copy(name = name) } } },
+                    onDelete = { scope.launch { if (prefs.deleteOwnTheme(shown.id)) say(context.getString(R.string.own_theme_deleted, shown.name)) } },
+                    firstFocus = first,
+                )
+            }
+        }
         Overlay.Sounds -> SoundsSheet(
             ui = uiPrefs,
             onSetSounds = { on -> scope.launch { prefs.setSounds(on) } },

@@ -174,6 +174,17 @@ a pumpkin on Halloween, a Santa hat at Christmas and fireworks at New Year, and 
 off. What's new, the last row, has the notes for this version and every one before it, and reads
 New until the latest have been opened.
 
+Your themes, in Look, makes a theme of your own. You choose the colour of the walls, how much
+colour they have and how dark the room is, then the colour of the lamp and how strong it is, with
+Left and Right, and the home behind the sheet changes as you go. The walls and the lamp each have
+a list of named colours, and Any colour at its end, which brings a rainbow strip to move along and
+a second strip for how much colour there is. Lounge works out every other colour from those, and
+how light or dark each is, so text, buttons and warnings stay as easy to read as in the built-in
+themes.
+Up to eight are kept, each under a name you give it. They follow the built-in themes in the Theme
+row, the screensaver and pop-ups wear them too, the phone's More page can choose one and change
+its colours, with a colour picker where Any colour is chosen, and a backup carries them.
+
 ## Remote buttons
 
 A button on the remote can open an app, an input, Lounge's home screen, All apps or the TV controls,

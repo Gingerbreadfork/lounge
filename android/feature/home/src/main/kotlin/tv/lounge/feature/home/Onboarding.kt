@@ -81,6 +81,7 @@ import tv.lounge.core.PairingInfo
 import tv.lounge.design.ButtonKind
 import tv.lounge.design.Dimens
 import tv.lounge.design.LoungeButton
+import tv.lounge.design.LoungeColors
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
@@ -144,7 +145,8 @@ fun OnboardingScreen(
     val primaryFocus = remember { FocusRequester() }
     // One per step, since the step leaving is still composed while the next one takes focus.
     val choiceFocus = remember { List(STEPS) { FocusRequester() } }
-    var previewTheme by remember { mutableStateOf(uiPrefs.theme) }
+    // The preview starts in the theme in use, which may be one of the person's own.
+    var previewTheme by remember { mutableStateOf(uiPrefs.palette()) }
     val away = covered || !visibleState.targetState
     val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.roundToPx() }
 
@@ -218,7 +220,7 @@ fun OnboardingScreen(
                         ) { s ->
                             Column {
                                 when (s) {
-                                    0 -> StepLook(prefs, uiPrefs, choiceFocus[0], onPreview = { previewTheme = it }, onChosen = { runCatching { primaryFocus.requestFocus() } })
+                                    0 -> StepLook(prefs, uiPrefs, choiceFocus[0], onPreview = { previewTheme = it.palette() }, onChosen = { runCatching { primaryFocus.requestFocus() } })
                                     1 -> StepAccess(core, choiceFocus[1], say, onPowerSetup = { step = 2 })
                                     2 -> StepPower(power, isHome, homeButton, choiceFocus[2], waysFirst = askedWays, say, onHomeChanged = { isHome = isDefaultHome(context) }, onHomeWays = { askedWays = true; onHomeWays() })
                                     3 -> StepPhone(core, prefs, uiPrefs, choiceFocus[3], say, onPowerSetup = { step = 2 })
@@ -316,7 +318,8 @@ internal fun StepLook(prefs: Prefs, uiPrefs: Prefs.UiPrefs, choiceFocus: FocusRe
         Prefs.Theme.entries.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { theme ->
-                    val selected = uiPrefs.theme == theme
+                    // With a theme of the person's own in use, none of these is the one chosen.
+                    val selected = uiPrefs.ownTheme == null && uiPrefs.theme == theme
                     SheetRow(
                         icon = null,
                         title = stringResource(theme.title),
@@ -348,9 +351,8 @@ internal fun StepLook(prefs: Prefs, uiPrefs: Prefs.UiPrefs, choiceFocus: FocusRe
  * §5.1): the playbill's lines on the left, the picture on the right, and the strip of six below.
  */
 @Composable
-internal fun ThemePreview(theme: Prefs.Theme, snapshot: HomeSnapshot) {
+internal fun ThemePreview(palette: LoungeColors, snapshot: HomeSnapshot) {
     val motion = LoungeTheme.motion
-    val palette = theme.palette()
     val velvet = androidx.compose.animation.animateColorAsState(palette.velvet, motion.curtain(), label = "previewVelvet")
     val curtain = androidx.compose.animation.animateColorAsState(palette.curtain, motion.curtain(), label = "previewCurtain")
     val edge = androidx.compose.animation.animateColorAsState(palette.curtainEdge, motion.curtain(), label = "previewEdge")

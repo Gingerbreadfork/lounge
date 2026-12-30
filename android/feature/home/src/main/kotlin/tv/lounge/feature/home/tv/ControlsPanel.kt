@@ -50,6 +50,7 @@ import tv.lounge.design.UiSounds
 import tv.lounge.design.systemReducedMotion
 import tv.lounge.feature.home.ComposeWindow
 import tv.lounge.feature.home.R
+import tv.lounge.feature.home.ownColors
 import tv.lounge.feature.home.settings.soundChoice
 import tv.lounge.feature.home.sheets.RightSheet
 import tv.lounge.feature.home.sheets.SheetHeading
@@ -202,6 +203,7 @@ fun LookOver(prefs: Prefs, start: Prefs.UiPrefs, tier: DeviceTier, content: @Com
     InLanguage(uiPrefs.language) {
         LoungeTheme(
             variant = LoungeThemeVariant.valueOf(uiPrefs.theme.name),
+            own = uiPrefs.ownColors(),
             reducedMotion = uiPrefs.reducedMotion ?: systemReducedMotion(),
             visuals = visualsFor(tier, uiPrefs.liteMode, uiPrefs.liteKeeps),
             textScale = uiPrefs.textSize.scale,

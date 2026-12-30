@@ -59,6 +59,8 @@ import tv.lounge.design.colors
 import tv.lounge.design.systemReducedMotion
 import tv.lounge.design.toArgbInt
 import tv.lounge.feature.home.HomeScreen
+import tv.lounge.feature.home.ownColors
+import tv.lounge.feature.home.palette
 import tv.lounge.feature.home.plugins.mayReachHome
 import tv.lounge.feature.home.visualsFor
 import tv.lounge.feature.home.OtherHome
@@ -174,7 +176,7 @@ class MainActivity : ComponentActivity() {
         // theme and the window behind it matches.
         val app = application as LoungeApplication
         val startPrefs = app.startPrefs ?: Prefs.UiPrefs()
-        val velvet = LoungeThemeVariant.valueOf(startPrefs.theme.name).colors().velvet
+        val velvet = startPrefs.palette().velvet
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(velvet.toArgbInt()))
         // The core opens on its own thread from process start and is usually ready by now. While a
         // long migration holds it up, the velvet shows and the main thread stays free for input.
@@ -200,6 +202,7 @@ class MainActivity : ComponentActivity() {
             tv.lounge.design.InLanguage(uiPrefs.language) {
                 LoungeTheme(
                     variant = LoungeThemeVariant.valueOf(uiPrefs.theme.name),
+                    own = uiPrefs.ownColors(),
                     reducedMotion = reduced,
                     visuals = visuals,
                     textScale = uiPrefs.textSize.scale,
@@ -421,6 +424,7 @@ class MainActivity : ComponentActivity() {
             tv.lounge.design.InLanguage(startPrefs.language) {
                 LoungeTheme(
                     variant = LoungeThemeVariant.valueOf(startPrefs.theme.name),
+                    own = startPrefs.ownColors(),
                     reducedMotion = startPrefs.reducedMotion ?: systemReducedMotion(),
                     visuals = LoungeVisuals.Lite,
                 ) {

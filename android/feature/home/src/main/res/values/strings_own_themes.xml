@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A row in Settings, Look, and the heading of the sheet it opens: the themes the person has made. -->
+    <string name="own_themes_title">Your themes</string>
+    <string name="own_themes_subtitle">Rooms in your own colours</string>
+    <string name="own_themes_about">A theme of your own is a room in your colours. Choose its walls and its lamp, and Lounge works out the rest so that everything stays easy to read.</string>
+    <!-- The row's value: how many themes the person has made. -->
+    <plurals name="own_themes_count">
+        <item quantity="one">%1$d theme</item>
+        <item quantity="other">%1$d themes</item>
+    </plurals>
+    <string name="own_themes_none">None yet</string>
+    <string name="own_themes_make">Make a theme</string>
+    <string name="own_themes_make_subtitle">Starts from the colours in use now</string>
+    <string name="own_themes_full">Lounge keeps up to %1$d themes of your own. Delete one to make another.</string>
+    <!-- Beside the theme the TV is showing now. -->
+    <string name="own_themes_in_use">In use</string>
+    <!-- Under a theme's name in the list. Each place takes the name of a colour, such as Blue and Orange. -->
+    <string name="own_themes_row">Walls: %1$s. Lamp: %2$s.</string>
+    <!-- The name a new theme starts with. The place takes a number. -->
+    <string name="own_theme_default_name">My theme %1$d</string>
+    <string name="own_theme_subtitle">The home behind this sheet shows the theme as you change it.</string>
+    <string name="own_theme_walls">Walls</string>
+    <string name="own_theme_walls_about">The colour of the room</string>
+    <!-- How strongly the walls are coloured: Faint, Soft or Rich. -->
+    <string name="own_theme_strength">Colour</string>
+    <string name="own_theme_strength_about">How much colour the walls have</string>
+    <string name="own_theme_strength_faint">Faint</string>
+    <string name="own_theme_strength_soft">Soft</string>
+    <string name="own_theme_strength_rich">Rich</string>
+    <!-- How dark the room is: Dim, Dark or Black. -->
+    <string name="own_theme_depth">Darkness</string>
+    <string name="own_theme_depth_about">How dark the room is. Black suits an OLED screen.</string>
+    <string name="own_theme_depth_dim">Dim</string>
+    <string name="own_theme_depth_dark">Dark</string>
+    <string name="own_theme_depth_black">Black</string>
+    <string name="own_theme_lamp">Lamp</string>
+    <string name="own_theme_lamp_about">The colour of the light, on buttons and around what is in focus</string>
+    <!-- How strong the lamp's colour is: Soft or Bright. -->
+    <string name="own_theme_glow">Light</string>
+    <string name="own_theme_glow_about">How strong the lamp\'s colour is</string>
+    <string name="own_theme_glow_soft">Soft</string>
+    <string name="own_theme_glow_bright">Bright</string>
+    <string name="own_theme_name_label">Name</string>
+    <string name="own_theme_delete">Delete this theme</string>
+    <string name="own_theme_delete_confirm">Yes, delete this theme</string>
+    <!-- Said once a theme is deleted. The place takes the theme's name. -->
+    <string name="own_theme_deleted">%1$s deleted</string>
+    <!-- The colours a wall or a lamp can be, each standing alone as a row's value. -->
+    <string name="own_colour_red">Red</string>
+    <string name="own_colour_orange">Orange</string>
+    <string name="own_colour_amber">Amber</string>
+    <string name="own_colour_yellow">Yellow</string>
+    <string name="own_colour_lime">Lime</string>
+    <string name="own_colour_green">Green</string>
+    <string name="own_colour_mint">Mint</string>
+    <string name="own_colour_cyan">Cyan</string>
+    <string name="own_colour_azure">Sky blue</string>
+    <string name="own_colour_blue">Blue</string>
+    <string name="own_colour_violet">Violet</string>
+    <string name="own_colour_magenta">Magenta</string>
+    <string name="own_colour_pink">Pink</string>
+    <string name="own_colour_grey">Grey</string>
+    <string name="own_colour_white">White</string>
+    <!-- The last value of the Walls and Lamp rows: a colour the person picks, in place of a named one. -->
+    <string name="own_colour_any">Any colour</string>
+    <!-- A row that goes round the colours of the rainbow, shown with any colour chosen. Its value is a number of degrees. -->
+    <string name="own_theme_hue">Hue</string>
+    <string name="own_theme_hue_about">Left and Right go round the colours</string>
+    <!-- Under the Colour row of a lamp of any colour. -->
+    <string name="own_theme_lamp_amount_about">How much colour the light has</string>
+</resources>

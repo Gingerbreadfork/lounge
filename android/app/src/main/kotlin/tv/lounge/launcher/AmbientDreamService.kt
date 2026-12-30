@@ -30,6 +30,7 @@ import tv.lounge.core.CoreClient
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.LoungeThemeVariant
 import tv.lounge.design.systemReducedMotion
+import tv.lounge.feature.home.ownColors
 import tv.lounge.feature.home.screensaver.Screensaver
 import tv.lounge.feature.home.visualsFor
 import tv.lounge.platform.Prefs
@@ -105,6 +106,7 @@ internal fun LoungeScreensaver(app: LoungeApplication) {
     tv.lounge.design.InLanguage(uiPrefs.language) {
         LoungeTheme(
             variant = LoungeThemeVariant.valueOf(uiPrefs.theme.name),
+            own = uiPrefs.ownColors(),
             reducedMotion = uiPrefs.reducedMotion ?: systemReducedMotion(),
             visuals = visualsFor(app.tier, uiPrefs.liteMode, uiPrefs.liteKeeps),
         ) {

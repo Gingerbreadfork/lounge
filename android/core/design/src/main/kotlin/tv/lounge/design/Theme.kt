@@ -132,9 +132,11 @@ fun LoungeTheme(
     textScale: Float = 1f,
     /** Whether the theme's `velvet` lies behind [content]. A panel drawn over another app goes without it. */
     filled: Boolean = true,
+    /** The colours of a theme of the person's own, in place of the [variant]'s. */
+    own: LoungeColors? = null,
     content: @Composable () -> Unit,
 ) {
-    val colors = variant.colors()
+    val colors = own ?: variant.colors()
     val lit = if (colors.focusRing) visuals.copy(glowAlpha = (visuals.glowAlpha * 2f).coerceAtMost(1f)) else visuals
     val motion = if (reducedMotion) LoungeMotion.Reduced else LoungeMotion.Default
     val designDensity = designDensity()

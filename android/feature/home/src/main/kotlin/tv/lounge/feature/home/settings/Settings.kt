@@ -73,11 +73,6 @@ import tv.lounge.feature.home.tv.soundOutput
 import tv.lounge.feature.home.tv.soundSettingsIntent
 import tv.lounge.feature.home.tv.tvSettingsIntent
 
-private fun Prefs.Theme.step(by: Int): Prefs.Theme {
-    val all = Prefs.Theme.entries
-    return all[(all.indexOf(this) + by + all.size) % all.size]
-}
-
 internal fun Boolean?.stepTri(by: Int): Boolean? = when (this) {
     null -> if (by > 0) true else false
     true -> if (by > 0) false else null
@@ -110,6 +105,8 @@ internal fun QuickSettingsSheet(
     onSounds: () -> Unit,
     /** Opens the Lite mode sheet. */
     onLite: () -> Unit,
+    /** Opens the themes the person has made. */
+    onOwnThemes: () -> Unit = {},
     onSetReducedMotion: (Boolean?) -> Unit,
     onSetShowMobileApps: (Boolean) -> Unit,
     /** Asks Android for an access through its own dialog. */
@@ -171,7 +168,7 @@ internal fun QuickSettingsSheet(
     val scope = rememberCoroutineScope()
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
-        Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient, Overlay.Lite, Overlay.Sounds,
+        Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient, Overlay.Lite, Overlay.OwnThemes, Overlay.Sounds,
         Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(), Overlay.Kids, Overlay.Remove,
     )
     // Any release's notes lead back to the one row for What's new.
@@ -248,6 +245,7 @@ internal fun QuickSettingsSheet(
                 onAmbient = onAmbient,
                 lite = lite,
                 onLite = onLite,
+                onOwnThemes = onOwnThemes,
                 reducedMotion = reducedMotion,
                 onSetReducedMotion = onSetReducedMotion,
             )
@@ -495,6 +493,7 @@ private fun LookPage(
     onAmbient: () -> Unit,
     lite: Boolean?,
     onLite: () -> Unit,
+    onOwnThemes: () -> Unit,
     reducedMotion: Boolean?,
     onSetReducedMotion: (Boolean?) -> Unit,
 ) {
@@ -505,15 +504,36 @@ private fun LookPage(
     val off = stringResource(DesignR.string.common_off)
     var saver by remember { mutableStateOf(screensaver()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { saver = screensaver() }
+    // The built-in themes in their order, then the person's own in theirs.
+    fun stepTheme(by: Int) {
+        val rooms = Prefs.Theme.entries
+        val at = ui.ownTheme?.let { rooms.size + ui.ownThemes.indexOf(it) } ?: rooms.indexOf(theme)
+        val next = (at + by).mod(rooms.size + ui.ownThemes.size)
+        if (next < rooms.size) {
+            sounds0?.tick()
+            onSetTheme(rooms[next])
+        } else {
+            save { useOwnTheme(ui.ownThemes[next - rooms.size].id) }
+        }
+    }
     SheetRow(
         icon = LoungeIcons.Theme,
         title = stringResource(R.string.sheets_theme_title),
         subtitle = stringResource(R.string.sheets_theme_subtitle),
         subtitleLines = WHOLE,
-        value = stringResource(theme.title),
-        onClick = { sounds0?.tick(); onSetTheme(theme.step(1)) },
-        onCycle = { by -> sounds0?.tick(); onSetTheme(theme.step(by)) },
+        value = ui.ownTheme?.name ?: stringResource(theme.title),
+        onClick = { stepTheme(1) },
+        onCycle = ::stepTheme,
         focusRequester = focusFor(null),
+    )
+    SheetRow(
+        icon = SettingsGlyphs.OwnThemes,
+        title = stringResource(R.string.own_themes_title),
+        subtitle = stringResource(R.string.own_themes_subtitle),
+        subtitleLines = WHOLE,
+        value = if (ui.ownThemes.isEmpty()) stringResource(R.string.own_themes_none) else pluralStringResource(R.plurals.own_themes_count, ui.ownThemes.size, ui.ownThemes.size),
+        onClick = { sounds0?.tick(); onOwnThemes() },
+        focusRequester = focusFor(Overlay.OwnThemes),
     )
     val scenes = listOf(Triple(Prefs.STILL_BACKDROP, stringResource(R.string.sheets_background_still), stringResource(R.string.sheets_background_still_about))) +
         backdrops.orEmpty().map { Triple(it.id, it.nameIn(resources), it.aboutIn(resources)) }
