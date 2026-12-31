@@ -416,7 +416,7 @@ pub mod host {
         crate::testing::fetch(request)
     }
 
-    pub use crate::pieces::{fetch_in_pieces, Pieces, PIECES_LET_GO, PIECES_TOO_LARGE};
+    pub use crate::pieces::{fetch_as_it_comes, fetch_in_pieces, Pieces, PIECES_LET_GO, PIECES_TOO_LARGE};
 
     /// What a request says beside itself when its answer is wanted in pieces and unpacked.
     #[cfg(target_arch = "wasm32")]
@@ -428,11 +428,11 @@ pub mod host {
         asks: InPieces,
     }
 
-    /// Sends `request` asking for its answer in pieces, and returns the answer with whether
-    /// its body follows so.
+    /// Sends `request` asking for its answer in pieces, each as soon as it comes when
+    /// `as_it_comes`, and returns the answer with whether its body follows so.
     #[cfg(target_arch = "wasm32")]
-    pub(crate) fn asked_in_pieces(request: &HttpRequest) -> Result<(HttpResponse, bool), String> {
-        let req = serde_json::to_vec(&InPiecesOf { request, asks: InPieces { in_pieces: true, unpacked: true } }).map_err(|e| e.to_string())?;
+    pub(crate) fn asked_in_pieces(request: &HttpRequest, as_it_comes: bool) -> Result<(HttpResponse, bool), String> {
+        let req = serde_json::to_vec(&InPiecesOf { request, asks: InPieces { in_pieces: true, unpacked: true, as_it_comes } }).map_err(|e| e.to_string())?;
         let (p, l) = pass(&req);
         let out = take(unsafe { raw::fetch(p, l) }).ok_or_else(|| "no response from host".to_string())?;
         drop(req);
@@ -440,7 +440,7 @@ pub mod host {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn asked_in_pieces(request: &HttpRequest) -> Result<(HttpResponse, bool), String> {
+    pub(crate) fn asked_in_pieces(request: &HttpRequest, _as_it_comes: bool) -> Result<(HttpResponse, bool), String> {
         crate::testing::fetch_in_pieces(request)
     }
 
@@ -629,6 +629,17 @@ pub mod host {
 
     pub fn setting(key: &str) -> Option<String> {
         raw_setting(key).filter(|s| !s.trim().is_empty())
+    }
+
+    /// Tells the TV the words of the answer `chat` is writing, all of them so far each time,
+    /// so the screen can show them before the answer is whole. An empty string takes them
+    /// back. Words past [`SAID_BYTES`] bytes are left off, and Lounge 1.2.5 and older take no notice.
+    pub fn say(words: &str) {
+        let mut end = words.len().min(lounge_plugin_api::SAID_BYTES);
+        while !words.is_char_boundary(end) {
+            end -= 1;
+        }
+        let _ = raw_setting(&format!("{}{}", lounge_plugin_api::SAID_SETTING, &words[..end]));
     }
 
     /// The address of this plugin's sign-in landing page on the TV, for a service to send the

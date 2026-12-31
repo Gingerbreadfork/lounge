@@ -1440,6 +1440,10 @@ pub struct InPieces {
     /// A body that is a gzip file is handed over unpacked.
     #[serde(default)]
     pub unpacked: bool,
+    /// Each piece is handed over as soon as the server has sent some of it, for an answer that
+    /// is read while it is written. Lounge 1.2.5 and older read past it and fill every piece.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub as_it_comes: bool,
 }
 
 /// The setting key that returns the next piece of the answer the call is reading in pieces.
@@ -1501,6 +1505,15 @@ pub const RANDOM_SETTING: &str = "$random";
 /// as a JSON array of package names in the manifest's order, such as
 /// `["org.jellyfin.androidtv"]`. Nothing is said of any other app. Nothing on Lounge 1.0.3 and older.
 pub const APPS_SETTING: &str = "$apps";
+
+/// The setting key a plugin reads to tell the TV the words of the answer it is writing, which
+/// follow the key, as in `$said:It is 14 degrees`: all of them so far each time, and none to
+/// take them back. It returns nothing. Lounge 1.2.5 and older take no notice.
+pub const SAID_SETTING: &str = "$said:";
+
+/// The most bytes of words that may follow [SAID_SETTING], which keeps the key within the
+/// longest the TV reads.
+pub const SAID_BYTES: usize = 250;
 
 mod zone;
 pub use zone::{is_zone_name, zone_span, ZoneClock, ZONE_ASKS, ZONE_CHANGES, ZONE_NAME_BYTES, ZONE_SETTING};

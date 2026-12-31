@@ -958,6 +958,10 @@ impl Services for RunServices {
     fn zone_clock(&self, _p: &str, zone: &str) -> Option<lounge_plugin_api::ZoneClock> {
         zones::clock(zone, self.zones_at?)
     }
+    /// What the plugin says of its answer so far is printed as it comes, apart from the answer.
+    fn said(&self, _p: &str, words: &str) {
+        eprintln!("said: {words}");
+    }
     /// With fixtures a run is the same every time, so its chance is too: the count of the
     /// asking, hashed.
     fn random(&self, _p: &str) -> Option<[u8; 32]> {

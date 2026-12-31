@@ -76,14 +76,25 @@ pub(super) struct Pieces {
 
 /// Starts reading the answer to `request` for the call, which has let go of any it was reading.
 /// Returns the answer's head, or nothing where the service only fetches whole answers.
-pub(super) fn open(caller: &mut Caller<'_, State>, request: &HttpRequest, unpacked: bool) -> Option<Result<Head, Refusal>> {
+pub(super) fn open(caller: &mut Caller<'_, State>, request: &HttpRequest, asked: api::InPieces) -> Option<Result<Head, Refusal>> {
     let st = caller.data_mut();
     // Each thread holds the count for as long as it runs.
     if Arc::strong_count(&st.pieces_reading) > MOST_READING {
         return Some(Err(super::budget_spent()));
     }
     let (to, from) = sync_channel(AHEAD);
-    let reading = Reading { services: Arc::clone(&st.services), plugin: st.plugin.clone(), request: request.clone(), unpacked, until: st.deadline, left: st.pieces_left, most: st.pieces_bytes, to, _running: Arc::clone(&st.pieces_reading) };
+    let reading = Reading {
+        services: Arc::clone(&st.services),
+        plugin: st.plugin.clone(),
+        request: request.clone(),
+        unpacked: asked.unpacked,
+        as_it_comes: asked.as_it_comes,
+        until: st.deadline,
+        left: st.pieces_left,
+        most: st.pieces_bytes,
+        to,
+        _running: Arc::clone(&st.pieces_reading),
+    };
     if std::thread::Builder::new().name("plugin-pieces".into()).spawn(move || reading.run()).is_err() {
         return Some(Err(Refusal::plain("The TV could not start reading the answer.".into())));
     }
@@ -157,6 +168,8 @@ struct Reading {
     plugin: String,
     request: HttpRequest,
     unpacked: bool,
+    /// Whether a piece is sent on as soon as it holds some bytes, not once it is full.
+    as_it_comes: bool,
     /// When the call ends, whatever has been read by then.
     until: Instant,
     /// The bytes the call may still be handed in pieces, of the `most` a call may.
@@ -218,19 +231,37 @@ impl Reading {
             let mut piece = Vec::with_capacity(want as usize + 1);
             piece.push(api::PIECE_MORE);
             // What was read before a failure is handed over before it.
-            let read = body.by_ref().take(want).read_to_end(&mut piece);
+            let read = if self.as_it_comes { read_some(&mut body, want, &mut piece) } else { body.by_ref().take(want).read_to_end(&mut piece) };
             let got = piece.len() as u64 - 1;
             left -= got;
             if got > 0 && self.to.send(Sent::Piece(piece)).is_err() {
                 return Sent::End;
             }
+            // A piece sent as it comes may be short of full with more to follow.
+            let ended = if self.as_it_comes { got == 0 } else { got < want };
             match read {
                 Err(e) => return failed(e),
-                Ok(_) if got < want => return Sent::End,
+                Ok(_) if ended => return Sent::End,
                 Ok(_) => {}
             }
         }
     }
+}
+
+/// Adds to `piece` what one read of `body` gives, up to `want` bytes. Nothing added is the
+/// body's end.
+fn read_some(body: &mut dyn Read, want: u64, piece: &mut Vec<u8>) -> std::io::Result<usize> {
+    let held = piece.len();
+    piece.resize(held + want as usize, 0);
+    let read = loop {
+        match body.read(&mut piece[held..]) {
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+            read => break read,
+        }
+    };
+    piece.truncate(held + *read.as_ref().unwrap_or(&0));
+    piece.shrink_to_fit();
+    read
 }
 
 /// The body as the server sends it, noting a failure to read it. Reading fails once the call's

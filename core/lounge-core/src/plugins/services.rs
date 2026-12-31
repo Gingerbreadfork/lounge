@@ -65,9 +65,46 @@ pub(crate) struct CoreServices {
     pub(super) signed_out: Mutex<HashMap<String, (std::time::Instant, Vec<String>)>>,
     /// What the TV last said of each time zone asked after.
     pub(super) zones: Mutex<HashMap<String, ZoneSaid>>,
+    /// The words each followed turn with a model has written so far, by the turn's name.
+    pub(super) said: Mutex<HashMap<String, String>>,
+}
+
+thread_local! {
+    /// The name of the followed turn with a model that this thread is running.
+    static TURN: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+/// The longest name a turn is followed under, in bytes.
+const TURN_NAME_BYTES: usize = 64;
+
+/// A turn with a model being followed on this thread. Letting go of it forgets its words.
+pub(super) struct Followed<'a> {
+    services: &'a CoreServices,
+    turn: String,
+}
+
+impl Drop for Followed<'_> {
+    fn drop(&mut self) {
+        TURN.set(None);
+        self.services.said.lock().remove(&self.turn);
+    }
 }
 
 impl CoreServices {
+    /// Keeps what a plugin says on this thread under the name `turn` for as long as the
+    /// answer is held. A turn with no name, or one too long, is not followed.
+    pub(super) fn follow(&self, turn: Option<String>) -> Option<Followed<'_>> {
+        let turn = turn.filter(|turn| !turn.is_empty() && turn.len() <= TURN_NAME_BYTES)?;
+        TURN.set(Some(turn.clone()));
+        Some(Followed { services: self, turn })
+    }
+
+    /// The words written so far in the turn of that name: empty once they were taken back, and
+    /// nothing before the first of them and after the turn.
+    pub(super) fn said_in(&self, turn: &str) -> Option<String> {
+        self.said.lock().get(turn).cloned()
+    }
+
     pub(super) fn with_store<T>(&self, f: impl FnOnce(&mut lounge_store::Store) -> T) -> Option<T> {
         let inner = self.inner.get()?.upgrade()?;
         let mut state = inner.state.lock();
@@ -230,6 +267,17 @@ impl Services for CoreServices {
             }
         }
         answer
+    }
+    /// Words are kept only for a turn that is followed, which runs on the thread they come
+    /// from. Words taken back leave the turn with none, which reads apart from never having had any.
+    fn said(&self, _plugin: &str, words: &str) {
+        TURN.with_borrow(|turn| {
+            let Some(turn) = turn else { return };
+            let mut said = self.said.lock();
+            if !words.is_empty() || said.contains_key(turn) {
+                said.insert(turn.clone(), words.to_string());
+            }
+        });
     }
     fn fetch_open(&self, plugin: &str, request: &HttpRequest, until: std::time::Instant, most: u64) -> Option<Result<Opened, Refusal>> {
         let inner = self.inner.get().and_then(|w| w.upgrade());

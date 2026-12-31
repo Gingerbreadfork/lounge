@@ -251,6 +251,108 @@ fn ask_ai_is_off_until_a_plugin_is_chosen_to_answer() {
     assert!(refused.contains("Ask AI"), "{refused}");
 }
 
+/// A module that answers a turn with a model: it says `words`, takes them back when `back`,
+/// waits for its setting "go" to hold something, and then answers with `reply`.
+fn answering_module(manifest: &str, words: &str, back: bool, reply: &str) -> Vec<u8> {
+    let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+    let m = format!(r#"{{"ok":{manifest}}}"#);
+    let said = format!("$said:{words}");
+    let r = format!(r#"{{"ok":{reply}}}"#);
+    wat::parse_str(format!(
+        r#"(module
+          (import "lounge" "setting" (func $setting (param i32 i32) (result i64)))
+          (memory (export "memory") 4)
+          (global $heap (mut i32) (i32.const 200000))
+          (data (i32.const 65536) "{me}")
+          (data (i32.const 70000) "{se}")
+          (data (i32.const 71000) "go")
+          (data (i32.const 72000) "{re}")
+          (func (export "lg_alloc") (param $len i32) (result i32)
+            (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 65536) (i64.const 32)) (i64.const {ml})))
+          (func (export "lg_refresh") (param i32 i32) (result i64) (i64.const 0))
+          (func (export "lg_chat") (param i32 i32) (result i64)
+            (drop (call $setting (i32.const 70000) (i32.const {sl})))
+            {back}
+            (block $told
+              (loop $wait
+                (br_if $told (i64.ne (call $setting (i32.const 71000) (i32.const 2)) (i64.const 0)))
+                (br $wait)))
+            (i64.or (i64.shl (i64.const 72000) (i64.const 32)) (i64.const {rl}))))"#,
+        me = esc(&m),
+        se = esc(&said),
+        re = esc(&r),
+        ml = m.len(),
+        sl = said.len(),
+        rl = r.len(),
+        back = if back { "(drop (call $setting (i32.const 70000) (i32.const 6)))" } else { "" },
+    ))
+    .unwrap()
+}
+
+#[test]
+fn the_words_of_a_turn_can_be_read_while_it_runs_and_are_gone_when_it_ends() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let manifest = format!(r#"{{"id":"{ID}","name":"Helper","version":"1","kinds":["content","assistant"],"fetch_hosts":[],"settings":[{{"key":"go","label":"Go"}}]}}"#);
+    let install = |words: &str, back: bool| {
+        let wasm = answering_module(&manifest, words, back, r#"{"text":"It is 14 degrees.","model":"small"}"#);
+        core.install_plugin(signed(dir.path(), &manifest, &wasm).to_string_lossy().into_owned(), false).unwrap();
+        core.set_plugin_enabled(ID.into(), true);
+        core.set_ask_plugin(Some(ID.into()));
+        core.set_plugin_setting(ID.into(), "go".into(), None).unwrap();
+    };
+    let request = || r#"{"messages":[{"role":"user","text":"How warm is it?"}]}"#.to_string();
+    let go = || core.set_plugin_setting(ID.into(), "go".into(), Some("1".into())).unwrap();
+    install("It is 14", false);
+    std::thread::scope(|scope| {
+        let turn = scope.spawn(|| core.chat_turn(request(), "t1".into()));
+        wait_for("the words so far", || core.chat_said("t1".into()).is_some());
+        // They are read under the turn's own name and no other.
+        assert_eq!((core.chat_said("t1".into()).as_deref(), core.chat_said("t2".into())), (Some("It is 14"), None));
+        go();
+        let reply: serde_json::Value = serde_json::from_str(&turn.join().unwrap().unwrap()).unwrap();
+        assert_eq!((reply["text"].as_str(), reply["model"].as_str()), (Some("It is 14 degrees."), Some("small")));
+        // Once the turn is over nothing is left of it.
+        assert_eq!(core.chat_said("t1".into()), None);
+    });
+    // A turn nobody follows answers the same and leaves nothing to read.
+    assert!(core.chat(request()).unwrap().contains("14 degrees"));
+    // Words the plugin took back read as empty while the turn still runs, which is told
+    // apart from a turn that has said nothing yet.
+    install("Let me look", true);
+    std::thread::scope(|scope| {
+        let turn = scope.spawn(|| core.chat_turn(request(), "t3".into()));
+        wait_for("the words to be taken back", || core.chat_said("t3".into()).as_deref() == Some(""));
+        go();
+        assert!(turn.join().unwrap().is_ok());
+        assert_eq!(core.chat_said("t3".into()), None);
+    });
+    // Taking back what was never said leaves nothing, as before any words.
+    install("", false);
+    std::thread::scope(|scope| {
+        let turn = scope.spawn(|| core.chat_turn(request(), "t4".into()));
+        std::thread::sleep(Duration::from_millis(300));
+        assert_eq!(core.chat_said("t4".into()), None);
+        go();
+        assert!(turn.join().unwrap().is_ok());
+    });
+}
+
 #[test]
 fn live_now_carries_a_row_of_tiles_and_the_guide_the_rest() {
     let dir = tempfile::tempdir().unwrap();

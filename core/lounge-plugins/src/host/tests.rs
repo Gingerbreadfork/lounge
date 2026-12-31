@@ -693,6 +693,58 @@ fn a_time_zone_is_answered_for_by_its_name_alone() {
 }
 
 #[test]
+fn the_words_of_an_answer_so_far_go_to_the_services_and_nothing_comes_back() {
+    /// Notes what it is told was said, and would answer any setting it was asked for.
+    struct Hearing(Arc<FakeServices>, Mutex<Vec<(String, String)>>);
+    impl Services for Hearing {
+        fn kv_get(&self, p: &str, key: &str) -> Option<Vec<u8>> { self.0.kv_get(p, key) }
+        fn kv_set(&self, p: &str, key: &str, value: &[u8], max: usize) -> bool { self.0.kv_set(p, key, value, max) }
+        fn kv_delete(&self, _: &str, _: &str) {}
+        fn secret(&self, _: &str, _: &str) -> Option<String> { None }
+        fn setting(&self, _: &str, _: &str) -> Option<String> { Some("a setting, not what was said".into()) }
+        fn log(&self, _: &str, _: i32, _: &str) {}
+        fn fetch(&self, _: &str, _: &HttpRequest) -> std::result::Result<HttpResponse, String> { Err("no".into()) }
+        fn said(&self, plugin: &str, words: &str) {
+            self.1.lock().push((plugin.to_string(), words.to_string()));
+        }
+    }
+    let longest = format!("{}{}", api::SAID_SETTING, "é".repeat(api::SAID_BYTES / 2));
+    assert_eq!(longest.len(), MAX_KEY_BYTES, "the longest words still make a key the host reads");
+    let keys = ["$said:It is 14", "$said:It is 14 degrees.", "$said:", longest.as_str()];
+    let data: String = keys.iter().enumerate().map(|(i, key)| format!(r#"(data (i32.const {}) "{key}")"#, 1100 + 300 * i)).collect();
+    let keep = |(i, key): (usize, &&str)| {
+        format!(
+            "(local.set $v (call $setting (i32.const {}) (i32.const {})))
+                 (call $kv_set (i32.const {}) (i32.const 1) (i32.wrap_i64 (i64.shr_u (local.get $v) (i64.const 32))) (i32.wrap_i64 (local.get $v)))",
+            1100 + 300 * i,
+            key.len(),
+            3000 + i
+        )
+    };
+    let wasm = module(
+        r#"(import "lounge" "setting" (func $setting (param i32 i32) (result i64)))
+               (import "lounge" "kv_set" (func $kv_set (param i32 i32 i32 i32)))"#,
+        &format!(r#"(global $heap (mut i32) (i32.const 4096)) {data} (data (i32.const 3000) "abcd")"#),
+        "(local $p i32) (local.set $p (global.get $heap)) (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8)))) (local.get $p)",
+        &format!("(local $v i64) {} (i64.const 0)", keys.iter().enumerate().map(keep).collect::<String>()),
+    );
+    let (_, fake) = host();
+    let hearing = Arc::new(Hearing(fake.clone(), Mutex::new(Vec::new())));
+    let host = Host::new(hearing.clone(), Limits::default());
+    let plugin = host.load("tv.lounge.test", secret_manifest(), &wasm).unwrap();
+    let _ = host.refresh(&plugin, &RefreshContext::default());
+    let heard: Vec<String> = hearing.1.lock().iter().map(|(plugin, words)| format!("{plugin}: {words}")).collect();
+    assert_eq!(heard, ["tv.lounge.test: It is 14", "tv.lounge.test: It is 14 degrees.", "tv.lounge.test: ", &format!("tv.lounge.test: {}", "é".repeat(125))]);
+    // The plugin is handed nothing back, and the key never falls through to the settings.
+    assert!(["a", "b", "c", "d"].iter().all(|key| fake.kv.lock().get(*key).is_some_and(Vec::is_empty)));
+    // A service that shows them nowhere takes them and does nothing.
+    let quiet = Host::new(fake.clone(), Limits::default());
+    let plugin = quiet.load("tv.lounge.test", secret_manifest(), &wasm).unwrap();
+    let ended = quiet.refresh(&plugin, &RefreshContext::default()).unwrap_err();
+    assert!(cause(&ended).contains("returned nothing"), "{ended:?}");
+}
+
+#[test]
 fn a_full_store_is_logged_once_and_the_call_goes_on() {
     let (host, services) = host();
     let h = Host::new(host.services.clone(), Limits { kv_keys: 1, ..Limits::default() });
@@ -942,6 +994,7 @@ fn reader(requests: &[&str], each: bool) -> Vec<u8> {
 
 const IN_PIECES: &str = r#"{"url":"http://tv.example/guide.xml","in_pieces":true}"#;
 const UNPACKED: &str = r#"{"url":"http://tv.example/guide.xml","in_pieces":true,"unpacked":true}"#;
+const AS_IT_COMES: &str = r#"{"url":"http://tv.example/guide.xml","in_pieces":true,"as_it_comes":true}"#;
 
 /// What a refresh of `wasm` keeps: the answers to its fetches, the body its pieces add up to,
 /// and what was read last, with how long the refresh took.
@@ -977,6 +1030,94 @@ fn an_answer_is_handed_over_in_pieces_in_order() {
     assert_eq!(answers, [r#"{"ok":{"headers":{"etag":"v1"},"in_pieces":true,"status":200}}"#]);
     assert_eq!(read, body);
     assert_eq!(last, [api::PIECE_END]);
+}
+
+#[test]
+fn a_piece_asked_for_as_it_comes_is_handed_over_before_the_next_arrives() {
+    use std::sync::{OnceLock, Weak};
+    /// What a body looks at between its two halves: the service, and what it saw there.
+    #[derive(Clone, Default)]
+    struct Watch {
+        services: Arc<OnceLock<Weak<Streams>>>,
+        /// Whether the plugin had kept the first piece before the second was sent.
+        had_first: Arc<Mutex<Vec<bool>>>,
+        /// How long the body waits for the plugin to keep it.
+        wait: Duration,
+    }
+    /// Gives a hundred bytes, waits for the plugin to keep them, gives a hundred more and ends.
+    struct Trickle(u8, Watch);
+    impl std::io::Read for Trickle {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            self.0 += 1;
+            match self.0 {
+                1 => {}
+                2 => {
+                    let kept = || self.1.services.get().and_then(Weak::upgrade).is_some_and(|services| services.kv.lock().contains_key("a"));
+                    let began = Instant::now();
+                    while !kept() && began.elapsed() < self.1.wait {
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                    self.1.had_first.lock().push(kept());
+                }
+                _ => return Ok(0),
+            }
+            buf[..100].fill(self.0);
+            Ok(100)
+        }
+    }
+    let run = |request: &str, wait: Duration| {
+        let watch = Watch { wait, ..Default::default() };
+        let body = watch.clone();
+        let services = Streams::new(move |_| opened(Trickle(0, body.clone())));
+        let _ = watch.services.set(Arc::downgrade(&services));
+        let (_, read, last, _) = read_from(&services, &reader_of_pieces(&[request]), Limits::default());
+        let sizes: Vec<usize> = ('a'..='z').map_while(|key| services.kv.lock().get(&key.to_string()).map(Vec::len)).collect();
+        assert_eq!((read, last), ([[1u8; 100], [2u8; 100]].concat(), vec![api::PIECE_END]), "{request}");
+        (watch.had_first.lock().clone(), sizes)
+    };
+    // Asked for as it comes, each read of the body is a piece, and the plugin has the first
+    // while the server is still writing the second.
+    assert_eq!(run(AS_IT_COMES, Duration::from_secs(10)), (vec![true], vec![101, 101, 1]));
+    // Otherwise a piece waits to be filled, so both halves come as one once the body has ended.
+    assert_eq!(run(IN_PIECES, Duration::from_millis(300)), (vec![false], vec![201, 1]));
+}
+
+#[test]
+fn pieces_that_come_as_they_are_sent_count_against_the_same_limits() {
+    /// Gives three bytes at each read, up to so many in all.
+    struct Drips(usize);
+    impl std::io::Read for Drips {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            let n = buf.len().min(self.0).min(3);
+            self.0 -= n;
+            buf[..n].fill(7);
+            Ok(n)
+        }
+    }
+    let limits = || Limits { pieces_bytes: 20, ..Limits::default() };
+    // A body of just what the call may have is read to its end, a few bytes at a time.
+    let services = Streams::new(|_| opened(Drips(20)));
+    let (_, read, last, _) = read_from(&services, &reader_of_pieces(&[AS_IT_COMES]), limits());
+    assert_eq!((read.len(), last), (20, vec![api::PIECE_END]));
+    let sizes: Vec<usize> = ('a'..='z').map_while(|key| services.kv.lock().get(&key.to_string()).map(Vec::len)).collect();
+    assert_eq!(sizes, [4, 4, 4, 4, 4, 4, 3, 1]);
+    // One byte more is too much, however small the pieces were.
+    let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[AS_IT_COMES]), limits(), |_| opened(Drips(21)));
+    assert_eq!(read.len(), 20);
+    assert!(String::from_utf8(last).unwrap().contains("the body is larger than"));
+    // Every piece is a host call, which costs fuel whatever it carries.
+    let host = Host::new(Streams::new(|_| opened(Drips(usize::MAX))), Limits { fuel: 200_000, ..Limits::default() });
+    let plugin = host.load("x", Manifest { fetch_hosts: vec!["*".into()], ..Default::default() }, &reader_of_pieces(&[AS_IT_COMES])).unwrap();
+    let ended = host.refresh(&plugin, &RefreshContext::default()).unwrap_err();
+    assert!(cause(&ended).contains("out of fuel"), "{ended:?}");
+    // A gzip file asked for so comes unpacked all the same.
+    use std::io::Write;
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+    gz.write_all(&body_of(5_000)).unwrap();
+    let packed = gz.finish().unwrap();
+    let unpacked = r#"{"url":"http://tv.example/guide.xml","in_pieces":true,"unpacked":true,"as_it_comes":true}"#;
+    let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[unpacked]), Limits::default(), move |_| opened(std::io::Cursor::new(packed.clone())));
+    assert_eq!((read, last), (body_of(5_000), vec![api::PIECE_END]));
 }
 
 #[test]
@@ -1251,18 +1392,21 @@ fn an_answer_is_let_go_when_another_is_opened_and_when_the_call_ends() {
             self.0.fetch_add(1, Ordering::SeqCst);
         }
     }
-    let gone = Arc::new(AtomicUsize::new(0));
-    let counted = gone.clone();
-    // The module opens two answers and reads until its key-value writes run out.
-    let limits = Limits { kv_writes: 6, ..Limits::default() };
-    let (answers, read, _, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES, IN_PIECES]), limits, move |_| opened(Endless(counted.clone())));
-    assert_eq!(answers.len(), 2);
-    assert!(!read.is_empty());
-    let waited = Instant::now();
-    while gone.load(Ordering::SeqCst) < 2 && waited.elapsed() < Duration::from_secs(5) {
-        std::thread::sleep(Duration::from_millis(20));
+    // Filled or as they come, the pieces of an answer nobody reads on stop being read.
+    for asked in [IN_PIECES, AS_IT_COMES] {
+        let gone = Arc::new(AtomicUsize::new(0));
+        let counted = gone.clone();
+        // The module opens two answers and reads until its key-value writes run out.
+        let limits = Limits { kv_writes: 6, ..Limits::default() };
+        let (answers, read, _, _) = read_in_pieces(&reader_of_pieces(&[asked, asked]), limits, move |_| opened(Endless(counted.clone())));
+        assert_eq!(answers.len(), 2);
+        assert!(!read.is_empty());
+        let waited = Instant::now();
+        while gone.load(Ordering::SeqCst) < 2 && waited.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(gone.load(Ordering::SeqCst), 2, "both threads stop reading once nobody takes their pieces: {asked}");
     }
-    assert_eq!(gone.load(Ordering::SeqCst), 2, "both threads stop reading once nobody takes their pieces");
 }
 
 #[test]

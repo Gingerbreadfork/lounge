@@ -140,13 +140,16 @@ const NO_MODEL: &str = mark!("No AI model is set up. Turn on Ask AI in Settings 
 fn answer(inner: &Arc<Inner>, job: PluginJob) {
     match job {
         PluginJob::Chat { asked, .. } if asked.elapsed() >= CHAT_WAIT => {}
-        PluginJob::Chat { request, reply, .. } => {
+        PluginJob::Chat { request, reply, turn, .. } => {
             let entry = answerer(&inner.state.lock());
+            // What the plugin says while it answers is kept until the turn ends, however it ends.
+            let followed = inner.plugins.services.follow(turn);
             let result = match entry {
                 Some(e) if e.manifest.answers_alone => inner.plugins.chat(&e, &words_only(request)),
                 Some(e) => inner.plugins.chat(&e, &request),
                 None => Err(tr(NO_MODEL)),
             };
+            drop(followed);
             let _ = reply.send(result);
         }
         PluginJob::Refresh(id) => {
@@ -233,11 +236,18 @@ impl PluginManager {
         reply_rx.recv_timeout(ANSWER_WAIT).map_err(|_| self.slow_to_answer(plugin))?
     }
 
-    /// One turn with the model the assistant plugin speaks to. Blocks while it answers.
-    pub fn ask_model(&self, request: ChatRequest) -> Result<ChatReply, String> {
+    /// One turn with the model the assistant plugin speaks to. Blocks while it answers. With
+    /// a name for the turn, the words written so far can be read with [Self::said_in].
+    pub fn ask_model(&self, request: ChatRequest, turn: Option<String>) -> Result<ChatReply, String> {
         let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
-        self.call(PluginJob::Chat { request, reply: reply_tx, asked: Instant::now() })?;
+        self.call(PluginJob::Chat { request, reply: reply_tx, asked: Instant::now(), turn })?;
         reply_rx.recv_timeout(CHAT_WAIT).map_err(|_| tr(MODEL_SLOW))?
+    }
+
+    /// The words the model has written so far in the running turn of that name, empty once it
+    /// took them back.
+    pub fn said_in(&self, turn: &str) -> Option<String> {
+        self.services.said_in(turn)
     }
 
     /// Remembers a sheet as a phone was given it.

@@ -40,11 +40,24 @@ pub struct Pieces {
 /// ends the reading of this one with [`PIECES_LET_GO`]. Lounge 1.1.1 and older answer with the
 /// whole body as the server sent it, and fail with [`host::TOO_LARGE`] for one over 8 MB.
 pub fn fetch_in_pieces(request: &HttpRequest) -> Result<Pieces, String> {
+    opened(request, false)
+}
+
+/// As [`fetch_in_pieces`], with each piece handed over as soon as the server has sent some of
+/// it, for an answer that is read while it is written, such as a model's words. A read then
+/// returns what has come so far and waits only when nothing has. Lounge 1.2.5 and older fill
+/// each piece first, so a short answer comes there once the server has ended it.
+pub fn fetch_as_it_comes(request: &HttpRequest) -> Result<Pieces, String> {
+    opened(request, true)
+}
+
+/// The answer to `request` with its body still to read, in pieces filled or as they come.
+fn opened(request: &HttpRequest, as_it_comes: bool) -> Result<Pieces, String> {
     if request.body_base64.is_some() && host::lounge_version().is_none() {
         return Err(host::BYTES_NEED_NEWER.to_string());
     }
     let asked = ASKED.with(|asked| asked.replace(asked.get() + 1) + 1);
-    let (mut head, in_pieces) = host::asked_in_pieces(request).map_err(host::refusal)?;
+    let (mut head, in_pieces) = host::asked_in_pieces(request, as_it_comes).map_err(host::refusal)?;
     let (status, headers) = (head.status, std::mem::take(&mut head.headers));
     let held = if in_pieces { Vec::new() } else { crate::body_bytes(head) };
     Ok(Pieces { status, headers, held, at: 0, more: in_pieces, in_pieces, asked, stopped: None, read: 0 })

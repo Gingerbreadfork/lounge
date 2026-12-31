@@ -47,6 +47,9 @@ pub trait Services: Send + Sync {
     fn zone_clock(&self, _plugin: &str, _zone: &str) -> Option<api::ZoneClock> {
         None
     }
+    /// Takes the words of the answer the plugin is writing, all of them so far. None takes
+    /// them back. A service with nowhere to show them does nothing.
+    fn said(&self, _plugin: &str, _words: &str) {}
 }
 
 thread_local! {
@@ -873,6 +876,12 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
             if key == api::PIECE_SETTING {
                 return pieces::next(&mut caller);
             }
+            // The words of an answer so far go to the services, and nothing comes back.
+            if let Some(words) = key.strip_prefix(api::SAID_SETTING) {
+                let st = caller.data();
+                st.services.said(&st.plugin, words);
+                return Ok(0);
+            }
             // These keys are answered by the host itself, whatever the settings hold.
             if key == api::LOUNGE_SETTING {
                 return hand_back(&mut caller, crate::LOUNGE_VERSION.as_bytes());
@@ -960,7 +969,7 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
                 Err(crate::http::host_refused(&host))
             } else {
                 let began = Instant::now();
-                let opened = if asked.in_pieces { pieces::open(&mut caller, &request, asked.unpacked) } else { None };
+                let opened = if asked.in_pieces { pieces::open(&mut caller, &request, asked) } else { None };
                 let answer = match opened {
                     Some(head) => head.map(|(status, headers)| {
                         in_pieces = true;

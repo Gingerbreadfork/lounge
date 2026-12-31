@@ -73,6 +73,8 @@ pub(crate) struct State {
     reading: Option<Reading>,
     /// Where the next answer read in pieces stops short, and what the TV says then.
     stop_next: Option<(usize, String)>,
+    /// What the plugin said of its answer, each time it said so.
+    said: Vec<String>,
 }
 
 /// Runs `f` on the stand-in of this thread, or returns nothing when there is none.
@@ -113,6 +115,14 @@ impl State {
             }),
             // A Lounge too old to say its version has no chance to give either.
             crate::RANDOM_SETTING => self.lounge.is_some().then(|| self.chance()),
+            // What is said of an answer is noted and never answered. A Lounge too old to say
+            // its version takes no notice.
+            _ if key.starts_with(crate::SAID_SETTING) => {
+                if self.lounge.is_some() {
+                    self.said.push(key[crate::SAID_SETTING.len()..].to_string());
+                }
+                None
+            }
             // A zone is answered for by its name alone, as the TV does, whatever the settings hold.
             _ if key.starts_with(crate::ZONE_SETTING) => {
                 let zone = &key[crate::ZONE_SETTING.len()..];
@@ -265,6 +275,7 @@ impl Host {
             whole_answers: false,
             reading: None,
             stop_next: None,
+            said: Vec::new(),
         };
         HOST.with(|host| *host.borrow_mut() = Some(state));
         Host { here: std::marker::PhantomData }
@@ -438,6 +449,12 @@ impl Host {
         with(|host| host.logs.clone()).unwrap_or_default()
     }
 
+    /// What the plugin told the TV of its answer with [`crate::host::say`], first to last: the
+    /// words so far each time, and an empty string where it took them back.
+    pub fn said(&self) -> Vec<String> {
+        with(|host| host.said.clone()).unwrap_or_default()
+    }
+
     /// What the plugin's store holds under `key`.
     pub fn kept(&self, key: &str) -> Option<Vec<u8>> {
         with(|host| host.kv.get(key).cloned()).flatten()
@@ -602,6 +619,29 @@ mod tests {
         assert_eq!(host::zone("Europe/Rome"), None);
         tv.lounge(None);
         assert_eq!(host::zone("Europe/Paris"), None);
+    }
+
+    #[test]
+    fn what_a_plugin_says_of_its_answer_is_kept_in_order_and_cut_to_fit() {
+        let tv = Host::of::<Shelf>();
+        host::say("It is");
+        host::say("It is 14 degrees.");
+        host::say("");
+        assert_eq!(tv.said(), ["It is", "It is 14 degrees.", ""]);
+        // Words too long for one telling are cut where a character ends.
+        host::say(&"é".repeat(200));
+        host::say(&format!("a{}", "é".repeat(200)));
+        let said = tv.said();
+        assert_eq!((said[3].as_str(), said[4].len()), ("é".repeat(125).as_str(), crate::SAID_BYTES - 1));
+        // Nothing is said to be a setting, and a setting cannot stand in for it.
+        assert_eq!(host::setting("$said:It is"), None);
+        tv.set_as_typed("$said:It is", "a setting");
+        assert_eq!(host::setting("$said:It is"), None);
+        // A Lounge too old to say its version takes no notice.
+        let before = tv.said().len();
+        tv.lounge(None);
+        host::say("Unheard.");
+        assert_eq!(tv.said().len(), before);
     }
 
     #[test]

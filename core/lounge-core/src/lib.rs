@@ -1936,10 +1936,22 @@ impl Core {
     /// the screen.
     pub fn chat(&self, request_json: String) -> Result<String, CoreError> {
         self.count();
-        self.outside_kids_mode()?;
-        let request: lounge_plugin_api::ChatRequest = serde_json::from_str(&request_json).map_err(|e| CoreError::Plugin { detail: format!("bad chat request: {e}") })?;
-        let reply = self.inner.plugins.ask_model(request).map_err(|detail| CoreError::Plugin { detail })?;
-        serde_json::to_string(&reply).map_err(|e| CoreError::Plugin { detail: e.to_string() })
+        self.chat_as(request_json, None)
+    }
+
+    /// As [Self::chat], and while it runs [Self::chat_said] reads the words written so far
+    /// under the name `turn`, a short id the caller makes up for this turn alone.
+    pub fn chat_turn(&self, request_json: String, turn: String) -> Result<String, CoreError> {
+        self.count();
+        self.chat_as(request_json, Some(turn))
+    }
+
+    /// The words the model has written so far in the turn of that name, for showing while it
+    /// answers. Empty once it has taken them back to do something else, which is when to clear
+    /// what is shown. None before it has written any and once the turn is over.
+    pub fn chat_said(&self, turn: String) -> Option<String> {
+        self.count();
+        self.inner.plugins.said_in(&turn)
     }
 
     /// The plugin's recent log lines, oldest first.
@@ -2006,6 +2018,14 @@ impl Core {
 impl Core {
     fn count(&self) {
         self.inner.ffi_calls.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// One turn with the AI model, its words so far kept under `turn` when it has a name.
+    fn chat_as(&self, request_json: String, turn: Option<String>) -> Result<String, CoreError> {
+        self.outside_kids_mode()?;
+        let request: lounge_plugin_api::ChatRequest = serde_json::from_str(&request_json).map_err(|e| CoreError::Plugin { detail: format!("bad chat request: {e}") })?;
+        let reply = self.inner.plugins.ask_model(request, turn).map_err(|detail| CoreError::Plugin { detail })?;
+        serde_json::to_string(&reply).map_err(|e| CoreError::Plugin { detail: e.to_string() })
     }
 
     fn enqueue(&self, job: worker::Job) {
