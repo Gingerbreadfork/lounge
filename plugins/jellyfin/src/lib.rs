@@ -21,11 +21,12 @@ enum App {
     Moonfin,
     Fladder,
     Streamyfin,
+    Jellybeam,
 }
 
 impl App {
     /// Every app, in the order one is taken when the settings leave the choice to Lounge.
-    const ALL: [App; 5] = [App::Jellyfin, App::Wholphin, App::Moonfin, App::Fladder, App::Streamyfin];
+    const ALL: [App; 6] = [App::Jellyfin, App::Wholphin, App::Moonfin, App::Fladder, App::Streamyfin, App::Jellybeam];
 
     /// The app the settings name, or the first one that is on the TV when they leave it to Lounge.
     fn chosen() -> App {
@@ -49,6 +50,7 @@ impl App {
             App::Moonfin => "Moonfin",
             App::Fladder => "Fladder",
             App::Streamyfin => "Streamyfin",
+            App::Jellybeam => "Jellybeam",
         }
     }
 
@@ -59,6 +61,7 @@ impl App {
             App::Moonfin => "org.moonfin.androidtv",
             App::Fladder => "nl.jknaapen.fladder",
             App::Streamyfin => "com.fredrikburmester.streamyfin",
+            App::Jellybeam => "tv.jellybeam",
         }
     }
 }
@@ -472,7 +475,7 @@ impl Session {
             last_used_ms: it.user_data.as_ref().and_then(|u| u.last_played.as_deref()).and_then(parse_iso8601),
             poster,
             thumbnail,
-            action: open(it, self.app),
+            action: go_on(it, self.app),
             ..Default::default()
         })
     }
@@ -592,8 +595,19 @@ fn open(item: &MediaItem, app: App) -> Action {
             };
             own("streamyfin", &format!("topshelf/item?id={id}&type={}{season}", sdk::url_encode_plus(&item.kind)), app)
         }
+        App::Jellybeam => own("jellybeam", &format!("item/{id}"), app),
     };
     Action { view: Some(view), fallback_launch: Some(app.package().into()), title: Some(item.name.clone()), ..Default::default() }
+}
+
+/// What a press on something to continue does. Jellybeam has an address that plays the item from
+/// where it was left; the other apps open its page, as `open` does.
+fn go_on(item: &MediaItem, app: App) -> Action {
+    let mut action = open(item, app);
+    if app == App::Jellybeam {
+        action.view = Some(own("jellybeam", &format!("play/{}", sdk::url_encode_plus(&item.id)), app));
+    }
+    action
 }
 
 /// A view of `scheme://rest` that only `app` is asked to open.

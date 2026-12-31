@@ -82,6 +82,28 @@ fn each_other_app_gets_the_address_it_reads() {
 }
 
 #[test]
+fn jellybeam_plays_what_is_continued_and_opens_the_page_of_the_rest() {
+    let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellybeam };
+    let film = MediaItem { id: "f1".into(), name: "Arrival".into(), kind: "Movie".into(), ..Default::default() };
+    let view = |action: Action| action.view.unwrap();
+    let play = "intent://play/f1#Intent;scheme=jellybeam;package=tv.jellybeam;end";
+    let page = "intent://item/f1#Intent;scheme=jellybeam;package=tv.jellybeam;end";
+    let resume = s.resume_item(&film);
+    assert_eq!(resume.action.fallback_launch.as_deref(), Some("tv.jellybeam"));
+    assert_eq!(view(resume.action), play);
+    assert_eq!(view(s.next_up_item(&film, &Finished::from_plays(&[])).action), play);
+    // What is newest, a favourite and a search result open their page.
+    assert_eq!(view(s.latest_item(&film).action), page);
+    assert_eq!(view(s.newest_item(&film, 0, 0).action), page);
+    assert_eq!(view(s.favourite_item(&film, 1).action), page);
+    // No id can close the address early and add to the intent.
+    let odd = MediaItem { id: "x#Intent;package=evil;end".into(), ..Default::default() };
+    let odd_view = view(s.resume_item(&odd).action);
+    assert_eq!(odd_view.matches("package=").count(), 1, "{odd_view}");
+    assert_eq!(odd_view.matches('#').count(), 1, "{odd_view}");
+}
+
+#[test]
 fn the_app_is_the_one_chosen_or_the_first_one_on_the_tv() {
     let has = |apps: &[App]| apps.iter().map(|app| app.package().to_string()).collect::<Vec<_>>();
     // A choice stands while its app is on the TV, with the others there or not.
@@ -110,7 +132,7 @@ fn the_setting_offers_every_app_and_the_manifest_is_for_each() {
     let manifest = <Jellyfin as sdk::Plugin>::manifest();
     let choice = manifest.settings.iter().find(|s| s.key == "open_with").unwrap();
     let values: Vec<&str> = choice.options.iter().map(|o| o.value.as_str()).collect();
-    assert_eq!(values, ["auto", "jellyfin", "wholphin", "moonfin", "fladder", "streamyfin"]);
+    assert_eq!(values, ["auto", "jellyfin", "wholphin", "moonfin", "fladder", "streamyfin", "jellybeam"]);
     assert_eq!(manifest.for_apps.len(), App::ALL.len());
     assert_eq!(manifest.for_apps[0], APP_PACKAGE);
 }
