@@ -210,6 +210,12 @@ pub struct SessionRecord {
     /// Whether Android lists the app among those for music and audio.
     #[uniffi(default = false)]
     pub audio_app: bool,
+    /// Whether the app lets what is playing be moved to another place in it.
+    #[uniffi(default = false)]
+    pub can_seek: bool,
+    /// What plays after this by title, the nearest first, where the app has a queue to tell of.
+    #[uniffi(default = [])]
+    pub up_next: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum, Serialize, Deserialize)]
@@ -260,6 +266,14 @@ pub struct NowPlaying {
     pub can_skip_next: bool,
     pub can_skip_previous: bool,
     pub updated_ms: i64,
+    /// Whether the app lets what is playing be moved to another place in it.
+    #[uniffi(default = false)]
+    #[serde(default)]
+    pub can_seek: bool,
+    /// What plays after this by title, the nearest first, where the app has a queue to tell of.
+    #[uniffi(default = [])]
+    #[serde(default)]
+    pub up_next: Vec<String>,
 }
 
 /// One programme in the guide grid.
@@ -1005,7 +1019,8 @@ pub trait Platform: Send + Sync {
     fn tune(&self, channel_uri: String) -> Result<(), PlatformError>;
     fn control(&self, command: String) -> Result<(), PlatformError>;
     fn open_app_info(&self, package: String) -> Result<(), PlatformError>;
-    /// Transport command for `package`'s media session: play-pause, play, pause, next, previous, stop.
+    /// Transport command for `package`'s media session: play-pause, play, pause, next, previous, stop,
+    /// or `seek=` with a place in milliseconds.
     fn media_command(&self, package: String, command: String) -> Result<(), PlatformError>;
     /// Ask the user for an optional access: tv_listings, notifications, usage.
     fn request_permission(&self, name: String) -> Result<(), PlatformError>;

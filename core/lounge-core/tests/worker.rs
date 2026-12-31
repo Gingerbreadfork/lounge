@@ -308,6 +308,8 @@ fn playing(package: &str, updated_ms: i64) -> SessionRecord {
         updated_ms,
         album: None,
         audio_app: false,
+        can_seek: false,
+        up_next: Vec::new(),
     }
 }
 
@@ -372,6 +374,24 @@ fn a_film_that_plays_on_is_one_sitting() {
     assert_eq!(sittings, 1);
     let last_used: i64 = db.query_row("SELECT last_used_ms FROM app_usage WHERE package = 'film.app'", [], |r| r.get(0)).unwrap();
     assert_eq!(last_used, now);
+}
+
+#[test]
+fn what_can_be_sought_and_what_plays_next_reach_the_card_and_a_change_is_published() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let now = now_ms();
+    let playing_now = || latest.0.lock().as_ref().and_then(|s| s.now_playing.clone());
+    core.ingest_sessions(vec![song("music.app", "First song", now)]);
+    wait_for("now playing", || playing_now().is_some());
+    assert_eq!(playing_now().map(|np| (np.can_seek, np.up_next)), Some((false, Vec::new())));
+
+    let queued = SessionRecord { can_seek: true, up_next: vec!["Second song".into(), "Third song".into()], ..song("music.app", "First song", now) };
+    core.ingest_sessions(vec![queued]);
+    wait_for("the queue", || playing_now().is_some_and(|np| np.up_next.len() == 2));
+    assert_eq!(playing_now().map(|np| (np.can_seek, np.up_next)), Some((true, vec!["Second song".to_string(), "Third song".to_string()])));
 }
 
 #[test]

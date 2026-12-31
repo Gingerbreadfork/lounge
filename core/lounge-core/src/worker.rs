@@ -1546,6 +1546,8 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
                     can_skip_next: s.can_skip_next,
                     can_skip_previous: s.can_skip_previous,
                     updated_ms: s.updated_ms,
+                    can_seek: s.can_seek,
+                    up_next: s.up_next.clone(),
                 },
                 rank,
             ));
@@ -2133,7 +2135,8 @@ fn near(a: Option<f32>, b: Option<f32>) -> bool {
 /// by now.
 fn same_playing(prev: Option<&NowPlaying>, next: Option<&NowPlaying>) -> bool {
     let (Some(a), Some(b)) = (prev, next) else { return prev.is_none() && next.is_none() };
-    let NowPlaying { package, app_label, title, subtitle, art_path, light_argb, duration_ms, position_ms, status, can_pause, can_play, can_skip_next, can_skip_previous, updated_ms } = a;
+    let NowPlaying { package, app_label, title, subtitle, art_path, light_argb, duration_ms, position_ms, status, can_pause, can_play, can_skip_next, can_skip_previous, updated_ms, can_seek, up_next } =
+        a;
     let same_but_place = *package == b.package
         && *app_label == b.app_label
         && *title == b.title
@@ -2145,7 +2148,9 @@ fn same_playing(prev: Option<&NowPlaying>, next: Option<&NowPlaying>) -> bool {
         && *can_pause == b.can_pause
         && *can_play == b.can_play
         && *can_skip_next == b.can_skip_next
-        && *can_skip_previous == b.can_skip_previous;
+        && *can_skip_previous == b.can_skip_previous
+        && *can_seek == b.can_seek
+        && *up_next == b.up_next;
     if !same_but_place {
         return false;
     }
@@ -2718,6 +2723,8 @@ mod tests {
             can_skip_next: false,
             can_skip_previous: false,
             updated_ms: 1_000,
+            can_seek: false,
+            up_next: Vec::new(),
         });
         let config = crate::CoreConfig { data_dir: String::new(), cache_dir: String::new(), tier: crate::DeviceTier::B, utc_offset_minutes: 0, has_tv_controls: false, device_name: "TV".into(), screen_width: 1920, screen_height: 1080 };
         engine::build_with(&state, &config, 0, &|_| None)
@@ -2756,6 +2763,8 @@ mod tests {
         assert_eq!(changed(&|s| s.stage.spotlights[0].secondary = Some(crate::StageAction { label: "More".into(), action: "more".into() })), (false, false));
         assert_eq!(changed(&|s| s.stage.spotlights[0].glow_argb.push(1)), (false, false));
         assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().title.push('!')), (false, false));
+        assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().can_seek = true), (false, false));
+        assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().up_next.push("Next song".into())), (false, false));
         assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().can_skip_next = true), (false, false));
         assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().can_play = false), (false, false));
         // Playback an expected second further on is the same picture.

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
+import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
@@ -56,7 +57,8 @@ class MediaSessionsCollector(private val context: Context) {
 
     /**
      * Current sessions, re-emitted on every metadata or playback-state change, or empty without
-     * access. Without [withArt] no picture is prepared, for a reader that wants only what plays.
+     * access. Without [withArt] no picture is prepared and no queue is read, for a reader that
+     * wants only what plays.
      * Sessions are attached and let go on the main thread, where their callbacks arrive.
      */
     fun sessions(withArt: Boolean = true): Flow<List<SessionRecord>> = callbackFlow {
@@ -100,6 +102,10 @@ class MediaSessionsCollector(private val context: Context) {
                         f.state.set(Heard(state))
                         publish()
                     }
+                    override fun onQueueChanged(queue: MutableList<MediaSession.QueueItem>?) {
+                        f.queue.set(SessionQueue.of(queue))
+                        publish()
+                    }
                     override fun onSessionDestroyed() {
                         f.state.set(Heard(null))
                         publish()
@@ -127,8 +133,9 @@ class MediaSessionsCollector(private val context: Context) {
     }.flowOn(Dispatchers.Main.immediate)
 
     /**
-     * Transport command for the session owned by [packageName]: play-pause, play, pause, next, previous, stop.
-     * The sessions are asked for afresh, since [sessions] may not be collected at the time.
+     * Transport command for the session owned by [packageName]: play-pause, play, pause, next, previous, stop,
+     * or seek= with a place in milliseconds. The sessions are asked for afresh, since [sessions] may not be
+     * collected at the time.
      */
     fun send(packageName: String, command: String): Boolean {
         val current = runCatching { manager.getActiveSessions(component) }.getOrNull() ?: controllers
@@ -141,7 +148,10 @@ class MediaSessionsCollector(private val context: Context) {
             "next" -> t.skipToNext()
             "previous" -> t.skipToPrevious()
             "stop" -> t.stop()
-            else -> return false
+            else -> {
+                val place = command.removePrefix(SEEK).takeIf { it != command }?.toLongOrNull()?.takeIf { it >= 0 } ?: return false
+                t.seekTo(place)
+            }
         }
         return true
     }
@@ -184,6 +194,8 @@ class MediaSessionsCollector(private val context: Context) {
             else -> firstSeen.getOrPut(c.packageName) { now }
         }
         val app = apps.getOrPut(c.packageName) { app(c.packageName) }
+        // Only the screen names what plays next, so no other reader pays for a queue.
+        val upNext = if (withArt) f.following.next(f.queue.orRead { SessionQueue.of(unpacked(c.packageName) { c.queue }) }, ps?.activeQueueItemId, about.title) else emptyList()
         return SessionRecord(
             `package` = c.packageName,
             appLabel = app.label,
@@ -200,6 +212,8 @@ class MediaSessionsCollector(private val context: Context) {
             updatedMs = updated,
             album = about.album,
             audioApp = app.audio,
+            canSeek = actions and PlaybackState.ACTION_SEEK_TO != 0L && about.durationMs != null,
+            upNext = upNext,
         )
     }
 
@@ -273,6 +287,9 @@ class MediaSessionsCollector(private val context: Context) {
     private class Followed(val controller: MediaController) {
         val about = AtomicReference<About?>()
         val state = AtomicReference<Heard?>()
+        val queue = AtomicReference<SessionQueue?>()
+        /** Read only where records are made, one at a time. */
+        val following = QueueFollowing()
     }
 
     /** A playback state as last heard, which may be none. */
@@ -338,8 +355,62 @@ class MediaSessionsCollector(private val context: Context) {
         /** How many fetched pictures are kept from the cache's clear-out. */
         const val KEPT_ART = 32
 
+        /** What a seek command starts with, before its place in milliseconds. */
+        const val SEEK = "seek="
+
         /** What [read] unpacks of what the app [pkg] sent, or null, with the reason in the log, where that fails. */
         inline fun <T : Any> unpacked(pkg: String, read: () -> T?): T? =
             runCatching(read).onFailure { Log.w(TAG, "something from the session of $pkg could not be read", it) }.getOrNull()
+    }
+}
+
+/** How many titles after the one playing are told. */
+private const val UP_NEXT = 3
+
+/** What a session has lined up, each thing by its id in the queue and its title, blank where it has none. */
+internal class SessionQueue(val items: List<Pair<Long, String>>) {
+    /**
+     * Where in the queue the one playing is, or null when that cannot be told. It is found by
+     * its id where the app says one, and otherwise by its [title] where only one thing has it.
+     */
+    fun at(active: Long?, title: String?): Int? {
+        if (active != null && active != MediaSession.QueueItem.UNKNOWN_ID.toLong()) return items.indexOfFirst { it.first == active }.takeIf { it >= 0 }
+        if (title.isNullOrBlank()) return null
+        val first = items.indexOfFirst { it.second == title }
+        return first.takeIf { it >= 0 && items.indexOfLast { item -> item.second == title } == it }
+    }
+
+    /** The titles that follow the one at [at], the nearest first. */
+    fun after(at: Int): List<String> = items.asSequence().drop(at + 1).map { it.second }.filter { it.isNotBlank() }.take(UP_NEXT).toList()
+
+    companion object {
+        /** The queue an app gave, less anything in it that cannot be unpacked. */
+        fun of(queue: List<MediaSession.QueueItem>?): SessionQueue =
+            SessionQueue(queue.orEmpty().mapNotNull { item -> runCatching { item.queueId to item.description?.title?.toString().orEmpty() }.getOrNull() })
+    }
+}
+
+/**
+ * Tells what plays next from a queue for as long as the queue is seen to be played in its
+ * order. Some apps list a queue in one order and play it in another, as when shuffling.
+ */
+internal class QueueFollowing {
+    private var items: List<Pair<Long, String>>? = null
+    private var was: Int? = null
+    private var inOrder = true
+
+    /** The titles after the one playing, or none while the queue is not being played in its order. */
+    fun next(queue: SessionQueue, active: Long?, title: String?): List<String> {
+        val at = queue.at(active, title)
+        if (queue.items != items) {
+            items = queue.items
+            inOrder = true
+        } else {
+            val before = was
+            // A step on to the next is in order, a step back says nothing, and a jump is not.
+            if (at != null && before != null && at != before && at != before - 1) inOrder = at == before + 1
+        }
+        if (at != null) was = at
+        return if (at != null && inOrder) queue.after(at) else emptyList()
     }
 }

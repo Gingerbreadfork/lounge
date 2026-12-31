@@ -111,6 +111,87 @@ class SessionCallbacksTest {
     }
 
     @Test
+    fun aSessionSaysWhetherItCanBeSought() = runBlocking {
+        val song = MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Second").putLong(MediaMetadata.METADATA_KEY_DURATION, 200_000).build()
+        fun playing(actions: Long) = PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 0, 1f).setActions(actions).build()
+        val shadow = session("music.app", song, playing(PlaybackState.ACTION_PLAY_PAUSE))
+        val next = collecting(withArt = false)
+        assertEquals(false, next().single().canSeek)
+        shadow.executeOnPlaybackStateChanged(playing(PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SEEK_TO))
+        assertEquals(true, next().single().canSeek)
+        // Something with no length has no place to move to.
+        shadow.executeOnMetadataChanged(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Live").build())
+        assertEquals(false, next().single().canSeek)
+        coroutineContext.cancelChildren()
+    }
+
+    @Test
+    fun aSeekIsSentOnlyWithAPlaceThatCanBeOne() {
+        session("music.app", track("First"), state(PlaybackState.STATE_PLAYING))
+        val collector = MediaSessionsCollector(context)
+        assertEquals(true, collector.send("music.app", "seek=5000"))
+        assertEquals(true, collector.send("music.app", "seek=0"))
+        assertEquals(false, collector.send("music.app", "seek=-1"))
+        assertEquals(false, collector.send("music.app", "seek=soon"))
+        assertEquals(false, collector.send("music.app", "seek="))
+        assertEquals(false, collector.send("music.app", "jump"))
+        assertEquals(false, collector.send("other.app", "seek=5000"))
+    }
+
+    private val unknown = MediaSession.QueueItem.UNKNOWN_ID.toLong()
+
+    @Test
+    fun aQueueNamesTheFewThingsThatFollowTheOnePlaying() {
+        val queue = SessionQueue(listOf(1L to "First", 2L to "Second", 3L to "Third", 4L to "", 5L to "Fifth", 6L to "Sixth", 7L to "Seventh"))
+        fun next(active: Long?, title: String?) = QueueFollowing().next(queue, active, title)
+        assertEquals(listOf("Third", "Fifth", "Sixth"), next(2, "Second"))
+        // An app that does not say which is playing is found by its title.
+        assertEquals(listOf("Third", "Fifth", "Sixth"), next(null, "Second"))
+        assertEquals(listOf("Third", "Fifth", "Sixth"), next(unknown, "Second"))
+        assertEquals(listOf("Seventh"), next(6, "Something else"))
+        // One with no title is still found by its id.
+        assertEquals(listOf("Fifth", "Sixth", "Seventh"), next(4, null))
+        // The last has nothing after it, and one that cannot be found says nothing of the rest.
+        assertEquals(emptyList<String>(), next(7, "Seventh"))
+        assertEquals(emptyList<String>(), next(99, "Second"))
+        assertEquals(emptyList<String>(), next(null, "Not in the queue"))
+        assertEquals(emptyList<String>(), QueueFollowing().next(SessionQueue(emptyList()), 1, "First"))
+    }
+
+    @Test
+    fun aTitleTwoThingsShareDoesNotSayWhichIsPlaying() {
+        val queue = SessionQueue(listOf(1L to "Intro", 2L to "Song", 3L to "Intro", 4L to "Last"))
+        assertEquals(emptyList<String>(), QueueFollowing().next(queue, unknown, "Intro"))
+        assertEquals(listOf("Last"), QueueFollowing().next(queue, 3, "Intro"))
+    }
+
+    @Test
+    fun theOnePlayingIsFoundFarIntoALongQueue() {
+        val queue = SessionQueue(List(5_000) { it.toLong() to "Song $it" })
+        assertEquals(listOf("Song 4001", "Song 4002", "Song 4003"), QueueFollowing().next(queue, 4_000, "Song 4000"))
+    }
+
+    @Test
+    fun aQueuePlayedOutOfItsOrderStopsBeingTold() {
+        val queue = SessionQueue(List(8) { it.toLong() to "Song $it" })
+        val following = QueueFollowing()
+        assertEquals(listOf("Song 1", "Song 2", "Song 3"), following.next(queue, 0, "Song 0"))
+        // The same report again changes nothing, and neither does a step on or a step back.
+        assertEquals(listOf("Song 1", "Song 2", "Song 3"), following.next(queue, 0, "Song 0"))
+        assertEquals(listOf("Song 2", "Song 3", "Song 4"), following.next(queue, 1, "Song 1"))
+        assertEquals(listOf("Song 1", "Song 2", "Song 3"), following.next(queue, 0, "Song 0"))
+        // A jump says the queue is not played in its order.
+        assertEquals(emptyList<String>(), following.next(queue, 5, "Song 5"))
+        assertEquals(emptyList<String>(), following.next(queue, 2, "Song 2"))
+        assertEquals(emptyList<String>(), following.next(queue, 1, "Song 1"))
+        // A step on to the next says it is again.
+        assertEquals(listOf("Song 3", "Song 4", "Song 5"), following.next(queue, 2, "Song 2"))
+        // A new queue is taken at its word.
+        following.next(queue, 6, "Song 6")
+        assertEquals(listOf("Other 1"), following.next(SessionQueue(listOf(0L to "Other 0", 1L to "Other 1")), 0, "Other 0"))
+    }
+
+    @Test
     fun aSessionWithNothingToSayIsNotReadAgain() = runBlocking {
         val films = session("films.app")
         val music = session("music.app")
