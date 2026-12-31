@@ -93,6 +93,26 @@ def arm_stub(path):
     sys.exit(f"{path}: the stub for syscall was not found; this check needs teaching the library's new layout")
 
 
+def arm_padding(path):
+    """
+    The addresses of the no-ops that pad ARM code after a jump. Read as Thumb, each is a call to
+    wherever its address happens to point, which can be the stub.
+    """
+    data = open(path, "rb").read()
+    shoff, = struct.unpack_from("<I", data, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x2E)
+    heads = [struct.unpack_from("<10I", data, shoff + i * shentsize) for i in range(shnum)]
+    names = heads[shstrndx][4]
+    text = next(h for h in heads if data[names + h[0]:data.index(b"\0", names + h[0])] == b".text")
+    start = text[4] + (-text[3] % 4)
+    words = [word for word, in struct.iter_unpack("<I", data[start:start + (text[4] + text[5] - start) // 4 * 4])]
+    nop, padding = 0xE320F000, set()
+    for i in range(1, len(words)):
+        if words[i] == nop and (words[i - 1] >> 24 == 0xEA or text[3] + start - text[4] + (i - 1) * 4 in padding):
+            padding.add(text[3] + start - text[4] + i * 4)
+    return padding
+
+
 def jumps(listing, stub):
     """Every address the code jumps to, and the addresses of the helpers that jump on to [stub]."""
     landings, thunks, last = set(), [], collections.deque(maxlen=4)
@@ -141,6 +161,7 @@ def calls(tool, path, abi, tmp):
     with open(listing, "wb") as out:
         subprocess.run([tool, "-d", "--no-show-raw-insn", *thumb, path], stdout=out, check=True)
     stub = arm_stub(path) if thumb else None
+    padding = arm_padding(path) if thumb else set()
     landings, thunks = jumps(listing, stub)
     if thumb:
         # Data between Thumb functions reads as jumps to anywhere, so where jumps land is only known for 64-bit code.
@@ -159,7 +180,7 @@ def calls(tool, path, abi, tmp):
         register = ("w0", "x0")
     found, raw, before = [], [], collections.deque(maxlen=REACH)
     for address, name, operands in instructions(listing):
-        if aimed(name, operands):
+        if aimed(name, operands) and int(address, 16) not in padding:
             found.append((address, number_before(address, before, register, landings, condition(name))))
         if name == "svc":
             raw.append(address)
