@@ -9,6 +9,7 @@
     <string name="ask_example_open">Öffne %1$s</string>
     <string name="ask_thinking">Denkt nach…</string>
     <string name="ask_looking">Sieht auf diesem Fernseher nach…</string>
+    <string name="ask_looking_for">Sucht nach „%1$s“…</string>
     <string name="ask_mark">KI-Antwort</string>
     <string name="ask_again">Noch einmal fragen</string>
     <string name="ask_close">Schließen</string>
@@ -44,7 +45,9 @@
     </plurals>
     <string name="ask_confirm_sleep_off">Ausschalttimer ausschalten?</string>
     <string name="ask_confirm_tv">TV-Steuerung: %1$s?</string>
+    <string name="ask_confirm_kids">Kindermodus starten?</string>
     <string name="ask_confirm_yes">Ja, ausführen</string>
+    <string name="ask_did_theme">KI fragen: Design auf %1$s gestellt</string>
     <string name="ask_undone_title">Das hat nicht geklappt</string>
     <string name="ask_undone_body">Diesmal ließ es sich nicht ausführen. Versuch es gleich noch einmal.</string>
     <string name="ask_search_row">KI fragen: „%1$s“</string>

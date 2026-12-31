@@ -9,6 +9,7 @@
     <string name="ask_example_open">Abre %1$s</string>
     <string name="ask_thinking">A pensar…</string>
     <string name="ask_looking">A procurar nesta TV…</string>
+    <string name="ask_looking_for">A procurar «%1$s»…</string>
     <string name="ask_mark">Resposta da IA</string>
     <string name="ask_again">Perguntar de novo</string>
     <string name="ask_close">Fechar</string>
@@ -46,7 +47,9 @@
     </plurals>
     <string name="ask_confirm_sleep_off">Desativar o temporizador de suspensão?</string>
     <string name="ask_confirm_tv">Controlos da TV: %1$s?</string>
+    <string name="ask_confirm_kids">Iniciar o modo infantil?</string>
     <string name="ask_confirm_yes">Sim, continuar</string>
+    <string name="ask_did_theme">Perguntar à IA: tema alterado para %1$s</string>
     <string name="ask_undone_title">Não funcionou</string>
     <string name="ask_undone_body">Desta vez não foi possível. Tente novamente dentro de momentos.</string>
     <string name="ask_search_row">Perguntar à IA: «%1$s»</string>

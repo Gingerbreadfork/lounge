@@ -9,6 +9,7 @@
     <string name="ask_example_open">Open %1$s</string>
     <string name="ask_thinking">Aan het denken…</string>
     <string name="ask_looking">Aan het zoeken op deze tv…</string>
+    <string name="ask_looking_for">Aan het zoeken naar “%1$s”…</string>
     <string name="ask_mark">AI-antwoord</string>
     <string name="ask_again">Opnieuw vragen</string>
     <string name="ask_close">Sluiten</string>
@@ -44,7 +45,9 @@
     </plurals>
     <string name="ask_confirm_sleep_off">Slaaptimer uitzetten?</string>
     <string name="ask_confirm_tv">Tv-bediening: %1$s?</string>
+    <string name="ask_confirm_kids">Kindermodus starten?</string>
     <string name="ask_confirm_yes">Ja, uitvoeren</string>
+    <string name="ask_did_theme">AI vragen: thema ingesteld op %1$s</string>
     <string name="ask_undone_title">Dat is niet gelukt</string>
     <string name="ask_undone_body">Het lukte dit keer niet. Probeer het zo opnieuw.</string>
     <string name="ask_search_row">AI vragen: “%1$s”</string>

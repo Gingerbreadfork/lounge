@@ -222,6 +222,8 @@ class Prefs internal constructor(
         val ownThemes: List<OwnTheme> = emptyList(),
         /** The one of [ownThemes] in use, in place of [theme]. */
         val ownTheme: OwnTheme? = null,
+        /** The id of the one of [ownThemes] that Ask AI made and the person has not changed since. */
+        val askTheme: String? = null,
         /** Whether Lounge's sounds play, or null for the same as the TV's own system sounds. */
         val sounds: Boolean? = true,
         val soundsVolume: SoundVolume = SoundVolume.Full,
@@ -302,6 +304,7 @@ class Prefs internal constructor(
             theme = runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk),
             ownThemes = OwnTheme.decode(p[OWN_THEMES]),
             ownTheme = p[OWN_THEME]?.let { id -> OwnTheme.decode(p[OWN_THEMES]).firstOrNull { it.id == id } },
+            askTheme = p[ASK_THEME]?.takeIf { id -> OwnTheme.decode(p[OWN_THEMES]).any { it.id == id } },
             sounds = soundsIn(p),
             soundsVolume = named(p[SOUNDS_VOLUME], SoundVolume.Full),
             soundsOff = Sound.entries.filterTo(HashSet()) { p[it.pref] == false },
@@ -731,9 +734,10 @@ class Prefs internal constructor(
 
     /**
      * Keeps a new theme of the person's own, and with [use] puts it in use. False when it could not
-     * be saved, its id is taken or there is no room for another.
+     * be saved, its id is taken or there is no room for another. With [byAsk] it is noted as the
+     * one Ask AI made, which Ask AI may change again.
      */
-    suspend fun addOwnTheme(theme: OwnTheme, use: Boolean = false): Boolean {
+    suspend fun addOwnTheme(theme: OwnTheme, use: Boolean = false, byAsk: Boolean = false): Boolean {
         var kept = false
         val saved = choose { p ->
             val themes = OwnTheme.decode(p[OWN_THEMES])
@@ -742,6 +746,7 @@ class Prefs internal constructor(
             if (kept) {
                 p[OWN_THEMES] = OwnTheme.encode(next)
                 if (use) p[OWN_THEME] = theme.id
+                if (byAsk) p[ASK_THEME] = theme.id
             }
         }
         return saved && kept
@@ -750,9 +755,11 @@ class Prefs internal constructor(
     /**
      * Changes the person's own theme with this id as [change] says. The change is made to the theme
      * as it is kept at that moment, so two changes one after the other both hold. False when there
-     * is no such theme, or the change could not be saved. A name left empty keeps the old one.
+     * is no such theme, or the change could not be saved. A name left empty keeps the old one. A
+     * theme Ask AI made is the person's own from their first change to it, unless Ask AI makes
+     * the change, which [byAsk] says.
      */
-    suspend fun changeOwnTheme(id: String, change: (OwnTheme) -> OwnTheme): Boolean {
+    suspend fun changeOwnTheme(id: String, byAsk: Boolean = false, change: (OwnTheme) -> OwnTheme): Boolean {
         var kept = false
         val saved = choose { p ->
             val themes = OwnTheme.decode(p[OWN_THEMES])
@@ -762,7 +769,10 @@ class Prefs internal constructor(
                 changed.copy(id = id, name = OwnTheme.named(changed.name).ifEmpty { theme.name })
             }
             kept = themes.any { it.id == id } && OwnTheme.decodeStrict(OwnTheme.encode(next)) != null
-            if (kept) p[OWN_THEMES] = OwnTheme.encode(next)
+            if (kept) {
+                p[OWN_THEMES] = OwnTheme.encode(next)
+                if (!byAsk && p[ASK_THEME] == id) p.remove(ASK_THEME)
+            }
         }
         return saved && kept
     }
@@ -774,6 +784,7 @@ class Prefs internal constructor(
     suspend fun deleteOwnTheme(id: String): Boolean = choose { p ->
         p[OWN_THEMES] = OwnTheme.encode(OwnTheme.decode(p[OWN_THEMES]).filter { it.id != id })
         if (p[OWN_THEME] == id) p.remove(OWN_THEME)
+        if (p[ASK_THEME] == id) p.remove(ASK_THEME)
     }
     /** Chooses a language over the TV's own by its tag; null follows the TV again. */
     suspend fun setLanguage(tag: String?) { choose { if (tag == null) it.remove(LANGUAGE) else it[LANGUAGE] = tag } }
@@ -850,6 +861,8 @@ class Prefs internal constructor(
             values[OWN_THEMES.name]?.let(OwnTheme::decodeStrict)?.takeIf { it.isNotEmpty() }?.let { themes ->
                 p[OWN_THEMES] = OwnTheme.encode(themes)
                 if (themes.none { it.id == p[OWN_THEME] }) p.remove(OWN_THEME)
+                // The themes of a file are the person's, whatever id Ask AI's one had here.
+                p.remove(ASK_THEME)
             }
             values[THEME.name]?.let { name ->
                 val own = name.removePrefix(OWN_THEME_MARK).takeIf { name.startsWith(OWN_THEME_MARK) }
@@ -945,6 +958,7 @@ class Prefs internal constructor(
         private val THEME = stringPreferencesKey(KEY_THEME)
         private val OWN_THEMES = stringPreferencesKey(KEY_OWN_THEMES)
         private val OWN_THEME = stringPreferencesKey("own_theme")
+        private val ASK_THEME = stringPreferencesKey("ask_theme")
         private val LANGUAGE = stringPreferencesKey("language")
         private val SOUNDS = booleanPreferencesKey(KEY_SOUNDS)
         // Beside the sounds' own switch, which keeps the type the released versions read it with.

@@ -108,6 +108,28 @@ class PrefsOwnThemesTest {
     }
 
     @Test
+    fun theThemeAskAiMadeIsNotedUntilThePersonChangesItOrItGoes() = runBlocking {
+        prefs.addOwnTheme(sea)
+        prefs.addOwnTheme(cave, use = true, byAsk = true)
+        assertEquals("2", now().askTheme)
+        // Ask AI changing it again leaves it Ask AI's, and the person changing it makes it theirs.
+        prefs.changeOwnTheme("2", byAsk = true) { it.copy(name = "Deep cave") }
+        assertEquals("2", now().askTheme)
+        prefs.changeOwnTheme("1") { it.copy(name = "Night sea") }
+        assertEquals("2", now().askTheme)
+        prefs.changeOwnTheme("2") { it.copy(name = "My cave") }
+        assertNull(now().askTheme)
+        // One that is deleted, or replaced by the themes of a backup, is noted no longer.
+        prefs.addOwnTheme(sea.copy(id = "3"), byAsk = true)
+        assertEquals("3", now().askTheme)
+        prefs.deleteOwnTheme("3")
+        assertNull(now().askTheme)
+        prefs.addOwnTheme(sea.copy(id = "3"), byAsk = true)
+        prefs.restore(mapOf("own_themes" to "3\tCyan.Rich.Dark.Amber.Bright\tFrom a file"))
+        assertNull(now().askTheme)
+    }
+
+    @Test
     fun thereIsRoomForEightAndNoMore() = runBlocking {
         repeat(Prefs.OwnTheme.MOST) { n ->
             val id = Prefs.OwnTheme.freeId(now().ownThemes)

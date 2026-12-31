@@ -6,9 +6,13 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -19,15 +23,21 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 import tv.lounge.core.CoreClient
+import tv.lounge.core.LayoutCommand
 import tv.lounge.core.PlaybackStatus
 import tv.lounge.core.Tile
 import tv.lounge.core.reason
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
+import tv.lounge.design.OwnRoom
 import tv.lounge.design.R as DesignR
 import tv.lounge.platform.Prefs
 import tv.lounge.power.PowerSetup
@@ -35,6 +45,8 @@ import tv.lounge.power.PowerStatus
 import tv.lounge.feature.home.HomeState
 import tv.lounge.feature.home.Overlay
 import tv.lounge.feature.home.R
+import tv.lounge.feature.home.ownRoom
+import tv.lounge.feature.home.palette
 import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.search.SearchTitles
 import tv.lounge.feature.home.search.heard
@@ -71,6 +83,12 @@ internal suspend fun HomeState.readAsk(core: CoreClient) {
     askReady = status.ready && !kids
     askAlone = status.alone
 }
+
+/** Names the turns with the model, so the words of each can be asked for by name. */
+private val TURNS = java.util.concurrent.atomic.AtomicLong()
+
+/** How often the words written so far are read while the model answers. */
+private const val SAID_EVERY_MS = 120L
 
 /** How far ahead Ask AI is told of what is on TV. */
 private const val GUIDE_HOURS = 6u
@@ -110,6 +128,85 @@ private class ResourceAskWords(private val resources: Resources) : AskWords {
     )
 
     override val guide: String get() = resources.getString(DesignR.string.common_tv_guide)
+
+    // The home's own words for each, after the mark that says Ask AI did it.
+    override fun tidied(what: Tidy): String = resources.getString(
+        R.string.ask_did_tv,
+        resources.getString(
+            when (what) {
+                Tidy.PinToStage -> R.string.home_screen_pinned_stage
+                Tidy.UnpinFromStage -> R.string.home_screen_unpinned_stage
+                Tidy.PinApp -> R.string.home_screen_pinned_app
+                Tidy.UnpinApp -> R.string.home_screen_unpinned_app
+                Tidy.Hide -> R.string.home_screen_hidden
+                Tidy.MarkWatched -> R.string.home_screen_marked_watched
+            },
+        ),
+    )
+
+    override fun themeSet(name: String): String = resources.getString(R.string.ask_did_theme, name)
+    override fun kidsStarted(): String = resources.getString(R.string.kids_started)
+}
+
+/** The home's layout, themes and Kids mode, as Ask AI changes them. */
+internal class LoungeAskHome(
+    private val prefs: Prefs,
+    private val resources: Resources,
+    override val stage: Boolean,
+    private val command: (LayoutCommand) -> Unit,
+    /** Starts Kids mode, or says in a sentence why it did not start. */
+    private val kidsMode: suspend () -> String?,
+) : AskHome {
+    override fun run(command: LayoutCommand) = this.command(command)
+
+    override suspend fun themes(): List<String> = Prefs.Theme.entries.map { resources.getString(it.title) } + prefs.all.first().ownThemes.map { it.name }
+
+    override suspend fun useTheme(name: String): String? {
+        fun same(a: String, b: String) = a.filter { it.isLetterOrDigit() }.equals(b.filter { it.isLetterOrDigit() }, ignoreCase = true)
+        // One of the person's own comes first, since they may have named it after a built-in one.
+        prefs.all.first().ownThemes.firstOrNull { same(it.name, name) }?.let { own ->
+            prefs.useOwnTheme(own.id)
+            return own.name
+        }
+        val builtIn = Prefs.Theme.entries.firstOrNull { same(resources.getString(it.title), name) || same(it.name, name) } ?: return null
+        prefs.setTheme(builtIn)
+        return resources.getString(builtIn.title)
+    }
+
+    override suspend fun room(): OwnRoom = prefs.all.first().let { it.ownTheme?.ownRoom() ?: OwnRoom.nearest(it.palette()) }
+
+    override suspend fun makeTheme(room: OwnRoom, name: String?): String? {
+        val ui = prefs.all.first()
+        // Only the theme Ask AI made itself is changed where it is, and only while it is in use.
+        // One the person made or has changed since is theirs, and a new one is made beside it.
+        val mine = ui.ownTheme?.takeIf { it.id == ui.askTheme }
+        if (mine != null) {
+            if (!prefs.changeOwnTheme(mine.id, byAsk = true) { it.copy(room = room.spec, name = name ?: it.name) }) return null
+            return prefs.all.first().ownThemes.firstOrNull { it.id == mine.id }?.name
+        }
+        val id = Prefs.OwnTheme.freeId(ui.ownThemes) ?: return null
+        val made = Prefs.OwnTheme(id, name ?: resources.getString(R.string.own_theme_default_name, id.toInt()), room.spec)
+        return if (prefs.addOwnTheme(made, use = true, byAsk = true)) Prefs.OwnTheme.named(made.name) else null
+    }
+
+    override val kids: Boolean get() = true
+
+    override suspend fun startKids() {
+        kidsMode()?.let { throw IllegalStateException(it) }
+    }
+}
+
+/** An answer as a phone that asked the question is told it. */
+private fun AskAnswer.forPhone(question: String, model: String?): String {
+    val (kind, words, titles) = when (this) {
+        is AskAnswer.Told -> Triple("told", words, emptyList())
+        is AskAnswer.Here -> Triple("here", words, things.map { it.tile.title })
+        is AskAnswer.Did -> Triple("did", words, emptyList())
+        is AskAnswer.Open -> Triple("opened", "", things.map { it.tile.title })
+        is AskAnswer.Confirm -> Triple("asks", "", emptyList())
+        is AskAnswer.Failed -> Triple("failed", why.orEmpty(), emptyList())
+    }
+    return JSONObject().put("question", question).put("kind", kind).put("words", words).put("titles", JSONArray(titles)).put("model", model ?: JSONObject.NULL).toString()
 }
 
 /**
@@ -129,7 +226,8 @@ internal fun AskHost(
     alone: Boolean,
     onKey: (String) -> Unit,
     onTvScreen: (() -> Unit)?,
-    onDone: (open: List<Tile>, say: String?) -> Unit,
+    /** With [undo], Back takes back what was done while the words are in the corner. */
+    onDone: (open: List<Tile>, say: String?, undo: LayoutCommand?) -> Unit,
     onSearch: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -145,9 +243,29 @@ internal fun AskHost(
     // The core's calls block and cannot be stopped, so they run apart from the panel: a question
     // given up is let go of at once, and its answer is dropped when it comes.
     val apart = remember { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+    // The words the model has written so far in the turn under way.
+    var saying by remember(ask) { mutableStateOf("") }
     val session = remember(ask) {
         AskSession(
-            chat = { request -> apart.async { core.chat(request).fold({ Result.success(it) }, { Result.failure(IllegalStateException(it.reason)) }) }.await() },
+            chat = { request ->
+                val turn = "turn-" + TURNS.incrementAndGet()
+                saying = ""
+                coroutineScope {
+                    val follow = launch(Dispatchers.IO) {
+                        while (true) {
+                            delay(SAID_EVERY_MS)
+                            core.chatSaid(turn)?.let { saying = it }
+                        }
+                    }
+                    try {
+                        apart.async { core.chatTurn(request, turn).fold({ Result.success(it) }, { Result.failure(IllegalStateException(it.reason)) }) }.await()
+                    } finally {
+                        follow.cancel()
+                        // What one turn wrote is not shown under the next step or the next question.
+                        saying = ""
+                    }
+                }
+            },
             snapshot = { core.snapshots.value },
             searchPlugins = { query -> apart.async { core.searchPlugins(query) }.await() },
             titles = titles,
@@ -164,8 +282,16 @@ internal fun AskHost(
             },
             remote = AskRemote(onKey),
             alone = alone,
+            home = LoungeAskHome(
+                prefs,
+                resources,
+                stage = uiPrefs.showStage,
+                command = { core.command(it) },
+                kidsMode = { withContext(Dispatchers.IO) { core.startKids() }.fold({ null }, { it.reason }) },
+            ),
         )
     }
+    val asking = rememberUpdatedState(ask)
     val continueExample = stringResource(R.string.ask_example_continue)
     val newExample = stringResource(R.string.ask_example_new)
     val openExample = core.snapshots.value.rows.firstOrNull { it.id == "apps" }?.tiles?.firstOrNull { it.id.startsWith("app:") }?.let { stringResource(R.string.ask_example_open, it.title) }
@@ -188,11 +314,16 @@ internal fun AskHost(
             onAsked = { scope.launch { prefs.useAskExample() } },
             onOpen = { things ->
                 val switched = things.filter { it.switches }.map { it.tile.title }
-                onDone(things.map { it.tile }, if (switched.isEmpty()) null else resources.getString(R.string.ask_switched, spokenList(resources, switched)))
+                onDone(things.map { it.tile }, if (switched.isEmpty()) null else resources.getString(R.string.ask_switched, spokenList(resources, switched)), null)
             },
             // A tile the person pressed themselves needs no word about who pressed it.
-            onPressed = { thing -> onDone(listOf(thing.tile), null) },
-            onDid = { words -> onDone(emptyList(), words) },
+            onPressed = { thing -> onDone(listOf(thing.tile), null, null) },
+            onDid = { words, undo -> onDone(emptyList(), words, undo) },
+            saying = { saying },
+            // A phone that asked this question is waiting for what the TV shows.
+            onAnswered = { said, answer -> apart.launch { core.askAnswered(answer.forPhone(said, session.model)) } },
+            // A question given up is told as one that failed, unless the same words are being asked again.
+            onGivenUp = { said -> if (asking.value === ask || asking.value.heard != said) apart.launch { core.askAnswered(AskAnswer.Failed(null).forPhone(said, null)) } },
             onSearch = onSearch,
             onDismiss = onDismiss,
         )

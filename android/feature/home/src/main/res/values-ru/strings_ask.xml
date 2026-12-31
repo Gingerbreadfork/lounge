@@ -9,6 +9,7 @@
     <string name="ask_example_open">Открой «%1$s»</string>
     <string name="ask_thinking">Думаю…</string>
     <string name="ask_looking">Ищу на этом телевизоре…</string>
+    <string name="ask_looking_for">Ищу «%1$s»…</string>
     <string name="ask_mark">Ответ ИИ</string>
     <string name="ask_again">Спросить ещё</string>
     <string name="ask_close">Закрыть</string>
@@ -48,7 +49,9 @@
     </plurals>
     <string name="ask_confirm_sleep_off">Выключить таймер сна?</string>
     <string name="ask_confirm_tv">Управление ТВ: %1$s?</string>
+    <string name="ask_confirm_kids">Включить детский режим?</string>
     <string name="ask_confirm_yes">Да, выполнить</string>
+    <string name="ask_did_theme">ИИ: выбрана тема «%1$s»</string>
     <string name="ask_undone_title">Не получилось</string>
     <string name="ask_undone_body">Сделать это не удалось. Попробуйте ещё раз чуть позже.</string>
     <string name="ask_search_row">Спросить ИИ: «%1$s»</string>

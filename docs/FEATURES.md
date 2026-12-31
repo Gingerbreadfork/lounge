@@ -262,14 +262,21 @@ sentence or with up to four things on this TV to open, and "open Netflix" simply
 of thing, such as horror films or films from 2020, it looks through what the TV has by genre and
 by year as well as by name. It
 says what is on now and next, pauses, resumes or skips what is playing, and turns the sound up,
-down or off. You can type a question too, from a row under Search's results or the Ask AI button
-on the phone's Remote page. Every answer names the model, because a model can get things wrong,
-with follow-up questions under it as buttons, and when the model gives nothing the panel says why
-and offers a search instead.
+down or off. It also does what a tile's own menu does when you ask: pins something to the Stage,
+keeps an app at the front of Your apps, marks something as watched, or hides it, which Back takes
+back while the corner says so. "Use the Opera theme" changes the theme, and "make the room look
+like a forest at night" makes one of your own from walls and a lamp it chooses, which a next wish
+such as "a bit darker" then changes while it is the theme in use. A theme you made yourself, or
+have changed since, is never altered: Ask AI makes a new one beside it. You can type a question too, from a row under Search's
+results or the Ask AI button on the phone's Remote page, where the answer then shows on the phone
+as well as on the TV. While the model works the panel says what it is looking for, and its answer
+appears as it is written where the model's server sends it that way. Every answer names the model,
+because a model can get things wrong, with follow-up questions under it as buttons, and when the
+model gives nothing the panel says why and offers a search instead.
 
 Switching things at home, the TV's controls and reading answers aloud each have their own switch,
 all off to start, and even then Ask AI asks before it switches a lamp, sets the sleep timer or runs
-one of the TV's controls. Answers are read aloud only when you asked by voice and nothing is
+one of the TV's controls. It asks before it starts Kids mode too. Answers are read aloud only when you asked by voice and nothing is
 playing. The sheet also lists the server's models, with a test question that times the answer.
 With the Home Assistant plugin set up, Answered by hands questions to Home Assistant's own
 assistant instead: it is sent only your words, so it cannot find or open things on the TV, and it

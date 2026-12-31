@@ -33,8 +33,16 @@ sealed interface Overlay {
      * The listening panel; [under] is the screen it opened over, which stays open beneath it.
      * With [ask], what is heard goes to Ask AI and the panel carries on into its answer.
      * [heard] is a question already taken: by the TV's own listening screen, or [typed] in search.
+     * [asking] tells one question from a phone from the same words sent again.
      */
-    data class Voice(val under: Overlay = None, val returnFocus: FocusRequester, val ask: Boolean = false, val heard: String? = null, val typed: Boolean = false) : Overlay
+    data class Voice(
+        val under: Overlay = None,
+        val returnFocus: FocusRequester,
+        val ask: Boolean = false,
+        val heard: String? = null,
+        val typed: Boolean = false,
+        val asking: Int = 0,
+    ) : Overlay
     /** Ask AI in Settings: whether it is on, which model answers and what it may do. */
     data object AskAi : Overlay
     data object QuickSettings : Overlay
@@ -350,6 +358,8 @@ class HomeState(tierA: Boolean = true) : RowPlaces({ LazyListState(LazyLayoutCac
     var pendingSearch by mutableStateOf<String?>(null)
     /** Whether [pendingSearch] was spoken, so search opens on its results and not the keyboard. */
     var pendingSpoken by mutableStateOf(false)
+    /** How many questions a phone has asked, so each opens a panel of its own. */
+    var phoneAsks = 0
     /** Whether Ask AI is on and has a model to ask, so the top bar's Speak asks it. */
     var askReady by mutableStateOf(false)
     /** Whether the plugin that answers is a service of its own, asked with words alone. */

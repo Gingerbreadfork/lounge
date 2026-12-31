@@ -162,6 +162,17 @@ class CoreClient(val core: Core) : SnapshotListener {
     /** One turn with the AI model behind Ask AI: a chat request as JSON in, its reply as JSON out. Blocks while the model answers. */
     fun chat(request: String): Result<String> = runCatching { core.chat(request) }
 
+    /** One turn as [chat] has it, whose words so far [chatSaid] gives under the name [turn] while it runs. */
+    fun chatTurn(request: String, turn: String): Result<String> = runCatching { core.chatTurn(request, turn) }
+
+    /** The words the model has written so far in the turn called [turn], or null when there are none. */
+    fun chatSaid(turn: String): String? = runCatching { core.chatSaid(turn) }.getOrNull()
+
+    /** Hands a phone that asked a question the answer Ask AI gave, as JSON. */
+    fun askAnswered(answer: String) {
+        runCatching { core.askAnswered(answer) }
+    }
+
     /** Kids mode as it stands: on or off, whether a code is set, the apps allowed. */
     fun kidsStatus(): KidsStatus = runCatching { core.kidsStatus() }.getOrDefault(KidsStatus(false, false, emptyList(), null, null))
 

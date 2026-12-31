@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.speech.SpeechRecognizer
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
@@ -33,6 +36,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSpeechRecognizer
 import tv.lounge.core.HomeSnapshot
+import tv.lounge.core.Row
 import tv.lounge.core.TileKind
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.screensaver.words
@@ -58,6 +62,8 @@ class AskPanelTest {
     private var did: String? = null
     private var searched: String? = null
     private var closed = 0
+    private var written by mutableStateOf("")
+    private val answered = ArrayList<Pair<String, AskAnswer>>()
 
     private val owner = object : LifecycleOwner {
         val registry = LifecycleRegistry(this)
@@ -72,6 +78,9 @@ class AskPanelTest {
         override fun oneAtATime() = "One thing at a time. Ask again for the rest."
         override fun pressed(key: String) = "pressed $key"
         override val guide = "TV guide"
+        override fun tidied(what: Tidy) = "did ${what.word}"
+        override fun themeSet(name: String) = "theme $name"
+        override fun kidsStarted() = "kids mode started"
     }
 
     @Before
@@ -94,6 +103,8 @@ class AskPanelTest {
         may: AskMay = AskMay(tv = tv != null),
         wait: CompletableDeferred<Unit>? = null,
         listens: Boolean = true,
+        found: List<Row> = emptyList(),
+        searching: CompletableDeferred<Unit>? = null,
     ) {
         val left = ArrayDeque(replies.toList())
         val session = AskSession(
@@ -103,7 +114,10 @@ class AskPanelTest {
                 left.removeFirstOrNull()?.let { Result.success(it.toString()) } ?: Result.failure(IllegalStateException("The AI model's server didn't answer at nas:11434."))
             },
             snapshot = { over },
-            searchPlugins = { emptyList() },
+            searchPlugins = {
+                searching?.await()
+                found
+            },
             titles = testSearchTitles,
             may = may,
             tv = tv,
@@ -127,7 +141,9 @@ class AskPanelTest {
                         onAsked = {},
                         onOpen = { things -> opened += things.map { it.tile.id } },
                         onPressed = { thing -> opened += "pressed " + thing.tile.id },
-                        onDid = { did = it },
+                        onDid = { words, _ -> did = words },
+                        saying = { written },
+                        onAnswered = { said, answer -> answered += said to answer },
                         onSearch = { searched = it },
                         onDismiss = { closed++ },
                     )
@@ -227,6 +243,28 @@ class AskPanelTest {
         show(calls("open", JSONObject().put("id", "t2")))
         hear("open youtube")
         assertEquals(listOf("app:youtube"), opened)
+    }
+
+    @Test
+    fun theAnswerShowsAsItIsWrittenAndWhatIsLookedForIsNamed() {
+        val wait = CompletableDeferred<Unit>()
+        val searching = CompletableDeferred<Unit>()
+        show(calls("find", JSONObject().put("query", "horror")), says("Nothing scary is on this TV."), heard = "any horror films", wait = wait, searching = searching)
+        rule.onNode(hasText("Thinking…")).assertExists()
+        // The model's words so far take the place of the waiting line.
+        rule.runOnIdle { written = "Nothing scary" }
+        rule.waitForIdle()
+        rule.onNode(hasText("Nothing scary")).assertExists()
+        rule.onNode(hasText("Thinking…")).assertDoesNotExist()
+        rule.runOnIdle { written = "" }
+        wait.complete(Unit)
+        rule.waitForIdle()
+        rule.onNode(hasText("Looking for “horror”…")).assertExists()
+        searching.complete(Unit)
+        rule.waitForIdle()
+        rule.onNode(hasText("Nothing scary is on this TV.")).assertExists()
+        // Each answer is passed on with its question, for a phone that asked it.
+        assertEquals(listOf("any horror films" to AskAnswer.Told("Nothing scary is on this TV.")), answered)
     }
 
     @Test

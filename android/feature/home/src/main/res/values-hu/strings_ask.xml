@@ -9,6 +9,7 @@
     <string name="ask_example_open">Nyisd meg: %1$s</string>
     <string name="ask_thinking">Gondolkodik…</string>
     <string name="ask_looking">Keresés a tévén…</string>
+    <string name="ask_looking_for">„%1$s” keresése…</string>
     <string name="ask_mark">MI-válasz</string>
     <string name="ask_again">Újabb kérdés</string>
     <string name="ask_close">Bezárás</string>
@@ -44,7 +45,9 @@
     </plurals>
     <string name="ask_confirm_sleep_off">Kikapcsolod az elalváskapcsolót?</string>
     <string name="ask_confirm_tv">TV-vezérlés: %1$s?</string>
+    <string name="ask_confirm_kids">Elindítod a Gyerekmódot?</string>
     <string name="ask_confirm_yes">Igen, mehet</string>
+    <string name="ask_did_theme">Kérdezd az MI-t: %1$s téma beállítva</string>
     <string name="ask_undone_title">Nem sikerült</string>
     <string name="ask_undone_body">Most nem lehetett végrehajtani. Próbáld újra egy kis idő múlva.</string>
     <string name="ask_search_row">Kérdezd az MI-t erről: „%1$s”</string>

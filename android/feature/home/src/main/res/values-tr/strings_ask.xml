@@ -9,6 +9,7 @@
     <string name="ask_example_open">%1$s uygulamasını aç</string>
     <string name="ask_thinking">Düşünüyor…</string>
     <string name="ask_looking">Bu TV\'de aranıyor…</string>
+    <string name="ask_looking_for">“%1$s” aranıyor…</string>
     <string name="ask_mark">Yapay zeka yanıtı</string>
     <string name="ask_again">Tekrar sor</string>
     <string name="ask_close">Kapat</string>
@@ -44,7 +45,9 @@
     </plurals>
     <string name="ask_confirm_sleep_off">Uyku zamanlayıcısı kapatılsın mı?</string>
     <string name="ask_confirm_tv">TV kontrolleri: %1$s?</string>
+    <string name="ask_confirm_kids">Çocuk modu başlatılsın mı?</string>
     <string name="ask_confirm_yes">Evet, devam et</string>
+    <string name="ask_did_theme">Yapay zekaya sor: tema %1$s olarak ayarlandı</string>
     <string name="ask_undone_title">Bu işlem başarısız oldu</string>
     <string name="ask_undone_body">Bu sefer yapılamadı. Biraz sonra tekrar deneyin.</string>
     <string name="ask_search_row">“%1$s” hakkında yapay zekaya sor</string>

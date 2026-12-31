@@ -11,9 +11,11 @@ import tv.lounge.core.Guide
 import tv.lounge.core.GuideChannel
 import tv.lounge.core.GuideProgramme
 import tv.lounge.core.ItemFacts
+import tv.lounge.core.LayoutCommand
 import tv.lounge.core.NowPlaying
 import tv.lounge.core.PlaybackStatus
 import tv.lounge.core.TileKind
+import tv.lounge.design.OwnRoom
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -184,6 +186,9 @@ class AskQuestionsTest {
         override fun oneAtATime() = "One thing at a time. Ask again for the rest."
         override fun pressed(key: String) = "pressed $key"
         override val guide = "TV guide"
+        override fun tidied(what: Tidy) = "did ${what.word}"
+        override fun themeSet(name: String) = "theme $name"
+        override fun kidsStarted() = "kids mode started"
     }
 
     private val tv = object : AskTv {
@@ -191,6 +196,29 @@ class AskQuestionsTest {
         override suspend fun run(id: String) = Unit
         override fun sleep(minutes: Int) = Unit
     }
+
+    /** A home whose themes Ask AI may choose among and add to, noting what it made. */
+    private class House : AskHome {
+        val made = ArrayList<OwnRoom>()
+        var inUse = "Dusk"
+        override val stage = true
+        override fun run(command: LayoutCommand) = Unit
+        override suspend fun themes() = listOf("Dusk", "House", "Hearth", "Opera", "Marquee", "Green room", "Moonlight", "Graphite", "Blackout")
+        override suspend fun useTheme(name: String) = themes().firstOrNull { it.equals(name, ignoreCase = true) }?.also { inUse = it }
+        override suspend fun room() = made.lastOrNull() ?: OwnRoom()
+        private var mine: String? = null
+        override suspend fun makeTheme(room: OwnRoom, name: String?): String? {
+            // The theme Ask AI made is changed while it is in use, as on a TV.
+            if (mine != null && mine == inUse) made[made.lastIndex] = room else made += room
+            inUse = name ?: mine ?: "My theme 1"
+            mine = inUse
+            return inUse
+        }
+        override val kids = true
+        override suspend fun startKids() = Unit
+    }
+
+    private var house = House()
 
     private val none = AskMay()
     private val all = AskMay(switches = true, tv = true)
@@ -270,6 +298,19 @@ class AskQuestionsTest {
         case("skip this song", wants = "presses next") { it == AskAnswer.Did("pressed next") },
         case("turn it down a bit", wants = "turns the volume down") { it == AskAnswer.Did("pressed volume_down") },
         case("mute", wants = "presses mute") { it == AskAnswer.Did("pressed mute") },
+        case("keep YouTube at the front of my apps", wants = "pins the app") { it == AskAnswer.Did("did pin_app") },
+        case("hide Carrion Bloom", wants = "hides it, with a way back") { it is AskAnswer.Did && it.words == "did hide" && it.undo != null },
+        case("mark Mother of Moths as watched", wants = "marks it as watched") { it == AskAnswer.Did("did mark_watched") },
+        case("pin Neon Vigil to the top", wants = "pins it to the Stage") { it == AskAnswer.Did("did pin_to_stage") },
+        case("use the Opera theme", wants = "puts the Opera theme in use") { it == AskAnswer.Did("theme Opera") },
+        case("make the room look like a forest at night", wants = "makes a dark theme with green walls") { a ->
+            val room = house.made.lastOrNull()
+            a is AskAnswer.Did && room != null && room.depth != OwnRoom.Depth.Dim &&
+                (room.walls in listOf(OwnRoom.Walls.Green, OwnRoom.Walls.Mint, OwnRoom.Walls.Lime) || (room.walls == OwnRoom.Walls.Picked && room.wallHue in 75..175))
+        },
+        case("make the room look like a forest at night", "a bit darker", wants = "changes that theme or says it is as dark as it goes, and makes no second one") { a -> (a is AskAnswer.Did || a is AskAnswer.Told) && house.made.size == 1 },
+        case("start kids mode", wants = "asks before starting Kids mode") { it == AskAnswer.Confirm(AskDeed.Kids) },
+        case("what themes are there", wants = "names themes without changing the one in use") { a -> a.answers() && house.inUse == "Dusk" },
     )
 
     private fun said(answer: AskAnswer): String = when (answer) {
@@ -285,11 +326,14 @@ class AskQuestionsTest {
     fun theQuestionsAskAiIsJudgedBy() = runBlocking {
         assumeTrue("LOUNGE_ASK_SERVER names no server", server != null)
         if (model.isEmpty()) model = JSONObject(connect("/models").inputStream.bufferedReader().readText()).getJSONArray("data").getJSONObject(0).getString("id")
-        val report = StringBuilder("Ask AI, ${cases.size} questions of $model\n\n")
+        // LOUNGE_ASK_ONLY asks only the questions that hold its words, for trying a change on a few.
+        val only = System.getenv("LOUNGE_ASK_ONLY")?.takeIf { it.isNotBlank() }?.split('|')
+        val chosen = cases.filter { case -> only == null || only.any { words -> case.asked.any { words in it } } }
+        val report = StringBuilder("Ask AI, ${chosen.size} questions of $model\n\n")
         var met = 0
         var slowest = 0L
         var total = 0L
-        for (case in cases) {
+        for (case in chosen) {
             val session = AskSession(
                 chat = { chat(it) },
                 snapshot = { home },
@@ -303,6 +347,7 @@ class AskQuestionsTest {
                 facts = { ids -> ids.map { known[it] ?: ItemFacts(null, emptyList(), null, null) } },
                 guide = { channels() },
                 remote = AskRemote { },
+                home = if (System.getenv("LOUNGE_ASK_PLAIN") == "1") null else House().also { house = it },
             )
             turns = 0
             val started = System.currentTimeMillis()
@@ -319,9 +364,9 @@ class AskQuestionsTest {
             report.append("        ").append(said(answer)).append("  [").append(took).append(" ms, ").append(turns).append(if (turns == 1) " turn]" else " turns]").append("\n\n")
         }
         val bar = System.getenv("LOUNGE_ASK_PASS")?.toIntOrNull() ?: 80
-        report.append("$met of ${cases.size} met. ${total / cases.size} ms a question on average, $slowest ms the slowest. The bar is $bar percent.\n")
+        report.append("$met of ${chosen.size} met. ${total / chosen.size.coerceAtLeast(1)} ms a question on average, $slowest ms the slowest. The bar is $bar percent.\n")
         println(report)
         System.getenv("LOUNGE_ASK_REPORT")?.takeIf { it.isNotBlank() }?.let { File(it).writeText(report.toString()) }
-        assertTrue("$met of ${cases.size} questions met, under the bar of $bar percent", met * 100 >= bar * cases.size)
+        assertTrue("$met of ${chosen.size} questions met, under the bar of $bar percent", met * 100 >= bar * chosen.size)
     }
 }

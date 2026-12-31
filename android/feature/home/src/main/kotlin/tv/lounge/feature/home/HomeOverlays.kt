@@ -330,12 +330,20 @@ internal fun HomeOverlays(
                         }
                     }
                 },
-                onDone = { tiles, words ->
+                onDone = { tiles, words, undo ->
                     if (state.overlay == ov) {
                         if (ov.under == Overlay.None) state.opener = ov.returnFocus
                         home.closeOverlay(sound = tiles.isEmpty())
                         tiles.forEach { home.perform(it) }
-                        words?.let { home.say(it) }
+                        when {
+                            words == null -> Unit
+                            undo == null -> home.say(words)
+                            // The panel has closed to the home, wherever it was opened from.
+                            else -> home.undo.make(words, Overlay.None) {
+                                core.command(undo)
+                                home.say(R.string.home_screen_undone)
+                            }
+                        }
                     }
                 },
                 onSearch = { words ->

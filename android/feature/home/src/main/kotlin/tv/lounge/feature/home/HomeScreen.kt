@@ -622,7 +622,7 @@ fun HomeScreen(
                     state.readAsk(core)
                     if (state.askReady && !state.inSetup) {
                         clearOverlays()
-                        state.overlay = Overlay.Voice(Overlay.None, state.topBar.voice, ask = true, heard = cmd.question, typed = true)
+                        state.overlay = Overlay.Voice(Overlay.None, state.topBar.voice, ask = true, heard = cmd.question, typed = true, asking = ++state.phoneAsks)
                         state.openedFromPhone(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
                     }
                 }

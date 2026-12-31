@@ -9,6 +9,7 @@
     <string name="ask_example_open">Otwórz %1$s</string>
     <string name="ask_thinking">Myślę…</string>
     <string name="ask_looking">Przeszukuję ten telewizor…</string>
+    <string name="ask_looking_for">Szukam „%1$s”…</string>
     <string name="ask_mark">Odpowiedź AI</string>
     <string name="ask_again">Zapytaj ponownie</string>
     <string name="ask_close">Zamknij</string>
@@ -48,7 +49,9 @@
     </plurals>
     <string name="ask_confirm_sleep_off">Wyłączyć wyłącznik czasowy?</string>
     <string name="ask_confirm_tv">Sterowanie: %1$s?</string>
+    <string name="ask_confirm_kids">Włączyć tryb dla dzieci?</string>
     <string name="ask_confirm_yes">Tak, wykonaj</string>
+    <string name="ask_did_theme">Zapytaj AI: ustawiono motyw %1$s</string>
     <string name="ask_undone_title">Nie udało się</string>
     <string name="ask_undone_body">Tym razem nie dało się tego zrobić. Spróbuj ponownie za chwilę.</string>
     <string name="ask_search_row">Zapytaj AI o „%1$s”</string>

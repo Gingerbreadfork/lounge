@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -64,6 +65,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
+import tv.lounge.core.LayoutCommand
 import tv.lounge.core.RowSize
 import tv.lounge.core.TileKind
 import tv.lounge.design.ButtonKind
@@ -223,7 +225,13 @@ internal fun AskPanel(
     onAsked: () -> Unit,
     onOpen: (List<AskThing>) -> Unit,
     onPressed: (AskThing) -> Unit,
-    onDid: (String) -> Unit,
+    onDid: (String, LayoutCommand?) -> Unit,
+    /** The words the model has written so far, while it is still writing. */
+    saying: () -> String = { "" },
+    /** Each answer as it is given, with the question it answers. */
+    onAnswered: (String, AskAnswer) -> Unit = { _, _ -> },
+    /** A question the panel let go of before its answer came. */
+    onGivenUp: (String) -> Unit = {},
     onSearch: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -240,6 +248,10 @@ internal fun AskPanel(
     LaunchedEffect(aloud) { if (aloud) voice.warm(locale) }
     val opened = rememberUpdatedState(onOpen)
     val did = rememberUpdatedState(onDid)
+    val answered = rememberUpdatedState(onAnswered)
+    val givenUp = rememberUpdatedState(onGivenUp)
+    // A panel that goes while a question waits tells so, since a phone may be waiting on it.
+    DisposableEffect(Unit) { onDispose { (turn as? AskTurn.Thinking)?.let { givenUp.value(it.said) } } }
 
     fun ask(said: String, spoken: Boolean) {
         voice.stop()
@@ -247,9 +259,11 @@ internal fun AskPanel(
         turn = AskTurn.Thinking(said, AskStep.Thinking)
         onAsked()
         job = scope.launch {
-            when (val answer = session.ask(said) { step -> turn = AskTurn.Thinking(said, step) }) {
+            val answer = session.ask(said) { step -> turn = AskTurn.Thinking(said, step) }
+            answered.value(said, answer)
+            when (answer) {
                 is AskAnswer.Open -> opened.value(answer.things)
-                is AskAnswer.Did -> did.value(answer.words)
+                is AskAnswer.Did -> did.value(answer.words, answer.undo)
                 is AskAnswer.Failed -> turn = AskTurn.Failed(said, answer.why)
                 is AskAnswer.Confirm -> turn = AskTurn.Confirming(said, answer.deed, more = answer.more)
                 is AskAnswer.Told, is AskAnswer.Here -> {
@@ -269,7 +283,7 @@ internal fun AskPanel(
         job = scope.launch {
             when (val done = session.carryOut(asked.deed)) {
                 is AskAnswer.Open -> opened.value(done.things)
-                is AskAnswer.Did -> did.value(done.words)
+                is AskAnswer.Did -> did.value(done.words, done.undo)
                 else -> turn = AskTurn.Failed(asked.said, (done as? AskAnswer.Failed)?.why, undone = true)
             }
         }
@@ -355,15 +369,34 @@ internal fun AskPanel(
             is AskTurn.Thinking -> {
                 MicLamp(lit = false, level = { 0f }, waiting = true)
                 Spacer(Modifier.height(24.dp))
-                Text(
-                    stringResource(if (now.step == AskStep.Looking) R.string.ask_looking else R.string.ask_thinking),
-                    style = LoungeTheme.typography.headline,
-                    color = colors.limelight,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(now.said, style = LoungeTheme.typography.title, color = colors.limelight, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                val written = saying()
+                if (written.isNotBlank()) {
+                    // The answer as far as it has been written. It is read out once it is whole, not as it grows.
+                    Text(now.said, style = LoungeTheme.typography.meta, color = colors.dust, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        written,
+                        style = if (written.length <= 90) LoungeTheme.typography.displayL else LoungeTheme.typography.headline,
+                        color = colors.limelight,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(max = ANSWER_WIDTH),
+                    )
+                } else {
+                    val looking = now.step as? AskStep.Looking
+                    Text(
+                        when {
+                            looking?.what != null -> stringResource(R.string.ask_looking_for, looking.what)
+                            looking != null -> stringResource(R.string.ask_looking)
+                            else -> stringResource(R.string.ask_thinking)
+                        },
+                        style = LoungeTheme.typography.headline,
+                        color = colors.limelight,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(now.said, style = LoungeTheme.typography.title, color = colors.limelight, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                }
                 Spacer(Modifier.height(32.dp))
                 LoungeButton(stringResource(DesignR.string.common_cancel), onClick = ::leave, kind = ButtonKind.Secondary, focusRequester = firstFocus)
                 LaunchedEffect(Unit) { firstFocus.requestWhenReady() }
@@ -500,6 +533,7 @@ private fun confirmQuestion(deed: AskDeed): String {
         }.joinToString("\n")
         is AskDeed.Sleep -> if (deed.minutes == 0) stringResource(R.string.ask_confirm_sleep_off) else pluralStringResource(R.plurals.ask_confirm_sleep, deed.minutes, deed.minutes)
         is AskDeed.Tv -> stringResource(R.string.ask_confirm_tv, deed.control.label)
+        AskDeed.Kids -> stringResource(R.string.ask_confirm_kids)
     }
 }
 

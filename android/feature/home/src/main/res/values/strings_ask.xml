@@ -15,6 +15,8 @@
     <!-- The panel's heading while the AI model works on an answer, and while Lounge searches for it. -->
     <string name="ask_thinking">Thinking…</string>
     <string name="ask_looking">Looking through this TV…</string>
+    <!-- Shown while Ask AI searches. The place takes the words it is searching for, such as horror. -->
+    <string name="ask_looking_for">Looking for “%1$s”…</string>
     <!-- A small mark on every answer an AI model wrote. -->
     <string name="ask_mark">AI answer</string>
     <!-- Listens for another question. -->
@@ -65,7 +67,11 @@
     <string name="ask_confirm_sleep_off">Turn the sleep timer off?</string>
     <!-- %1$s is the name of one of the TV's controls, such as "Everything off". -->
     <string name="ask_confirm_tv">TV controls: %1$s?</string>
+    <!-- Asked before Ask AI starts Kids mode. -->
+    <string name="ask_confirm_kids">Start Kids mode?</string>
     <string name="ask_confirm_yes">Yes, go ahead</string>
+    <!-- Said in the corner once Ask AI has changed the theme. The place takes the theme's name. -->
+    <string name="ask_did_theme">Ask AI: theme set to %1$s</string>
     <!-- Something the person said yes to could not be done. The line under it is the reason when one is known, and this when none is. -->
     <string name="ask_undone_title">That didn\'t work</string>
     <string name="ask_undone_body">It could not be done this time. Try again in a moment.</string>
