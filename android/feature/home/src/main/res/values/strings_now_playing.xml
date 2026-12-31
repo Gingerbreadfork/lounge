@@ -7,4 +7,12 @@
     <string name="now_playing_pause">Pause</string>
     <string name="now_playing_play">Play</string>
     <string name="now_playing_next">Next</string>
+    <!-- A heading on the Now Playing card, over the titles of what plays after this. -->
+    <string name="now_playing_up_next">Up next</string>
+    <!-- What a screen reader calls the bar that shows how far along what is playing is. -->
+    <string name="now_playing_position">Position</string>
+    <!-- What a screen reader says of that bar: the time so far, then the whole length, such as 1:23 of 5:03. -->
+    <string name="now_playing_times">%1$s of %2$s</string>
+    <!-- A button on the Now Playing card. The place takes where the TV's sound comes out, such as TV speakers. -->
+    <string name="now_playing_sound">Sound: %1$s</string>
 </resources>

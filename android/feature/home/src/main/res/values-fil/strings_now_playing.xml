@@ -5,4 +5,8 @@
     <string name="now_playing_pause">I-pause</string>
     <string name="now_playing_play">I-play</string>
     <string name="now_playing_next">Susunod</string>
+    <string name="now_playing_up_next">Susunod</string>
+    <string name="now_playing_position">Posisyon</string>
+    <string name="now_playing_times">%1$s sa %2$s</string>
+    <string name="now_playing_sound">Tunog: %1$s</string>
 </resources>

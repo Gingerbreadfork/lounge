@@ -81,7 +81,8 @@ The short version. [Lounge in detail](docs/FEATURES.md) goes through each of the
 - **Inputs and TV controls.** HDMI inputs carry the names their devices announce. On a streamer,
   turn the TV on, switch input, send sound to a soundbar, change the volume or set a sleep timer.
 - **Now playing.** Music or a podcast in the background gets a chip in the top bar, with play,
-  pause and skip.
+  pause and skip, a bar to move along what is playing, what plays next and where the sound
+  comes out.
 - **Notifications.** What your apps want to tell you, counted in the top bar to read, open or
   dismiss. Lounge keeps and sends none of it.
 - **Remote buttons.** Give a button on the remote a new job: an app, an input, Lounge's home

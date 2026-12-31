@@ -5,4 +5,8 @@
     <string name="now_playing_pause">Pozastavit</string>
     <string name="now_playing_play">Přehrát</string>
     <string name="now_playing_next">Další</string>
+    <string name="now_playing_up_next">Následuje</string>
+    <string name="now_playing_position">Pozice</string>
+    <string name="now_playing_times">%1$s z %2$s</string>
+    <string name="now_playing_sound">Zvuk: %1$s</string>
 </resources>

@@ -5,4 +5,8 @@
     <string name="now_playing_pause">Szünet</string>
     <string name="now_playing_play">Lejátszás</string>
     <string name="now_playing_next">Következő</string>
+    <string name="now_playing_up_next">Következik</string>
+    <string name="now_playing_position">Pozíció</string>
+    <string name="now_playing_times">%1$s / %2$s</string>
+    <string name="now_playing_sound">Hang: %1$s</string>
 </resources>

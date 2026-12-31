@@ -5,4 +5,8 @@
     <string name="now_playing_pause">Pause</string>
     <string name="now_playing_play">Lire</string>
     <string name="now_playing_next">Suivant</string>
+    <string name="now_playing_up_next">À suivre</string>
+    <string name="now_playing_position">Position</string>
+    <string name="now_playing_times">%1$s sur %2$s</string>
+    <string name="now_playing_sound">Son : %1$s</string>
 </resources>

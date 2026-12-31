@@ -5,4 +5,8 @@
     <string name="now_playing_pause">Duraklat</string>
     <string name="now_playing_play">Oynat</string>
     <string name="now_playing_next">Sonraki</string>
+    <string name="now_playing_up_next">Sıradaki</string>
+    <string name="now_playing_position">Konum</string>
+    <string name="now_playing_times">%1$s / %2$s</string>
+    <string name="now_playing_sound">Ses: %1$s</string>
 </resources>

@@ -129,10 +129,9 @@ import tv.lounge.feature.home.tv.accessoryBatteries
 import tv.lounge.feature.home.tv.canStartWith
 import tv.lounge.feature.home.tv.label
 import tv.lounge.feature.home.tv.networkSettingsIntent
-import tv.lounge.feature.home.tv.pairedAccessoriesIntent
 import tv.lounge.feature.home.tv.rememberOffline
 import tv.lounge.feature.home.tv.rememberSoundOutput
-import tv.lounge.feature.home.tv.soundSettingsIntent
+import tv.lounge.feature.home.tv.soundChoiceIntent
 import tv.lounge.feature.home.tv.starts
 import tv.lounge.feature.home.tv.tvSettingsIntent
 
@@ -1062,10 +1061,9 @@ private fun HomeBody(
             onNotifications = { uiSounds?.open(); home.openOverlay(Overlay.Notifications) },
             onOffline = { uiSounds?.open(); networkSettings?.let { runCatching { context.startActivity(it) } } },
             soundThrough = { soundThrough() },
-            // To the TV's list of what is paired, or its sound screen, or its settings, whichever it has.
             onSound = {
                 uiSounds?.open()
-                (pairedAccessoriesIntent(context) ?: soundSettingsIntent(context) ?: tvSettingsIntent(context))?.let { runCatching { context.startActivity(it) } }
+                soundChoiceIntent(context, paired = true)?.let { runCatching { context.startActivity(it) } }
             },
             onSettings = { uiSounds?.open(); home.openOverlay(Overlay.QuickSettings) },
             // Above the rows, which reach over it with no Stage and would hide it from TalkBack.

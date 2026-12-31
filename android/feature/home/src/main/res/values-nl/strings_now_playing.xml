@@ -5,4 +5,8 @@
     <string name="now_playing_pause">Pauzeren</string>
     <string name="now_playing_play">Afspelen</string>
     <string name="now_playing_next">Volgende</string>
+    <string name="now_playing_up_next">Hierna</string>
+    <string name="now_playing_position">Positie</string>
+    <string name="now_playing_times">%1$s van %2$s</string>
+    <string name="now_playing_sound">Geluid: %1$s</string>
 </resources>

@@ -152,6 +152,15 @@ blueprint and examples for Home Assistant.
 Music or a podcast playing in the background gets a chip in the top bar and a
 card with play, pause and skip.
 
+- **Move along it.** The card shows how far along it is and how long it runs. Go down to the
+  bar and press Left or Right to move ten seconds at a time, or hold the key to run along it.
+  Apps that do not allow this show the bar without letting it be moved.
+- **Up next.** Where the app has a queue and plays it in order, the card lists up to three
+  titles that come next.
+- **Where the sound comes out.** A button names the output in use, such as TV speakers or a
+  pair of headphones, and opens the TV's own sound settings, or its list of paired devices
+  when the sound goes to one.
+
 ## Notifications
 
 What your apps want to tell you, such as an update, a finished download or low

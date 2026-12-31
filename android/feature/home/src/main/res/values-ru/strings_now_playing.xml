@@ -5,4 +5,8 @@
     <string name="now_playing_pause">Пауза</string>
     <string name="now_playing_play">Воспроизвести</string>
     <string name="now_playing_next">Следующий трек</string>
+    <string name="now_playing_up_next">Далее</string>
+    <string name="now_playing_position">Позиция</string>
+    <string name="now_playing_times">%1$s из %2$s</string>
+    <string name="now_playing_sound">Звук: %1$s</string>
 </resources>

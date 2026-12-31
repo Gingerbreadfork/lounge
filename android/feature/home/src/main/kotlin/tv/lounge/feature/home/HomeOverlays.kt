@@ -56,6 +56,7 @@ import tv.lounge.feature.home.settings.SettingsSection
 import tv.lounge.feature.home.sheets.RightSheet
 import tv.lounge.feature.home.tv.GuideSheet
 import tv.lounge.feature.home.tv.SoundOutput
+import tv.lounge.feature.home.tv.soundChoiceIntent
 
 /**
  * Everything that opens over the home: the screensaver's preview, the sheets, the full pages,
@@ -280,6 +281,10 @@ internal fun HomeOverlays(
             onCommand = { cmd -> home.perform("media:${np.`package`}:$cmd", np.title) },
             onOpenApp = { uiSounds?.open(); runCatching { platform.launchApp(np.`package`, "") }.onFailure { home.say(friendlyError(context.resources, it, np.appLabel)) } },
             onDismiss = { home.closeOverlay() },
+            sound = sound.value,
+            // Kids mode offers no way into the TV's settings.
+            onSound = remember(context, sound.value?.wireless, snapshot.kids) { soundChoiceIntent(context, paired = sound.value?.wireless == true).takeUnless { snapshot.kids } }
+                ?.let { to -> { uiSounds?.open(); runCatching { context.startActivity(to) } } },
         )
     }
 

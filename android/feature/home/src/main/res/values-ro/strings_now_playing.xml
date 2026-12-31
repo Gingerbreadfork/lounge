@@ -5,4 +5,8 @@
     <string name="now_playing_pause">Pauză</string>
     <string name="now_playing_play">Redați</string>
     <string name="now_playing_next">Următorul</string>
+    <string name="now_playing_up_next">Urmează</string>
+    <string name="now_playing_position">Poziție</string>
+    <string name="now_playing_times">%1$s din %2$s</string>
+    <string name="now_playing_sound">Sunet: %1$s</string>
 </resources>

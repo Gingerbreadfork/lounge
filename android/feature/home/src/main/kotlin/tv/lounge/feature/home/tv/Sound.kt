@@ -134,5 +134,16 @@ internal fun rememberSoundOutput(): State<SoundOutput?> {
     }
 }
 
+/**
+ * Where the TV lets its sound output be changed. Sound through something [paired] leads to the
+ * list of what is paired, anything else to the sound screen, and either to the other or to the
+ * TV's settings on a TV without it.
+ */
+internal fun soundChoiceIntent(context: Context, paired: Boolean): Intent? {
+    val accessories = pairedAccessoriesIntent(context)
+    val sound = soundSettingsIntent(context)
+    return (if (paired) accessories ?: sound else sound ?: accessories) ?: tvSettingsIntent(context)
+}
+
 /** The TV's sound screen, or null on a TV with none Lounge may open. */
 internal fun soundSettingsIntent(context: Context): Intent? = tvScreen(context, android.provider.Settings.ACTION_SOUND_SETTINGS)

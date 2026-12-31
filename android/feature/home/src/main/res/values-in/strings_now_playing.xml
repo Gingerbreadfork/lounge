@@ -5,4 +5,8 @@
     <string name="now_playing_pause">Jeda</string>
     <string name="now_playing_play">Putar</string>
     <string name="now_playing_next">Berikutnya</string>
+    <string name="now_playing_up_next">Berikutnya</string>
+    <string name="now_playing_position">Posisi</string>
+    <string name="now_playing_times">%1$s dari %2$s</string>
+    <string name="now_playing_sound">Suara: %1$s</string>
 </resources>
