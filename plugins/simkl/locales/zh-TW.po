@@ -1,0 +1,195 @@
+# Lounge, simkl: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Simkl is asking for a pause between requests. It tries again on the next refresh."
+msgstr "請求太頻繁，Simkl 要求先暫停一下。下次重新整理時會再試一次。"
+
+#: src/lib.rs
+msgid "Simkl does not know this Client ID, or has paused it. Check it against your app at simkl.com/settings/developer."
+msgstr "Simkl 找不到這個 Client ID，或已經把它停用。請到 simkl.com/settings/developer 對照你的 App 檢查一下。"
+
+#. "TV, devices and command line" is a kind of app on Simkl's developer page, in Simkl's own words.
+#: src/lib.rs
+msgid "Simkl does not accept this Client ID for signing in. Apps made before Simkl's new sign-in do not work: at simkl.com/settings/developer create an app of the type TV, devices and command line, and use its Client ID."
+msgstr "Simkl 不接受用這個 Client ID 登入。Simkl 換了新的登入方式，之前建立的 App 已經不能用：請到 simkl.com/settings/developer 建立類型為「TV, devices and command line」的 App，並使用它的 Client ID。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Simkl no longer accepts this sign-in. Press Refresh now for a new code."
+msgstr "Simkl 的登入已經失效。請按「立即重新整理」取得新代碼。"
+
+#: src/lib.rs
+msgid "Could not renew the Simkl sign-in. It tries again on the next refresh."
+msgstr "無法更新 Simkl 的登入狀態。下次重新整理時會再試一次。"
+
+#: src/lib.rs
+msgid "Continue watching, up next, plan to watch and the week's new episodes from Simkl, for shows, anime and films across every service."
+msgstr "把 Simkl 裡的「繼續觀看」、「接下來」、「計劃觀看」和本週新集數帶到主畫面，影集、動畫和電影都有，不限平台。"
+
+#: src/lib.rs
+msgid "Up next on Simkl"
+msgstr "接下來 · Simkl"
+
+#: src/lib.rs
+msgid "Coming up on Simkl"
+msgstr "即將播出 · Simkl"
+
+#: src/lib.rs
+msgid "Plan to watch on Simkl"
+msgstr "計劃觀看 · Simkl"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#. "TV, devices and command line" is a kind of app on Simkl's developer page, in Simkl's own words.
+#: src/lib.rs
+msgid "At simkl.com/settings/developer create an app of the type TV, devices and command line, any name, and copy its Client ID. Nothing else is needed; the sign-in code then appears on this page."
+msgstr "到 simkl.com/settings/developer 建立類型為「TV, devices and command line」的 App，名稱隨意，再複製它的 Client ID。只需要這一項，填好後這裡會顯示登入代碼。"
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "「接下來」區塊"
+
+#: src/lib.rs
+msgid "The next episode of each show and anime you are watching."
+msgstr "你正在看的影集和動畫的下一集。"
+
+#: src/lib.rs
+msgid "Coming up row"
+msgstr "「即將播出」區塊"
+
+#: src/lib.rs
+msgid "Episodes airing in the next week of the shows and anime you watch or plan to watch."
+msgstr "你正在看或計劃觀看的影集和動畫，未來一週播出的新集數。"
+
+#: src/lib.rs
+msgid "Plan to watch row"
+msgstr "「計劃觀看」區塊"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "用電視內建的搜尋開啟"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it. A result of Lounge's search always opens the TV's search."
+msgstr "開啟時，選取的內容會在電視內建的搜尋裡開啟，Google TV 會列出哪些平台可以看。關閉時，Lounge 會在你的 App 和外掛程式裡尋找。從 Lounge 的搜尋結果開啟時，一律使用電視的搜尋。"
+
+#: src/lib.rs
+msgid "Search all of Simkl"
+msgstr "搜尋整個 Simkl"
+
+#: src/lib.rs
+msgid "On, Lounge's search asks Simkl's whole catalogue, which counts against your account's daily allowance. Off, it finds titles on your Simkl lists without asking Simkl."
+msgstr "開啟時，Lounge 的搜尋會查詢 Simkl 的所有內容，並計入帳號的每日額度。關閉時，只搜尋你的 Simkl 清單，不會向 Simkl 查詢。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#: src/lib.rs
+msgid "Simkl's daily allowance for this account is used up. The rows stay as they are until it comes back."
+msgstr "這個帳號今天的 Simkl 額度用完了。額度恢復前，區塊會維持現在的樣子。"
+
+#. an anime episode by its number, among the facts under a title.
+#: src/lib.rs
+msgid "Episode {number}"
+msgstr "第 {number} 集"
+
+#: src/lib.rs
+msgid "Anime"
+msgstr "動畫"
+
+#: src/lib.rs
+msgid "Film"
+msgstr "電影"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Thursday"
+msgstr "星期四"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Friday"
+msgstr "星期五"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Saturday"
+msgstr "星期六"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Sunday"
+msgstr "星期日"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Monday"
+msgstr "星期一"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "星期二"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "星期三"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Thursday"
+msgstr "下週四"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Friday"
+msgstr "下週五"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Saturday"
+msgstr "下週六"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Sunday"
+msgstr "下週日"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Monday"
+msgstr "下週一"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Tuesday"
+msgstr "下週二"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Wednesday"
+msgstr "下週三"
+
+#. the day words start the line under a title, as in "Tomorrow, Honeydew, Hulu".
+#: src/lib.rs
+msgid "Today"
+msgstr "今天"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "明天"
+
+#: src/lib.rs
+msgid "Yesterday"
+msgstr "昨天"

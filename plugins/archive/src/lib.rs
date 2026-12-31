@@ -471,7 +471,7 @@ fn item_for(d: &Doc, row: Option<&str>, weight: i32) -> Item {
     let blurb = || description.as_deref().map(first_sentence).filter(adds);
     let year_number = year.as_deref().and_then(year_of);
     let subtitle = match (year, creator) {
-        (Some(y), Some(c)) => Some(format!("{y}, {c}")),
+        (Some(y), Some(c)) => Some(format!("{y}{}{c}", sdk::words::comma())),
         (Some(y), None) => Some(y),
         (None, Some(c)) => Some(c),
         (None, None) => blurb(),
@@ -768,8 +768,7 @@ pub fn parse_runtime(s: &str) -> Option<i64> {
 
 fn first_sentence(s: &str) -> String {
     let s = s.replace('\n', " ");
-    let end = s.find(". ").map(|i| i + 1).unwrap_or(s.len());
-    clip(s[..end].trim(), 80)
+    clip(sdk::words::first_sentence(&s).trim(), 80)
 }
 
 /// `s` if it fits in `limit` characters, otherwise cut at the last white space before the limit
@@ -777,8 +776,8 @@ fn first_sentence(s: &str) -> String {
 fn clip(s: &str, limit: usize) -> String {
     let Some((end, _)) = s.char_indices().nth(limit) else { return s.to_string() };
     let head = &s[..end];
-    let head = head.rfind(char::is_whitespace).map_or(head, |space| &head[..space]).trim_end();
-    format!("{head}…")
+    let head = sdk::words::last_word_end(head).map_or(head, |space| &head[..space]).trim_end();
+    format!("{}…", sdk::words::trim_cut(head, &[]))
 }
 
 /// A title search that finds titles while a word is still being typed: every word must appear,

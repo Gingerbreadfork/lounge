@@ -189,6 +189,7 @@ fn a_feed_link_with_feed_set_before_its_address_is_read() {
 
 #[test]
 fn sources_are_feeds_apple_links_or_opml() {
+    assert_eq!(parse_sources("https://a.example/x，https://b.example/y").unwrap(), vec![Source::Feed("https://a.example/x".into()), Source::Feed("https://b.example/y".into())]);
     let s = parse_sources("https://feeds.example/a\nhttps://podcasts.apple.com/au/podcast/radiolab/id152249110?uo=4, feed://feeds.example/b\nfeeds.example/c https://feeds.example/a HTTPS://Feeds.Example/D pcast://feeds.example/e https://overcast.fm/itunes394775318/99-invisible https://pod.link/152249110 https://files.example/subs.opml").unwrap();
     assert_eq!(
         s,
@@ -700,7 +701,7 @@ fn number_fields_carry_their_bounds() {
 fn every_text_a_sheet_shows_fits_its_field_in_every_language() {
     let long = format!("https://feeds.example/{}rss", "a-rather-long-path-segment/".repeat(10));
     let empty = "<rss><channel><title>Quiet</title></channel></rss>";
-    let languages = ["en", "cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr"];
+    let languages = ["en", "cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr", "zh-CN", "zh-TW"];
     let shipped = [<Podcasts as sdk::Plugin>::locales()];
     for listed in [false, true] {
         for followed in [false, true] {

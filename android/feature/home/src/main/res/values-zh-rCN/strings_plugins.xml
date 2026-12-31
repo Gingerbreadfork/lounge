@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugins_title">插件</string>
+    <string name="plugins_subtitle">接入你用的服务，添加栏目、频道和节目单。</string>
+    <string name="plugins_loading">正在加载…</string>
+    <string name="plugins_none">还没有安装插件。插件要用“Lounge 手机端”安装：在手机上打开“插件”。</string>
+    <string name="plugins_footnote_reach">每个插件只能访问自己列出的地址，也只能看到自己的设置。</string>
+    <string name="plugins_footnote_more">更多插件可以用“Lounge 手机端”安装。</string>
+    <string name="plugins_status_on">开</string>
+    <string name="plugins_status_off">关</string>
+    <string name="plugins_status_sign_in">需要登录</string>
+    <string name="plugins_status_needs_setup">需要设置</string>
+    <string name="plugins_status_problem">有问题</string>
+    <string name="plugins_status_held">更新后已关闭</string>
+    <string name="plugins_gone_title">插件</string>
+    <string name="plugins_gone_subtitle">这个插件已经移除。</string>
+    <string name="plugins_gone_back">返回插件列表</string>
+    <string name="plugins_version">版本 %1$s</string>
+    <string name="plugins_version_by">版本 %1$s，发布者：%2$s</string>
+    <string name="plugins_held">更新后已关闭，因为新版本还要求访问：%1$s。</string>
+    <string name="plugins_allow">允许并开启</string>
+    <string name="plugins_allow_subtitle">之后还可以访问：%1$s</string>
+    <string name="plugins_settings">设置</string>
+    <string name="plugins_turn_on">开启“%1$s”</string>
+    <string name="plugins_fill_in_first">先填写“%1$s”</string>
+    <string name="plugins_refresh">立即刷新</string>
+    <string name="plugins_refreshing">正在刷新…</string>
+    <string name="plugins_new_code">获取新代码</string>
+    <string name="plugins_sign_out">退出登录</string>
+    <string name="plugins_sign_out_confirm">确认退出登录</string>
+    <string name="plugins_sign_out_keeps">设置会保留。如果里面保存了密码，会用它重新登录。</string>
+    <string name="plugins_signed_out">“%1$s”已退出登录</string>
+    <string name="plugins_log">日志</string>
+    <string name="plugins_log_empty">还没有日志。</string>
+    <string name="plugins_remove">移除</string>
+    <string name="plugins_remove_confirm">确认移除插件及其设置</string>
+    <string name="plugins_removed">已移除“%1$s”</string>
+    <string name="plugins_reach">可以访问：%1$s。</string>
+    <string name="plugins_reach_self_signed">可以访问：%1$s，并接受家用服务器自己的证书。</string>
+    <string name="plugins_reach_nothing">不能访问任何地址。</string>
+    <string name="plugins_reach_setting">“%1$s”中填写的地址</string>
+    <string name="plugins_reach_anywhere">任何公开网站</string>
+    <string name="plugins_reach_home_network">家庭网络里的设备</string>
+    <string name="plugins_reach_this_tv">这台电视</string>
+    <string name="plugins_list_next">%1$s、%2$s</string>
+    <string name="plugins_list_last">%1$s、%2$s</string>
+    <plurals name="plugins_refreshes_seconds">
+        <item quantity="other">显示 Lounge 时，每 %1$d 秒刷新一次。</item>
+    </plurals>
+    <plurals name="plugins_refreshes_minutes">
+        <item quantity="other">电视开着时，每 %1$d 分钟刷新一次。</item>
+    </plurals>
+    <string name="plugins_publisher_key">只接受原发布者的更新，发布者的密钥以 %1$s 开头。</string>
+    <string name="plugins_told">这个插件会知道你把哪些内容标为已看或隐藏。</string>
+    <string name="plugins_ask_sign_in_phone">在手机上登录</string>
+    <string name="plugins_ask_sign_in">登录</string>
+    <string name="plugins_ask_open">用手机相机扫码，或打开 %1$s</string>
+    <string name="plugins_ask_open_enter">用手机相机扫码，或打开 %1$s 并输入代码</string>
+    <string name="plugins_ask_tap">用手机相机扫码，或在“Lounge 手机端”点按链接</string>
+    <string name="plugins_ask_tap_enter">用手机相机扫码，或在“Lounge 手机端”点按链接并输入代码</string>
+    <string name="plugins_ask_carries_on">登录后，电视会自动继续。</string>
+    <plurals name="plugins_items_refreshed">
+        <item quantity="other">%1$d 项内容，%2$s刷新过</item>
+    </plurals>
+    <string name="plugins_assistant_answered">AI 模型服务器上次响应：%1$s</string>
+    <string name="plugins_fetching_first">正在首次获取内容…</string>
+    <string name="plugins_fill_in_settings">填写下面的设置，然后开启插件。</string>
+    <string name="plugins_help_on_phone">%1$s手机上会显示完整步骤。</string>
+    <string name="plugins_setting_optional">%1$s（可选）</string>
+    <string name="plugins_setting_secret_saved">••••••••（已保存）</string>
+    <string name="plugins_setting_not_set">未设置</string>
+    <string name="plugins_setting_saved">已保存</string>
+    <string name="plugins_setting_not_set_uses">未设置，使用 %1$s</string>
+    <string name="plugins_setting_remove_saved">移除已保存的内容</string>
+    <string name="plugins_setting_remove_saved_yes">确认移除</string>
+</resources>

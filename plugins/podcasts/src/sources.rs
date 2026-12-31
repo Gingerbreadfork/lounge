@@ -89,7 +89,7 @@ fn links_into(raw: &str, out: &mut Vec<Source>, storefront: &mut Option<String>)
 /// The links in one unbroken run of text: split at commas and semicolons, unless what follows
 /// one is no link of its own and so belongs to the address before it.
 fn links_in(run: &str) -> Vec<&str> {
-    let parts: Vec<&str> = run.split([',', ';']).filter(|p| !p.is_empty()).collect();
+    let parts: Vec<&str> = run.split(|c| sdk::words::is_comma(c) || sdk::words::is_semicolon(c)).filter(|p| !p.is_empty()).collect();
     if parts.iter().skip(1).all(|p| p.contains('.')) { parts } else { vec![run] }
 }
 

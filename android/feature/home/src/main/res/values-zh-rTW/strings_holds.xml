@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">讓遙控器按鍵換個用途。按 OK 鍵開啟「遙控器按鍵」。</string>
+    <string name="holds_value_changed">已變更</string>
+    <string name="holds_value_stopped">已停止</string>
+    <string name="holds_home_lost">Lounge 原本是主畫面，後來被改掉了，可能是更新造成的。</string>
+    <string name="holds_home_back_on">「%1$s」又重新啟用了，可能是更新造成的。它可能會搶走主畫面鍵。</string>
+    <string name="holds_buttons_stalled">Android 顯示「按鍵辨識」已開啟，但其實沒有啟動，更新後可能會這樣。</string>
+    <string name="holds_buttons_off">Android 關閉了「按鍵辨識」，遙控器按鍵已恢復原本的功能。</string>
+    <string name="holds_power_lost">進階權限的連線中斷了，兒童模式需要它才能鎖定其他 App。</string>
+    <string name="holds_ok_power_setup_mends">按 OK 鍵，用進階權限修復。</string>
+    <string name="holds_ok_mends">按 OK 鍵重新開啟。</string>
+    <string name="holds_ok_shows_how">按 OK 鍵查看這台電視的修復方法。</string>
+    <string name="holds_ok_accessibility_again">按 OK 鍵開啟「無障礙功能」，把「Lounge 遙控器按鍵」關閉再開啟，就能重新啟動。</string>
+    <string name="holds_ok_accessibility">按 OK 鍵開啟「無障礙功能」，在那裡重新開啟。</string>
+    <string name="holds_ok_power_setup">按 OK 鍵開啟「進階權限」。</string>
+    <string name="holds_home_choose">在那裡選擇 Lounge 作為主畫面，再按返回鍵。</string>
+    <string name="holds_home_mended">Lounge 已恢復為主畫面</string>
+    <string name="holds_buttons_mended">「按鍵辨識」已恢復運作</string>
+    <string name="holds_buttons_not_mended">「按鍵辨識」沒有啟動。請到電視的設定裡查看「無障礙功能」。</string>
+    <string name="holds_home_back_off">另一個主畫面已再次停用</string>
+    <string name="holds_home_not_mended">進階權限無法把 Lounge 重新設為主畫面。開啟「進階權限」，可以查看試過哪些操作。</string>
+    <string name="holds_home_back_not_off">進階權限無法再次停用另一個主畫面。</string>
+</resources>

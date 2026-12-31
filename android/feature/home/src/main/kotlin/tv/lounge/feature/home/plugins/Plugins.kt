@@ -46,7 +46,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
@@ -96,6 +95,8 @@ import tv.lounge.feature.home.WhileStarted
 import tv.lounge.feature.home.apps.nameOrder
 import tv.lounge.feature.home.ask.ASSISTANT_KIND
 import tv.lounge.feature.home.ask.line
+import tv.lounge.feature.home.lineLength
+import tv.lounge.feature.home.namesLanguage
 import tv.lounge.feature.home.requestWhenReady
 import tv.lounge.feature.home.settings.SettingsGlyphs
 import tv.lounge.feature.home.settings.HomeNetworkRow
@@ -113,7 +114,7 @@ import tv.lounge.feature.home.tv.label
 internal fun PluginsSheet(core: CoreClient, onOpen: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay? = null, memory: SheetMemory = remember { SheetMemory() }) {
     val colors = LoungeTheme.colors
     val snapshot by core.snapshots.collectAsStateWithLifecycle()
-    val language = LocalConfiguration.current.locales[0]
+    val language = namesLanguage()
     val plugins = remember(memory.plugins, language) { memory.plugins?.sortedWith(compareBy(nameOrder(language)) { it.name }) }
     // Each read waits on the core's lock, which a big refresh can hold, so the reads run off the main thread.
     WhileStarted {
@@ -554,14 +555,15 @@ private fun StatusLine(p: PluginInfo) {
 /** How long after the keyboard goes away a Back still belongs to the press that sent it away. */
 private const val KEYBOARD_BACK_MS = 300L
 
-/** About three lines of `caption` in the sheet: help this long reads whole. */
+/** About three lines of `caption` in the sheet, in Latin letters: help this long reads whole. */
 private const val SHORT_HELP = 160
 
 /** A setting's help as the TV shows it: whole when short, else its first sentence and a pointer to the phone. */
 internal fun shortHelp(resources: Resources, text: String): String {
     val trimmed = text.trim()
-    if (trimmed.length <= SHORT_HELP) return trimmed
-    val end = Regex("""[.!?](?=\s+["“‘(«]?[\p{Lu}0-9])""").find(trimmed)?.range?.last ?: return trimmed
+    if (lineLength(trimmed) <= SHORT_HELP) return trimmed
+    // Chinese sets no space after a sentence, and a quote or bracket may close after its stop.
+    val end = Regex("""[.!?](?=\s+["“‘(«]?[\p{Lu}0-9])|[。！？]+[”’」』）]*(?=.)""", RegexOption.DOT_MATCHES_ALL).find(trimmed)?.range?.last ?: return trimmed
     return resources.getString(R.string.plugins_help_on_phone, trimmed.substring(0, end + 1))
 }
 

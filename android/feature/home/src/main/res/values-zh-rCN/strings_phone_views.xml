@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_views_no_setting">电视上没有这项设置。</string>
+    <string name="phone_views_no_notification">电视上已经没有这条通知了。</string>
+</resources>

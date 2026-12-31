@@ -12,6 +12,8 @@ fn a_long_synopsis_is_cut_between_words() {
     assert_eq!(first_sentence(&"word\t".repeat(30)), format!("{}…", "word\t".repeat(24).trim_end()));
     // Letters are counted, however many bytes each takes.
     assert_eq!(first_sentence(&"é".repeat(120)), "é".repeat(120));
+    assert_eq!(first_sentence("今晚播出。明天重播。"), "今晚播出。");
+    assert_eq!(first_sentence(&format!("BBC {}", "地球".repeat(100))), format!("BBC {}地…", "地球".repeat(57)));
     assert_eq!(first_sentence(&"слово ".repeat(30)), format!("{}…", "слово ".repeat(20).trim_end()));
     assert_eq!(first_sentence(&format!("{}. Потом.", "слово ".repeat(15).trim_end())), format!("{}.", "слово ".repeat(15).trim_end()));
     let one_word = "x".repeat(119) + "éé";

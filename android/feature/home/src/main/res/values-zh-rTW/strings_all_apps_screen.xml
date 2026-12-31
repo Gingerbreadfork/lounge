@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">%1$s 開頭的 App</string>
+    <string name="all_apps_screen_letter_other">中文、數字或符號開頭的 App</string>
+    <string name="all_apps_screen_empty">安裝的 App 會顯示在這裡。</string>
+    <string name="all_apps_screen_empty_search">沒有名為「%1$s」的 App。按返回鍵清除搜尋。</string>
+    <string name="all_apps_screen_nothing">這裡還沒有內容。</string>
+    <string name="all_apps_screen_no_match">找不到「%1$s」。</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="other">%2$d 個 App 中有 %1$d 個符合「%3$s」。</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="other">%1$d 個 App，依名稱排列。</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="other">%1$d 個 App，最近開啟的排在前面。</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="other">%1$d 個 App，最近安裝的排在前面。</item>
+    </plurals>
+    <string name="all_apps_screen_hint">在 App 上長按 OK 鍵，就能釘選到「我的 App」。按上鍵搜尋或排序。</string>
+    <string name="all_apps_screen_hint_alphabet">在 App 上長按 OK 鍵，就能釘選到「我的 App」。按上鍵搜尋或排序，按左鍵選字母。</string>
+    <string name="all_apps_screen_sort_az">依名稱</string>
+    <string name="all_apps_screen_sort_opened">最近開啟</string>
+    <string name="all_apps_screen_sort_installed">最近安裝</string>
+    <string name="all_apps_screen_sorted_az">排序：依名稱。按 OK 鍵變更順序</string>
+    <string name="all_apps_screen_sorted_opened">排序：最近開啟。按 OK 鍵變更順序</string>
+    <string name="all_apps_screen_sorted_installed">排序：最近安裝。按 OK 鍵變更順序</string>
+    <string name="all_apps_screen_change_order">變更順序</string>
+    <string name="all_apps_screen_find">尋找 App</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_menu_pane_title">“%1$s”的选项</string>
+    <string name="tile_menu_dismiss_notice">不再显示</string>
+    <string name="tile_menu_app_info">应用信息</string>
+    <string name="tile_menu_play_store">在 Play 商店中打开</string>
+    <string name="tile_menu_uninstall">卸载</string>
+    <string name="tile_menu_force_stop">强行停止</string>
+    <string name="tile_menu_force_stop_detail">完全关闭这个应用</string>
+    <string name="tile_menu_force_stopped">已停止“%1$s”</string>
+    <string name="tile_menu_move_left">左移</string>
+    <string name="tile_menu_move_right">右移</string>
+    <string name="tile_menu_adjust">调整</string>
+    <string name="tile_menu_pin_app">固定到“我的应用”最前面</string>
+    <string name="tile_menu_pin_app_detail">一直排在最近打开的应用前面</string>
+    <string name="tile_menu_unpin_app">从“我的应用”取消固定</string>
+    <string name="tile_menu_unpin_app_detail">重新按最近打开的顺序排列</string>
+    <string name="tile_menu_pin_stage">固定到舞台</string>
+    <string name="tile_menu_pin_stage_detail">一直留在顶部的大图里</string>
+    <string name="tile_menu_unpin_stage">从舞台取消固定</string>
+    <string name="tile_menu_unpin_stage_detail">位置让给你在看的内容</string>
+    <string name="tile_menu_hide_detail">不再出现在任何栏目里，直到你恢复显示</string>
+    <string name="tile_menu_show_detail">回到原来所在的栏目</string>
+    <string name="tile_menu_hide_all_from">隐藏来自“%1$s”的所有内容</string>
+    <string name="tile_menu_hide_all_from_detail">不再出现在“继续观看”里，直到你恢复显示</string>
+    <string name="tile_menu_hide_row">隐藏这个栏目</string>
+    <string name="tile_menu_hide_row_detail">可在设置里的“栏目”中恢复</string>
+    <string name="tile_menu_groups">添加到分组</string>
+    <string name="tile_menu_groups_detail">自己起名的应用栏目</string>
+    <string name="tile_menu_remove_from_group">移出“%1$s”</string>
+    <string name="tile_menu_edit_group">编辑这个分组</string>
+    <string name="tile_menu_edit_group_detail">改名或更换里面的应用</string>
+    <string name="tile_menu_mark_watched">标为已看</string>
+    <string name="tile_menu_mark_watched_detail">移出“继续观看”，直到你接着看</string>
+    <string name="tile_menu_rename">重命名</string>
+    <string name="tile_menu_rename_detail">在 Lounge 里给它起个名字</string>
+    <string name="app_name_subtitle">这个应用在 Lounge 里显示的名称。</string>
+    <string name="app_name_label">名称</string>
+    <string name="app_name_own">恢复原名</string>
+    <string name="app_name_footnote">这个名称只在 Lounge 里使用。电视自己的界面和其他应用仍显示它的原名。</string>
+</resources>

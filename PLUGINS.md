@@ -355,7 +355,7 @@ one of these:
 | `api.example.com`, `192.168.0.20` | That host: a name or an IP address, with no scheme, port or path. |
 | `*.example.com` | The subdomains of that name. A wildcard needs at least two labels under it. |
 | `*` | Any host on the public internet. |
-| `$key` | Whatever host the person enters in the setting `key`, or every host when they enter several separated by spaces, commas or semicolons. A space or a new line is the sure separator: what follows a comma in a link with a path, a query or a sign-in is read as part of that link. This is how a plugin reaches the servers a person names, at home or not. |
+| `$key` | Whatever host the person enters in the setting `key`, or every host when they enter several separated by spaces, commas or semicolons, the Chinese ， 、 and ； among them. A space or a new line is the sure separator: what follows a comma in a link with a path, a query or a sign-in is read as part of that link. This is how a plugin reaches the servers a person names, at home or not. |
 | `local-network` | Any home-network IP address or local name, for a plugin that finds devices itself, such as a tuner. A local name is one label, or one under `.local`, `.lan`, `.home.arpa` or `.internal`. |
 
 The TV checks the address every name resolves to, and two rules follow from that:
@@ -387,7 +387,7 @@ in the manifest's `settings` has:
 | `kind` | What it holds | How the plugin reads it |
 |---|---|---|
 | `text` | One line of text. | `host::setting(key)` |
-| `list` | Text with several entries. The phone shows a box of many lines and stores the line breaks; the TV's field has one line. | `host::setting(key)`, split on spaces and commas as well as lines |
+| `list` | Text with several entries. The phone shows a box of many lines and stores the line breaks; the TV's field has one line. | `host::setting(key)`, split on spaces and commas as well as lines. `sdk::words::is_comma` and `is_semicolon` know the marks a Chinese keyboard types, ， 、 and ；. |
 | `url` | An address, such as a server's. | `host::setting(key)`, or `host::server_setting(key, label)` |
 | `number` | A number. With a `min` or a `max` it is kept as a plain number, so `7.0` is read as `7`, one typed past a bound is kept as that bound, and words that are no number are not kept. With neither, whatever is typed is kept. | `host::setting(key)`, then parse it |
 | `toggle` | A switch, stored as `true` or `false`. | `host::setting(key)`, compared with `"true"` |
@@ -856,9 +856,9 @@ tc!("cover", "Open")                                    // a context, when a wor
 ```
 
 - `sdk::locales!` with no tags ships the languages Lounge itself does: `cs`, `de`, `es`, `fil`,
-  `fr`, `hu`, `id`, `it`, `nl`, `pl`, `pt-BR`, `pt-PT`, `ro`, `ru` and `tr`. That list grows with
-  Lounge, so after taking a newer SDK run `lgp-tool words sync` to start the catalogs it now
-  asks for. Name tags to ship others; any language tag works, and one that
+  `fr`, `hu`, `id`, `it`, `nl`, `pl`, `pt-BR`, `pt-PT`, `ro`, `ru`, `tr`, `zh-CN` and `zh-TW`. That
+  list grows with Lounge, so after taking a newer SDK run `lgp-tool words sync` to start the
+  catalogs it now asks for. Name tags to ship others; any language tag works, and one that
   Lounge has no translation of its own for is used when the TV is set to it only once Lounge
   offers that language.
 - The catalogs are gettext `.po` files. `lgp-tool words sync` writes one for each language
@@ -875,7 +875,10 @@ tc!("cover", "Open")                                    // a context, when a wor
   labels and help, so the plugin's page is translated before the plugin has ever run.
 - A sentence held in a constant or a table is named with `mark!("Sunny")` and said with
   `sdk::tr(text)`. `sdk::words::list(&names)` writes "A, B and C" as the language does and
-  `sdk::words::decimal(7.5, 1)` uses its decimal mark.
+  `sdk::words::decimal(7.5, 1)` uses its decimal mark. Text a plugin joins itself takes its
+  marks from the language too: `sdk::words::comma()` between the parts of a line, as in
+  "2008, Drama", `name_comma()` between names, and `sentences(&[a, b])` for one sentence after
+  another. `first_sentence(text)` ends at a full stop in any script.
 - `sdk::words::language()` is the tag of the language in use, such as `de` or `pt-BR`, for a
   service that can answer in it: ask for titles and place names in that language rather than
   translating them yourself. Keep anything cached that depends on it apart per language.

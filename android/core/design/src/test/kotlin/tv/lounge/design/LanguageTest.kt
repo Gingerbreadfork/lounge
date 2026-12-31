@@ -54,6 +54,28 @@ class LanguageTest {
     }
 
     @Test
+    fun aNewPaintTakesTheChosenLanguage() {
+        Language.choose("zh-CN")
+        assertEquals(Locale.SIMPLIFIED_CHINESE, android.text.TextPaint().textLocales[0])
+        Language.choose("zh-TW")
+        assertEquals(Locale.TRADITIONAL_CHINESE, android.text.TextPaint().textLocales[0])
+    }
+
+    @Test
+    fun aTvInChineseReadsItsOwnCharacters() {
+        fun tag(tv: String) = app.createConfigurationContext(android.content.res.Configuration().apply { setLocale(Locale.forLanguageTag(tv)) }).getString(R.string.language_tag)
+        for (tv in listOf("zh", "zh-CN", "zh-SG", "zh-Hans-CN", "zh-Hans-MY", "zh-Hans-HK")) assertEquals(tv, "zh-CN", tag(tv))
+        for (tv in listOf("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-HK")) assertEquals(tv, "zh-TW", tag(tv))
+    }
+
+    @Test
+    fun traditionalChineseIsToldFromSimplified() {
+        fun traditional(vararg tags: String) = tags.map { Language.isTraditionalChinese(Locale.forLanguageTag(it)) }.toSet()
+        assertEquals(setOf(true), traditional("zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-SG"))
+        assertEquals(setOf(false), traditional("zh", "zh-CN", "zh-SG", "zh-Hans-CN", "zh-Hans-HK", "ja", "en-HK"))
+    }
+
+    @Test
     fun aLanguageLoungeIsNotWrittenInFollowsTheTv() {
         Language.choose("de")
         Language.choose("ja")

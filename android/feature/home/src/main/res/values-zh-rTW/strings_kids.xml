@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_title">兒童模式</string>
+    <string name="kids_row_about">主畫面只顯示選定的 App，退出時要輸入密碼</string>
+    <string name="kids_sheet_subtitle">主畫面只顯示選定的 App。在遙控器上按對 4 次方向鍵才能退出。</string>
+    <string name="kids_apps_title">App</string>
+    <string name="kids_apps_none">選擇孩子可以開啟的 App</string>
+    <string name="kids_apps_more">%1$s，還有 %2$d 個</string>
+    <string name="kids_code_title">密碼</string>
+    <string name="kids_code_about">退出兒童模式時要輸入的 4 次方向鍵</string>
+    <string name="kids_code_set">已設定</string>
+    <string name="kids_code_not_set">未設定</string>
+    <string name="kids_start_title">開啟兒童模式</string>
+    <string name="kids_start_about">輸入密碼前，這台電視只顯示這些 App</string>
+    <string name="kids_start_needs_apps">先選擇至少一個 App</string>
+    <string name="kids_start_needs_code">先設定密碼</string>
+    <string name="kids_lock_group">鎖定程度</string>
+    <string name="kids_lock_full">已鎖定。兒童模式開啟時，其他 App 都會鎖定，用按鍵或語音都打不開。電視的設定仍能開啟，Android 不允許鎖定的 App 也一樣，例如 App 商店。</string>
+    <string name="kids_lock_not_home">Lounge 不是這台電視的主畫面，按主畫面鍵會回到電視內建的主畫面，那裡不受兒童模式限制。可以用進階權限把 Lounge 設為主畫面。</string>
+    <string name="kids_lock_home_button">Lounge 不是這台電視的主畫面。「按鍵辨識」接管了主畫面鍵，按一下會開啟 Lounge，但長按會開啟電視內建的主畫面，那裡不受兒童模式限制。可以用進階權限把 Lounge 設為主畫面。</string>
+    <string name="kids_home_title">把 Lounge 設為主畫面</string>
+    <string name="kids_home_about">這樣按主畫面鍵也不會退出兒童模式</string>
+    <string name="kids_lock_soft">沒有完全鎖定。Lounge 只顯示選定的 App，但用遙控器上的按鍵或電視的語音助理，還是能開啟其他 App。開啟進階權限就能補上這個漏洞。</string>
+    <string name="kids_power_title">開啟進階權限</string>
+    <string name="kids_power_about">這樣在兒童模式下，其他 App 都會鎖定</string>
+    <string name="kids_footnote_phone">已配對的手機可以開啟或關閉兒童模式，不需要舊密碼也能設定新密碼。</string>
+    <string name="kids_footnote_inside">兒童模式管不到 App 裡面的內容。想限制 App 裡顯示什麼，請使用那個 App 自己的兒童個人檔案。</string>
+    <string name="kids_footnote_settings">電視的設定仍能開啟，在那裡可以重設 Lounge。兒童模式適合年紀較小的孩子。</string>
+    <string name="kids_apps_sheet_title">兒童模式的 App</string>
+    <string name="kids_apps_sheet_subtitle">孩子只能開啟這些 App。主畫面上也只會出現能用這些 App 開啟的內容。</string>
+    <string name="kids_app_allowed">已允許</string>
+    <string name="kids_grownups">家長</string>
+    <string name="kids_grownups_description">輸入密碼退出兒童模式</string>
+    <string name="kids_code_leave_title">僅限家長</string>
+    <string name="kids_code_leave_body">按 4 次方向鍵輸入密碼，退出兒童模式。</string>
+    <string name="kids_code_choose_title">設定密碼</string>
+    <string name="kids_code_choose_body">在遙控器上按 4 次方向鍵，例如上、上、左、右。</string>
+    <string name="kids_code_again_title">再輸一次</string>
+    <string name="kids_code_again_body">再按一次同樣的 4 個方向鍵。</string>
+    <string name="kids_code_mismatch">兩次輸入的不一樣。請重新開始。</string>
+    <string name="kids_code_saved">兒童模式的密碼已設定</string>
+    <string name="kids_code_wait">輸入錯誤太多次，還要等 %1$s 才能再試。</string>
+    <string name="kids_code_forgot_hint">忘記了？按 OK 鍵。</string>
+    <string name="kids_code_progress">已按 %1$d 次，共 %2$d 次</string>
+    <string name="kids_forgot_title">忘記密碼？</string>
+    <string name="kids_forgot_body">兒童模式可以在 24 小時後自動結束，密碼也會一併清除。在那之前，畫面上會一直顯示提示。用已配對的手機可以立即關閉兒童模式。</string>
+    <string name="kids_forgot_start">開始 24 小時倒數</string>
+    <string name="kids_forgot_back">返回</string>
+    <string name="kids_reset_notice">有人選擇了忘記密碼，兒童模式將在%1$s %2$s 結束。輸入密碼即可取消。</string>
+    <string name="kids_reset_short">兒童模式將在%1$s %2$s 結束</string>
+    <string name="kids_held_notice">兒童模式已結束，但有些 App 還是鎖定的。開啟進階權限就能解鎖。</string>
+    <string name="kids_left">兒童模式已關閉</string>
+    <string name="kids_started">兒童模式已開啟。選擇最上方的鎖頭就能退出。</string>
+    <plurals name="kids_code_wrong">
+        <item quantity="other">密碼不對，還可以試 %1$d 次。</item>
+    </plurals>
+    <string name="kids_time_group">時間</string>
+    <string name="kids_daily_title">每日時間</string>
+    <string name="kids_daily_about">兒童模式下，電視開著時才會計時，顯示螢幕保護程式時不計。%1$s 開始新的一天，重新計時。</string>
+    <string name="kids_bedtime_title">就寢時間</string>
+    <string name="kids_bedtime_about">從這個時間到早上，兒童模式會休息</string>
+    <string name="kids_morning_title">起床時間</string>
+    <string name="kids_morning_about">到了這個時間，App 又可以用了</string>
+    <string name="kids_limits_locked">時間一到，允許的 App 也會鎖定，正在使用的會關閉，等到又有時間才能再用。</string>
+    <string name="kids_limits_open">時間一到，Lounge 會提醒該休息了，但已經開啟的 App 會繼續播放。</string>
+    <string name="kids_warning_unseen">時間快到時的提醒，還不能顯示在其他 App 上。按 OK 鍵允許。</string>
+    <plurals name="kids_minutes">
+        <item quantity="other">%1$d 分鐘</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="other">%1$d 小時</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="other">還可以看 %1$d 分鐘電視</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="other">再過 %1$d 分鐘就該睡覺囉</item>
+    </plurals>
+    <string name="kids_warn_message">找個適合的地方停下來吧。</string>
+    <string name="kids_rest_day">今天的電視就看到這裡囉。</string>
+    <string name="kids_rest_bedtime">該睡覺囉。%1$s 再來看電視。</string>
+    <string name="kids_code_rest_body">按 4 次方向鍵輸入密碼，可以延長時間或退出兒童模式。</string>
+    <string name="kids_rest_more_title">再看一下下？</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="other">再看 %1$d 分鐘</item>
+    </plurals>
+    <string name="kids_rest_leave">退出兒童模式</string>
+    <string name="kids_held_home">休息時間已結束，但有些 App 還是鎖定的。開啟進階權限就能解鎖。</string>
+    <string name="kids_clock_waiting">電視的時鐘變動過。等時鐘正常走一段時間，或由家長在兒童模式裡變更一項時間設定後，就寢時間和新一天的計時才會恢復。</string>
+    <string name="kids_clock_unset">電視的時鐘還沒有設定。設定好之前，兒童模式的每日時間和就寢時間都不會生效。</string>
+    <string name="kids_clock_after_start">電視重新啟動過，時鐘還沒有確認。等時鐘正常走一段時間，或由家長在兒童模式裡變更一項時間設定後，每日時間和就寢時間才會生效。</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">稍等…</string>
+    <string name="voice_listening">正在聆听…</string>
+    <string name="voice_hint">说出你想找的内容</string>
+    <string name="voice_not_heard">没有听清</string>
+    <string name="voice_not_heard_hint">离麦克风近一点，再说一次。</string>
+    <string name="voice_failed">语音输入没能启动</string>
+    <string name="voice_failed_hint">再试一次，或用遥控器输入。</string>
+    <string name="voice_ask_title">允许使用麦克风？</string>
+    <string name="voice_ask_body">在这里使用语音需要麦克风。语音由电视的语音服务识别，你说的话可能会发送给它的开发商。Lounge 只保留识别出的文字。</string>
+    <string name="voice_ask_allow">允许</string>
+    <string name="voice_ask_tv">使用电视自带的语音界面</string>
+</resources>

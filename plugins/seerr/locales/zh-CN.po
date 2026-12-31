@@ -1,0 +1,203 @@
+# Lounge, seerr: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Seerr didn't accept the API key. Check it in the plugin's settings."
+msgstr "Seerr 没有接受 API 密钥。在插件设置里检查一下。"
+
+#: src/lib.rs
+msgid "To request from here, turn on \"Request titles from the TV\" in the plugin's settings."
+msgstr "要在这里请求，先在插件设置里开启“从电视上请求影视作品”。"
+
+#: src/lib.rs
+msgid "This title is on Seerr's blocklist, so it can't be requested."
+msgstr "这部作品在 Seerr 的黑名单里，无法请求。"
+
+#: src/lib.rs
+msgid "Seerr no longer knows this title."
+msgstr "Seerr 已经找不到这部作品了。"
+
+#: src/lib.rs
+msgid "What has been requested and is on its way, and what has just become available, from Seerr, Jellyseerr or Overseerr."
+msgstr "显示 Seerr、Jellyseerr 或 Overseerr 里已请求、正在准备和刚刚可以观看的影视作品。"
+
+#: src/lib.rs
+msgid "Requested on Seerr"
+msgstr "已请求 · Seerr"
+
+#: src/lib.rs
+msgid "Now available on Seerr"
+msgstr "现在可看 · Seerr"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:5055"
+msgstr "例如 http://192.168.0.10:5055"
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API 密钥"
+
+#. "Settings, General" is where the key is in Seerr's own menus. The phone companion is Lounge's page on a phone.
+#: src/lib.rs
+msgid "In Seerr, Jellyseerr or Overseerr under Settings, General. It is easiest pasted from the phone companion."
+msgstr "在 Seerr、Jellyseerr 或 Overseerr 的“设定”里，打开“常规”就能看到。用“Lounge 手机端”粘贴最方便。"
+
+#: src/lib.rs
+msgid "Request titles from the TV"
+msgstr "从电视上请求影视作品"
+
+#. the API key acts as Seerr's administrator, whose requests need no approval.
+#: src/lib.rs
+msgid "Anyone at the TV can then ask the server for a film or show, and Seerr approves it at once as the administrator's own request."
+msgstr "开启后，任何用这台电视的人都能向服务器请求电影或剧集。这些请求算作管理员的，Seerr 会立即批准。"
+
+#: src/lib.rs
+msgid "Every season of this show is already there or asked for."
+msgstr "这部剧集的每一季都已经有了或请求过了。"
+
+#: src/lib.rs
+msgid "Someone has already asked for this film."
+msgstr "已经有人请求过这部电影了。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "服务器地址"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "API key"
+msgstr "API 密钥"
+
+#. "Enable CSRF Protection" is the setting as Seerr's own menus name it, under "Settings, Network", or "Settings, General" on servers without a Network page. Use the names Seerr shows in your language.
+#: src/lib.rs
+msgid "Seerr refuses requests from the TV while \"Enable CSRF Protection\" is on. Turn it off under Settings, Network, or Settings, General where there is no Network."
+msgstr "Seerr 的“启用 CSRF 保护”开着时，会拒绝电视的请求。在 Seerr 的“设定”里打开“网络”把它关闭；没有“网络”就在“常规”里找。"
+
+#: src/lib.rs
+msgid "Seerr's limit on requests has been reached. Raise it under Users in Seerr, or try again later."
+msgstr "已经达到 Seerr 的请求上限。在 Seerr 的“用户”里提高上限，或稍后再试。"
+
+#: src/lib.rs
+msgid "The Seerr user behind the API key may not request this. Allow it under Users in Seerr."
+msgstr "这个 API 密钥对应的 Seerr 用户没有请求权限。在 Seerr 的“用户”里开启。"
+
+#. the one season of a show that was requested, by its number.
+#: src/lib.rs
+msgid "Season {number}"
+msgstr "第 {number} 季"
+
+#. how many seasons of a show were requested, always two or more.
+#: src/lib.rs
+msgid "{n} season"
+msgid_plural "{n} seasons"
+msgstr[0] "{n} 季"
+
+#. after a comma, as in "2008, requested by sam". {name} may be several names, as in "sam and alex".
+#: src/lib.rs
+msgid "requested by {name}"
+msgstr "请求者：{name}"
+
+#. the state of a film or show on the Seerr server, on a line of its own.
+#: src/lib.rs
+msgid "Already requested"
+msgstr "已请求"
+
+#. the state of a film or show on the Seerr server, on a line of its own.
+#: src/lib.rs
+msgid "Not requested yet"
+msgstr "还没有请求"
+
+#. a button, and the question its first press asks. A show is requested with all its seasons.
+#: src/lib.rs
+msgid "Request this show"
+msgstr "请求这部剧集"
+
+#. a button, and the question its first press asks. A show is requested with all its seasons.
+#: src/lib.rs
+msgid "Yes, request every season"
+msgstr "确认请求所有季"
+
+#. a button, and the question its first press asks.
+#: src/lib.rs
+msgid "Request this film"
+msgstr "请求这部电影"
+
+#. a button, and the question its first press asks.
+#: src/lib.rs
+msgid "Yes, request this film"
+msgstr "确认请求这部电影"
+
+#. the state of a request for a film or a show, at the start of the line under its title.
+#: src/lib.rs
+msgid "Waiting for approval"
+msgstr "等待批准"
+
+#. the same state after a comma, as in "Season 1, waiting for approval".
+#: src/lib.rs
+msgid "waiting for approval"
+msgstr "等待批准"
+
+#: src/lib.rs
+msgid "The request failed"
+msgstr "请求失败"
+
+#. after a comma, as in "Season 1, the request failed".
+#: src/lib.rs
+msgid "the request failed"
+msgstr "请求失败"
+
+#. {percent} is how much of the download is done, as in "Downloading, 40%".
+#: src/lib.rs
+msgid "Downloading, {percent}%"
+msgstr "正在下载，{percent}%"
+
+#. after a comma, as in "2 seasons, downloading, 40%".
+#: src/lib.rs
+msgid "downloading, {percent}%"
+msgstr "正在下载，{percent}%"
+
+#. some of the episodes or seasons asked for have arrived.
+#: src/lib.rs
+msgid "Partly available"
+msgstr "部分可看"
+
+#. after a comma, as in "2 seasons, partly available".
+#: src/lib.rs
+msgid "partly available"
+msgstr "部分可看"
+
+#. the request is approved and what was asked for has not arrived yet.
+#: src/lib.rs
+msgid "On its way"
+msgstr "正在准备"
+
+#. after a comma, as in "Season 1, on its way".
+#: src/lib.rs
+msgid "on its way"
+msgstr "正在准备"
+
+#. {name} is the Seerr user who asked for the film or show.
+#: src/lib.rs
+msgid "Requested by {name}"
+msgstr "请求者：{name}"
+
+#. the film or show is on the server, ready to watch.
+#: src/lib.rs
+msgid "Available to watch"
+msgstr "可以观看"
+
+#. after a comma, as in "2008, available to watch".
+#: src/lib.rs
+msgid "available to watch"
+msgstr "可以观看"

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_not_over_apps">Lounge 还不能在其他应用上显示弹窗。在电视的 Lounge 设置里打开“高级权限”，运行“在其他应用上显示弹窗”。</string>
+</resources>

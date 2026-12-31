@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">应用分组</string>
+    <string name="groups_subtitle">把应用归到一起，起个名字，就是一个栏目。</string>
+    <string name="groups_subtitle_app">按确定键把“%1$s”加入或移出分组。</string>
+    <string name="groups_none">还没有分组。在下面起个名字就能新建。</string>
+    <string name="groups_new_label">新建分组</string>
+    <string name="groups_new_hint">起个名字，例如“儿童”或“体育”</string>
+    <string name="groups_added">已添加</string>
+    <string name="groups_not_added">未添加</string>
+    <string name="groups_no_apps">还没有应用</string>
+    <plurals name="groups_apps">
+        <item quantity="other">%1$d 个应用</item>
+    </plurals>
+    <string name="groups_footnote">分组里有了应用，就会成为主屏幕上的一个栏目。可在设置里的“栏目”中移动或隐藏。</string>
+    <string name="group_subtitle">主屏幕上的一栏应用。</string>
+    <string name="group_name_label">名称</string>
+    <string name="group_apps_heading">应用</string>
+    <string name="group_delete">删除这个分组</string>
+    <string name="group_delete_confirm">确认删除分组</string>
+    <string name="group_delete_subtitle">里面的应用仍会留在电视上</string>
+</resources>

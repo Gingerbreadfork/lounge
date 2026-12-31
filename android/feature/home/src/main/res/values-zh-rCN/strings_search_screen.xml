@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_screen_field">搜索电视内容</string>
+    <string name="search_screen_clear">清空</string>
+    <string name="search_screen_hint_empty">用遥控器输入，边输边出结果。</string>
+    <string name="search_screen_hint_empty_voice">用遥控器输入，边输边出结果。也可以选择“语音”直接说。</string>
+    <string name="search_screen_no_match">还没有找到“%1$s”。</string>
+    <string name="search_screen_hint_results">按键盘上的搜索键或下键，查看结果。</string>
+    <string name="search_screen_row_apps">应用</string>
+    <string name="search_screen_row_continue">继续观看</string>
+    <string name="search_screen_row_your_apps">我的应用</string>
+</resources>

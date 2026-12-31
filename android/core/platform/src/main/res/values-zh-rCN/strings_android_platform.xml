@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">这项内容要在 Lounge 里打开。先在电视上打开 Lounge，再试一次。</string>
+    <string name="android_platform_opened_from_behind">电视上现在显示的不是 Lounge。只有设为主屏幕后，Lounge 才能在后台打开内容。先在电视上打开 Lounge，再试一次。</string>
+    <string name="android_platform_still_starting">电视上的 Lounge 还在启动。稍后再试。</string>
+    <string name="android_platform_unknown_key">电视上的 Lounge 不认识这个按键。更新 Lounge，再试一次。</string>
+    <string name="android_platform_keys_need_power_setup">电视正在显示其他应用。在电视上开启高级权限，手机的按键才能起作用。</string>
+    <string name="android_platform_busy">电视还在处理刚才的几次按键。稍后再试。</string>
+    <string name="android_platform_typing_needs_lounge">电视正在显示其他应用，而手机只能在 Lounge 里输入文字。按主页键，再试一次。</string>
+    <string name="android_platform_no_field">先在 Lounge 里打开搜索或选中一个输入框。</string>
+    <string name="android_platform_settings_not_saved">电视没能保存设置。看看存储空间够不够，再试一次。</string>
+    <string name="android_platform_link_unknown">Lounge 无法打开这种链接</string>
+    <string name="android_platform_link_refused">Lounge 不会打开这个链接</string>
+    <string name="android_platform_needs_notification_access">“正在播放”需要通知使用权</string>
+    <string name="android_platform_not_playing">这个应用没有在播放</string>
+    <string name="android_platform_no_player">没有能播放这项内容的播放器。安装 VLC 或其他播放器。</string>
+    <string name="android_platform_no_video_player">没有能播放这项内容的视频播放器。安装 VLC 或其他播放器。</string>
+    <string name="android_platform_lite_on">精简模式已开启。可在设置里的“外观”中关闭</string>
+</resources>

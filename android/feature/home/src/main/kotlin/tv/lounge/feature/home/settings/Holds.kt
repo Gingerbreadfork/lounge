@@ -59,6 +59,7 @@ import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.isDefaultHome
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
+import tv.lounge.update.twoSentences
 
 /** What the last check found, for the Access page and its repairs. */
 @Immutable
@@ -346,7 +347,7 @@ private fun lostWords(lost: Lost, report: HoldsReport, repair: Repair): String {
         report.buttonsListed -> R.string.holds_ok_accessibility_again
         else -> R.string.holds_ok_accessibility
     }
-    return stringResource(R.string.holds_two_sentences, happened, stringResource(next))
+    return twoSentences(happened, stringResource(next))
 }
 
 /**

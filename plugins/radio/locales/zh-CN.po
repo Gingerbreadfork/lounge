@@ -1,0 +1,66 @@
+# Lounge, radio: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "Radio Browser 已经不收录这个电台了。"
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "网络电台"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "收听你添加的电台，以及 radio-browser.info 目录里最热门的电台，用 VLC 等播放器应用播放。"
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "我的电台"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "热门电台"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "我的电台"
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "电台名称、radio-browser.info 上的电台链接或音频流地址，每行一个，或用逗号隔开。Lounge 的搜索也能找到电台。"
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "热门电台的国家或地区"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "填国家或地区的名称，或两个字母的代码，例如“中国”或 CN。留空就显示全球最热门的电台。"
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser 里没有叫“{country}”的国家或地区。在插件设置里检查一下。"
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser 没有收录“{country}”的电台。在插件设置里检查一下国家或地区。"
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "热门电台：{country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "{service} 返回的内容，这个插件读不懂。"
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "你添加的音频流"

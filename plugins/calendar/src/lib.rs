@@ -215,7 +215,7 @@ fn ahead() -> i64 {
 /// stands for.
 fn links(setting: &str) -> Result<Vec<String>, String> {
     let mut links: Vec<String> = Vec::new();
-    for part in setting.split([' ', ',', ';', '\n', '\t']).map(str::trim).filter(|part| !part.is_empty()) {
+    for part in setting.split(|c| matches!(c, ' ' | '\n' | '\t') || sdk::words::is_comma(c) || sdk::words::is_semicolon(c)).map(str::trim).filter(|part| !part.is_empty()) {
         let (scheme, rest) = part.split_once("://").unwrap_or(("", part));
         let link = match scheme.to_ascii_lowercase().as_str() {
             "https" | "webcal" | "webcals" => format!("https://{rest}"),
@@ -716,13 +716,14 @@ fn said(happening: &Happening, tv: &TvClock, today: i64, now_ms: i64, clock_24h:
         }
         Span::Times { start_ms, .. } => {
             let time = clock(tv.wall(start_ms), clock_24h);
-            match day - today {
+            let when = match day - today {
                 // Translators: {time} is a time of day, as in "Today, 15:30".
                 0 => t!("Today, {time}", time = time),
                 1 => t!("Tomorrow, {time}", time = time),
                 // Translators: {day} is a weekday's name and {time} a time of day, as in "Friday, 09:00".
                 _ => t!("{day}, {time}", day = name, time = time),
-            }
+            };
+            sdk::words::close_up(&when)
         }
     }
 }
@@ -743,7 +744,7 @@ fn in_full(happening: &Happening, tv: &TvClock, today: i64, clock_24h: bool) -> 
         Span::Days { first, last } => span(day(first), day(last)),
         Span::Times { start_ms, end_ms } => {
             let (starts, ends) = (tv.wall(start_ms), tv.wall(end_ms));
-            let at = |wall: Wall, time: String| t!("{day}, {time}", day = day(wall.day), time = time);
+            let at = |wall: Wall, time: String| sdk::words::close_up(&t!("{day}, {time}", day = day(wall.day), time = time));
             if end_ms <= start_ms {
                 at(starts, clock(starts, clock_24h))
             } else if starts.day == ends.day || ends == (Wall { day: starts.day + 1, secs: 0 }) {

@@ -1,0 +1,45 @@
+# Lounge, art: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Art mode"
+msgstr "藝術模式"
+
+#: src/lib.rs
+msgid "Paintings from the Met and the Cleveland Museum of Art, hung on the screensaver with the painter and the year."
+msgstr "大都會藝術博物館和克利夫蘭藝術博物館的畫作，掛在螢幕保護程式上，並標明畫家和年份。"
+
+#. The Met is the Metropolitan Museum of Art's own short name.
+#: src/lib.rs
+msgid "The Met, New York"
+msgstr "大都會藝術博物館"
+
+#: src/lib.rs
+msgid "Paintings on the wall"
+msgstr "展示的畫作數量"
+
+#: src/lib.rs
+msgid "The screensaver cycles through these; each refresh hangs some new ones."
+msgstr "螢幕保護程式會輪流展示這些畫作，每次重新整理都會換上幾幅新的。"
+
+#: src/lib.rs
+msgid "Only paintings matching"
+msgstr "只看這類畫作"
+
+#. the museums' catalogues are in English, so a subject is typed in English.
+#: src/lib.rs
+msgid "A painter or a subject, such as Monet or landscape. Empty shows the museums' highlights."
+msgstr "用英文填寫畫家或題材，例如 Monet 或 landscape。留空就展示兩間博物館的精選館藏。"
+
+#: src/lib.rs
+msgid "Both museums are turned off. Turn on at least one in the plugin's settings."
+msgstr "兩間博物館都已關閉。請在外掛程式設定裡至少開啟一間。"
+
+#: src/lib.rs
+msgid "No paintings match \"{query}\". Try a painter's surname or a subject."
+msgstr "沒有符合「{query}」的畫作。請用英文試試畫家的姓氏或題材。"

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_start">開始</string>
+    <string name="onboarding_skip">跳過</string>
+    <string name="onboarding_look_title">歡迎使用 Lounge</string>
+    <string name="onboarding_look_body">這台電視的主畫面，會以你真正在看的內容為中心來編排。先選一個喜歡的外觀，之後隨時都能換。</string>
+    <string name="onboarding_look_controller">用手把時，A 鍵選擇，B 鍵返回，Y 鍵開啟卡片的選項，Start 鍵搜尋，Select 鍵開啟設定。</string>
+    <string name="onboarding_access_title">允許 Lounge 看到什麼？</string>
+    <string name="onboarding_access_body">每一項都會為主畫面增加一部分內容。資料不會離開這台電視，不想允許的可以不開。</string>
+    <string name="onboarding_access_power">這些權限也可以在下一步用「進階權限」開啟。</string>
+    <string name="onboarding_power_title">設為主畫面</string>
+    <string name="onboarding_power_body_done">設定好了，按主畫面鍵就會開啟 Lounge。有了進階權限，還能開啟上一步的那些權限、打開電視、切換輸入來源。</string>
+    <string name="onboarding_power_body">Google TV 沒有這個選項。進階權限可以透過電視的 USB 偵錯來設定，電視只會問一次：勾選「一律允許」，再選擇「允許」。</string>
+    <string name="onboarding_power_connect">開啟進階權限</string>
+    <string name="onboarding_power_connected">已連線</string>
+    <string name="onboarding_power_waiting">正在等待你允許…</string>
+    <string name="onboarding_power_debugging_first">先開啟 USB 偵錯</string>
+    <string name="onboarding_power_by_usb_debugging">USB 偵錯</string>
+    <string name="onboarding_power_look_at_prompt">查看提示</string>
+    <string name="onboarding_power_open_developer_options">開啟開發人員選項</string>
+    <string name="onboarding_power_connecting">正在連線…</string>
+    <string name="onboarding_power_asks_once">電視只會問一次</string>
+    <string name="onboarding_home_title">把 Lounge 設為主畫面</string>
+    <string name="onboarding_home_done">已完成</string>
+    <string name="onboarding_home_working">正在設定…</string>
+    <string name="onboarding_home_failed">沒有成功</string>
+    <string name="onboarding_home_do">立即設定</string>
+    <string name="onboarding_home_other_ways">其他方法</string>
+    <string name="onboarding_home_without_debugging">不開啟 USB 偵錯，主畫面鍵也能開啟 Lounge。</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="other">這台電視一定會先開啟內建的主畫面，所以 Lounge 也會停用「%1$s」。不會解除安裝任何 App。想重新啟用，在設定裡開啟「進階權限」，記得在解除安裝 Lounge 之前完成。</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s」、「%2$s</string>
+    <string name="onboarding_power_home_stays">電視內建的主畫面會保留，投放、齒輪鍵和節目表都能照常使用。想復原時，在設定裡開啟「進階權限」。</string>
+    <string name="onboarding_phone_title">加入手機</string>
+    <string name="onboarding_phone_body_on">用手機相機掃描 QR Code。手機可以當遙控器和鍵盤，還能編排區塊、安裝外掛程式。</string>
+    <string name="onboarding_phone_body_off">開啟「Lounge 手機版」，就會顯示讓手機掃描的 QR Code。手機可以當遙控器和鍵盤，還能編排區塊、安裝外掛程式。</string>
+    <string name="onboarding_phone_footnote">所有資料都只留在家用網路裡。之後想解除配對，在設定裡開啟「Lounge 手機版」。</string>
+    <string name="onboarding_phone_qr">配對碼</string>
+    <string name="onboarding_phone_type_code">或輸入這個配對碼</string>
+    <string name="onboarding_phone_at">在 %1$s 輸入</string>
+    <string name="onboarding_done_title">都準備好了</string>
+    <string name="onboarding_done_body">隨時按主畫面鍵就能回到舞台。在卡片上長按 OK 鍵可開啟選單。常用選項都在設定裡，其他的在手機上。</string>
+    <string name="onboarding_done_body_apps">Lounge 就在電視的 App 清單裡，從那裡開啟就能回到舞台。想用主畫面鍵開啟，在設定裡開啟「預設主畫面」。在卡片上長按 OK 鍵可開啟選單。常用選項都在設定裡，其他的在手機上。</string>
+    <string name="onboarding_done_reach">在舞台按上鍵，就能找到搜尋和設定。</string>
+    <string name="onboarding_done_reach_controls">在舞台按上鍵，就能找到搜尋、電視控制和設定。</string>
+    <string name="onboarding_done_reach_guide">在舞台按上鍵，就能找到搜尋、節目表和設定。</string>
+    <string name="onboarding_done_reach_guide_controls">在舞台按上鍵，就能找到搜尋、節目表、電視控制和設定。</string>
+    <string name="onboarding_done_back">按返回鍵會回到上一層，在區塊裡按則回到舞台。</string>
+    <string name="onboarding_done_plugins">外掛程式可以連上媒體伺服器、電視直播和家裡的燈。在設定裡開啟「外掛程式」。</string>
+</resources>

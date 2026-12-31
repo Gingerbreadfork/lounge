@@ -38,6 +38,8 @@ object Language {
         Shipped("ro", "Română"),
         Shipped("tr", "Türkçe"),
         Shipped("ru", "Русский"),
+        Shipped("zh-CN", "简体中文"),
+        Shipped("zh-TW", "繁體中文"),
     )
 
     /** The tag the person chose, or null while Lounge follows the TV. */
@@ -56,6 +58,10 @@ object Language {
     /** [system] with the languages text is read in: the chosen one, or the TV's own. */
     fun configuration(system: Configuration): Configuration =
         Configuration(system).apply { setLocales(chosen?.let { LocaleList(Locale.forLanguageTag(it)) } ?: systemLocales()) }
+
+    /** Whether [locale] is Chinese in traditional characters. */
+    fun isTraditionalChinese(locale: Locale): Boolean =
+        locale.language == "zh" && (locale.script == "Hant" || locale.script.isEmpty() && locale.country in setOf("TW", "HK", "MO"))
 
     private fun systemLocales(): LocaleList = Resources.getSystem().configuration.locales
 }

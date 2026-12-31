@@ -1,0 +1,87 @@
+# Lounge, jellyfin: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. Quick Connect, Dashboard and General are names in Jellyfin's own pages.
+#: src/lib.rs
+msgid "Quick Connect is turned off on this Jellyfin server. Turn it on in the Dashboard under General, or enter a username and password in the plugin's settings."
+msgstr "这台 Jellyfin 服务器关闭了“快速连接”。在“控制台”的“常规”里开启它，或在插件设置里填写用户名和密码。"
+
+#: src/lib.rs
+msgid "Continue watching, recently added and favourites from your Jellyfin server."
+msgstr "把 Jellyfin 服务器上的“继续观看”、“最近添加”和“收藏”带到主屏幕。"
+
+#: src/lib.rs
+msgid "Recently added on Jellyfin"
+msgstr "最近添加 · Jellyfin"
+
+#: src/lib.rs
+msgid "Favourites on Jellyfin"
+msgstr "收藏 · Jellyfin"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8096"
+msgstr "例如 http://192.168.0.10:8096"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "用户名"
+
+#: src/lib.rs
+msgid "Leave empty to sign in with Quick Connect: this page shows a code to enter in Jellyfin on a phone or computer that is already signed in."
+msgstr "留空就用“快速连接”登录：这里会显示一个代码，在已登录 Jellyfin 的手机或电脑上输入即可。"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "密码"
+
+#: src/lib.rs
+msgid "Open with"
+msgstr "打开方式"
+
+#. at most 32 characters. The other options are apps' names.
+#: src/lib.rs
+msgid "The app on this TV"
+msgstr "这台电视上的应用"
+
+#. Wholphin is an app, and "Sign in automatically" is a setting in it; use the name the app itself shows in your language.
+#: src/lib.rs
+msgid "The app titles open in. It must be signed in to this server. Wholphin needs \"Sign in automatically\" on and a profile without a PIN."
+msgstr "用哪个应用打开内容。这个应用要先登录到这台服务器。Wholphin 还要开启“自动登录”，并使用没有 PIN 的个人资料。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."
+msgstr "还没有登录 Jellyfin。按“立即刷新”登录。"
+
+#. a row's title on the TV's home. {library} is the name of a library on the Jellyfin server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Jellyfin"
+msgstr "最近添加：{library} · Jellyfin"
+
+#. {code} is a short code. Settings and Quick Connect are names in Jellyfin. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Sign in: on a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter {code}, then press Refresh now here."
+msgstr "登录方法：在已登录 Jellyfin 的手机或电脑上打开“设置”，再打开“快速连接”，输入 {code}，然后回到这里按“立即刷新”。"
+
+#. shown on the TV with the code.
+#: src/lib.rs
+msgid "On a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter this code."
+msgstr "在已登录 Jellyfin 的手机或电脑上打开“设置”，再打开“快速连接”，输入这个代码。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "Jellyfin rejected the username or password. Check them in the plugin's settings."
+msgstr "Jellyfin 的用户名或密码不对。在插件设置里检查一下。"

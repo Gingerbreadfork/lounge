@@ -68,4 +68,13 @@ class WrappedTitleTest {
         shown(long).assertCountEquals(0)
         shown("Council votes to close the old bridge after hours of…").assertCountEquals(1)
     }
+
+    @Test
+    fun aChineseTitleFillsItsLinesRatherThanStoppingAtAnEarlySpace() {
+        val chinese = "BBC " + "地球脉动".repeat(20)
+        show(testTile("a", chinese, "新闻", TileKind.LANDSCAPE).copy(wrapTitle = true))
+        shown(chinese).assertCountEquals(0)
+        shown("BBC…").assertCountEquals(0)
+        rule.onAllNodesWithText("BBC 地球脉动地球脉动", substring = true, useUnmergedTree = true).assertCountEquals(1)
+    }
 }

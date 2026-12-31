@@ -441,7 +441,7 @@ fn search(title: &str) -> Action {
 
 /// Facts joined with commas. Each is already worded for its place in the line.
 fn sentence<const N: usize>(words: [Option<String>; N]) -> String {
-    words.into_iter().flatten().filter(|w| !w.is_empty()).collect::<Vec<_>>().join(", ")
+    words.into_iter().flatten().filter(|w| !w.is_empty()).collect::<Vec<_>>().join(sdk::words::comma())
 }
 
 /// The seasons asked for across a show's requests, which start the tile's second line.

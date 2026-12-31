@@ -180,6 +180,7 @@ fn coordinates_are_told_from_names_and_postcodes() {
         ("45,76 4,84", (45.76, 4.84)),
         ("45, 4", (45.0, 4.0)),
         ("52 13.4", (52.0, 13.4)),
+        ("39.90，116.40", (39.9, 116.4)),
     ] {
         assert_eq!(coordinates(typed), Some(read), "{typed}");
     }
@@ -201,6 +202,7 @@ fn a_place_found_is_named_by_town_and_region() {
     assert_eq!(lines(&[place_tile(&place)]), [("place", "Portland", "Oregon, United States")]);
 
     let found = |name: &str, admin1: Option<&str>, country: Option<&str>, population: Option<f64>, code: Option<&str>| Found {
+        country_code: None,
         id: None,
         name: name.into(),
         latitude: 1.0,
@@ -224,7 +226,7 @@ fn a_place_found_is_named_by_town_and_region() {
 
 #[test]
 fn a_name_that_is_nothing_much_in_english_is_asked_for_in_other_languages() {
-    let found = |population: Option<f64>, code: &str| vec![Found { id: None, name: "Wien".into(), latitude: 0.0, longitude: 0.0, admin1: None, country: None, population, feature_code: Some(code.into()) }];
+    let found = |population: Option<f64>, code: &str| vec![Found { id: None, name: "Wien".into(), latitude: 0.0, longitude: 0.0, admin1: None, country: None, country_code: None, population, feature_code: Some(code.into()) }];
     // Vienna under its own name outweighs a hamlet in Missouri, and a country is no town.
     assert!(size(&found(None, "PPL")) < KNOWN_TOWN && size(&found(Some(421.0), "PPL")) < KNOWN_TOWN);
     assert!(size(&found(Some(1_691_468.0), "PPLC")) >= CITY);
@@ -280,6 +282,154 @@ fn nowhere(tv: &sdk::testing::Host, name: &str) {
 
 fn refresh() -> Result<Vec<Item>, String> {
     <Weather as sdk::Plugin>::refresh(&RefreshContext::default())
+}
+
+#[test]
+fn a_full_width_comma_sets_the_region_apart_too() {
+    let tv = sdk::testing::Host::of::<Weather>();
+    let _ = search("朝阳，北京", "zh");
+    assert!(tv.requests()[0].url.contains(&format!("name={}&", sdk::url_encode("朝阳, 北京"))), "{}", tv.requests()[0].url);
+}
+
+/// Answers a lookup of `name` in `language` with what Open-Meteo has: a place's id, name, region,
+/// country, that country's code, its size where one is given and its kind.
+fn listed(tv: &sdk::testing::Host, name: &str, language: &str, most: u32, places: &[(i64, &str, &str, &str, &str, u32, &str)]) {
+    let place = |&(id, name, admin1, country, code, people, kind): &(i64, &str, &str, &str, &str, u32, &str)| {
+        let mut place = serde_json::json!({"id": id, "name": name, "latitude": 22.5, "longitude": 120.5, "admin1": admin1, "country": country, "country_code": code, "feature_code": kind});
+        if people > 0 {
+            place["population"] = people.into();
+        }
+        place
+    };
+    let places: Vec<_> = places.iter().map(place).collect();
+    tv.answer(&format!("{GEOCODING}?name={}&count={most}&language={language}&format=json", sdk::url_encode(name)), &serde_json::json!({ "results": places }).to_string());
+    for one in places {
+        tv.answer(&format!("{PLACE_BY_ID}?id={}&language={language}&format=json", one["id"]), &one.to_string());
+    }
+}
+
+/// Looks `place` up in `tag`, and says what the row would call it and the requests that took.
+fn looked_up(tv: &sdk::testing::Host, tag: &str, place: &str) -> (Option<String>, Vec<String>) {
+    const SHIPPED: sdk::words::Catalogs = &[("de", ""), ("zh-CN", ""), ("zh-TW", "")];
+    let before = tv.requests().len();
+    let found = sdk::words::in_language(tag, &[SHIPPED], || locate(place).ok().map(|found| found.name()));
+    let shown = |url: &str| url.split_once("v1/").unwrap().1.replace(&sdk::url_encode(place), place).replace("&format=json", "");
+    (found, tv.requests()[before..].iter().map(|request| shown(&request.url)).collect())
+}
+
+#[test]
+fn a_place_in_taiwan_or_hong_kong_is_found_in_traditional_characters() {
+    let tv = sdk::testing::Host::of::<Weather>();
+    let nothing = |name: &str, languages: &[&str]| languages.iter().for_each(|language| listed(&tv, name, language, 10, &[]));
+    let find = |place: &str| {
+        let (found, asked) = looked_up(&tv, "zh-TW", place);
+        (found.unwrap_or_default(), asked.len())
+    };
+    // A village on the mainland gives way to the city, whose English names are left out.
+    nothing("高雄", &["zh-TW"]);
+    listed(&tv, "高雄", "zh", 10, &[(1, "高雄", "四川", "中国", "CN", 0, "PPL")]);
+    listed(&tv, "高雄", "ja", 10, &[(2, "高雄", "福岡県", "日本", "JP", 0, "PPL")]);
+    nothing("高雄市", &["zh-TW"]);
+    listed(&tv, "高雄市", "zh", 10, &[(3, "高雄市", "高雄市", "台湾", "TW", 2_737_660, "PPLA")]);
+    listed(&tv, "Kaohsiung", "zh-TW", 10, &[(3, "Kaohsiung", "Kaohsiung", "台灣", "TW", 2_737_660, "PPLA")]);
+    assert_eq!(find("高雄"), ("高雄市，台灣".to_string(), 6));
+    // A city whose size is not known is still the one.
+    nothing("屏東", &["zh-TW", "zh", "ja"]);
+    nothing("屏東市", &["zh-TW", "ja"]);
+    listed(&tv, "屏東市", "zh", 10, &[(4, "屏東市", "臺灣省", "台湾", "TW", 0, "PPLA2")]);
+    listed(&tv, "Pingtung", "zh-TW", 10, &[(4, "Pingtung City", "台灣", "台灣", "TW", 0, "PPLA2")]);
+    assert_eq!(find("屏東"), ("屏東市，台灣".to_string(), 7));
+    // Of several under one name, the one at home comes before a small one abroad.
+    nothing("東港", &["zh-TW"]);
+    listed(&tv, "東港", "zh", 10, &[(5, "東港", "缅因州", "美国", "US", 1_266, "PPL"), (6, "東港", "臺灣省", "台湾", "TW", 47_746, "PPL")]);
+    listed(&tv, "Donggang", "zh-TW", 10, &[(6, "Donggang", "台灣", "台灣", "TW", 47_746, "PPL")]);
+    assert_eq!(find("東港"), ("東港，台灣".to_string(), 3));
+    // A village whose size is not known gives way to a city of its name, in Taiwan and abroad.
+    nothing("新竹", &["zh-TW", "ja"]);
+    listed(&tv, "新竹", "zh", 10, &[(10, "新竹", "臺灣省", "台湾", "TW", 0, "PPL")]);
+    nothing("新竹市", &["zh-TW"]);
+    listed(&tv, "新竹市", "zh", 10, &[(11, "新竹市", "臺灣省", "台湾", "TW", 453_536, "PPLA2")]);
+    listed(&tv, "Hsinchu", "zh-TW", 10, &[(11, "Hsinchu", "台灣", "台灣", "TW", 453_536, "PPLA2")]);
+    assert_eq!(find("新竹"), ("新竹市，台灣".to_string(), 6));
+    nothing("福岡", &["zh-TW"]);
+    listed(&tv, "福岡", "zh", 10, &[(12, "福岡", "臺灣省", "台湾", "TW", 0, "PPL")]);
+    listed(&tv, "福岡", "ja", 10, &[(13, "福岡", "岐阜県", "日本", "JP", 0, "PPL")]);
+    nothing("福岡市", &["zh-TW"]);
+    listed(&tv, "福岡市", "zh", 10, &[(14, "福岡市", "福冈县", "日本", "JP", 1_392_289, "PPLA")]);
+    listed(&tv, "Fukuoka", "zh-TW", 10, &[(14, "Fukuoka", "Fukuoka", "Japan", "JP", 1_392_289, "PPLA")]);
+    assert_eq!(find("福岡"), ("福岡市，福冈县，日本".to_string(), 6));
+    // With no such city the village stands, and before a mountain or a district of Tokyo.
+    nothing("板橋", &["zh-TW"]);
+    listed(&tv, "板橋", "zh", 10, &[(15, "板橋", "", "台湾", "TW", 9_000, "PK"), (16, "板橋", "", "台湾", "TW", 0, "PPL")]);
+    listed(&tv, "板橋", "ja", 10, &[(17, "板橋", "東京都", "日本", "JP", 584_483, "PPLX")]);
+    nothing("板橋市", &["zh-TW", "zh", "ja"]);
+    listed(&tv, "Banqiao", "zh-TW", 10, &[(16, "Banqiao", "", "台灣", "TW", 0, "PPL")]);
+    assert_eq!(find("板橋"), ("板橋，台灣".to_string(), 7));
+    // One with only an English name goes by what was typed.
+    listed(&tv, "奈良", "zh-TW", 10, &[(18, "Nara-shi", "Nara", "日本", "JP", 367_353, "PPLA")]);
+    assert_eq!(find("奈良"), ("奈良，日本".to_string(), 1));
+    // A county goes by its city.
+    nothing("花蓮縣", &["zh-TW", "zh", "ja"]);
+    nothing("花蓮市", &["zh-TW"]);
+    listed(&tv, "花蓮市", "zh", 10, &[(7, "花蓮市", "臺灣省", "台湾", "TW", 99_458, "PPLA2")]);
+    assert_eq!(find("花蓮縣"), ("花蓮市，臺灣省，台湾".to_string(), 6));
+    // Hong Kong is a region of its own, and has no other around it.
+    nothing("香港", &["zh-TW"]);
+    listed(&tv, "香港", "zh", 10, &[(8, "香港", "", "", "HK", 7_498_900, "PCLS")]);
+    assert_eq!(find("香港"), ("香港".to_string(), 3));
+    // A city abroad is one request, and says where it is even where that has no Chinese name.
+    listed(&tv, "東京", "zh-TW", 10, &[(9, "東京", "Tokyo Prefecture", "Japan", "JP", 9_733_276, "PPLC")]);
+    assert_eq!(find("東京"), ("東京，Tokyo Prefecture，Japan".to_string(), 1));
+}
+
+#[test]
+fn a_name_in_traditional_characters_is_asked_for_a_few_times_and_no_more() {
+    let tv = sdk::testing::Host::of::<Weather>();
+    for (place, names) in [("雲林縣", vec!["雲林縣", "雲林市", "雲林"]), ("雲林", vec!["雲林", "雲林市"]), ("斗南鎮", vec!["斗南鎮"]), ("雲林市", vec!["雲林市"]), ("淡水區", vec!["淡水區"]), ("朝陽, 北京", vec!["朝陽, 北京"])] {
+        assert_eq!(also_called(place), names);
+        for name in &names {
+            for language in ["zh-TW", "zh", "ja"] {
+                listed(&tv, name, language, 10, &[]);
+            }
+        }
+        let (found, asked) = looked_up(&tv, "zh-TW", place);
+        assert_eq!((found, asked.len()), (None, 3 * names.len()), "{place}");
+        assert!(asked.len() <= 9);
+    }
+}
+
+#[test]
+fn other_languages_ask_what_they_asked_before() {
+    let tv = sdk::testing::Host::of::<Weather>();
+    for name in ["香港", "高雄"] {
+        listed(&tv, name, "en", 1, &[]);
+        listed(&tv, name, "ja", 1, &[]);
+    }
+    listed(&tv, "香港", "zh", 1, &[(8, "香港", "", "", "HK", 7_498_900, "PCLS")]);
+    listed(&tv, "高雄", "zh", 1, &[(1, "高雄", "四川", "中国", "CN", 0, "PPL")]);
+    listed(&tv, "Hong Kong", "en", 1, &[(8, "Hong Kong", "", "", "HK", 7_498_900, "PCLS")]);
+    let all = |place: &str| ["en", "zh", "ja"].map(|language| format!("search?name={place}&count=1&language={language}")).to_vec();
+    assert_eq!(looked_up(&tv, "en", "高雄").1[..3], all("高雄"));
+    // English counts Hong Kong as no town, and Chinese stops once it is found.
+    assert_eq!(looked_up(&tv, "en", "香港"), (Some("Hong Kong".into()), [all("香港"), vec!["get?id=8&language=en".into()]].concat()));
+    assert_eq!(looked_up(&tv, "zh-CN", "高雄"), (Some("高雄，四川，中国".into()), all("高雄")));
+    assert_eq!(looked_up(&tv, "zh-CN", "香港"), (Some("香港".into()), all("香港")[..2].to_vec()));
+}
+
+#[test]
+fn a_miss_in_another_language_does_not_stand_in_the_way_in_chinese() {
+    let tv = sdk::testing::Host::of::<Weather>();
+    for language in ["en", "zh", "ja"] {
+        listed(&tv, "屏東", language, 1, &[]);
+        listed(&tv, "屏東", language, 10, &[]);
+    }
+    listed(&tv, "屏東", "zh-TW", 10, &[]);
+    listed(&tv, "屏東市", "zh-TW", 10, &[(4, "屏東市", "", "台灣", "TW", 0, "PPLA2")]);
+    listed(&tv, "屏東市", "zh", 10, &[]);
+    listed(&tv, "屏東市", "ja", 10, &[]);
+    assert_eq!(looked_up(&tv, "en", "屏東").0, None);
+    assert_eq!(looked_up(&tv, "de", "屏東"), (None, Vec::new()), "the languages that ask alike share a miss");
+    assert_eq!(looked_up(&tv, "zh-TW", "屏東").0.as_deref(), Some("屏東市，台灣"));
 }
 
 #[test]

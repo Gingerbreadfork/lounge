@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">zh-TW</string>
+    <string name="common_on">開</string>
+    <string name="common_off">關</string>
+    <string name="common_open">開啟</string>
+    <string name="common_show">顯示</string>
+    <string name="common_hide">隱藏</string>
+    <string name="common_hidden">已隱藏</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_back">返回</string>
+    <string name="common_done">完成</string>
+    <string name="common_try_again">重試</string>
+    <string name="common_settings">設定</string>
+    <string name="common_search">搜尋</string>
+    <string name="common_speak">語音</string>
+    <string name="common_search_by_voice">語音搜尋</string>
+    <string name="common_all_apps">所有 App</string>
+    <string name="common_tv_guide">節目表</string>
+    <string name="common_tv_controls">電視控制</string>
+    <string name="common_notifications">通知</string>
+    <string name="common_screensaver">螢幕保護程式</string>
+    <string name="common_power_setup">進階權限</string>
+    <string name="common_phone_companion">Lounge 手機版</string>
+    <string name="words_just_now">剛剛</string>
+    <plurals name="words_minutes_ago">
+        <item quantity="other">%1$d 分鐘前</item>
+    </plurals>
+    <plurals name="words_hours_ago">
+        <item quantity="other">%1$d 小時前</item>
+    </plurals>
+    <plurals name="words_days_ago">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+    <string name="words_clock_am">上午 %1$s</string>
+    <string name="words_clock_pm">下午 %1$s</string>
+</resources>

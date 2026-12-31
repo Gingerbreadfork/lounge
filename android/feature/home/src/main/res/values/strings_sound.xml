@@ -4,7 +4,7 @@
     <string name="sound_output_speakers">TV speakers</string>
     <string name="sound_output_hdmi" translatable="false">HDMI</string>
     <string name="sound_output_hdmi_arc" translatable="false">HDMI ARC</string>
-    <string name="sound_output_bluetooth" translatable="false">Bluetooth</string>
+    <string name="sound_output_bluetooth">Bluetooth</string>
     <string name="sound_output_optical">Optical</string>
     <string name="sound_output_line">Line out</string>
     <string name="sound_output_headphones">Headphones</string>

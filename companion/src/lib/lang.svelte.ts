@@ -28,6 +28,8 @@ function shippedTag(wanted: string): string | null {
     const portuguese = find(european ? 'pt-PT' : 'pt-BR');
     if (portuguese) return portuguese;
   }
+  // Chinese in one kind of characters is never served the other.
+  if (lang === 'zh') return find(!rest.includes('hans') && rest.some((part) => ['hant', 'tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN');
   return find(lang) ?? have.find((h) => h.split('-')[0].toLowerCase() === lang) ?? null;
 }
 

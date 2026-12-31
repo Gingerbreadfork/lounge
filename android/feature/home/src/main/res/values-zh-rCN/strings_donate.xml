@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">支持 Lounge</string>
+    <string name="donate_headline">没有广告，没有跟踪，不收费。</string>
+    <string name="donate_one_thing">Lounge 只有这一个请求。</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="other">Lounge 已经在这台电视上陪了你 %1$d 周。</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="other">Lounge 已经在这台电视上陪了你 %1$d 个月。</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Lounge 已经在这台电视上陪了你一年多。</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="other">Lounge 已经在这台电视上陪了你 %1$d 年多。</item>
+    </plurals>
+    <string name="donate_ask">如果你喜欢它，觉得值多少就给多少。哪怕只是一杯咖啡的钱，也能让它继续走下去，多少都是心意。</string>
+    <string name="donate_how">用手机大约一分钟就能完成，所有钱都直接交给作者。给不给，Lounge 都一样好用。</string>
+    <string name="donate_thank_you">作者感谢你的支持</string>
+    <string name="donate_point_camera">用手机相机对准这里</string>
+    <string name="donate_give_with">支持方式</string>
+    <string name="donate_note_paypal">用手机相机扫一扫。\n金额由你决定。</string>
+    <string name="donate_note_coin">用钱包扫一扫。\n只向这个地址发送 %1$s。</string>
+    <string name="donate_code_description">通过 %1$s 支持 Lounge 的二维码，收款地址：%2$s</string>
+</resources>

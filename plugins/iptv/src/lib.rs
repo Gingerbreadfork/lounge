@@ -153,7 +153,7 @@ impl sdk::Plugin for Iptv {
                         Some(g) => {
                             let no_such = t!("The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings.", group = g);
                             let names: Vec<&str> = largest.iter().take(GROUPS_NAMED).map(|(name, _)| name.as_str()).collect();
-                            if names.is_empty() { no_such } else { format!("{no_such} {}", t!("The playlist's groups with the most channels are: {groups}.", groups = names.join(", "))) }
+                            if names.is_empty() { no_such } else { sdk::words::sentences(&[no_such, t!("The playlist's groups with the most channels are: {groups}.", groups = names.join(sdk::words::name_comma()))]) }
                         }
                         None => t!("The playlist has no channels. Check the playlist address in the plugin's settings."),
                     });

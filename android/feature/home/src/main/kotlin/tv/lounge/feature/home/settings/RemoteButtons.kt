@@ -73,6 +73,7 @@ import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
 import tv.lounge.feature.home.tv.inputsOf
+import tv.lounge.update.twoSentences
 
 /** The buttons Android names, by the word a remote prints on them. */
 private val NAMES = mapOf(
@@ -452,8 +453,7 @@ fun RemoteButtonsSheet(
                 icon = LoungeIcons.Show,
                 title = stringResource(R.string.remote_buttons_access),
                 subtitle = when {
-                    state == ButtonPressesState.Stalled -> stringResource(
-                        R.string.holds_two_sentences,
+                    state == ButtonPressesState.Stalled -> twoSentences(
                         stringResource(R.string.holds_buttons_stalled),
                         stringResource(
                             when (restart) {

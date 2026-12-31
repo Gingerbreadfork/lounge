@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">移除 Lounge</string>
+    <string name="remove_row_subtitle">先把電視還原，再解除安裝 Lounge</string>
+    <string name="remove_title">移除 Lounge</string>
+    <string name="remove_subtitle">先還原 Lounge 在這台電視上改過的設定，再由 Android 請你確認解除安裝。</string>
+    <string name="remove_checking">正在查看 Lounge 改過什麼</string>
+    <string name="remove_unreadable">無法讀取這台電視的設定</string>
+    <string name="remove_unreadable_subtitle">按 OK 鍵重新查看</string>
+    <string name="remove_put_back_heading">先還原這些</string>
+    <string name="remove_nothing">沒有需要還原的設定。</string>
+    <string name="remove_held_title">解鎖兒童模式鎖定的 App</string>
+    <plurals name="remove_held_detail">
+        <item quantity="other">還有 %1$d 個 App 仍然鎖定。</item>
+    </plurals>
+    <string name="remove_step_put_back">還原</string>
+    <string name="remove_step_running">正在還原</string>
+    <string name="remove_step_done">已完成</string>
+    <string name="remove_step_failed">沒有成功</string>
+    <string name="remove_step_not_taken">這一項還沒有還原。請再試一次，或到「進階權限」裡還原。</string>
+    <string name="remove_connect_first">先開啟進階權限</string>
+    <string name="remove_connect_first_subtitle">只有進階權限能還原這些設定</string>
+    <string name="remove_go">還原並解除安裝</string>
+    <string name="remove_go_confirm">確認還原並解除安裝</string>
+    <string name="remove_working">正在還原設定</string>
+    <string name="remove_uninstall">解除安裝 Lounge</string>
+    <string name="remove_uninstall_confirm">確認解除安裝 Lounge</string>
+    <string name="remove_uninstall_anyway">不還原，直接解除安裝</string>
+    <string name="remove_uninstall_anyway_confirm">確認不還原，直接解除安裝</string>
+    <string name="remove_footnote_goes">Lounge 的設定、權限和「Lounge 遙控器按鍵」服務會一起移除。USB 偵錯會一直開著，直到你在開發人員選項裡關閉。</string>
+    <string name="remove_footnote_keep">如果最後決定留下 Lounge，可以用進階權限重新把它設為主畫面。</string>
+</resources>

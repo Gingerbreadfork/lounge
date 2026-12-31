@@ -66,6 +66,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import androidx.tv.material3.Text
+import java.util.Locale
 import tv.lounge.core.HomeSnapshot
 import tv.lounge.core.Row as CoreRow
 import tv.lounge.core.RowSize
@@ -85,11 +86,14 @@ import tv.lounge.feature.home.RowPlaces
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.ask.AskLine
 import tv.lounge.feature.home.isBack
+import tv.lounge.feature.home.isEnoughToFind
+import tv.lounge.feature.home.namesLanguage
 import tv.lounge.feature.home.pivotSpec
 import tv.lounge.feature.home.requestWhenReady
 import tv.lounge.feature.home.rowHeaderHeight
 import tv.lounge.feature.home.title
 import tv.lounge.feature.home.trapFocus
+import tv.lounge.feature.home.usualWidth
 
 /**
  * Search (DESIGN.md §5.5): the query in display type over ordinary rows that update per keystroke,
@@ -169,6 +173,7 @@ fun SearchScreen(
         apps = stringResource(R.string.search_screen_row_apps),
         continueWatching = stringResource(R.string.search_screen_row_continue),
         yourApps = stringResource(R.string.search_screen_row_your_apps),
+        names = namesLanguage(),
     )
     val pane = stringResource(DesignR.string.common_search)
     val fieldName = stringResource(R.string.search_screen_field)
@@ -177,7 +182,7 @@ fun SearchScreen(
     var fromPlugins by remember { mutableStateOf(FromPlugins()) }
     LaunchedEffect(query, again) {
         val q = query.trim()
-        if (q.length < 2) {
+        if (!isEnoughToFind(q)) {
             fromPlugins = FromPlugins(q, done = true)
             return@LaunchedEffect
         }
@@ -194,11 +199,11 @@ fun SearchScreen(
     val results: List<CoreRow> = remember(local, fromPlugins, query) { mergedResults(local, fromPlugins.rows, query) }
     // Rows found for other words are no place to land, and nothing is missing while plugins still look.
     val answersQuery = local.isNotEmpty() || fromPlugins.query == query.trim()
-    val searching = query.trim().length >= 2 && !(fromPlugins.query == query.trim() && fromPlugins.done)
+    val searching = isEnoughToFind(query.trim()) && !(fromPlugins.query == query.trim() && fromPlugins.done)
     val recent: List<CoreRow> = remember(snapshot, titles) { recentlyOpened(snapshot, titles) }
     val shown = if (query.isBlank()) recent else results
     // What was typed can be asked of the AI once it is more than a letter.
-    val asks = onAsk != null && query.trim().length >= 2
+    val asks = onAsk != null && isEnoughToFind(query.trim())
     // A row found for other words starts over, except where its focused tile is still in it. More
     // found for the same words leaves every row as it was.
     val foundFor = remember { HashMap<String, String>() }
@@ -396,8 +401,8 @@ private const val PLUGIN_SEARCH_PAUSE_MS = 350L
 /** What the search plugins have found so far for [query], and whether they have all answered. */
 private class FromPlugins(val query: String = "", val rows: List<CoreRow> = emptyList(), val done: Boolean = false)
 
-/** The titles of the rows search makes itself, in the language on screen. */
-internal data class SearchTitles(val apps: String, val continueWatching: String, val yourApps: String)
+/** The titles of the rows search makes itself, in the language on screen, and the one names are put in order by. */
+internal data class SearchTitles(val apps: String, val continueWatching: String, val yourApps: String, val names: Locale = Locale.ROOT)
 
 /** The result that last had focus; cleared when the field or a button beside it takes it. */
 private class LastResult {
@@ -417,8 +422,11 @@ internal fun search(snapshot: HomeSnapshot, query: String, titles: SearchTitles)
 private val wordBreak = Regex("[^\\p{L}\\p{N}]+")
 private val accents = Regex("[\\p{Mn}'’]+")
 
-/** Lower case without accents or apostrophes, so "pokemon" finds "Pokémon" and "greys" finds "Grey's". Turkish's dotless i counts as i. */
-internal fun plain(text: String): String = accents.replace(java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD), "").replace('ı', 'i')
+/**
+ * Lower case without accents or apostrophes, so "pokemon" finds "Pokémon" and "greys" finds
+ * "Grey's". Turkish's dotless i counts as i, and full-width letters as the plain ones.
+ */
+internal fun plain(text: String): String = accents.replace(java.text.Normalizer.normalize(usualWidth(text).lowercase(), java.text.Normalizer.Form.NFD), "").replace('ı', 'i')
 
 /** What was typed, as the words to look for. */
 internal fun searchWords(query: String): List<String> = wordsOf(plain(query))
@@ -430,7 +438,8 @@ internal fun wordsOf(plain: String): List<String> = plain.split(wordBreak).filte
  * How well a tile matches every word typed, or null when one matches nothing: 3 when its title
  * starts with what was typed, 2 when each word starts a word of the title, 1 when a word sits
  * inside the title or starts a word of the second line. Episode codes such as "S5" never match,
- * and a single letter never matches the second line.
+ * and a single letter never matches the second line. What is written without spaces may sit
+ * anywhere in the second line, since its words cannot be told apart.
  */
 internal fun matchScore(title: String, subtitle: String?, tokens: List<String>): Int? =
     Words.of(title).score(subtitle?.let(Words::ofLine), tokens, tokens.joinToString(" "))

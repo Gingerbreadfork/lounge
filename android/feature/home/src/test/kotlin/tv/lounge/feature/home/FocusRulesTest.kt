@@ -165,6 +165,14 @@ class FocusRulesTest {
         assertEquals(3, matchScore("Pokémon", null, searchWords("pokemon")))
         assertEquals(2, matchScore("Grey's Anatomy", null, searchWords("anatomy greys")))
         assertNull(matchScore("The Bear", null, searchWords("bear xyz")))
+        // Chinese has no spaces to split at, and people set them beside digits and Latin letters or do not.
+        assertEquals(3, matchScore("流浪地球 2", null, searchWords("流浪地球2")))
+        assertEquals(3, matchScore("流浪地球2", null, searchWords("流浪地球")))
+        assertEquals(1, matchScore("流浪地球2", null, searchWords("地球 2")))
+        assertEquals(1, matchScore("《速度与激情》：特别行动", null, searchWords("激情特别")))
+        assertEquals(1, matchScore("新闻联播", "央视综合频道", searchWords("综合")))
+        assertNull(matchScore("新闻联播", "Channel One", searchWords("annel")))
+        assertEquals(3, matchScore("CCTV-13 新闻", null, searchWords("ＣＣＴＶ－１３")))
     }
 
     @Test
@@ -178,6 +186,57 @@ class FocusRulesTest {
         assertTrue(search(snapshot, "hi", testSearchTitles).isEmpty())
         assertTrue(search(snapshot, "ro", testSearchTitles).isEmpty())
         assertEquals("Xbox, All apps, hidden from every row", tileDescription(resources, hidden, "All apps"))
+    }
+
+    private fun inLanguage(locale: java.util.Locale) = RuntimeEnvironment.getApplication().createConfigurationContext(android.content.res.Configuration().apply { setLocale(locale) }).resources
+    private val chinese get() = inLanguage(java.util.Locale.SIMPLIFIED_CHINESE)
+    private val traditional get() = inLanguage(java.util.Locale.TRADITIONAL_CHINESE)
+
+    /** What [question] says of two names, with the words around the quotes left out. */
+    private fun quotes(resources: android.content.res.Resources, question: Int) =
+        Regex("[“「].*[”」]").find(resources.getString(question, quotedNames(resources, listOf("A", "B"))))?.value
+
+    @Test
+    fun everyChineseQuestionQuotesEachName() {
+        for (question in listOf(R.string.ask_confirm_turn_on, R.string.ask_confirm_turn_off, R.string.ask_confirm_run, R.string.ask_confirm_press, R.string.ask_switched)) {
+            assertEquals("“A”、“B”", quotes(chinese, question))
+            assertEquals("「A」、「B」", quotes(traditional, question))
+        }
+    }
+
+    @Test
+    fun aDayAndATimeInChineseStandTogether() {
+        fun said(resources: android.content.res.Resources, is24Hour: Boolean) =
+            tv.lounge.feature.home.kids.chineseReset(resources, R.string.kids_reset_short, "星期五", java.time.LocalTime.of(15, 30), is24Hour)
+        for (resources in listOf(chinese, traditional)) {
+            assertTrue(said(resources, false), "星期五下午 3:30" in said(resources, false))
+            assertTrue(said(resources, true), "星期五 15:30" in said(resources, true))
+        }
+        assertEquals("Kids mode ends Friday at 3:30 PM", closeUp("Kids mode ends Friday at 3:30 PM"))
+    }
+
+    @Test
+    fun theWordsForAChannelWithNoNameLoseTheirQuotes() {
+        assertEquals(listOf("打不开该频道。", "無法開啟該頻道。"), listOf(unquoted("打不开“该频道”。", "该频道"), unquoted("無法開啟「該頻道」。", "該頻道")))
+        val that = traditional.getString(R.string.home_screen_that_channel)
+        val said = friendlyReason(traditional, CoreException.Platform("odd"), "odd", that)
+        assertTrue(said, that in said && "「" !in said)
+    }
+
+    @Test
+    fun eachOfSeveralNamesHasItsOwnQuotesInChinese() {
+        val lamps = listOf("台灯", "吊灯")
+        assertEquals("打开“台灯”、“吊灯”？", chinese.getString(R.string.ask_confirm_turn_on, quotedNames(chinese, lamps)))
+        assertEquals("Turn on Lamp, Fan?", resources.getString(R.string.ask_confirm_turn_on, quotedNames(resources, listOf("Lamp", "Fan"))))
+        assertEquals(listOf(". ", "。"), listOf(spokenStop(resources), spokenStop(chinese)))
+    }
+
+    @Test
+    fun aChannelWithNoNameIsNotQuotedInChinese() {
+        fun said(resources: android.content.res.Resources, title: String) = friendlyReason(resources, CoreException.Platform("odd"), "odd", title)
+        assertEquals("没能打开所选频道。稍后再试。", said(chinese, chinese.getString(R.string.home_screen_that_channel)))
+        assertEquals("没能打开“新闻”。稍后再试。", said(chinese, "新闻"))
+        assertEquals("Couldn't open that channel. Try again in a moment.", said(resources, resources.getString(R.string.home_screen_that_channel)))
     }
 
     @Test
@@ -233,6 +292,8 @@ class FocusRulesTest {
         for (written in listOf("The TV isn't on a network. Connect it to your Wi-Fi, then try again.", "The phone companion is off. Turn it on, then try again.")) {
             assertTrue(readsAsSentence(written))
         }
+        for (written in listOf("Jellyfin 没有响应。请检查服务器，然后重试。", "plex.tv 没有响应。", "该应用还在吗？", "请先登录！")) assertTrue(written, readsAsSentence(written))
+        assertFalse(readsAsSentence("no launch intent for 爱奇艺"))
         for (raw in listOf("the TV's random number source failed, so no code was made", "io: No space left on device (os error 28)", "")) {
             assertFalse(readsAsSentence(raw))
         }

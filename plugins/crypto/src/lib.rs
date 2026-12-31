@@ -126,7 +126,7 @@ fn currency() -> &'static Currency {
 /// The coins the setting names, in its order, each once.
 fn asked(setting: &str) -> Vec<String> {
     let mut coins: Vec<String> = Vec::new();
-    for name in setting.split([',', ';', '\n']).map(str::trim).filter(|name| !name.is_empty()) {
+    for name in setting.split(|c| c == '\n' || sdk::words::is_comma(c) || sdk::words::is_semicolon(c)).map(str::trim).filter(|name| !name.is_empty()) {
         if coins.len() < MOST && !coins.iter().any(|kept| kept.to_lowercase() == name.to_lowercase()) {
             coins.push(name.to_string());
         }

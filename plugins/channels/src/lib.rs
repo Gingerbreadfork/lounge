@@ -409,15 +409,16 @@ fn first_sentence(s: &str) -> String {
     const LIMIT: usize = 120;
     let s = s.trim();
     let end = s.char_indices().nth(LIMIT).map_or(s.len(), |(i, _)| i);
-    if let Some(stop) = s.find(". ").filter(|&i| i < end) {
-        return s[..=stop].to_string();
+    let sentence = sdk::words::first_sentence(s);
+    if sentence.len() < s.len() && sentence.len() <= end {
+        return sentence.to_string();
     }
     if end == s.len() {
         return s.to_string();
     }
     let within = &s[..end];
-    let cut = within.rfind(char::is_whitespace).or_else(|| within.char_indices().next_back().map(|(i, _)| i)).unwrap_or(0);
-    format!("{}…", within[..cut].trim_end())
+    let cut = sdk::words::last_word_end(within).or_else(|| within.char_indices().next_back().map(|(i, _)| i)).unwrap_or(0);
+    format!("{}…", sdk::words::trim_cut(within[..cut].trim_end(), &[]))
 }
 
 #[cfg(test)]

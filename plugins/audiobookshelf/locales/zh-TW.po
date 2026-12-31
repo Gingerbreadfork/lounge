@@ -1,0 +1,99 @@
+# Lounge, audiobookshelf: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Add a username and password, or an API key, in the plugin's settings."
+msgstr "請在外掛程式設定裡填寫使用者名稱和密碼，或 API 金鑰。"
+
+#: src/lib.rs
+msgid "Audiobookshelf rejected the username or password. Check them in the plugin's settings."
+msgstr "Audiobookshelf 的使用者名稱或密碼不對。請在外掛程式設定裡檢查。"
+
+#: src/lib.rs
+msgid "Audiobookshelf didn't accept the API key. Check it in the plugin's settings, or make a new one."
+msgstr "Audiobookshelf 沒有接受 API 金鑰。請在外掛程式設定裡檢查，或建立新的金鑰。"
+
+#: src/lib.rs
+msgid "Audiobookshelf is turning sign-ins away after too many tries. Wait a few minutes, then try again."
+msgstr "嘗試登入的次數太多，Audiobookshelf 暫時拒絕登入。請等幾分鐘，然後再試一次。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Audiobookshelf no longer has that. Press Refresh now on the plugin's page to bring its rows up to date."
+msgstr "Audiobookshelf 裡已經沒有這項內容了。請在外掛程式頁面按「立即重新整理」，更新它的區塊。"
+
+#: src/lib.rs
+msgid "Continue listening and what's new on your Audiobookshelf server, played in a player app such as VLC, though your place on the server doesn't move when you listen on the TV."
+msgstr "顯示 Audiobookshelf 伺服器上還沒聽完和剛加入的內容，用 VLC 等播放器 App 播放。在電視上收聽時，伺服器上的收聽進度不會更新。"
+
+#: src/lib.rs
+msgid "Recently added on Audiobookshelf"
+msgstr "最近新增 · Audiobookshelf"
+
+#: src/lib.rs
+msgid "New episodes on Audiobookshelf"
+msgstr "新單集 · Audiobookshelf"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "伺服器位址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:13378"
+msgstr "例如 http://192.168.0.10:13378"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "使用者名稱"
+
+#: src/lib.rs
+msgid "Leave it empty when you use an API key instead."
+msgstr "使用 API 金鑰時留空。"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "密碼"
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API 金鑰"
+
+#. "Settings" and "API Keys" are pages of Audiobookshelf's own website.
+#: src/lib.rs
+msgid "Instead of a username and password. An admin makes one in Audiobookshelf under Settings, then API Keys, and it is easiest pasted from the phone companion."
+msgstr "可以代替使用者名稱和密碼。由管理員在 Audiobookshelf 的設定裡開啟「API Keys」建立，用「Lounge 手機版」貼上最方便。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "伺服器位址"
+
+#. {show} is a podcast's name and {length} how long the episode runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{show}, {length}"
+msgstr "{show}，{length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} 小時"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分鐘"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#. {series} is the name of a series of books and {number} this book's place in it, such as 2.
+#: src/lib.rs
+msgid "{series}, book {number}"
+msgstr "{series}，第 {number} 冊"

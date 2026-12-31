@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">電視太久沒有回應。請再試一次。</string>
+    <string name="backends_unreachable">Lounge 無法連上 USB 偵錯。請確認它在開發人員選項裡仍然開著，然後再試一次。</string>
+    <string name="backends_dropped">與 USB 偵錯的連線中斷了。請再試一次。</string>
+    <string name="backends_tls">這台電視要求無線偵錯的配對碼，進階權限無法使用。請改在開發人員選項裡開啟 USB 偵錯，然後再試一次。</string>
+    <string name="backends_not_this_tv">回應的不是這台電視的偵錯服務，所以 Lounge 沒有連線。請重新啟動電視，然後再試一次。</string>
+    <string name="backends_key_not_approved">這台電視不再允許 Lounge 連線。請在 Lounge 設定裡開啟「進階權限」，選擇「連線」。</string>
+    <string name="backends_shizuku_not_allowed">Shizuku 還沒有允許 Lounge。請開啟 Shizuku，允許 Lounge，然後再試一次。</string>
+    <string name="backends_shizuku_not_running">Shizuku 無法完成這一步。請開啟 Shizuku，確認它正在執行。</string>
+    <string name="power_setup_kids_hold_title">兒童模式：鎖定其他 App</string>
+    <string name="power_setup_kids_release_title">兒童模式：解鎖其他 App</string>
+    <string name="power_setup_force_stop_title">強制停止「%1$s」</string>
+    <string name="power_setup_kids_close_title">兒童模式：時間到，關閉 App</string>
+    <string name="power_setup_kids_awake_title">兒童模式：查看電視是否使用中</string>
+    <string name="power_setup_saver_start_title">啟動螢幕保護程式</string>
+    <string name="power_setup_saver_end_title">結束螢幕保護程式</string>
+</resources>

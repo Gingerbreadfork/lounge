@@ -179,6 +179,7 @@ fn what_the_server_knows_of_a_film_goes_with_it_undrawn() {
     assert_eq!(first_sentence("Two friends open a bakery. It goes badly."), "Two friends open a bakery.");
     assert_eq!(first_sentence(&"a".repeat(200)), "a".repeat(160));
     assert_eq!(first_sentence(&"ж".repeat(200)), "ж".repeat(160));
+    assert_eq!(first_sentence("两个朋友开了一家面包店。结果不太好。"), "两个朋友开了一家面包店。");
     let bare: MediaItem = serde_json::from_str(r#"{"Id":"m2","Name":"Bare","Type":"Movie","Overview":"  "}"#).unwrap();
     let item = s.resume_item(&bare);
     assert_eq!((item.year, item.genres.len(), item.summary), (None, 0, None));
@@ -629,7 +630,7 @@ fn a_library_heading_fits_the_line_in_every_language() {
     let long = "Documentaries about the sea and its creatures";
     assert_eq!(library_title(long), "Recently added in Documentaries about… on Jellyfin");
     let tags: Vec<&str> = <Jellyfin as sdk::Plugin>::locales().iter().map(|(tag, _)| *tag).collect();
-    assert_eq!(tags.len(), 15);
+    assert_eq!(tags.len(), 17);
     for tag in tags {
         let title = sdk::words::in_language(tag, &[<Jellyfin as sdk::Plugin>::locales()], || library_title(long));
         assert!(title.chars().count() <= 60, "{tag}: {title}");
@@ -800,6 +801,20 @@ fn a_search_names_its_years_decades_and_genres() {
     assert_eq!(kind("война"), named("Война"));
     assert_eq!(kind("истории"), named("История"));
     assert_eq!(kind("the war room"), named("War"));
+    // Chinese writes a genre and a year together, with a word for a film after them.
+    let genres = || ["科幻", "喜剧", "纪录", "动画"].map(String::from).to_vec();
+    let kind = |query: &str| kind_filter(query, genres);
+    for query in ["科幻", "科幻片", "科幻电影"] {
+        assert_eq!(kind(query), named("科幻"), "{query}");
+    }
+    assert_eq!(kind("2020年的喜剧片"), dated("喜剧", "2020"));
+    assert_eq!(kind("90年代喜剧"), dated("喜剧", NINETIES));
+    assert_eq!(kind("1990年代的动画片"), dated("动画", NINETIES));
+    let traditional = || ["動作", "恐怖", "紀錄"].map(String::from).to_vec();
+    for (query, meant) in [("動作片", named("動作")), ("動作電影", named("動作")), ("紀錄片", named("紀錄")), ("90年代的恐怖片", dated("恐怖", NINETIES)), ("2020年恐怖電影", dated("恐怖", "2020"))] {
+        assert_eq!(kind_filter(query, traditional), meant, "{query}");
+    }
+    assert_eq!((kind("图片"), kind("流浪地球"), kind("那些年")), (None, None, None));
     // Without other words the list of genres is not asked for.
     assert_eq!(kind_filter("1994", || panic!("not needed")).as_deref(), Some("Years=1994"));
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">這個更新並不比現在的 Lounge 新。Lounge 會等下一個版本。</string>
+    <string name="release_other_version">發布的版本標示為 %1$s，裡面的 App 卻是 %2$s。Lounge 會等下一個版本。</string>
+    <string name="release_no_version">發布的版本標示為 %1$s，裡面的 App 卻沒有版本號碼。Lounge 會等下一個版本。</string>
+</resources>

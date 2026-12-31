@@ -1,0 +1,123 @@
+# Lounge, feeds: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "新聞訂閱"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "顯示你加入的 RSS、Atom 和 JSON 訂閱來源裡的最新新聞，附圖片，還能看摘要。"
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "訂閱的新聞"
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "訂閱來源網址"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "RSS、Atom 或 JSON 訂閱來源的網址，用空格隔開。如果網站有標明自己的訂閱來源，直接填網站的網址也可以。"
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "區塊"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "所有新聞放在一個區塊"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "每個來源一個區塊"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "在瀏覽器裡開啟文章"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "適合裝了瀏覽器的電視。開啟後，每則新聞裡會多一項，可以開啟原本的網頁。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "訂閱來源網址"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "只讀取前 {most} 個訂閱來源網址，後面的會略過。"
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "標題"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "摘要"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "開啟文章"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "這則新聞已經不在訂閱來源裡了。"
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "有一個訂閱來源的網址格式不對。訂閱來源的網址開頭是 https://。"
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "{host} 的這個網址沒有訂閱來源。請改用網站的 RSS 或 Atom 訂閱來源網址。"
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "{host} 的訂閱來源太大，只讀開頭也超過了外掛程式的讀取上限。"
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "{host} 把電視轉到了外掛程式不能開啟的網址。請直接填訂閱來源本身的網址。"
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "{host} 沒有把訂閱來源提供給電視。有些網站只提供給瀏覽器。"
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "{host} 的這個網址已經沒有訂閱來源了。請在外掛程式設定裡檢查網址。"
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}，{age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "剛剛"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} 分鐘前"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} 小時前"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} 天前"

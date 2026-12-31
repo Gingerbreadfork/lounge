@@ -1,0 +1,161 @@
+# Lounge, immich: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Immich photos"
+msgstr "Immich 照片"
+
+#: src/lib.rs
+msgid "An album shared from Immich becomes the screensaver."
+msgstr "把 Immich 的共享相簿變成螢幕保護程式。"
+
+#: src/lib.rs
+msgid "Shared album link"
+msgstr "共享相簿連結"
+
+#. Share and Create link are names in Immich's own menus.
+#: src/lib.rs
+msgid "In Immich open the album, Share, Create link, and paste the whole address, like https://photos.example.com/share/AbC123… or its custom /s/ address."
+msgstr "在 Immich 裡開啟相簿，依序選擇「分享」、「建立連結」，再把完整網址貼到這裡，例如 https://photos.example.com/share/AbC123…，自訂的 /s/ 網址也可以。"
+
+#: src/lib.rs
+msgid "Link password"
+msgstr "連結密碼"
+
+#: src/lib.rs
+msgid "Only if the shared link has one."
+msgstr "分享連結設了密碼才要填。"
+
+#: src/lib.rs
+msgid "Which pictures"
+msgstr "顯示哪些照片"
+
+#: src/lib.rs
+msgid "A new mix is drawn from the album each day."
+msgstr "隨機挑選時，每天會從相簿裡換一批照片。"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "The newest"
+msgstr "最新的照片"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A mix from the whole album"
+msgstr "從整個相簿隨機挑選"
+
+#: src/lib.rs
+msgid "Pictures to show"
+msgstr "照片數量"
+
+#: src/lib.rs
+msgid "Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
+msgstr "照片依 Immich 的預覽尺寸顯示。4K 螢幕可以在 Immich 的「圖片設定」裡把它設為 2160。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "shared album link"
+msgstr "共享相簿連結"
+
+#: src/lib.rs
+msgid "Photos"
+msgstr "照片"
+
+#. Show metadata is the name of a switch on a shared link in Immich.
+#: src/lib.rs
+msgid "The album is too big to read: Immich answered with more than the 8 MB a plugin may read at once. Turn off Show metadata on the shared link, or share a smaller album."
+msgstr "相簿太大，無法讀取：Immich 傳來的內容超過了外掛程式一次可讀取的 8 MB。請在分享連結裡關閉「顯示詮釋資料」，或分享小一點的相簿。"
+
+#: src/lib.rs
+msgid "Immich does not know this link any more. Create a new shared link for the album."
+msgstr "Immich 裡已經沒有這個連結了。請為相簿重新建立分享連結。"
+
+#: src/lib.rs
+msgid "Immich turned down the link's password. Check it in the plugin's settings."
+msgstr "連結密碼不對。請在外掛程式設定裡檢查。"
+
+#: src/lib.rs
+msgid "This link has a password. Enter it in the plugin's settings."
+msgstr "這個連結有密碼。請在外掛程式設定裡輸入。"
+
+#: src/lib.rs
+msgid "Immich refused the link. If it has a password, enter it in the plugin's settings."
+msgstr "Immich 拒絕了這個連結。如果它有密碼，請在外掛程式設定裡輸入。"
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which has /share/ or /s/ in it. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "這不是共享相簿的連結，正確的連結裡有 /share/ 或 /s/。請從 Immich 的「分享」選單重新複製，再貼到外掛程式設定裡。"
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which looks like https://photos.example.com/share/AbC123. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "這不是共享相簿的連結，正確的連結類似 https://photos.example.com/share/AbC123。請從 Immich 的「分享」選單重新複製，再貼到外掛程式設定裡。"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "January"
+msgstr "1 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "February"
+msgstr "2 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "March"
+msgstr "3 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "April"
+msgstr "4 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "May"
+msgstr "5 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "June"
+msgstr "6 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "July"
+msgstr "7 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "August"
+msgstr "8 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "September"
+msgstr "9 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "October"
+msgstr "10 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "November"
+msgstr "11 月"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "December"
+msgstr "12 月"
+
+#. when a photo was taken, as in October 2025.
+#: src/lib.rs
+msgid "{month} {year}"
+msgstr "{year} 年 {month}"

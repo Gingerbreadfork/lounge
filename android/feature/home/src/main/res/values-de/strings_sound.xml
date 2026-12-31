@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sound_output_speakers">TV-Lautsprecher</string>
+    <string name="sound_output_bluetooth">Bluetooth</string>
     <string name="sound_output_optical">Optisch</string>
     <string name="sound_output_line">Line-Ausgang</string>
     <string name="sound_output_headphones">Kopfhörer</string>

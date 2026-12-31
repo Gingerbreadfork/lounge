@@ -7,6 +7,7 @@
   import { t } from './lang.svelte';
   import { layer, type Opened } from './layers';
   import { act, quiet, show, toast } from './state.svelte';
+  import { comma } from './words';
 
   let { plugin, id, onclose }: { plugin: string; id: string; onclose: () => void } = $props();
 
@@ -151,7 +152,7 @@
 
   /** What a screen reader says for a row: its title, then how things stand. */
   function describe(row: PanelRow) {
-    return [row.title, row.subtitle, row.value].filter(Boolean).join(', ');
+    return [row.title, row.subtitle, row.value].filter(Boolean).join(comma());
   }
 </script>
 

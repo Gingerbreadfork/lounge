@@ -381,11 +381,11 @@ fn notes(value: &str, cut_short: bool) -> String {
     }
     let cut: String = out.chars().take(NOTES_CHARS).collect();
     // The cut falls back to a space only when one is near, since some writing has none.
-    let kept = match cut.char_indices().rev().take(24).find(|(_, c)| *c == ' ') {
-        Some((space, _)) => &cut[..space],
-        None => cut.as_str(),
+    let kept = match lounge_plugin_sdk::words::last_word_end(&cut) {
+        Some(space) if cut[space..].chars().count() <= 24 => &cut[..space],
+        _ => cut.as_str(),
     };
-    format!("{}…", kept.trim_end_matches([',', ';', ':', '.']))
+    format!("{}…", lounge_plugin_sdk::words::trim_cut(kept, &[',', ';', ':', '.']))
 }
 
 /// A title as it is meant: the escapes taken out, and a line break made a space.
@@ -620,6 +620,8 @@ mod tests {
         // Writing with no spaces is cut where it stands, and notes the file held more of say so.
         let japanese = notes(&format!("Agenda: {}", "会議の議題について話し合います。".repeat(30)), false);
         assert!(japanese.chars().count() == NOTES_CHARS + 1 && japanese.starts_with("Agenda: 会議") && japanese.ends_with('…'), "{japanese}");
+        let chinese = notes(&format!("{} 会议室", "议".repeat(NOTES_CHARS - 3)), false);
+        assert_eq!(chinese, format!("{} 会议…", "议".repeat(NOTES_CHARS - 3)));
         assert_eq!((notes("Short and whole", false), notes("Short and cut", true)), ("Short and whole".into(), "Short and cut…".into()));
         let quoted = line("DTSTART;TZID=\"AUS Eastern Standard Time: Sydney\";VALUE=DATE-TIME:20261218T093000").unwrap();
         assert_eq!((quoted.name.as_str(), quoted.param("TZID"), quoted.value), ("DTSTART", Some("AUS Eastern Standard Time: Sydney"), "20261218T093000"));

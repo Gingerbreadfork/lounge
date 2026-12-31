@@ -1,0 +1,233 @@
+# Lounge, youtube: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/feeds.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "“{piece}”不是频道或播放列表的 ID 或链接。在插件设置里检查一下频道。"
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/feeds.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "YouTube 上没有频道“{name}”。在插件设置里检查一下频道。"
+
+#: src/feeds.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "从“{name}”的 YouTube 页面看不出是哪个频道。改用频道 ID，它以 UC 开头。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Google 的登录已经失效。按“立即刷新”重新登录。"
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "这个应用今天的 YouTube 额度用完了。太平洋时间零点恢复。"
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "这个 Google Cloud 项目还没有启用 YouTube Data API v3。启用它，再试一次。"
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "Google 拒绝了 Client secret。检查一下，并确认它和 Client ID 属于同一个 OAuth 客户端。"
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "显示你关注的频道的新视频；登录 Google 后，还有你的订阅、播放列表和赞过的视频。"
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "新视频 · YouTube"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "播放列表 · YouTube"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "我的播放列表 · YouTube"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "赞过的视频 · YouTube"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "频道"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "想关注的频道和播放列表，可以填链接、@ 开头的标识名或 ID，每行一个，或用逗号隔开。频道 ID 以 UC 开头，播放列表 ID 以 PL 开头。Google Takeout 导出的订阅 CSV 文件，可以把内容整个粘贴进来。在下面登录后就不用填了。"
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "把播放列表作为栏目"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "播放列表的链接或 ID。里面的视频会单独成为一个栏目，顺序和播放列表一样，所以在手机上往里加视频，就能在电视上看。YouTube 不提供“稍后观看”。私享的播放列表需要在下面登录。"
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "Google Client ID"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "想显示你的订阅、播放列表和赞过的视频，就创建一个自己的 Google Cloud 项目，把它的 Client ID 和 Client secret 粘贴到这里。\n1. 在 console.cloud.google.com/projectcreate 创建一个项目。\n2. 打开 console.cloud.google.com/apis/library/youtube.googleapis.com，这是 YouTube Data API v3 的页面，按“Enable”。\n3. 在 console.developers.google.com/auth/overview 按“Get started”，选择“External”。\n4. 在 console.developers.google.com/auth/audience 按“Publish app”。\n5. 在 console.developers.google.com/auth/clients 创建一个类型为“TVs and Limited Input devices”的客户端，并马上复制它的 secret，因为 Google 只在这时显示一次。\n6. 把 Client ID 和 secret 粘贴到这里。之后这里会显示一个代码，在手机上输入它。"
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Google Client secret"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "订阅"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "在“新视频 · YouTube”里显示你订阅的频道的新视频。"
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "“播放列表”栏目"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "你自己的播放列表。YouTube 不提供“稍后观看”。"
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "每个播放列表一个栏目"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "登录并开启“播放列表”栏目后，最多 6 个播放列表会各自成为一个视频栏目，不再是一张卡片。"
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "“赞过的视频”栏目"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "每个频道的视频数"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "仅最近 … 天"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "设为 0 就显示订阅源里最新的视频，不管是多久以前的。"
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "包含 Shorts"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "还没有内容。在插件设置里添加频道链接、频道 ID 或 Google Client ID。"
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}，正在直播"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "正在直播"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}，{length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} 小时"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分钟"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube 没有提供频道 {id} 的订阅源。如果 ID 没错，之后刷新时就会有。"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube 没有提供播放列表 {id} 的订阅源。如果 ID 没错，之后刷新时就会有。"
+
+#: src/lists.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "YouTube 上没有这个播放列表，或它是其他账号的私享列表。在插件设置里检查一下播放列表。"
+
+#: src/lists.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} 个视频"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/queue.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "YouTube 不提供“稍后观看”。在插件设置里填一个自己的播放列表。"
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/queue.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "“{piece}”不是播放列表的 ID 或链接。在插件设置里检查一下播放列表。"
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/queue.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} · YouTube"
+
+#: src/sign_in.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Google 登录没能自动续期。下次刷新时会再试。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/sign_in.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Google Client secret"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/sign_in.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Google 不认识这个 Client ID。检查一下，并确认 OAuth 客户端的类型是“TVs and Limited Input devices”。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/sign_in.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "有人在手机上拒绝了登录。按“立即刷新”获取新代码。"
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "这个 Google Cloud 项目只允许自己组织的账号登录。把它的受众群体设为“External”，或改用这样的账号，再按“获取新代码”。"
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "这个 Google 账号所在的组织不允许这样登录。按“获取新代码”，换一个 Google 账号登录。"

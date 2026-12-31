@@ -1,0 +1,66 @@
+# Lounge, radio: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "Radio Browser 已經沒有收錄這個電台了。"
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "網路電台"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "收聽你加入的電台，以及 radio-browser.info 目錄裡最熱門的電台，用 VLC 等播放器 App 播放。"
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "我的電台"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "熱門電台"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "我的電台"
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "電台名稱、radio-browser.info 上的電台連結或串流網址，每行一個，或用逗號隔開。用 Lounge 的搜尋也能找到電台。"
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "熱門電台的國家或地區"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "輸入國家或地區的名稱，或兩個字母的代碼，例如台灣或 TW。留空就顯示全球最熱門的電台。"
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser 裡沒有名為「{country}」的國家或地區。請在外掛程式設定裡檢查。"
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser 沒有收錄「{country}」的電台。請在外掛程式設定裡檢查國家或地區。"
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "熱門電台：{country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "這個外掛程式無法讀取 {service} 傳回的內容。"
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "你加入的串流"

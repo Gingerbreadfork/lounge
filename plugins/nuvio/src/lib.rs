@@ -250,7 +250,7 @@ fn resolve_profile(client: &mut Client) -> Result<i64, String> {
                 t!("Nuvio has no profile called {name}. Leave the field empty for the first profile.", name = wanted)
             } else {
                 // Translators: {name} is the profile name typed in the plugin's settings, and {names} the account's profiles with commas between them.
-                t!("Nuvio has no profile called {name}. Besides the first, it has: {names}.", name = wanted, names = names.join(", "))
+                t!("Nuvio has no profile called {name}. Besides the first, it has: {names}.", name = wanted, names = names.join(sdk::words::name_comma()))
             })
         }
     }

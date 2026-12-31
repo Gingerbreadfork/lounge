@@ -5,6 +5,7 @@
   import Icon from '../lib/Icon.svelte';
   import { language, t, tc, tn } from '../lib/lang.svelte';
   import { act, app, goBack, quiet, toast, unpair } from '../lib/state.svelte';
+  import { closeUp } from '../lib/words';
 
   type Arrow = 'U' | 'D' | 'L' | 'R';
   const LENGTH = 4;
@@ -167,7 +168,7 @@
             {#if kids.leftMs != null}<p>{left(kids.leftMs)}</p>{/if}
             {#if kids.bedtimeStartsMs && kids.bedtimeStartsMs > Date.now()}
               <!-- Translators: {time} is a time of day in the evening -->
-              <p class="caption">{t('Bedtime starts at {time}.', { time: clock(new Date(kids.bedtimeStartsMs)) })}</p>
+              <p class="caption">{closeUp(t('Bedtime starts at {time}.', { time: clock(new Date(kids.bedtimeStartsMs)) }))}</p>
             {/if}
           {/if}
           <div class="actions">

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_background_too_heavy">這台電視跑不動「%1$s」，背景改為靜止</string>
+    <string name="home_screen_background_not_drawn">這台電視無法畫出「%1$s」，背景改為靜止</string>
+    <string name="home_screen_hidden">已在所有區塊中隱藏。按返回鍵復原</string>
+    <string name="home_screen_shown">已在所有區塊中重新顯示</string>
+    <string name="home_screen_undone">已重新顯示</string>
+    <string name="home_screen_source_hidden">已隱藏「%1$s」的所有內容。按返回鍵復原，之後也可到設定的「區塊」重新顯示</string>
+    <string name="home_screen_row_hidden">已隱藏「%1$s」。按返回鍵復原，之後也可到設定的「區塊」重新顯示</string>
+    <string name="home_screen_row_hidden_unnamed">已隱藏這個區塊。按返回鍵復原，之後也可到設定的「區塊」重新顯示</string>
+    <string name="home_screen_pinned_app">已釘選到「我的 App」最前面</string>
+    <string name="home_screen_unpinned_app">已從「我的 App」取消釘選</string>
+    <string name="home_screen_pinned_stage">已釘選到舞台</string>
+    <string name="home_screen_unpinned_stage">已從舞台取消釘選</string>
+    <string name="home_screen_that_channel">所選頻道</string>
+    <string name="home_screen_error_storage_full">電視的儲存空間滿了。請在電視的設定裡清出一些空間，然後再試一次。</string>
+    <string name="home_screen_error_gone">「%1$s」已經不在這台電視上，可能是它的 App 把它移除了。</string>
+    <string name="home_screen_error_nothing_opens">這台電視上沒有 App 能開啟「%1$s」。請確認原本的 App 還安裝在電視上。</string>
+    <string name="home_screen_error_not_installed">這台電視沒有安裝「%1$s」。請從 Play 商店安裝，然後再試一次。</string>
+    <string name="home_screen_error_no_video_player">這台電視上沒有 App 能播放「%1$s」。請安裝 VLC 或其他影片播放器，然後再試一次。</string>
+    <string name="home_screen_error_no_player">這台電視上沒有 App 能播放「%1$s」。請安裝 VLC 或其他播放器，然後再試一次。</string>
+    <string name="home_screen_error_notification_access">Lounge 還看不到正在播放的內容。請在 Lounge 設定裡開啟通知存取權。</string>
+    <string name="home_screen_error_not_playing">這個 App 已停止播放。請開啟 App 重新播放。</string>
+    <string name="home_screen_error_no_answer">「%1$s」的來源沒有回應。請確認它正在執行，然後再試一次。</string>
+    <string name="home_screen_error_busy">電視忙碌中。請稍後再試。</string>
+    <string name="home_screen_error_wrong_link">Lounge 無法從這裡開啟「%1$s」。請改從它的 App 開啟。</string>
+    <string name="home_screen_error_not_allowed">Android 不允許 Lounge 開啟「%1$s」。請改從它的 App 開啟。</string>
+    <string name="home_screen_error_plugin_stopped">「%1$s」的外掛程式中途停止了。請稍後再試。</string>
+    <string name="home_screen_error_other">無法開啟「%1$s」。請稍後再試。</string>
+    <string name="home_screen_rows_all_shown">已全部顯示</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="other">已隱藏 %1$d 個</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">通知已清除</string>
+    <string name="home_screen_notification_dismissed">已清除</string>
+    <string name="home_screen_notifications_app_hidden">已隱藏「%1$s」的通知。可到設定的「通知」重新顯示</string>
+    <string name="home_screen_removed_from_group">已移出「%1$s」</string>
+    <string name="home_screen_group_deleted">已刪除「%1$s」</string>
+    <string name="home_screen_cant_listen">無法啟動語音輸入。請再試一次。</string>
+    <string name="home_screen_accessory_low">「%1$s」電量不足，還剩 %2$s。</string>
+    <string name="home_screen_marked_watched">已標示為已觀看</string>
+</resources>

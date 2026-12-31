@@ -24,7 +24,7 @@
   import { t, tc, tn } from '../lib/lang.svelte';
   import { act, app, done, go, goBack, quiet, toast, unpair } from '../lib/state.svelte';
   import { callBack, goingOut, inTurn, later, newest, take, visit } from '../lib/turns';
-  import { ago, around, list } from '../lib/words';
+  import { ago, around, list, sentences } from '../lib/words';
   import { onDestroy, untrack } from 'svelte';
 
   let { id }: { id?: string } = $props();
@@ -435,12 +435,13 @@
    *  `help`, an address that only shows what one looks like stays text too. */
   function linked(text: string, help = false): { text: string; href?: string }[] {
     const parts: { text: string; href?: string }[] = [];
-    const link = /https?:\/\/[^\s]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s]*/gi;
+    // Chinese sets no space after an address, so its letters and full-width marks end one.
+    const link = /https?:\/\/[^\s\p{Script=Han}\u3000-\u303f\uff00-\uffef]+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s\p{Script=Han}\u3000-\u303f\uff00-\uffef]*/giu;
     let last = 0;
     for (const m of text.matchAll(link)) {
       let found = m[0];
       // Punctuation that ends the sentence is not part of the address.
-      while (/[.,;:)!?…]$/.test(found)) found = found.slice(0, -1);
+      while (/[.,;:)!?…”]$/.test(found)) found = found.slice(0, -1);
       if (!found || /^https?:\/\/$/i.test(found) || (help && example(found))) continue;
       const start = m.index ?? 0;
       if (start > last) parts.push({ text: text.slice(last, start) });
@@ -669,7 +670,7 @@
 
     <section class="section">
       <!-- Translators: {key} is the first eight characters of the key the plugin's publisher signs with -->
-      <p class="caption">{reachText(current)} {current.told ? t('It is told what you mark as watched or hide.') : ''} {refreshText(current)} {t('Updates are taken only from its publisher, whose key starts {key}.', { key: `${current.publisher.slice(0, 4)} ${current.publisher.slice(4, 8)}` })}</p>
+      <p class="caption">{sentences(reachText(current), current.told ? t('It is told what you mark as watched or hide.') : '', refreshText(current), t('Updates are taken only from its publisher, whose key starts {key}.', { key: `${current.publisher.slice(0, 4)} ${current.publisher.slice(4, 8)}` }))}</p>
       {#if !current.builtIn}<Confirm label={t('Remove plugin')} confirm={t('Yes, remove it and its settings')} onconfirm={() => command(current!, 'remove')} />{/if}
     </section>
   {:else}

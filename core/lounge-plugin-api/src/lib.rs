@@ -76,7 +76,7 @@ pub fn host_in_setting(value: &str) -> Option<String> {
 /// Every host a setting's value names: one address, or several separated by spaces, commas or
 /// semicolons, each with or without its scheme.
 pub fn hosts_in_setting(value: &str) -> Vec<String> {
-    let mut hosts: Vec<String> = value.split([' ', ',', ';', '\n', '\t']).filter(|t| !t.trim().is_empty()).filter_map(host_in_setting).collect();
+    let mut hosts: Vec<String> = value.split(|c| matches!(c, ' ' | '\n' | '\t') || lounge_words::is_comma(c) || lounge_words::is_semicolon(c)).filter(|t| !t.trim().is_empty()).filter_map(host_in_setting).collect();
     hosts.sort();
     hosts.dedup();
     hosts
@@ -1715,6 +1715,7 @@ mod tests {
         let listed = Manifest { fetch_hosts: vec!["$server".into()], ..Default::default() };
         assert!(listed.allows_host_with("fd00::5", &pcs) && listed.allows_host_with("gaming-pc", &pcs) && !listed.allows_host_with("other", &pcs));
         assert_eq!(hosts_in_setting("  "), Vec::<String>::new());
+        assert_eq!(hosts_in_setting("nas.local，192.168.0.50"), ["192.168.0.50", "nas.local"]);
         assert!(m.home_hosts(&|_| None).iter().all(|h| h != "*"));
 
         let tuner = Manifest { fetch_hosts: vec![LOCAL_NETWORK.into()], ..Default::default() };

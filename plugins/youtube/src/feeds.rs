@@ -295,7 +295,7 @@ pub fn parse_sources(raw: &str) -> Result<Vec<Source>, String> {
     for line in raw.lines().map(str::trim).filter(|l| !l.is_empty()) {
         let before = out.len();
         let mut unknown: Option<&str> = None;
-        let pieces: Vec<&str> = line.split([',', ';']).map(str::trim).filter(|s| !s.is_empty()).collect();
+        let pieces: Vec<&str> = line.split(|c| sdk::words::is_comma(c) || sdk::words::is_semicolon(c)).map(str::trim).filter(|s| !s.is_empty()).collect();
         for (i, piece) in pieces.iter().enumerate() {
             // After an id and the link to the same channel comes that channel's title, whose
             // words name nothing unless one is plainly a link or a handle.

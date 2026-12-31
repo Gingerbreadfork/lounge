@@ -138,8 +138,7 @@ impl Finished {
 }
 
 pub fn first_sentence(s: &str) -> String {
-    let end = s.find(". ").map_or(s.len(), |i| i + 1);
-    s[..end].chars().take(160).collect::<String>().trim().to_string()
+    lounge_plugin_sdk::words::first_sentence(s).chars().take(160).collect::<String>().trim().to_string()
 }
 
 /// Whether two ids name one item. The server may write an id with or without dashes.

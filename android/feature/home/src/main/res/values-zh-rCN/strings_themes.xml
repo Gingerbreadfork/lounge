@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">暮色</string>
+    <string name="themes_dusk_tagline">靛蓝夜色，珊瑚色的灯</string>
+    <string name="themes_house_title">影厅</string>
+    <string name="themes_house_tagline">暖调梅紫，钨丝灯光</string>
+    <string name="themes_hearth_title">炉边</string>
+    <string name="themes_hearth_tagline">赭褐墙面，炉火映照</string>
+    <string name="themes_opera_title">歌剧院</string>
+    <string name="themes_opera_tagline">红丝绒与鎏金</string>
+    <string name="themes_marquee_title">灯牌</string>
+    <string name="themes_marquee_tagline">藏青底色，影院灯泡</string>
+    <string name="themes_green_room_title">墨绿厅</string>
+    <string name="themes_green_room_tagline">深绿墙面，黄铜灯</string>
+    <string name="themes_moonlight_title">月光</string>
+    <string name="themes_moonlight_tagline">冷调石板灰，清朗月色</string>
+    <string name="themes_graphite_title">石墨</string>
+    <string name="themes_graphite_tagline">不带色彩，只有暖白</string>
+    <string name="themes_cabaret_title">歌舞夜</string>
+    <string name="themes_cabaret_tagline">紫黑夜色，粉色霓虹</string>
+    <string name="themes_aquarium_title">水族馆</string>
+    <string name="themes_aquarium_tagline">深青色，鱼缸的微光</string>
+    <string name="themes_absinthe_title">苦艾</string>
+    <string name="themes_absinthe_tagline">暗橄榄绿，金绿微光</string>
+    <string name="themes_ultraviolet_title">紫外光</string>
+    <string name="themes_ultraviolet_tagline">近乎全黑，一抹紫光</string>
+    <string name="themes_blackout_title">熄灯</string>
+    <string name="themes_blackout_tagline">真正的黑，适合 OLED 屏幕</string>
+    <string name="themes_high_contrast_title">高对比度</string>
+    <string name="themes_high_contrast_tagline">文字和边框更醒目</string>
+</resources>

@@ -149,6 +149,8 @@ fn a_tile_opens_the_event_whole() {
     // The sheet follows the TV's clock as it is now, and an event that is over has none.
     tv.clock_24h(false);
     assert_eq!(rows(&sheet_of("Dentist"))[0], "When: Saturday 19, 9:30 am – 10:30 am");
+    let in_chinese = sdk::words::in_language("zh-CN", &[<Calendars as sdk::Plugin>::locales()], || rows(&sheet_of("Night shift"))[0].clone());
+    assert!(in_chinese.contains("今天下午 9:00") && in_chinese.contains("明天上午 7:00"), "{in_chinese}");
     tv.at(that_afternoon() + 3 * DAY_MS);
     assert_eq!(Calendars::sheet(&items.iter().find(|i| i.title == "Dentist").unwrap().id).unwrap_err(), "That event has passed or left the calendar.");
     assert_eq!(rows(&sheet_of("School holidays"))[0], "When: Tuesday 15 – Wednesday 23");
@@ -796,6 +798,7 @@ fn links_past_the_most_that_are_read_are_said_to_be_left_out() {
 fn links_are_read_forgivingly() {
     assert_eq!(links("webcal://p01.example.com/published/2/abc").unwrap(), ["https://p01.example.com/published/2/abc"]);
     assert_eq!(links(" HTTPS://a.example/x.ics, http://nas.local/cal.ics;WEBCALS://b.example/y ").unwrap(), ["https://a.example/x.ics", "http://nas.local/cal.ics", "https://b.example/y"]);
+    assert_eq!(links("https://a.example/x.ics，https://b.example/y").unwrap(), ["https://a.example/x.ics", "https://b.example/y"]);
     let many: Vec<String> = (0..12).map(|n| format!("https://c{n}.example/cal.ics")).collect();
     assert_eq!(links(&many.join(" ")).unwrap().len(), 12);
     assert!(links("ftp://a.example/x.ics").is_err() && links("basic.ics").is_err());

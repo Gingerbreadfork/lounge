@@ -670,6 +670,23 @@ fn a_plugin_s_log_shows_where_an_address_leads_and_nothing_more() {
     assert!(line.ends_with(" info: GET https://host/path failed"), "{line}");
     assert_eq!(redact_urls("→http://u:p@a.tv/x?k=v and \"ftp://b.tv/y#z\""), "→http://a.tv/x and \"ftp://b.tv/y\"");
     assert_eq!(redact_urls("odd :// text, no address"), "odd :// text, no address");
+    // Any mark may be part of a password, so an address goes on to the next space, even where a
+    // Chinese sentence after it goes too.
+    for mark in ["，", "。", "；", "：", "！", "？", "、", "（", "）", "”", "密", "の", "ท"] {
+        for (address, kept) in [
+            ("http://a.tv/x?password=abc@SECRET", "http://a.tv/x"),
+            ("http://a.tv/x?k=v&password=P@SECRET", "http://a.tv/x"),
+            ("http://a.tv/x#t@SECRET", "http://a.tv/x"),
+            ("http://a.tv?@SECRET", "http://a.tv"),
+        ] {
+            let address = address.replace('@', mark);
+            assert_eq!(redact_urls(&format!("读取{address} failed")), format!("读取{kept} failed"), "{address}");
+        }
+        let signed = format!("http://bob:P{mark}SECRET@a.tv/x failed");
+        assert_eq!(redact_urls(&signed), "http://a.tv/x failed");
+    }
+    // Right after the server nothing is cut, so the sentence stays.
+    assert_eq!(redact_urls("无法连接http://nas:8096，请检查服务器。"), "无法连接http://nas:8096，请检查服务器。");
     // A sign-in link is written without its scheme, so it reaches the phone whole.
     let sign_in = "open accounts.example.com/authorize?client_id=abc&code_challenge=xyz.";
     assert_eq!(redact_urls(sign_in), sign_in);
@@ -687,12 +704,28 @@ fn an_address_kept_as_a_secret_is_only_ever_told_by_its_server() {
     assert_eq!(cut("https://Cal.example.org/ical/private-abc/basic.ics: 404"), "https://Cal.example.org 404");
     assert_eq!(cut("the server at tv.example.com:8080 is away"), "the server at tv.example.com:8080 is away");
     assert_eq!(cut("https://other.example/path é"), "https://other.example/path é");
+    for mark in ["，", "。", "；", "：", "！", "？", "、", "（", "）", "”", "张伟", "の", "ท"] {
+        for rest in ["/get/bob/pa@ss99", "/ical/@-SECRET", "/x?k=@SECRET", "?k=@SECRET", "#@SECRET"] {
+            let rest = rest.replace('@', mark);
+            assert_eq!(cut(&format!("无法读取http://tv.example.com{rest} failed")), "无法读取http://tv.example.com failed", "{rest}");
+            assert_eq!(cut(&format!("tv.example.com:8080{rest} failed")), "tv.example.com:8080 failed", "{rest}");
+        }
+    }
     assert_eq!(logs.cut("other", "http://tv.example.com/path"), "http://tv.example.com/path");
     // A secret that is no address is left out wherever a plugin, or a panic in it, repeats it.
     logs.note_secret("tv", " S3CR3Tkey ");
     logs.note_secret("tv", "1234");
     assert_eq!(cut("panicked at src/lib.rs:9:5: bad S3CR3Tkey at 1234"), "panicked at src/lib.rs:9:5: bad … at 1234");
     assert_eq!(logs.cut("other", "bad S3CR3Tkey"), "bad S3CR3Tkey");
+    // A password that looks like addresses once split at a Chinese comma is still a password.
+    logs.note_secret("other", "a/b，c.d/e");
+    assert_eq!(logs.cut("other", "sign-in a/b，c.d/e refused"), "sign-in … refused");
+    logs.note_secret("semi", "https://one.example/private-a;https://two.example/private-b");
+    assert_eq!(logs.cut("semi", "https://two.example/private-b and https://one.example/private-a"), "https://two.example and https://one.example");
+    logs.note_secret("word", "a/b;c.d/e");
+    assert_eq!(logs.cut("word", "sign-in a/b;c.d/e refused"), "sign-in … refused");
+    logs.note_secret("zh", "https://one.example/private-a，https://two.example/private-b");
+    assert_eq!(logs.cut("zh", "https://two.example/private-b and https://one.example/private-a"), "https://two.example and https://one.example");
     logs.note_secret("cal", "https://one.example/private-a/basic.ics\nhttps://two.example/private-b/basic.ics, three.example/private-c");
     let said = logs.cut("cal", "https://two.example/private-b/basic.ics and https://three.example/private-c and https://one.example/private-a/x");
     assert_eq!(said, "https://two.example and https://three.example and https://one.example");

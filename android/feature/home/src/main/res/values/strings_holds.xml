@@ -20,8 +20,6 @@
     <string name="holds_ok_accessibility_again">OK opens Accessibility, where turning Lounge remote buttons off and on again starts it.</string>
     <string name="holds_ok_accessibility">OK opens Accessibility to turn it back on.</string>
     <string name="holds_ok_power_setup">OK opens Power Setup.</string>
-    <!-- Two whole sentences one after the other: what happened, then what OK does. -->
-    <string name="holds_two_sentences" translatable="false">%1$s %2$s</string>
     <!-- Under the row that opens the TV's own screen for choosing the home screen. -->
     <string name="holds_home_choose">Choose Lounge as the home screen there, then press Back.</string>
     <!-- Said after OK put it right. -->

@@ -45,6 +45,7 @@ import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.ask.line
 import tv.lounge.feature.home.palette
 import tv.lounge.feature.home.screensaver.words
+import tv.lounge.feature.home.spokenStop
 
 /**
  * Pop-ups from the home, such as a ring at the door: a card in the bottom corner with a picture
@@ -278,7 +279,7 @@ internal fun popUpCard(context: Context, palette: LoungeColors, alert: HomeAlert
         }
         clipToOutline = true
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        contentDescription = listOfNotNull(alert.title, alert.message).joinToString(". ")
+        contentDescription = listOfNotNull(alert.title, alert.message).joinToString(spokenStop(context.resources))
     }
     val picture = alert.image?.let {
         ImageView(context).apply {

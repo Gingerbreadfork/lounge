@@ -324,7 +324,7 @@ fn same_name(typed: &str, title: &str) -> bool {
 }
 
 fn libraries_setting() -> Vec<String> {
-    host::setting("libraries").unwrap_or_default().split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()
+    host::setting("libraries").unwrap_or_default().split(sdk::words::is_comma).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()
 }
 
 struct Server {
@@ -696,7 +696,7 @@ pub fn address_to_enter(server: &Found) -> Option<String> {
 /// "Den is at http://192.168.0.10:32400, Cabin is at …" for the first few servers.
 fn named_addresses(servers: &[Found]) -> String {
     let named: Vec<String> = servers.iter().filter_map(|s| Some(named_address(&s.name, &address_to_enter(s)?))).take(SERVERS_NAMED).collect();
-    named.join(", ")
+    named.join(sdk::words::comma())
 }
 
 fn named_address(server: &str, address: &str) -> String {
@@ -981,8 +981,7 @@ fn identity(body: &str) -> Result<(String, String, String), serde_json::Error> {
 }
 
 fn first_sentence(s: &str) -> String {
-    let end = s.find(". ").map_or(s.len(), |i| i + 1);
-    s[..end].chars().take(160).collect::<String>().trim().to_string()
+    sdk::words::first_sentence(s).chars().take(160).collect::<String>().trim().to_string()
 }
 
 #[cfg(test)]

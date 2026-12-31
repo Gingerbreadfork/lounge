@@ -1,0 +1,274 @@
+# Lounge, podcasts: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/cache.rs
+msgid "The link {address} is not a podcast feed. Check it in the plugin's settings."
+msgstr "{address} 不是播客订阅源。在插件设置里检查一下链接。"
+
+#. {title} is a podcast's name.
+#: src/cache.rs
+msgid "{title} has no episodes with a file to play."
+msgstr "“{title}”没有可播放的单集。"
+
+#: src/fetch.rs
+msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "{address} 的订阅源太大，连一部分也读不了。这里只需要最新的单集，发布者的其他链接也许有小一点的订阅源。"
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "“{title}”的订阅源太大，连一部分也读不了。这里只需要最新的单集，发布者的其他链接也许有小一点的订阅源。"
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
+msgstr "{address} 已经没有订阅源了。在插件设置里检查一下链接。"
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Check the link in the plugin's settings."
+msgstr "“{title}”的订阅源已经没有了。在插件设置里检查一下链接。"
+
+#: src/fetch.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "{address} 已经没有播客订阅源了。可以在主屏幕上用它的卡片取消关注。"
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Stop following it from its tile on the home."
+msgstr "“{title}”的订阅源已经没有了。可以在主屏幕上用它的卡片取消关注。"
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more."
+msgstr "{address} 已经没有订阅源了。"
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone."
+msgstr "“{title}”的订阅源已经没有了。"
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "{address} 的订阅源没有响应。检查电视的网络连接，或在主屏幕上用播客的卡片取消关注。"
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "“{title}”的订阅源没有响应。检查电视的网络连接，或在主屏幕上用播客的卡片取消关注。"
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "{address} 的订阅源没有响应。检查插件设置里的链接和电视的网络连接。"
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "“{title}”的订阅源没有响应。检查插件设置里的链接和电视的网络连接。"
+
+#: src/fetch.rs
+msgid "The feed at {address} answered with error {status}. Try again later."
+msgstr "{address} 的订阅源返回错误 {status}。稍后再试。"
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} answered with error {status}. Try again later."
+msgstr "“{title}”的订阅源返回错误 {status}。稍后再试。"
+
+#: src/following.rs
+msgid "There is no podcast feed at this podcast's address, so it can't be followed."
+msgstr "这个播客的地址没有订阅源，所以无法关注。"
+
+#: src/following.rs
+msgid "Stop following"
+msgstr "取消关注"
+
+#: src/following.rs
+msgid "Also added in the plugin's settings"
+msgstr "插件设置里也添加了"
+
+#: src/following.rs
+msgid "Added in the plugin's settings"
+msgstr "已在插件设置里添加"
+
+#: src/following.rs
+msgid "Can't be followed"
+msgstr "无法关注"
+
+#: src/following.rs
+msgid "There is no podcast feed at its address."
+msgstr "它的地址没有播客订阅源。"
+
+#: src/following.rs
+msgid "Follow"
+msgstr "关注"
+
+#: src/following.rs
+msgid "No podcast feed"
+msgstr "没有播客订阅源"
+
+#: src/following.rs
+msgid "There is no podcast feed at its address any more."
+msgstr "它的地址已经没有播客订阅源了。"
+
+#: src/following.rs
+msgid "Its episodes can't be shown, but it can be followed all the same."
+msgstr "现在无法显示单集，但仍然可以关注。"
+
+#: src/following.rs
+msgid "Its episodes can't be shown. Try again later."
+msgstr "现在无法显示单集。稍后再试。"
+
+#: src/following.rs
+msgid "The feed didn't answer"
+msgstr "订阅源没有响应"
+
+#: src/following.rs src/lib.rs
+msgid "This podcast has no episodes to play yet."
+msgstr "这个播客还没有可播放的单集。"
+
+#: src/following.rs
+msgid "Latest episodes"
+msgstr "最新单集"
+
+#. {most} is always 200.
+#: src/following.rs
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "在电视上最多关注 {most} 个播客，现在已经满了。先取消关注一个，再试一次。"
+
+#: src/following.rs
+msgid "This episode is no longer in the podcast's feed."
+msgstr "这一集已经不在播客的订阅源里了。"
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "这张卡片已经过期。刷新插件，再试一次。"
+
+#: src/lib.rs
+msgid "Podcasts"
+msgstr "播客"
+
+#: src/lib.rs
+msgid "New episodes of the podcasts you follow, from their feeds, played in a player app such as VLC."
+msgstr "显示你关注的播客的最新单集，内容来自它们的订阅源，用 VLC 等播放器应用播放。"
+
+#: src/lib.rs
+msgid "New podcast episodes"
+msgstr "播客新单集"
+
+#: src/lib.rs
+msgid "Your podcasts"
+msgstr "我的播客"
+
+#: src/lib.rs
+msgid "Podcasts you follow"
+msgstr "关注的播客"
+
+#: src/lib.rs
+msgid "Feed links, Apple Podcasts links or a link to an OPML export, one per line or separated by commas. An OPML file from another podcast app can be pasted in whole. Podcasts can also be followed from Lounge's search."
+msgstr "订阅源链接、Apple Podcasts 链接或 OPML 导出文件的链接，每行一个，或用逗号隔开。其他播客应用导出的 OPML 文件，可以把内容整个粘贴进来。也可以在 Lounge 的搜索里关注播客。"
+
+#: src/lib.rs
+msgid "Episodes per podcast"
+msgstr "每个播客的单集数"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "仅最近 … 天"
+
+#: src/lib.rs
+msgid "0 shows each feed's newest episodes whatever their age."
+msgstr "设为 0 就显示每个订阅源最新的单集，不管是多久以前的。"
+
+#: src/lib.rs
+msgid "Your podcasts row"
+msgstr "“我的播客”栏目"
+
+#: src/lib.rs
+msgid "A tile per podcast that plays its latest episode."
+msgstr "每个播客一张卡片，按下播放最新一集。"
+
+#: src/lib.rs
+msgid "Country for search"
+msgstr "搜索时优先的国家或地区"
+
+#: src/lib.rs
+msgid "Two letters, like au or gb, so search finds the podcasts of your country first. Left empty, it follows your Apple links."
+msgstr "两个字母，例如 au 或 gb，搜索时会先找这个国家或地区的播客。留空就按你的 Apple 链接来定。"
+
+#: src/lib.rs
+msgid "No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."
+msgstr "还没有播客。在 Lounge 的搜索里关注一个，或在插件设置里添加订阅源链接、Apple Podcasts 链接或 OPML 导出文件。"
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} has no episodes to play yet."
+msgstr "“{title}”还没有可播放的单集。"
+
+#. {piece} is a link typed into the plugin's settings.
+#: src/sources.rs
+msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
+msgstr "“{piece}”是 Apple 链接，但里面没有播客 ID。打开播客自己的页面，复制那里的链接。"
+
+#. {piece} is the start of a link typed into the plugin's settings.
+#: src/sources.rs
+msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
+msgstr "Lounge 无法读取“{piece}”这个链接。在插件设置里检查一下播客。"
+
+#: src/sources.rs
+msgid "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "有一个播客既不是订阅源链接，也不是 Apple Podcasts 链接。在插件设置里检查一下。"
+
+#: src/sources.rs
+msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."
+msgstr "你填的播客里有一个只在 Apple Podcasts 上，没有可读取的订阅源。"
+
+#. {title} is a podcast's name.
+#: src/sources.rs
+msgid "{title} is only on Apple Podcasts, with no feed to read."
+msgstr "“{title}”只在 Apple Podcasts 上，没有可读取的订阅源。"
+
+#: src/sources.rs
+msgid "Apple has no podcast with the id {id}. Check the link in the plugin's settings."
+msgstr "Apple 上没有 ID 为 {id} 的播客。在插件设置里检查一下链接。"
+
+#: src/sources.rs
+msgid "The list at {address} holds no podcast feeds. Check the link in the plugin's settings."
+msgstr "{address} 的列表里没有播客订阅源。在插件设置里检查一下链接。"
+
+#: src/tiles.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} 小时"
+
+#: src/tiles.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分钟"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/tiles.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#. {show} is a podcast's name and {length} how long the episode runs, such as "48 minutes".
+#: src/tiles.rs
+msgid "{show}, {length}"
+msgstr "{show}，{length}"
+
+#: src/tiles.rs
+msgid "No episodes to show"
+msgstr "没有可显示的单集"
+
+#: src/tiles.rs
+msgid "Episodes on their way"
+msgstr "单集稍后就到"
+
+#. {title} is the title of a podcast's newest episode.
+#: src/tiles.rs
+msgid "Latest: {title}"
+msgstr "最新：{title}"

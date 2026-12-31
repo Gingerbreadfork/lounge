@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">正在检查…</string>
+    <string name="updates_word_available">可更新到 %1$s</string>
+    <string name="updates_word_downloading">正在下载…</string>
+    <string name="updates_word_ready">%1$s 已就绪</string>
+    <string name="updates_word_installing">正在安装…</string>
+    <string name="updates_word_problem">有问题</string>
+    <string name="updates_word_up_to_date">已是最新</string>
+    <string name="updates_word_manual">手动</string>
+    <string name="updates_title">更新</string>
+    <string name="updates_not_checked">尚未检查</string>
+    <string name="updates_checked_ago">%1$s检查过</string>
+    <string name="updates_checked_never">从未检查</string>
+    <string name="updates_press_to_check">按确定键立即检查</string>
+    <string name="updates_new_versions">新版本</string>
+    <string name="updates_mode_install">自动安装</string>
+    <string name="updates_mode_tell">先通知我</string>
+    <string name="updates_get">获取 Lounge %1$s</string>
+    <string name="updates_download">下载</string>
+    <string name="updates_downloading">正在下载 Lounge %1$s</string>
+    <string name="updates_percent">%1$d%%</string>
+    <string name="updates_install">安装 Lounge %1$s</string>
+    <string name="updates_confirm">确认</string>
+    <string name="updates_now">立即</string>
+    <string name="updates_installing">正在安装 Lounge %1$s…</string>
+    <string name="updates_allow_install">允许 Lounge 安装更新</string>
+    <string name="updates_install_hint">按确定键打开 Android 的列表：在那里开启 Lounge，再按返回键</string>
+    <string name="updates_closes_hint">更新时 Lounge 会关闭。如果一分钟后还没回来，就手动打开。</string>
+    <string name="updates_whats_new">%1$s 的更新内容</string>
+    <string name="updates_how_silent">Lounge 每天会到 GitHub 检查两次新版本。更新通常在电视关闭后自动安装，装好后 Lounge 一切照旧。</string>
+    <string name="updates_how_power_setup">Lounge 每天会到 GitHub 检查两次新版本。高级权限通常在电视关闭后直接安装更新，无需确认。</string>
+    <string name="updates_how_confirm">Lounge 每天会到 GitHub 检查两次新版本。Android 会让你确认这次更新，Play 保护机制可能会提示没见过这个开发者：选择“更多详情”，再选择“仍然安装”。这次之后，更新会自动安装。</string>
+    <string name="updates_how_needs_permission">Lounge 每天会到 GitHub 检查两次新版本。Android 还不允许 Lounge 安装应用。想开启，在电视的设置里依次打开“应用”、“特殊应用权限”、“安装未知应用”，或开启高级权限。</string>
+    <string name="updates_how_tell">Lounge 每天会到 GitHub 检查两次新版本，有更新时在主屏幕上告诉你。没有你的同意，不会下载或安装。</string>
+    <string name="updates_how_off">只有选择第一项时，Lounge 才会检查新版本。没有你的同意，不会下载或安装。</string>
+    <string name="updates_how_confirm_short">Android 会让你确认更新，Play 保护机制可能会提示没见过这个开发者：选择“更多详情”，再选择“仍然安装”。</string>
+</resources>

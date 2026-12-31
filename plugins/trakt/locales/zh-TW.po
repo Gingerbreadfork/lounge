@@ -1,0 +1,91 @@
+# Lounge, trakt: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Trakt no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Trakt 的登入已經失效。下次重新整理時會自動更新，也可以按「立即重新整理」。"
+
+#: src/lib.rs
+msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
+msgstr "請求太頻繁，Trakt 要求先暫停一下。下次重新整理時會再試一次。"
+
+#. developer.trakt.tv/apps is where a Trakt app is made, and where its owner links a GitHub account.
+#: src/lib.rs
+msgid "Trakt refused this Client ID. Check it against your app at developer.trakt.tv/apps, and link your GitHub account there: Trakt refuses an app without one."
+msgstr "Trakt 拒絕了這個 Client ID。請到 developer.trakt.tv/apps 對照你的 App 檢查一下，並在那裡連結 GitHub 帳號：沒有連結的 App，Trakt 不接受。"
+
+#: src/lib.rs
+msgid "Continue watching, up next and your watchlist from Trakt, across every service."
+msgstr "把 Trakt 裡的「繼續觀看」、「接下來」和「待看清單」帶到主畫面，不限平台。"
+
+#: src/lib.rs
+msgid "Up next on Trakt"
+msgstr "接下來 · Trakt"
+
+#: src/lib.rs
+msgid "Watchlist on Trakt"
+msgstr "待看清單 · Trakt"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#: src/lib.rs
+msgid "At developer.trakt.tv/apps link your GitHub account, create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "到 developer.trakt.tv/apps 連結你的 GitHub 帳號，建立一個 App（名稱隨意，redirect 填 urn:ietf:wg:oauth:2.0:oob），再複製它的 Client ID。"
+
+#: src/lib.rs
+msgid "Client secret"
+msgstr "Client secret"
+
+#: src/lib.rs
+msgid "Only for an older Trakt app that has one. Leave it empty for a new app."
+msgstr "只有較早建立的 Trakt App 才有。新的 App 請留空。"
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "「接下來」區塊"
+
+#: src/lib.rs
+msgid "The next episode of each show you are part-way through."
+msgstr "你正在追的影集的下一集。"
+
+#: src/lib.rs
+msgid "Watchlist row"
+msgstr "「待看清單」區塊"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "用電視內建的搜尋開啟"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it."
+msgstr "開啟時，選取的內容會在電視內建的搜尋裡開啟，Google TV 會列出哪些平台可以看。關閉時，Lounge 會在你的 App 和外掛程式裡尋找。"
+
+#: src/lib.rs
+msgid "Could not renew the Trakt sign-in. It tries again on the next refresh."
+msgstr "無法更新 Trakt 的登入狀態。下次重新整理時會再試一次。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
+msgstr "有人在 trakt.tv 上拒絕了這次登入。請按「立即重新整理」取得新代碼。"
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt 拒絕了 Client secret。請到 developer.trakt.tv/apps 對照你的 App 檢查一下；如果 App 沒有，就把它清空。"
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt 拒絕了這個 Trakt App 的登入。如果它在 developer.trakt.tv/apps 上有 Client secret，請填到外掛程式設定裡。"

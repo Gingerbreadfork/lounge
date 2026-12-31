@@ -1,0 +1,187 @@
+# Lounge, weather: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "天气"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "显示你填写的城市现在和未来一周的天气，数据来自 Open-Meteo.com。"
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "城市"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "有重名时，在后面加上逗号和所在地区，例如 Portland, Maine。也可以填坐标，例如 45.76, 4.84。"
+
+#: src/lib.rs
+msgid "Name to show"
+msgstr "显示名称"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "给这个地方起个名字，例如“家”。不填的话，坐标会显示为数字。"
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "用华氏度显示温度"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "城市"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "{service} 没有找到“{asked}”。检查拼写，换成英文名试试，或在地区前加逗号，例如 Portland, Maine。"
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "晴"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "晴"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "大部晴朗"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "大部晴朗"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "多云"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "阴"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "雾"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "毛毛细雨"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "毛毛雨"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "冻毛毛雨"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "小雨"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "中雨"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "大雨"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "冻雨"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "小雪"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "中雪"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "大雪"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "小阵雨"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "阵雨"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "强阵雨"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "小阵雪"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "强阵雪"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "雷暴"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "雷暴伴冰雹"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "现在 {reading}"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "星期四"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "星期五"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "星期六"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "星期日"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "星期一"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "星期二"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "星期三"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "今天 {degrees}"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "明天 {degrees}"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{day} {degrees}"

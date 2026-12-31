@@ -98,7 +98,7 @@ enum class Next(@StringRes val said: Int) {
 
 /** A failure's whole text: [cause], then what [next] says follows. */
 internal fun failureMessage(resources: Resources, cause: String, next: Next?): String =
-    if (next == null) cause else "$cause ${resources.getString(next.said)}"
+    if (next == null) cause else twoSentences(cause, resources.getString(next.said))
 
 /** What Lounge does about new versions without being asked. */
 enum class UpdateMode {

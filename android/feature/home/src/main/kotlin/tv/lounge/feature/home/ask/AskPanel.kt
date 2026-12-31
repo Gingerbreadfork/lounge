@@ -81,6 +81,9 @@ import java.util.Locale
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.TileView
 import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.inChinese
+import tv.lounge.feature.home.lineLength
+import tv.lounge.feature.home.quotedNames
 import tv.lounge.feature.home.requestWhenReady
 import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.search.Hearing
@@ -90,7 +93,6 @@ import tv.lounge.feature.home.search.PanelCard
 import tv.lounge.feature.home.search.heard
 import tv.lounge.feature.home.search.listensHere
 import tv.lounge.feature.home.search.rememberListener
-import tv.lounge.feature.home.spokenList
 import tv.lounge.feature.home.tilePress
 import tv.lounge.feature.home.tileSize
 import tv.lounge.feature.home.tv.SET_OFF
@@ -376,7 +378,7 @@ internal fun AskPanel(
                     Spacer(Modifier.height(10.dp))
                     Text(
                         written,
-                        style = if (written.length <= 90) LoungeTheme.typography.displayL else LoungeTheme.typography.headline,
+                        style = if (lineLength(written) <= 90) LoungeTheme.typography.displayL else LoungeTheme.typography.headline,
                         color = colors.limelight,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.widthIn(max = ANSWER_WIDTH),
@@ -421,7 +423,7 @@ internal fun AskPanel(
                     Spacer(Modifier.height(16.dp))
                     Text(
                         answer.words,
-                        style = if (answer.words.length <= 90) LoungeTheme.typography.displayL else LoungeTheme.typography.headline,
+                        style = if (lineLength(answer.words) <= 90) LoungeTheme.typography.displayL else LoungeTheme.typography.headline,
                         color = colors.limelight,
                         maxLines = 7,
                         overflow = TextOverflow.Ellipsis,
@@ -515,12 +517,16 @@ private const val BLIND = "blind"
 
 /**
  * How a thing is named in [question]. One that is pressed, such as a lock, is named with the state
- * it is in, since the press may take it either way.
+ * it is in, since the press may take it either way. In [chinese] the brackets are full-width.
  */
-internal fun pressedName(switching: Switching, question: Int): String {
+internal fun pressedName(switching: Switching, question: Int, chinese: Boolean = false): String {
     val tile = switching.thing.tile
     val state = tile.subtitle?.takeIf { question == R.string.ask_confirm_press && it.isNotBlank() }
-    return if (state != null) "${tile.title} ($state)" else tile.title
+    return when {
+        state == null -> tile.title
+        chinese -> "${tile.title}（$state）"
+        else -> "${tile.title} ($state)"
+    }
 }
 
 /** What the person is asked before Ask AI does [deed]: things that go different ways get a line for each way. */
@@ -529,7 +535,7 @@ private fun confirmQuestion(deed: AskDeed): String {
     val resources = LocalResources.current
     return when (deed) {
         is AskDeed.Switch -> deed.each.groupBy { confirmWords(it) }.map { (question, those) ->
-            resources.getString(question, spokenList(resources, those.map { pressedName(it, question) }))
+            resources.getString(question, quotedNames(resources, those.map { pressedName(it, question, inChinese(resources)) }))
         }.joinToString("\n")
         is AskDeed.Sleep -> if (deed.minutes == 0) stringResource(R.string.ask_confirm_sleep_off) else pluralStringResource(R.plurals.ask_confirm_sleep, deed.minutes, deed.minutes)
         is AskDeed.Tv -> stringResource(R.string.ask_confirm_tv, deed.control.label)

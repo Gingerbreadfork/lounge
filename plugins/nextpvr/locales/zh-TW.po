@@ -1,0 +1,64 @@
+# Lounge, nextpvr: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a NextPVR server."
+msgstr "把 NextPVR 伺服器上的錄影、直播頻道和節目表帶到主畫面。"
+
+#: src/lib.rs
+msgid "Recordings on NextPVR"
+msgstr "錄影 · NextPVR"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "伺服器位址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8866"
+msgstr "例如 http://192.168.0.10:8866"
+
+#. a setting and its help. Settings and General are names in NextPVR's own menus.
+#: src/lib.rs
+msgid "PIN"
+msgstr "PIN"
+
+#. a setting and its help. Settings and General are names in NextPVR's own menus.
+#: src/lib.rs
+msgid "The server's PIN from Settings, General. New installs use 0000."
+msgstr "伺服器的 PIN，在「Settings」的「General」裡。新安裝時預設是 0000。"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "錄影數量"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "最新的幾個。"
+
+#: src/lib.rs
+msgid "NextPVR has no channels yet. Scan for channels in its settings first."
+msgstr "NextPVR 還沒有頻道。請先在它的設定裡掃描頻道。"
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "這張卡片已經過期。請重新整理外掛程式，然後再試一次。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "伺服器位址"
+
+#: src/lib.rs
+msgid "NextPVR at {address} didn't start a session. Check the server, then try again."
+msgstr "無法連上 NextPVR（{address}）。請檢查伺服器，然後再試一次。"
+
+#: src/lib.rs
+msgid "NextPVR rejected the PIN. Check it in the plugin's settings."
+msgstr "NextPVR 的 PIN 不對。請在外掛程式設定裡檢查。"

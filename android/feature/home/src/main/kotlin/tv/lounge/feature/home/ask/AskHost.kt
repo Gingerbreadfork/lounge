@@ -45,15 +45,16 @@ import tv.lounge.power.PowerStatus
 import tv.lounge.feature.home.HomeState
 import tv.lounge.feature.home.Overlay
 import tv.lounge.feature.home.R
+import tv.lounge.feature.home.namesLanguage
 import tv.lounge.feature.home.ownRoom
 import tv.lounge.feature.home.palette
+import tv.lounge.feature.home.quotedNames
 import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.search.SearchTitles
 import tv.lounge.feature.home.search.heard
 import tv.lounge.feature.home.search.listensHere
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
-import tv.lounge.feature.home.spokenList
 import tv.lounge.feature.home.title
 import tv.lounge.feature.home.tv.PhoneTvControls
 import tv.lounge.feature.home.tv.SLEEP_TIMER
@@ -238,6 +239,7 @@ internal fun AskHost(
         apps = stringResource(R.string.search_screen_row_apps),
         continueWatching = stringResource(R.string.search_screen_row_continue),
         yourApps = stringResource(R.string.search_screen_row_your_apps),
+        names = namesLanguage(),
     )
     val language = stringResource(DesignR.string.language_tag)
     // The core's calls block and cannot be stopped, so they run apart from the panel: a question
@@ -314,7 +316,7 @@ internal fun AskHost(
             onAsked = { scope.launch { prefs.useAskExample() } },
             onOpen = { things ->
                 val switched = things.filter { it.switches }.map { it.tile.title }
-                onDone(things.map { it.tile }, if (switched.isEmpty()) null else resources.getString(R.string.ask_switched, spokenList(resources, switched)), null)
+                onDone(things.map { it.tile }, if (switched.isEmpty()) null else resources.getString(R.string.ask_switched, quotedNames(resources, switched)), null)
             },
             // A tile the person pressed themselves needs no word about who pressed it.
             onPressed = { thing -> onDone(listOf(thing.tile), null, null) },

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">重启这台电视</string>
+    <string name="restart_tv_confirm">确认重启这台电视</string>
+    <string name="restart_tv_subtitle">关闭电视，再重新启动</string>
+    <string name="restart_tv_needs_power_setup">需要高级权限。按确定键打开。</string>
+    <string name="restart_tv_restarting">正在重启…</string>
+    <string name="restart_tv_did_not_restart">这台电视没有重启。到电视自己的设置里重启试试。</string>
+    <string name="restart_lounge_title">重启 Lounge</string>
+    <string name="restart_lounge_subtitle">关闭 Lounge 再重新打开，适合显示不正常的时候</string>
+</resources>

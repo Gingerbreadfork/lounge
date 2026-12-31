@@ -681,7 +681,7 @@ fn typed_addresses(value: &str) -> Vec<String> {
             found.extend(address(entry));
             continue;
         }
-        for piece in entry.split([',', ';']).filter(|piece| !piece.is_empty()) {
+        for piece in entry.split(|c| lounge_words::is_comma(c) || lounge_words::is_semicolon(c)).filter(|piece| !piece.is_empty()) {
             found.extend(address(piece));
             if piece.split_once("://").map_or(piece, |(_, rest)| rest).contains('/') {
                 break;

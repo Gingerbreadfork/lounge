@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_sheets_one_moment">請稍候</string>
+    <string name="plugin_sheets_not_answering">沒有回應</string>
+    <string name="plugin_sheets_no_answer">外掛程式沒有回應。請稍後再試。</string>
+    <string name="plugin_sheets_didnt_work">沒有成功</string>
+    <string name="plugin_sheets_stale">外掛程式暫時沒有回應。這是上次的內容。</string>
+</resources>

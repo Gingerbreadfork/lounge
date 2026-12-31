@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">关于 Lounge</string>
+    <string name="about_what">电视的主屏幕，围着你在看的内容来布置。</string>
+    <string name="about_terms">免费开源，采用 MIT 许可证。没有账号，没有广告，数据不出家门。</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_version_unknown">版本未知</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="other">插件</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="other">动态画面</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="other">主题</item>
+    </plurals>
+    <string name="about_made_by">作者</string>
+    <string name="about_set_in">界面字体：Bricolage Grotesque、Figtree。</string>
+    <string name="about_symbols">天气图标来自 Yr。</string>
+    <string name="about_scan">用手机相机扫一扫</string>
+    <string name="about_leads_to">扫码打开</string>
+    <string name="about_link_source">源代码</string>
+    <string name="about_link_report">反馈问题</string>
+    <string name="about_link_whats_new">更新内容</string>
+    <string name="about_link_maker_on_x">X 上的 Gingerbreadfork</string>
+    <string name="about_code_description">打开 %1$s 的二维码</string>
+    <string name="about_support">支持 Lounge</string>
+    <string name="about_support_value">多少都是心意</string>
+</resources>

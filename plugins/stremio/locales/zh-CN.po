@@ -1,0 +1,72 @@
+# Lounge, stremio: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Stremio rejected the email or password. Check them in the plugin's settings."
+msgstr "Stremio 的邮箱或密码不对。在插件设置里检查一下。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Stremio no longer knows this sign-in. Press Refresh now to sign in again."
+msgstr "Stremio 的登录已经失效。按“立即刷新”重新登录。"
+
+#: src/lib.rs
+msgid "Continue watching, new episodes and your library from your Stremio account, opened in Stremio."
+msgstr "把 Stremio 账号里的“继续观看”、剧集更新和“媒体库”带到主屏幕，用 Stremio 打开。"
+
+#: src/lib.rs
+msgid "Library on Stremio"
+msgstr "媒体库 · Stremio"
+
+#: src/lib.rs
+msgid "Email"
+msgstr "邮箱"
+
+#. "both" are the email and the password, the two settings this sits between.
+#: src/lib.rs
+msgid "Leave both empty to sign in with a code on your phone instead; this page shows the code. Accounts made with Facebook or Apple have no password, so they sign in that way."
+msgstr "邮箱和密码都留空，就改用手机输入代码登录，代码会显示在这里。用 Facebook 或 Apple 创建的账号没有密码，要用这种方式登录。"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "密码"
+
+#: src/lib.rs
+msgid "Only with an email above."
+msgstr "填了上面的邮箱才需要。"
+
+#: src/lib.rs
+msgid "New episodes"
+msgstr "剧集更新"
+
+#. "Continue watching" is the row on Lounge's home screen.
+#: src/lib.rs
+msgid "A show in your library with an episode out since you last watched it joins Continue watching as up next."
+msgstr "媒体库里的剧集，在你上次观看后出了新的一集，就会作为接下来要看的内容出现在“继续观看”里。"
+
+#: src/lib.rs
+msgid "Library row"
+msgstr "“媒体库”栏目"
+
+#: src/lib.rs
+msgid "The movies and shows in your Stremio library, most recently watched first."
+msgstr "Stremio 媒体库里的电影和剧集，最近看过的在前。"
+
+#: src/lib.rs
+msgid "Add the password in the plugin's settings. To sign in with a code instead, leave the email empty too."
+msgstr "在插件设置里填写密码。想改用代码登录，就把邮箱也留空。"
+
+#. {code} ends the web address. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Sign in: on your phone open link.stremio.com/{code} and sign in to Stremio, then press Refresh now here."
+msgstr "登录方法：在手机上打开 link.stremio.com/{code}，登录 Stremio，然后回到这里按“立即刷新”。"
+
+#. the step to take once link.stremio.com is open on the phone.
+#: src/lib.rs
+msgid "Sign in to Stremio on that page."
+msgstr "在那个页面上登录 Stremio。"

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugins_title">外掛程式</string>
+    <string name="plugins_subtitle">從你使用的服務加入區塊、頻道和節目表。</string>
+    <string name="plugins_loading">正在載入…</string>
+    <string name="plugins_none">還沒有安裝外掛程式。外掛程式要用「Lounge 手機版」安裝：在手機上開啟「外掛程式」。</string>
+    <string name="plugins_footnote_reach">每個外掛程式只能存取自己列出的位址，也只看得到自己的設定。</string>
+    <string name="plugins_footnote_more">更多外掛程式可以用「Lounge 手機版」安裝。</string>
+    <string name="plugins_status_on">開</string>
+    <string name="plugins_status_off">關</string>
+    <string name="plugins_status_sign_in">需要登入</string>
+    <string name="plugins_status_needs_setup">需要設定</string>
+    <string name="plugins_status_problem">有問題</string>
+    <string name="plugins_status_held">因更新而關閉</string>
+    <string name="plugins_gone_title">外掛程式</string>
+    <string name="plugins_gone_subtitle">這個外掛程式已經移除。</string>
+    <string name="plugins_gone_back">返回外掛程式</string>
+    <string name="plugins_version">版本 %1$s</string>
+    <string name="plugins_version_by">版本 %1$s，發布者：%2$s</string>
+    <string name="plugins_held">因更新而關閉，新版本還要求存取：%1$s。</string>
+    <string name="plugins_allow">允許並開啟</string>
+    <string name="plugins_allow_subtitle">之後也能存取：%1$s</string>
+    <string name="plugins_settings">設定</string>
+    <string name="plugins_turn_on">開啟「%1$s」</string>
+    <string name="plugins_fill_in_first">先填寫「%1$s」</string>
+    <string name="plugins_refresh">立即重新整理</string>
+    <string name="plugins_refreshing">正在重新整理…</string>
+    <string name="plugins_new_code">取得新代碼</string>
+    <string name="plugins_sign_out">登出</string>
+    <string name="plugins_sign_out_confirm">確認登出</string>
+    <string name="plugins_sign_out_keeps">設定會保留。如果裡面存有密碼，會用它重新登入。</string>
+    <string name="plugins_signed_out">已登出「%1$s」</string>
+    <string name="plugins_log">記錄</string>
+    <string name="plugins_log_empty">還沒有記錄。</string>
+    <string name="plugins_remove">移除</string>
+    <string name="plugins_remove_confirm">確認移除外掛程式和它的設定</string>
+    <string name="plugins_removed">已移除「%1$s」</string>
+    <string name="plugins_reach">可以存取：%1$s。</string>
+    <string name="plugins_reach_self_signed">可以存取：%1$s，並接受家用伺服器的自簽憑證。</string>
+    <string name="plugins_reach_nothing">不能存取任何位址。</string>
+    <string name="plugins_reach_setting">「%1$s」中填寫的位址</string>
+    <string name="plugins_reach_anywhere">任何公開網站</string>
+    <string name="plugins_reach_home_network">家用網路裡的裝置</string>
+    <string name="plugins_reach_this_tv">這台電視</string>
+    <string name="plugins_list_next">%1$s、%2$s</string>
+    <string name="plugins_list_last">%1$s、%2$s</string>
+    <plurals name="plugins_refreshes_seconds">
+        <item quantity="other">顯示 Lounge 時，每 %1$d 秒重新整理一次。</item>
+    </plurals>
+    <plurals name="plugins_refreshes_minutes">
+        <item quantity="other">電視開著時，每 %1$d 分鐘重新整理一次。</item>
+    </plurals>
+    <string name="plugins_publisher_key">只接受原發布者提供的更新，發布者的金鑰以 %1$s 開頭。</string>
+    <string name="plugins_told">這個外掛程式會知道你把哪些內容標示為已觀看或隱藏。</string>
+    <string name="plugins_ask_sign_in_phone">在手機上登入</string>
+    <string name="plugins_ask_sign_in">登入</string>
+    <string name="plugins_ask_open">用手機相機掃描 QR Code，或開啟 %1$s</string>
+    <string name="plugins_ask_open_enter">用手機相機掃描 QR Code，或開啟 %1$s 並輸入代碼</string>
+    <string name="plugins_ask_tap">用手機相機掃描 QR Code，或在「Lounge 手機版」點一下連結</string>
+    <string name="plugins_ask_tap_enter">用手機相機掃描 QR Code，或在「Lounge 手機版」點一下連結並輸入代碼</string>
+    <string name="plugins_ask_carries_on">登入後，電視會自動繼續。</string>
+    <plurals name="plugins_items_refreshed">
+        <item quantity="other">%1$d 項內容，%2$s重新整理過</item>
+    </plurals>
+    <string name="plugins_assistant_answered">AI 模型伺服器上次回應：%1$s</string>
+    <string name="plugins_fetching_first">正在第一次取得內容…</string>
+    <string name="plugins_fill_in_settings">先填寫下面的設定，再開啟外掛程式。</string>
+    <string name="plugins_help_on_phone">%1$s手機上會顯示完整步驟。</string>
+    <string name="plugins_setting_optional">%1$s（選填）</string>
+    <string name="plugins_setting_secret_saved">••••••••（已儲存）</string>
+    <string name="plugins_setting_not_set">未設定</string>
+    <string name="plugins_setting_saved">已儲存</string>
+    <string name="plugins_setting_not_set_uses">未設定，使用 %1$s</string>
+    <string name="plugins_setting_remove_saved">移除已儲存的內容</string>
+    <string name="plugins_setting_remove_saved_yes">確認移除</string>
+</resources>

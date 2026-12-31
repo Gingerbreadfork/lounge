@@ -87,6 +87,7 @@ import tv.lounge.design.focusRim
 import tv.lounge.design.lightGlow
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.isBack
+import tv.lounge.feature.home.isHan
 import tv.lounge.feature.home.requestWhenReady
 import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.search.plain
@@ -94,6 +95,7 @@ import tv.lounge.feature.home.tilePress
 import tv.lounge.feature.home.title
 import tv.lounge.feature.home.trapFocus
 import tv.lounge.feature.home.tv.label
+import tv.lounge.feature.home.wholeRuns
 
 /**
  * Right-hand `curtain` sheet over a scrim (DESIGN.md §5.4). One panel serves every sheet: it slides
@@ -244,11 +246,12 @@ internal val SheetContentWidth: Dp = Dimens.sheetWidth - 1.dp - 96.dp
 /** The width a sheet row leaves its words beside a glyph and with no value: what the sheet gives less the row's own padding and glyph. */
 internal val SheetRowWordsWidth: Dp = SheetContentWidth - 40.dp - 28.dp - 16.dp
 
-/** The width of the widest word in [text], taking only a space as the end of a word, as a line of text does before it breaks one. */
+/** The width of the widest run of [text] that a line keeps whole, before it has to break a word. */
 @Composable
 private fun rememberLongestWord(text: String, style: TextStyle): Int {
     val measurer = rememberTextMeasurer()
-    return remember(text, style) { text.split(' ').maxOf { measurer.measure(AnnotatedString(it), style, maxLines = 1, softWrap = false).size.width } }
+    // Chinese characters are all one width, so the first stands for the rest.
+    return remember(text, style) { wholeRuns(text).distinctBy { run -> run.takeUnless { it.codePointCount(0, it.length) == 1 && isHan(it.codePointAt(0)) } }.maxOf { measurer.measure(AnnotatedString(it), style, maxLines = 1, softWrap = false).size.width } }
 }
 
 /** A little longer than a sheet takes to change pages. */

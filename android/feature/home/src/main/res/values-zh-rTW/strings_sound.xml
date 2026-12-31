@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_output_bluetooth">藍牙</string>
+    <string name="sound_output_speakers">電視喇叭</string>
+    <string name="sound_output_optical">光纖</string>
+    <string name="sound_output_line">線路輸出</string>
+    <string name="sound_output_headphones">耳機</string>
+    <string name="sound_output_usb">USB 音訊</string>
+</resources>

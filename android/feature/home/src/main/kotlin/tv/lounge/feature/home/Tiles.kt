@@ -422,15 +422,53 @@ fun rememberFittedLines(text: String, style: TextStyle, width: Dp, maxLines: Int
         val maxWidth = with(density) { width.roundToPx() }.coerceAtLeast(1)
         fun overflows(s: String) = measurer.measure(AnnotatedString(s), style, maxLines = maxLines, softWrap = maxLines > 1, constraints = Constraints(maxWidth = maxWidth)).hasVisualOverflow
         if (!overflows(text)) return@remember text
-        var cut = text.lastIndexOf(' ')
-        while (cut > 0) {
-            val candidate = text.substring(0, cut).trimEnd(' ', ',', ':', ';', '-', '–', '—') + "…"
-            if (!overflows(candidate)) return@remember candidate
-            cut = text.lastIndexOf(' ', cut - 1)
+        // The longest cut that fits. A longer one never needs less room, so half are ruled out each time.
+        val cuts = cutPlaces(text)
+        var fit = text
+        var from = 0
+        var to = cuts.size
+        while (from < to) {
+            val middle = (from + to) / 2
+            val candidate = trimCut(text.substring(0, cuts[middle])) + "…"
+            if (overflows(candidate)) {
+                to = middle
+            } else {
+                fit = candidate
+                from = middle + 1
+            }
         }
-        text
+        fit
     }
 }
+
+/**
+ * [text], cut short, without the marks it should not end with before an ellipsis. German closes a
+ * quote with “, so that one goes only from text with Chinese characters or kana.
+ */
+internal fun trimCut(text: String): String {
+    val opens = text.hasSpaceless()
+    return text.trimEnd { it in " ,:;-–—，、：；（《〈「『【〔" || opens && it in "“‘" }
+}
+
+/** Where [text] may be cut short: at each space, and beside each Chinese character or kana. */
+internal fun cutPlaces(text: String): List<Int> {
+    val places = ArrayList<Int>()
+    var before = 0
+    var at = 0
+    while (at < text.length) {
+        val letter = text.codePointAt(at)
+        // A mark belongs to the letter it follows, as kana's voicing does.
+        val mark = Character.getType(letter).toByte() == Character.NON_SPACING_MARK
+        if (at > 0 && (letter == ' '.code || !mark && (isSpaceless(before) || isSpaceless(letter)))) places += at
+        before = letter
+        at += Character.charCount(letter)
+    }
+    return places
+}
+
+/** The runs of [text] that a line keeps whole: its words, and each Chinese character or kana. */
+internal fun wholeRuns(text: String): List<String> =
+    (listOf(0) + cutPlaces(text) + text.length).zipWithNext { from, to -> text.substring(from, to).trim(' ') }
 
 /**
  * Whether every word of [text] fits [width] by itself, so wrapping never has to break one. A word
@@ -446,14 +484,14 @@ internal fun rememberWordsFit(text: String, style: TextStyle, width: Dp): Boolea
     }
 }
 
-/** Whether this is written in a script with no spaces between words, such as Japanese or Thai. */
-internal fun String.wrapsBetweenLetters(): Boolean = codePoints().anyMatch { letter ->
-    when (Character.UnicodeScript.of(letter)) {
-        Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA, Character.UnicodeScript.HANGUL,
-        Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER, Character.UnicodeScript.MYANMAR -> true
-        else -> false
+/** Whether a line of this may break between its letters, as in Japanese, Thai or Korean. */
+internal fun String.wrapsBetweenLetters(): Boolean =
+    codePoints().anyMatch { letter ->
+        when (Character.UnicodeScript.of(letter)) {
+            Character.UnicodeScript.HANGUL, Character.UnicodeScript.THAI, Character.UnicodeScript.LAO, Character.UnicodeScript.KHMER, Character.UnicodeScript.MYANMAR -> true
+            else -> isSpaceless(letter)
+        }
     }
-}
 
 @Composable
 private fun PosterContent(tile: Tile, filter: () -> androidx.compose.ui.graphics.ColorFilter?, size: DpSize) {

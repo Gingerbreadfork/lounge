@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">正在播放</string>
+    <string name="ambient_tv_own">電視內建</string>
+    <string name="ambient_subtitle_ours">顯示圖片或舒緩的動態畫面，搭配時鐘。畫面會緩緩移動、變暗，保護 OLED 螢幕。</string>
+    <string name="ambient_subtitle_other">電視閒置時，顯示圖片或舒緩的動態畫面，搭配時鐘。</string>
+    <string name="ambient_switching">正在切換…</string>
+    <string name="ambient_ok_puts_back">按 OK 鍵換回之前的螢幕保護程式</string>
+    <string name="ambient_power_puts_back">進階權限可以換回之前的螢幕保護程式</string>
+    <string name="ambient_ok_makes_lounge">按 OK 鍵把 Lounge 設為螢幕保護程式</string>
+    <string name="ambient_ok_opens_tv_settings">按 OK 鍵開啟電視的螢幕保護程式設定，在那裡選擇 Lounge，再按返回鍵</string>
+    <string name="ambient_tv_did_not_take">電視的設定沒有把 Lounge 設為螢幕保護程式。按 OK 鍵開啟「進階權限」，開啟 USB 偵錯後就能設定</string>
+    <string name="ambient_tv_cannot_choose">這台電視的設定無法選擇螢幕保護程式。按 OK 鍵開啟「進階權限」，開啟 USB 偵錯後就能設定</string>
+    <string name="ambient_ok_opens_power_setup">按 OK 鍵開啟「進階權限」，就能把 Lounge 設為螢幕保護程式</string>
+    <string name="ambient_not_taken">變更沒有生效。請再試一次，或在電視的設定裡開啟「系統」，再開啟「螢幕保護程式」。</string>
+    <string name="ambient_style_title">樣式</string>
+    <string name="ambient_style_pictures">圖片</string>
+    <string name="ambient_style_pictures_about">來自主畫面的圖片</string>
+    <string name="ambient_style_mix">輪播</string>
+    <string name="ambient_style_mix_about">隨機輪播所有動態畫面，每個幾分鐘</string>
+    <string name="ambient_style_too_heavy">這台電視跑不動「%1$s」，改成顯示「圖片」</string>
+    <string name="ambient_style_not_drawn">這台電視無法畫出「%1$s」，改成顯示「圖片」</string>
+    <string name="ambient_preview_title">全螢幕預覽</string>
+    <string name="ambient_preview_subtitle">按任意鍵返回</string>
+    <string name="ambient_footnote_pictures">圖片來自主畫面上現有的內容，動態畫面由電視即時繪製，都不需要另外下載。</string>
+    <string name="ambient_footnote_when">螢幕保護程式什麼時候啟動由電視決定。想變更時間，可在電視的設定裡開啟「系統」，再開啟「螢幕保護程式」。</string>
+    <string name="ambient_after_title">等待時間</string>
+    <string name="ambient_after_subtitle">電視閒置多久後啟動螢幕保護程式</string>
+    <string name="ambient_after_needs_power">變更這項設定需要進階權限。按 OK 鍵開啟。</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="other">%1$d 分鐘</item>
+    </plurals>
+</resources>

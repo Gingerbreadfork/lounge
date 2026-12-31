@@ -123,11 +123,11 @@ pub fn cut(text: &str, most: usize) -> String {
         return text.to_string();
     }
     let kept: String = text.chars().take(most.saturating_sub(1)).collect();
-    let kept = match kept.char_indices().rev().take(24).find(|(_, c)| *c == ' ') {
-        Some((space, _)) => &kept[..space],
-        None => kept.as_str(),
+    let kept = match lounge_plugin_sdk::words::last_word_end(&kept) {
+        Some(space) if kept[space..].chars().count() <= 24 => &kept[..space],
+        _ => kept.as_str(),
     };
-    format!("{}…", kept.trim_end_matches([',', ';', ':', '.', ' ']))
+    format!("{}…", lounge_plugin_sdk::words::trim_cut(kept, &[',', ';', ':', '.', ' ']))
 }
 
 #[cfg(test)]
@@ -171,5 +171,7 @@ mod tests {
         let unspaced = "会議の議題について話し合います。".repeat(10);
         let kept = cut(&unspaced, 30);
         assert!(kept.chars().count() == 30 && kept.ends_with('…'), "{kept}");
+        assert_eq!(cut("国产大飞机 C919 今日完成首次商业飞行任务", 16), "国产大飞机 C919 今日完成…");
+        assert_eq!(cut("今日要闻：国产大飞机，今日完成首飞", 12), "今日要闻：国产大飞机…");
     }
 }

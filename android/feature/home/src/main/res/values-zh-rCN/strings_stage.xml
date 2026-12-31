@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">舞台</string>
+    <string name="stage_spoken_source">来自“%1$s”</string>
+    <string name="stage_empty_category">我的主屏幕</string>
+    <string name="stage_empty_title">先来布置主屏幕</string>
+    <string name="stage_empty_body">只要几步，应用和节目就会出现在这里。</string>
+    <string name="stage_empty_start">开始</string>
+    <string name="stage_indexing_title">正在准备主屏幕</string>
+    <string name="stage_indexing_body">正在看看这台电视上有什么。</string>
+</resources>

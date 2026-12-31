@@ -126,6 +126,7 @@ fn pasted_links_become_uris_in_order() {
     let links = parse_links("https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=abc\nspotify:album:4aawyAB9vmqN3uQ7FjRGTy, https://open.spotify.com/intl-de/artist/0OdUWJ0sBjDrqHygGUXeCF\nhttps://open.spotify.com/show/5CfCWKI5pZ28U0uOzXkDHe https://example.com/x spotify:track:11dFghVXANMlKmJXsNCbNl spotify:playlist:37i9dQZF1DXcBWIGoYBM5M");
     assert_eq!(links, ["spotify:playlist:37i9dQZF1DXcBWIGoYBM5M", "spotify:album:4aawyAB9vmqN3uQ7FjRGTy", "spotify:artist:0OdUWJ0sBjDrqHygGUXeCF", "spotify:show:5CfCWKI5pZ28U0uOzXkDHe", "spotify:track:11dFghVXANMlKmJXsNCbNl"]);
     assert_eq!(kind_word("spotify:show:x"), "Podcast");
+    assert_eq!(parse_links("spotify:album:a1，spotify:show:b2"), ["spotify:album:a1", "spotify:show:b2"]);
     let mut picks = Picks::default();
     picks.known.insert("spotify:album:a".into(), KnownPick { title: "An Album".into(), image: Some("https://i.scdn.co/a".into()), fetched_ms: 5, refused: false });
     picks.known.insert("spotify:album:gone".into(), KnownPick { title: "Old".into(), image: None, fetched_ms: 5, refused: false });

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">關於 Lounge</string>
+    <string name="about_what">電視的主畫面，以你正在看的內容為中心。</string>
+    <string name="about_terms">免費且開放原始碼，採用 MIT 授權。不需要帳號，沒有廣告，資料不會離開你家。</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_version_unknown">版本未知</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="other">外掛程式</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="other">動態畫面</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="other">主題</item>
+    </plurals>
+    <string name="about_made_by">作者</string>
+    <string name="about_set_in">介面字型：Bricolage Grotesque、Figtree。</string>
+    <string name="about_symbols">天氣圖示來自 Yr。</string>
+    <string name="about_scan">用手機相機掃描</string>
+    <string name="about_leads_to">掃描後開啟</string>
+    <string name="about_link_source">原始碼</string>
+    <string name="about_link_report">回報問題</string>
+    <string name="about_link_whats_new">更新內容</string>
+    <string name="about_link_maker_on_x">X 上的 Gingerbreadfork</string>
+    <string name="about_code_description">開啟 %1$s 的 QR Code</string>
+    <string name="about_support">贊助 Lounge</string>
+    <string name="about_support_value">多少都是心意</string>
+</resources>

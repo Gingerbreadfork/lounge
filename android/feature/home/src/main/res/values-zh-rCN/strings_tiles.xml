@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiles_press">按下</string>
+    <string name="tiles_options">选项</string>
+    <string name="tiles_description">%1$s，%2$s</string>
+    <string name="tiles_description_state">%1$s，%2$s，%3$s</string>
+    <string name="tiles_spoken_join">%1$s，%2$s</string>
+    <string name="tiles_spoken_live">直播</string>
+    <string name="tiles_spoken_new">新</string>
+    <string name="tiles_spoken_connected">已连接</string>
+    <string name="tiles_spoken_pinned_stage">已固定到舞台</string>
+    <string name="tiles_spoken_pinned">已固定</string>
+    <string name="tiles_spoken_hidden">已在所有栏目中隐藏</string>
+    <string name="tiles_spoken_episode">第 %1$s 季第 %2$s 集</string>
+    <string name="tiles_badge_live">直播</string>
+    <string name="tiles_badge_new">新</string>
+</resources>

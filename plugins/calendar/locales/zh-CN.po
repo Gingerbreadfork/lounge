@@ -1,0 +1,209 @@
+# Lounge, calendar: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "星期一"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "星期二"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "星期三"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "星期四"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "星期五"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "星期六"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "星期日"
+
+#: src/lib.rs
+msgid "Calendar"
+msgstr "日历"
+
+#: src/lib.rs
+msgid "What is coming up in your calendars, read from the private links that Google, iCloud, Outlook and others give for them."
+msgstr "显示日历里即将开始的日程，通过 Google、iCloud、Outlook 等服务提供的私密链接读取。"
+
+#: src/lib.rs
+msgid "Coming up in your calendar"
+msgstr "即将开始 · 日历"
+
+#: src/lib.rs
+msgid "Calendar links"
+msgstr "日历链接"
+
+#: src/lib.rs
+msgid "The private iCal link of each calendar, with a space between them. Pasting them on the phone is easiest.\nGoogle Calendar calls it the secret address in iCal format, iCloud the link of a public calendar, and Outlook the ICS link of a published calendar."
+msgstr "每个日历的私密 iCal 链接，用空格隔开。在手机上粘贴最方便。\n在 Google 日历里，它叫“iCal 格式的私密地址”；在 iCloud 里，是公开日历的链接；在 Outlook 里，是已发布日历的 ICS 链接。"
+
+#: src/lib.rs
+msgid "How far ahead"
+msgstr "显示多久以内"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A week"
+msgstr "1 周"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "Two weeks"
+msgstr "2 周"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A month"
+msgstr "1 个月"
+
+#: src/lib.rs
+msgid "All-day events"
+msgstr "全天日程"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "calendar link"
+msgstr "日历链接"
+
+#: src/lib.rs
+msgid "The calendar at {host} was left out this time, since the ones before it were as much as the TV reads at once. Put its link first to have it read before the others."
+msgstr "这次没有读取 {host} 上的日历，因为排在前面的日历已经达到电视一次能读取的上限。把它的链接放到最前面，就会先读取它。"
+
+#. {most} is always 8.
+#: src/lib.rs
+msgid "Only the first {most} calendar links are read. The rest are left out."
+msgstr "只读取前 {most} 个日历链接，其余的不会读取。"
+
+#: src/lib.rs
+msgid "That event has passed or left the calendar."
+msgstr "这个日程已经结束，或者已从日历中移除。"
+
+#: src/lib.rs
+msgid "When"
+msgstr "时间"
+
+#: src/lib.rs
+msgid "Where"
+msgstr "地点"
+
+#: src/lib.rs
+msgid "Notes"
+msgstr "备注"
+
+#. {zone} is the name of a time zone as the calendar writes it, such as America/New_York, or a few of them with commas between.
+#: src/lib.rs
+msgid "The calendar at {host} names a time zone without describing it ({zone}), so those times are shown as if on the TV's own clock. They are right only if the TV is in that time zone."
+msgstr "{host} 上的日历用了一个没有说明的时区（{zone}），所以这些时间按电视的时钟显示。只有电视也在这个时区时，时间才准确。"
+
+#: src/lib.rs
+msgid "One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings."
+msgstr "有个日历链接不是以 https:// 或 webcal:// 开头。到日历的共享设置里，重新复制完整的链接。"
+
+#: src/lib.rs
+msgid "{host} sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics."
+msgstr "{host} 发来的内容不是日历。使用日历的 iCal 链接，结尾通常是 .ics。"
+
+#: src/lib.rs
+msgid "The calendar at {host} is larger than the 8 MB a plugin may read."
+msgstr "{host} 上的日历超过了插件能读取的 8 MB。"
+
+#: src/lib.rs
+msgid "{host} passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives."
+msgstr "{host} 把电视转到了另一个地址，这个插件无法打开。使用日历服务自己提供的链接。"
+
+#: src/lib.rs
+msgid "{host} no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again."
+msgstr "{host} 的这个链接已经没有日历了。到日历的共享设置里重新复制链接。"
+
+#: src/lib.rs
+msgid "No title"
+msgstr "无标题"
+
+#: src/lib.rs
+msgid "In the next week"
+msgstr "未来 1 周"
+
+#: src/lib.rs
+msgid "In the next month"
+msgstr "未来 1 个月"
+
+#: src/lib.rs
+msgid "In the next two weeks"
+msgstr "未来 2 周"
+
+#: src/lib.rs
+msgid "Nothing coming up"
+msgstr "近期没有日程"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "今天"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "明天"
+
+#. for something under way. {time} is when it ends, as in "Now, until 16:30".
+#: src/lib.rs
+msgid "Now, until {time}"
+msgstr "进行中，{time} 结束"
+
+#. for something under way.
+#: src/lib.rs
+msgid "Now"
+msgstr "进行中"
+
+#. {time} is a time of day, as in "Today, 15:30".
+#: src/lib.rs
+msgid "Today, {time}"
+msgstr "今天 {time}"
+
+#: src/lib.rs
+msgid "Tomorrow, {time}"
+msgstr "明天 {time}"
+
+#. {day} is a weekday's name and {time} a time of day, as in "Friday, 09:00".
+#: src/lib.rs
+msgid "{day}, {time}"
+msgstr "{day} {time}"
+
+#. a weekday with the day of the month, as in "Friday 18".
+#: src/lib.rs
+msgctxt "a date"
+msgid "{weekday} {number}"
+msgstr "{number} 日{weekday}"
+
+#. from one time or day to another, as in "15:30 – 16:30" and "Friday 18 – Sunday 20".
+#: src/lib.rs
+msgctxt "from one to another"
+msgid "{from} – {to}"
+msgstr "{from}–{to}"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/lib.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "上午 {time}"
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/lib.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "下午 {time}"

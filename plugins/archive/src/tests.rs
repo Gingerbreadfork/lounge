@@ -453,6 +453,8 @@ fn a_long_text_is_cut_between_words() {
     assert_eq!(clip("one two\u{a0}three", 12), "one two…");
     assert_eq!(clip("one two\nthree", 11), "one two…");
     assert_eq!(clip("one\ttwo", 7), "one\ttwo");
+    assert_eq!(first_sentence("一部老电影。黑白片。"), "一部老电影。");
+    assert_eq!(clip("1937 年的老电影马路天使", 9), "1937 年的老电…");
 }
 
 #[test]

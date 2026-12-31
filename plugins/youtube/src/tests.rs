@@ -44,6 +44,7 @@ fn sources_come_in_every_shape() {
     let s = parse_sources("UCBJycsmduvYEL83R_U4JriQ, https://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ/videos\nhttps://www.youtube.com/playlist?list=PLx1234567890abc\nPLx1234567890abc").unwrap();
     assert_eq!(s, vec![Source::Channel("UCBJycsmduvYEL83R_U4JriQ".into()), Source::Playlist("PLx1234567890abc".into())]);
     assert_eq!(parse_sources("PLx1234567890abc?si=Zx9").unwrap(), vec![Source::Playlist("PLx1234567890abc".into())]);
+    assert_eq!(parse_sources("@one，@two").unwrap(), vec![Source::Named("@one".into()), Source::Named("@two".into())]);
     assert_eq!(parse_sources("not a thing").unwrap_err(), "\"not a thing\" is not a channel or playlist id or link. Check the channels in the plugin's settings.");
     // A line that names a channel may carry other words, as an export's title column does.
     assert_eq!(parse_sources("UCBJycsmduvYEL83R_U4JriQ, not a thing").unwrap(), vec![Source::Channel("UCBJycsmduvYEL83R_U4JriQ".into())]);

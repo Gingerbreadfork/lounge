@@ -1,0 +1,1277 @@
+# Lounge, core: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. names a paired device by its browser and what it is, as in "Chrome on Pixel 8".
+#: lounge-companion/src/auth.rs lounge-companion/src/server.rs
+msgid "{browser} on {device}"
+msgstr "{browser}（{device}）"
+
+#: lounge-companion/src/server.rs
+msgid "Pair this phone with the TV first."
+msgstr "請先將這支手機與電視配對。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "電視已解除與這支手機的配對。重新配對就能繼續使用。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV answers only phones on its own network. Join the TV's Wi-Fi, then try again."
+msgstr "電視只回應同一個網路裡的手機。請連上電視所用的 Wi-Fi，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "Open the phone companion at the address the TV shows. In Settings on the TV, open Phone companion to find it."
+msgstr "請用電視上顯示的網址開啟「Lounge 手機版」。在電視的 Lounge 設定裡開啟「Lounge 手機版」，就能看到網址。"
+
+#. "New code" is a button on the TV's Phone companion screen.
+#: lounge-companion/src/server.rs
+msgid "That code has been used or has expired. Choose New code on the TV and try again."
+msgstr "這個配對碼已經用過或過期。請在電視上選擇「換個配對碼」，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "Phone"
+msgstr "手機"
+
+#: lounge-companion/src/server.rs
+msgid "Too many wrong codes. Scan the QR code on the TV instead, or wait a few minutes and try again."
+msgstr "配對碼輸錯太多次。請改為掃描電視上的 QR Code，或過幾分鐘再試。"
+
+#: lounge-companion/src/server.rs
+msgid "Type the six digits the TV shows."
+msgstr "請輸入電視上顯示的 6 位數字。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save this phone, so it isn't paired. Check the TV has free space, then try again."
+msgstr "電視無法儲存這支手機，所以還沒有完成配對。請確認電視的儲存空間是否足夠，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't start a session for this phone. Try again in a moment."
+msgstr "電視無法與這支手機連線。請稍後再試。"
+
+#: lounge-companion/src/server.rs
+msgid "Android phone"
+msgstr "Android 手機"
+
+#: lounge-companion/src/server.rs
+msgid "Windows PC"
+msgstr "Windows 電腦"
+
+#. names a paired device whose browser is not known. {device} is what it is, such as "iPhone" or "Phone".
+#: lounge-companion/src/server.rs
+msgid "A browser on {device}"
+msgstr "瀏覽器（{device}）"
+
+#: lounge-companion/src/server.rs
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "電視上的 Lounge 發生問題。請稍後再試。"
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV didn't take that key. Try again."
+msgstr "電視沒有收到這個按鍵。請再試一次。"
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV didn't take the text. Try again."
+msgstr "電視沒有收到這段文字。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't open that. Try it from the TV."
+msgstr "電視無法開啟這項內容。請直接在電視上試試。"
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't open that app. Is it still installed?"
+msgstr "電視無法開啟這個 App。請確認它還安裝在電視上。"
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't start the search. Try again."
+msgstr "電視無法開始搜尋。請再試一次。"
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't take the question. Try again."
+msgstr "電視沒有收到這個問題。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't change Kids mode. Try again."
+msgstr "電視無法變更兒童模式。請再試一次。"
+
+#: lounge-companion/src/server.rs lounge-core/src/tell.rs
+msgid "The TV couldn't keep that address. Try again."
+msgstr "電視無法儲存這個網址。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The address didn't take the test. Check it and try again."
+msgstr "測試沒有成功。請檢查網址，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save that change. Try again."
+msgstr "電視無法儲存這項變更。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "That file is too big for the TV."
+msgstr "這個檔案太大，電視無法接收。"
+
+#: lounge-companion/src/server.rs
+msgid "The file didn't arrive in full. Try again."
+msgstr "檔案沒有完整傳到電視。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The file stopped arriving. Check this phone's Wi-Fi, then try again."
+msgstr "檔案傳到一半中斷了。請檢查這支手機的 Wi-Fi，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't store the file. Check it has free space, then try again."
+msgstr "電視無法儲存這個檔案。請確認電視的儲存空間是否足夠，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "Lounge on the TV is stopping. Try again in a moment."
+msgstr "電視上的 Lounge 正在關閉。請稍後再試。"
+
+#: lounge-companion/src/server.rs
+msgid "That file is empty. Choose the plugin's .lgp file."
+msgstr "這個檔案是空的。請選擇外掛程式的 .lgp 檔案。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't install that plugin. Check it is a Lounge plugin, then try again."
+msgstr "電視無法安裝這個外掛程式。請確認它是 Lounge 外掛程式，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't install from that link. Check the address, then try again."
+msgstr "電視無法從這個連結安裝。請檢查網址，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save that setting. Try again."
+msgstr "電視無法儲存這項設定。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't read that from the plugin. Try again."
+msgstr "電視無法從外掛程式讀取這項內容。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't do that. Try again."
+msgstr "電視無法完成這個操作。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The picture isn't arriving."
+msgstr "沒有收到畫面。"
+
+#: lounge-companion/src/server.rs lounge-core/src/engine.rs
+msgid "The picture has no address now."
+msgstr "這個畫面目前沒有可用的網址。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its controls. Try again."
+msgstr "電視無法列出可用的控制項目。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV didn't answer. Check that HDMI-CEC is on in the TV's settings, then try again."
+msgstr "電視沒有回應。請確認電視的設定裡已開啟 HDMI-CEC，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "That isn't the key the TV made for pop-ups. Make a new one in the phone companion, under More."
+msgstr "這不是電視為彈出訊息產生的金鑰。請在「Lounge 手機版」的「更多」裡重新產生一組。"
+
+#: lounge-companion/src/server.rs
+msgid "A pop-up needs a title to show."
+msgstr "彈出訊息要有標題才能顯示。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't show that pop-up. Try again."
+msgstr "電視無法顯示這個彈出訊息。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its settings. Try again."
+msgstr "電視無法列出設定。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV doesn't have that setting."
+msgstr "電視沒有這項設定。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't change that setting. Try again."
+msgstr "電視無法變更這項設定。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its notifications. Try again."
+msgstr "電視無法列出通知。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV doesn't have that notification."
+msgstr "電視上沒有這則通知。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't dismiss that. Try again."
+msgstr "電視無法清除這則通知。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "Write something to show on the TV first."
+msgstr "請先輸入要在電視上顯示的文字。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't make a key. Check it has free space, then try again."
+msgstr "電視無法產生金鑰。請確認電視的儲存空間是否足夠，然後再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't remove the key. Try again."
+msgstr "電視無法移除金鑰。請再試一次。"
+
+#. the title and the line under it of a pop-up sent to the TV as a test.
+#: lounge-companion/src/server.rs
+msgid "This is a pop-up from your home"
+msgstr "這是來自智慧家庭的彈出訊息"
+
+#. the title and the line under it of a pop-up sent to the TV as a test.
+#: lounge-companion/src/server.rs
+msgid "A ring at the door would show here."
+msgstr "有人按門鈴時，會顯示在這裡。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't do that with the plugin. Try again."
+msgstr "電視無法用這個外掛程式完成操作。請再試一次。"
+
+#: lounge-companion/src/server.rs
+msgid "The TV had already forgotten that phone."
+msgstr "這支手機先前就已經解除配對。"
+
+#: lounge-companion/src/server.rs
+msgid "Forgotten, but the TV couldn't save that, so a restart could bring it back. Try again."
+msgstr "已解除配對，但電視無法儲存這項變更，重新啟動後這支手機可能又會出現。請再試一次。"
+
+#. "Download backup" is a button in the phone app.
+#: lounge-companion/src/server.rs lounge-core/src/backups.rs
+msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
+msgstr "這個檔案不是 Lounge 備份。請選擇用「下載備份」儲存的檔案。"
+
+#. the heading and the words of the page a sign-in ends on. {plugin} is the plugin that asked for it, such as Spotify.
+#: lounge-companion/src/server.rs
+msgid "Signed in"
+msgstr "已登入"
+
+#. the heading and the words of the page a sign-in ends on. {plugin} is the plugin that asked for it, such as Spotify.
+#: lounge-companion/src/server.rs
+msgid "{plugin} has what it needs. Look at the TV."
+msgstr "「{plugin}」已經準備好了。請看電視。"
+
+#. the heading of the page a sign-in ends on when it did not go through.
+#: lounge-companion/src/server.rs
+msgid "Not signed in"
+msgstr "未登入"
+
+#: lounge-core/src/backups.rs lounge-core/src/companion.rs
+msgid "The TV couldn't save that. Check it has free space, then try again."
+msgstr "電視無法儲存。請確認電視的儲存空間是否足夠，然後再試一次。"
+
+#: lounge-core/src/backups.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "這個備份來自較新版本的 Lounge。請先更新電視上的 Lounge，再還原備份。"
+
+#: lounge-core/src/backups.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "版面已還原，但電視無法儲存外觀和按鍵音設定。請確認電視的儲存空間是否足夠，再還原一次。"
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "電視上已經沒有這個備份了。請選擇其他備份。"
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "部分設定已遺失"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "按 OK 鍵還原最近的備份"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "按 OK 鍵檢查外掛程式"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "已還原。有些外掛程式可能需要重新登入。"
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "電視上的 Lounge 正在重新啟動。請稍後再試。"
+
+#: lounge-core/src/companion.rs
+msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
+msgstr "這項內容已經不在電視的主畫面上。請從電視現在顯示的內容裡重新選擇。"
+
+#: lounge-core/src/companion.rs
+msgid "Couldn't open {title}. Is its app still installed?"
+msgstr "無法開啟「{title}」。請確認它的 App 還安裝在電視上。"
+
+#: lounge-core/src/companion.rs
+msgid "Couldn't open that. Is its app still installed?"
+msgstr "無法開啟這項內容。請確認它的 App 還安裝在電視上。"
+
+#: lounge-core/src/companion.rs
+msgid "Nothing on the TV can open that link. Install an app for it, then try again."
+msgstr "電視上沒有 App 能開啟這個連結。請安裝能開啟它的 App，然後再試一次。"
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't control what is playing. Try it from the TV."
+msgstr "電視無法控制正在播放的內容。請直接在電視上試試。"
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't do that. Try it from the TV."
+msgstr "電視無法完成這個操作。請直接在電視上試試。"
+
+#: lounge-core/src/companion.rs
+msgid "That plugin's signature doesn't check out, so the TV won't install it. Get it again from its publisher."
+msgstr "這個外掛程式的簽章有問題，所以電視不會安裝。請向發布者重新取得。"
+
+#: lounge-core/src/companion.rs
+msgid "That file isn't a Lounge plugin, or it was damaged on the way. Get it again, then install it."
+msgstr "這個檔案不是 Lounge 外掛程式，或是在傳輸時損壞了。請重新取得後再安裝。"
+
+#: lounge-core/src/companion.rs
+msgid "The phone companion is off. Turn it on, then try again."
+msgstr "「Lounge 手機版」已關閉。請開啟後再試一次。"
+
+#: lounge-core/src/companion.rs
+msgid "The TV isn't on a network. Connect it to your Wi-Fi, then try again."
+msgstr "電視沒有連上網路。請連上 Wi-Fi，然後再試一次。"
+
+#: lounge-core/src/companion.rs
+msgid "This page is out of date. Reload it on this phone, then try again."
+msgstr "這個頁面已經過期。請在手機上重新整理頁面，然後再試一次。"
+
+#: lounge-core/src/companion.rs
+msgid "That has changed since it was shown. Close this and open it again."
+msgstr "內容已經有變動。請關閉後重新開啟。"
+
+#: lounge-core/src/companion.rs
+msgid "The picture has no address now. Open it again."
+msgstr "這個畫面目前沒有可用的網址。請重新開啟。"
+
+#: lounge-core/src/companion.rs
+msgid "Type a question first."
+msgstr "請先輸入問題。"
+
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs lounge-core/src/lib.rs
+msgid "That isn't part of Kids mode."
+msgstr "兒童模式無法使用這項功能。"
+
+#: lounge-core/src/companion.rs
+msgid "Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."
+msgstr "電視上的「問 AI」已關閉。請在電視的 Lounge 設定裡開啟「問 AI」。"
+
+#: lounge-core/src/companion.rs
+msgid "The answer is in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "回答已經顯示在 Lounge 裡，但電視上正開著其他 App。按主畫面鍵就能看到。"
+
+#: lounge-core/src/companion.rs
+msgid "The search is open in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "搜尋已經在 Lounge 裡開啟，但電視上正開著其他 App。按主畫面鍵就能看到。"
+
+#: lounge-core/src/companion.rs
+msgid "Fill in the settings, then turn it on."
+msgstr "請先填好設定，再開啟。"
+
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
+msgid "That plugin isn't installed any more."
+msgstr "這個外掛程式已經移除了。"
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't remove that plugin. Try again."
+msgstr "電視無法移除這個外掛程式。請再試一次。"
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV doesn't know that command. Update Lounge, then try again."
+msgstr "電視上的 Lounge 不認得這個指令。請更新 Lounge，然後再試一次。"
+
+#: lounge-core/src/companion.rs
+msgid "Nothing on the TV is waiting for this sign-in. Start it again from the plugin's page on the TV."
+msgstr "電視上沒有等待中的登入。請在電視上開啟外掛程式的頁面，重新登入。"
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
+msgstr "電視無法儲存登入資訊。請在電視上清出一些空間，再重新登入。"
+
+#: lounge-core/src/companion.rs
+msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
+msgstr "這個連結指向電視本身。請改用網際網路上或其他裝置上的外掛程式連結。"
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't download that link. Check the address, then try again."
+msgstr "電視無法從這個連結下載。請檢查網址，然後再試一次。"
+
+#: lounge-core/src/engine.rs
+msgid "Offline, showing what we have"
+msgstr "目前離線，顯示的是先前的內容"
+
+#: lounge-core/src/engine.rs
+msgid "Continue watching"
+msgstr "繼續觀看"
+
+#: lounge-core/src/engine.rs lounge-core/src/kids.rs
+msgid "Your apps"
+msgstr "我的 App"
+
+#: lounge-core/src/engine.rs
+msgid "Games"
+msgstr "遊戲"
+
+#: lounge-core/src/engine.rs
+msgid "Live now"
+msgstr "正在直播"
+
+#: lounge-core/src/engine.rs
+msgid "TV controls"
+msgstr "電視控制"
+
+#: lounge-core/src/engine.rs
+msgid "Nothing yet"
+msgstr "還沒有內容"
+
+#: lounge-core/src/engine.rs
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} 個 App"
+
+#. names a channel by its number when nothing more is known about it.
+#: lounge-core/src/engine.rs
+msgid "Channel {number}"
+msgstr "頻道 {number}"
+
+#. {app} is an app's name and {channel} a row that app publishes, as in "SmartTube: Recommended".
+#: lounge-core/src/engine.rs
+msgid "{app}: {channel}"
+msgstr "{app}：{channel}"
+
+#. {plugin} is a plugin's name. Its row has nothing in it yet.
+#: lounge-core/src/engine.rs
+msgid "{plugin}, nothing yet"
+msgstr "{plugin}：還沒有內容"
+
+#. {plugin} is a plugin's name, and a title is a film, a show or the like in its row.
+#: lounge-core/src/engine.rs
+msgid "{plugin}, {n} title"
+msgid_plural "{plugin}, {n} titles"
+msgstr[0] "{plugin}：{n} 項"
+
+#: lounge-core/src/engine.rs
+msgid "{n} programme"
+msgid_plural "{n} programmes"
+msgstr[0] "{n} 個節目"
+
+#: lounge-core/src/engine.rs
+msgid "Inputs"
+msgstr "輸入來源"
+
+#. a title is a film, a show or the like. The Stage is the large area at the top of the home screen.
+#: lounge-core/src/engine.rs
+msgid "{n} title, all on the Stage"
+msgid_plural "{n} titles, all on the Stage"
+msgstr[0] "{n} 項，都在舞台上"
+
+#: lounge-core/src/engine.rs
+msgid "Nothing to continue yet"
+msgstr "還沒有可繼續觀看的內容"
+
+#. a title is a film, a show or the like.
+#: lounge-core/src/engine.rs
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} 項"
+
+#. says what the Your apps row holds when no app is pinned: only the tile that opens All apps.
+#: lounge-core/src/engine.rs
+msgid "Only the way to All apps, until you pin one"
+msgstr "釘選 App 之前，這裡只有「所有 App」"
+
+#: lounge-core/src/engine.rs
+msgid "Allow usage access in Settings to follow what you open"
+msgstr "在 Lounge 設定裡開啟用量資料存取權，這裡就會顯示最近開啟的 App"
+
+#. the apps in the Your apps row, all there because they were opened lately.
+#: lounge-core/src/engine.rs
+msgid "{n} recent app"
+msgid_plural "{n} recent apps"
+msgstr[0] "{n} 個最近開啟的 App"
+
+#. the apps in the Your apps row, all there because they are pinned.
+#: lounge-core/src/engine.rs
+msgid "{n} app, pinned only"
+msgid_plural "{n} apps, pinned only"
+msgstr[0] "{n} 個 App，只顯示釘選的"
+
+#. how many apps in the Your apps row are pinned.
+#: lounge-core/src/engine.rs
+msgid "{n} pinned"
+msgid_plural "{n} pinned"
+msgstr[0] "已釘選 {n} 個"
+
+#. how many apps in the Your apps row were opened lately.
+#: lounge-core/src/engine.rs
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "最近 {n} 個"
+
+#. {pinned} is "3 pinned" and {recent} "2 recent", in your language.
+#: lounge-core/src/engine.rs
+msgid "{pinned}, {recent}"
+msgstr "{pinned}，{recent}"
+
+#: lounge-core/src/engine.rs
+msgid "No games installed"
+msgstr "沒有安裝遊戲"
+
+#: lounge-core/src/engine.rs
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 個遊戲"
+
+#: lounge-core/src/engine.rs
+msgid "No channels yet"
+msgstr "還沒有頻道"
+
+#: lounge-core/src/engine.rs
+msgid "{n} channel"
+msgid_plural "{n} channels"
+msgstr[0] "{n} 個頻道"
+
+#: lounge-core/src/engine.rs
+msgid "No inputs found"
+msgstr "找不到輸入來源"
+
+#: lounge-core/src/engine.rs
+msgid "{n} input"
+msgid_plural "{n} inputs"
+msgstr[0] "{n} 個輸入來源"
+
+#. stands in for a film or show whose name is gone. {app} is the app it came from.
+#: lounge-core/src/engine.rs
+msgid "A title {app} no longer lists"
+msgstr "「{app}」已下架的內容"
+
+#. stands in for a film or show whose name is gone.
+#: lounge-core/src/engine.rs
+msgid "A title that is no longer listed"
+msgstr "已下架的內容"
+
+#: lounge-core/src/engine.rs
+msgid "Plugins for your apps"
+msgstr "搭配 App 的外掛程式"
+
+#: lounge-core/src/engine.rs
+msgid "Notifications"
+msgstr "通知"
+
+#. the title of a tile with room for about 265 pixels, roughly what "Turn on TV listings" takes; the line under it says why.
+#: lounge-core/src/engine.rs
+msgid "Turn on notifications"
+msgstr "開啟通知"
+
+#: lounge-core/src/engine.rs
+msgid "See what your apps tell you"
+msgstr "看看 App 傳來的訊息"
+
+#. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
+#: lounge-core/src/engine.rs
+msgid "Turn on TV listings"
+msgstr "開啟電視節目表"
+
+#: lounge-core/src/engine.rs
+msgid "See what you were watching"
+msgstr "找回之前在看的內容"
+
+#. {plugin} is a plugin's name. The tile opens the plugin's page so it can be turned on.
+#: lounge-core/src/engine.rs
+msgid "Set up {plugin}"
+msgstr "設定：{plugin}"
+
+#. says what turning a plugin on brings. {rows} lists the titles of its rows, as in "Adds recently added and favourites".
+#: lounge-core/src/engine.rs
+msgid "Adds {rows}"
+msgstr "可新增：{rows}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} on {plugin}"
+msgstr "{row} · {plugin}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} from {plugin}"
+msgstr "{row} · {plugin}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} in {plugin}"
+msgstr "{row} · {plugin}"
+
+#. the title of a tile with room for about 20 characters before it runs across; as short as the language allows. Lounge takes the blame, never the TV.
+#: lounge-core/src/engine.rs
+msgid "Lounge feels slow?"
+msgstr "Lounge 有點慢？"
+
+#. under that title, with room for about 26 characters. "Lite mode" is the name of the setting, as it is in Settings, Look.
+#: lounge-core/src/engine.rs
+msgid "Press to try Lite mode"
+msgstr "按 OK 鍵試試精簡模式"
+
+#. the title of a tile with room for about 265 pixels: Lounge has stopped being what the Home button opens.
+#: lounge-core/src/engine.rs
+msgid "Not the home screen now"
+msgstr "已不是預設主畫面"
+
+#. under that title; the press opens the page that puts it right.
+#: lounge-core/src/engine.rs
+msgid "Press to see how to put it back"
+msgstr "按 OK 鍵查看恢復方法"
+
+#. the title of a tile with room for about 265 pixels: a home screen that was switched off, such as the TV's own, is switched on again while Lounge is still the home screen.
+#: lounge-core/src/engine.rs
+msgid "Another home screen is back"
+msgstr "其他主畫面又啟用了"
+
+#. under that title; the press opens the page that puts it right.
+#: lounge-core/src/engine.rs
+msgid "Press to see how to switch it off"
+msgstr "按 OK 鍵查看停用方法"
+
+#. the title of a tile with room for about 265 pixels. "Button presses" is the name of the setting that lets remote buttons do new jobs.
+#: lounge-core/src/engine.rs
+msgid "Button presses has stopped"
+msgstr "按鍵辨識已停止"
+
+#. under that title; the press opens the page that puts it right.
+#: lounge-core/src/engine.rs
+msgid "Press to see how to turn it back on"
+msgstr "按 OK 鍵查看重新開啟的方法"
+
+#. a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is out"
+msgstr "Lounge {version} 推出了"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new and get it"
+msgstr "查看更新內容並下載"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Lounge {version} 已就緒"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "按 OK 鍵安裝更新"
+
+#. Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Updated to {version}"
+msgstr "已更新到 {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new"
+msgstr "查看更新內容"
+
+#. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
+#: lounge-core/src/engine.rs
+msgctxt "a small tile"
+msgid "All apps"
+msgstr "所有 App"
+
+#. the title of a small tile with room for about 140 pixels, about nine letters. Where the sheet's usual name is longer, use a shorter word for it here.
+#: lounge-core/src/engine.rs
+msgctxt "a small tile"
+msgid "TV controls"
+msgstr "電視控制"
+
+#. a season and an episode by number, as short as they are written, then the episode's name: "S2 E4, Honeydew".
+#: lounge-core/src/engine.rs
+msgid "S{season} E{episode}, {title}"
+msgstr "S{season} E{episode}，{title}"
+
+#. a season and an episode by number, as short as they are written: "S2 E4".
+#: lounge-core/src/engine.rs
+msgid "S{season} E{episode}"
+msgstr "S{season} E{episode}"
+
+#: lounge-core/src/engine.rs
+msgid "Season {season}"
+msgstr "第 {season} 季"
+
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}"
+msgstr "第 {episode} 集"
+
+#. {title} is the episode's name.
+#: lounge-core/src/engine.rs
+msgid "Season {season}, Episode {episode}: {title}"
+msgstr "第 {season} 季第 {episode} 集：{title}"
+
+#: lounge-core/src/engine.rs
+msgid "Season {season}, Episode {episode}"
+msgstr "第 {season} 季第 {episode} 集"
+
+#. {title} is the episode's name.
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}: {title}"
+msgstr "第 {episode} 集：{title}"
+
+#. {title} is the name of what is on.
+#: lounge-core/src/engine.rs
+msgid "Season {season}: {title}"
+msgstr "第 {season} 季：{title}"
+
+#: lounge-core/src/engine.rs
+msgid "All apps"
+msgstr "所有 App"
+
+#. "there" is the All apps screen. OK is the remote's centre button.
+#: lounge-core/src/engine.rs
+msgid "Hold OK on an app there to pin it"
+msgstr "在裡面選取 App，長按 OK 鍵即可釘選"
+
+#. a button that opens an app or a picture.
+#: lounge-core/src/engine.rs
+msgid "Open"
+msgstr "開啟"
+
+#: lounge-core/src/engine.rs
+msgid "Your TV"
+msgstr "我的電視"
+
+#: lounge-core/src/engine.rs
+msgid "Turn the TV on, switch inputs and change the sound"
+msgstr "打開電視、切換輸入來源、調整聲音"
+
+#: lounge-core/src/engine.rs
+msgid "Open TV controls"
+msgstr "開啟電視控制"
+
+#. a button that goes on with what was being watched.
+#: lounge-core/src/engine.rs
+msgid "Continue"
+msgstr "繼續"
+
+#. a button that starts a programme, a film or a channel.
+#: lounge-core/src/engine.rs
+msgid "Watch"
+msgstr "觀看"
+
+#. a button that starts a game.
+#: lounge-core/src/engine.rs
+msgctxt "games"
+msgid "Play"
+msgstr "開始遊戲"
+
+#. a button that switches the TV to an input, such as an HDMI port.
+#: lounge-core/src/engine.rs
+msgid "Switch"
+msgstr "切換"
+
+#. stands above a picture on the Stage, saying what kind of thing it is.
+#: lounge-core/src/engine.rs
+msgid "Pictures"
+msgstr "圖片"
+
+#. stands above a programme on the Stage, as something to watch this evening.
+#: lounge-core/src/engine.rs
+msgid "Tonight"
+msgstr "今晚"
+
+#. stands above a film or show on the Stage that an app has newly added.
+#: lounge-core/src/engine.rs
+msgid "New for you"
+msgstr "給你的新內容"
+
+#. stands above the next episode or film in line, on the Stage.
+#: lounge-core/src/engine.rs
+msgid "Up next"
+msgstr "接下來"
+
+#. stands above an app on the Stage that was opened lately.
+#: lounge-core/src/engine.rs
+msgid "Jump back in"
+msgstr "最近用過"
+
+#: lounge-core/src/engine.rs
+msgid "App info"
+msgstr "App 資訊"
+
+#: lounge-core/src/engine.rs
+msgid "Almost finished"
+msgstr "快看完了"
+
+#: lounge-core/src/engine.rs
+msgid "{n} minute left"
+msgid_plural "{n} minutes left"
+msgstr[0] "還剩 {n} 分鐘"
+
+#: lounge-core/src/engine.rs
+msgid "{n} hour left"
+msgid_plural "{n} hours left"
+msgstr[0] "還剩 {n} 小時"
+
+#. fills {hours} in "{hours} {minutes} left".
+#: lounge-core/src/engine.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} 小時"
+
+#. fills {minutes} in "{hours} {minutes} left".
+#: lounge-core/src/engine.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分鐘"
+
+#. how much of a programme is left. {hours} is "1 hour" and {minutes} "20 minutes", in your language.
+#: lounge-core/src/engine.rs
+msgid "{hours} {minutes} left"
+msgstr "還剩 {hours} {minutes}"
+
+#: lounge-core/src/engine.rs
+msgid "Opened just now"
+msgstr "剛剛開啟過"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} minute ago"
+msgid_plural "Opened {n} minutes ago"
+msgstr[0] "{n} 分鐘前開啟過"
+
+#: lounge-core/src/engine.rs
+msgid "Opened an hour ago"
+msgstr "1 小時前開啟過"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} hour ago"
+msgid_plural "Opened {n} hours ago"
+msgstr[0] "{n} 小時前開啟過"
+
+#: lounge-core/src/engine.rs
+msgid "Opened yesterday"
+msgstr "昨天開啟過"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} day ago"
+msgid_plural "Opened {n} days ago"
+msgstr[0] "{n} 天前開啟過"
+
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "兒童模式的可用時間暫時用完了。"
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "兒童模式無法使用這個時間。"
+
+#: lounge-core/src/kids.rs
+msgid "A code is four arrow presses."
+msgstr "密碼要按 4 次方向鍵。"
+
+#: lounge-core/src/kids.rs
+msgid "Set a code first, so Kids mode can be left again."
+msgstr "請先設定密碼，之後才能退出兒童模式。"
+
+#: lounge-core/src/kids.rs
+msgid "Choose at least one app for Kids mode first."
+msgstr "請先為兒童模式選擇至少一個 App。"
+
+#. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
+#: lounge-core/src/plugins/install.rs
+msgid "{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again."
+msgstr "「{plugin}」需要 Lounge {needed} 或更新版本，這台電視上是 {installed}。請更新 Lounge，再重新安裝。"
+
+#: lounge-core/src/plugins/install.rs
+msgid "{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again."
+msgstr "「{plugin}」需要較新版本的 Lounge。請更新 Lounge，再重新安裝。"
+
+#: lounge-core/src/plugins/install.rs
+msgid "This copy of {plugin} is signed by a different publisher than the installed one, so Lounge won't replace it. Remove the installed one first if you trust this file."
+msgstr "這份「{plugin}」的簽章和已安裝的不同，來自另一個發布者，所以 Lounge 不會取代。如果你信任這個檔案，請先移除已安裝的外掛程式。"
+
+#. {installed} and {offered} are version numbers, as in "The installed Jellyfin 1.4 is newer than this 1.2".
+#: lounge-core/src/plugins/install.rs
+msgid "The installed {plugin} {installed} is newer than this {offered}, so there is nothing to update."
+msgstr "已安裝的「{plugin}」是 {installed}，比這個 {offered} 還新，不需要更新。"
+
+#: lounge-core/src/plugins/install.rs
+msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
+msgstr "這個外掛程式的模組與資訊清單不一致。請向發布者取得修正後的版本。"
+
+#: lounge-core/src/plugins/install.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Lounge 內建的外掛程式可以關閉，但不能移除"
+
+#: lounge-core/src/plugins/jobs.rs
+msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
+msgstr "對應的外掛程式已關閉或移除。請開啟外掛程式，然後再試一次。"
+
+#: lounge-core/src/plugins/jobs.rs
+msgid "The AI model took too long to answer. Try again in a moment."
+msgstr "AI 模型太久沒有回答。請稍後再試。"
+
+#: lounge-core/src/plugins/jobs.rs
+msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
+msgstr "還沒有設定 AI 模型。請在 Lounge 設定裡開啟「問 AI」，並選擇要用的模型。"
+
+#. {plugin} is a plugin's name, such as Jellyfin.
+#: lounge-core/src/plugins/jobs.rs
+msgid "{plugin} didn't answer in time. Try again in a moment."
+msgstr "「{plugin}」沒有及時回應。請稍後再試。"
+
+#: lounge-core/src/plugins/refresh.rs
+msgid "the refresh stopped on an error inside Lounge"
+msgstr "Lounge 內部發生錯誤，重新整理已停止"
+
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins/settings.rs
+msgid "servers with a certificate of their own"
+msgstr "使用自簽憑證的伺服器"
+
+#. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
+#: lounge-core/src/plugins/settings.rs
+msgid "{setting} can't take that value."
+msgstr "「{setting}」不接受這個值。"
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "「{plugin}」沒有在這台電視上儲存登入資訊。"
+
+#: lounge-core/src/tell.rs
+msgid "No address is set."
+msgstr "還沒有設定網址。"
+
+#: lounge-core/src/tell.rs
+msgid "The address has moved. Put in the one it moved to."
+msgstr "這個網址已經變更。請填入新的網址。"
+
+#: lounge-core/src/tell.rs
+msgid "The address answered with error {status}."
+msgstr "這個網址傳回錯誤 {status}。"
+
+#: lounge-core/src/tell.rs
+msgid "An address starts with http:// or https:// and has no spaces."
+msgstr "網址要以 http:// 或 https:// 開頭，而且不能有空格。"
+
+#. names the TV's own tuner among its inputs.
+#: lounge-core/src/worker.rs
+msgid "Live TV"
+msgstr "電視直播"
+
+#. one of the TV's inputs, such as an HDMI port, when its kind is not known.
+#: lounge-core/src/worker.rs
+msgid "Input"
+msgstr "輸入來源"
+
+#. {input} is an input's name, such as HDMI 2. Standby says the device plugged into it is asleep.
+#: lounge-core/src/worker.rs
+msgid "{input}, standby"
+msgstr "{input}：待機"
+
+#. says the device plugged into an input is asleep.
+#: lounge-core/src/worker.rs
+msgid "Standby"
+msgstr "待機"
+
+#. {source} is the app or plugin something came from, such as Jellyfin.
+#: lounge-graph/src/rank.rs
+msgid "Added to {source} today"
+msgstr "今天新增到「{source}」"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this just now"
+msgstr "剛剛播放過"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this today"
+msgstr "今天播放過"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this yesterday"
+msgstr "昨天播放過"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this recently"
+msgstr "最近播放過"
+
+#. why a game is suggested. {time} is a time of day on a 24-hour clock, such as 21:00.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {time}"
+msgstr "你常在 {time} 玩"
+
+#. why an app is suggested. {time} is a time of day on a 24-hour clock, such as 21:00.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {time}"
+msgstr "你常在 {time} 看"
+
+#. why a game is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at midnight"
+msgstr "你常在午夜玩"
+
+#. why an app is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at midnight"
+msgstr "你常在午夜看"
+
+#. why a game is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at noon"
+msgstr "你常在中午玩"
+
+#. why an app is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at noon"
+msgstr "你常在中午看"
+
+#. why a game is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {hour} am"
+msgstr "你常在 {hour} 點玩"
+
+#. why an app is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {hour} am"
+msgstr "你常在 {hour} 點看"
+
+#. why a game is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {hour} pm"
+msgstr "你常在 {hour} 點玩"
+
+#. why an app is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {hour} pm"
+msgstr "你常在 {hour} 點看"
+
+#. fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "it lists too many files"
+msgstr "包含的檔案太多"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is malformed"
+msgstr "{file} 格式不正確"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is too large"
+msgstr "{file} 太大"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is missing"
+msgstr "缺少 {file}"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} has the wrong length"
+msgstr "{file} 長度不正確"
+
+#. fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "it is not a zip file"
+msgstr "不是 zip 檔案"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't run on this version of Lounge. Ask its publisher for a version that can."
+msgstr "「{plugin}」無法在這個版本的 Lounge 上執行。請向發布者取得可用的版本。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't run on this version of Lounge. Ask its publisher for a version that can."
+msgstr "這個外掛程式無法在這個版本的 Lounge 上執行。請向發布者取得可用的版本。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't open that."
+msgstr "「{plugin}」無法開啟這項內容。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't open that."
+msgstr "這個外掛程式無法開啟這項內容。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} has nothing more to show here."
+msgstr "「{plugin}」在這裡沒有更多內容了。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin has nothing more to show here."
+msgstr "這個外掛程式在這裡沒有更多內容了。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't answer questions."
+msgstr "「{plugin}」無法回答問題。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't answer questions."
+msgstr "這個外掛程式無法回答問題。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped partway through. It tries again in a few minutes."
+msgstr "「{plugin}」中途停止了。幾分鐘後會自動重試。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped partway through. It tries again in a few minutes."
+msgstr "外掛程式中途停止了。幾分鐘後會自動重試。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could open this. Try again in a moment."
+msgstr "「{plugin}」還沒開啟這項內容就停止了。請稍後再試。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could open this. Try again in a moment."
+msgstr "外掛程式還沒開啟這項內容就停止了。請稍後再試。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could show this. Try again in a moment."
+msgstr "「{plugin}」還沒顯示這項內容就停止了。請稍後再試。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could show this. Try again in a moment."
+msgstr "外掛程式還沒顯示這項內容就停止了。請稍後再試。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could answer. Try again in a moment."
+msgstr "「{plugin}」還沒回答就停止了。請稍後再試。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could answer. Try again in a moment."
+msgstr "外掛程式還沒回答就停止了。請稍後再試。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped while Lounge was installing it. Ask its publisher for a version that works."
+msgstr "「{plugin}」在安裝時停止了。請向發布者取得可用的版本。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped while Lounge was installing it. Ask its publisher for a version that works."
+msgstr "外掛程式在安裝時停止了。請向發布者取得可用的版本。"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped partway through."
+msgstr "「{plugin}」中途停止了。"
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped partway through."
+msgstr "外掛程式中途停止了。"
+
+#. a plugin is told this once it has made every request one call may make. The budget is that limit.
+#: lounge-plugins/src/host.rs
+msgid "fetch budget for this call is used up"
+msgstr "這次呼叫可用的請求次數已用完"
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "Nothing answered at {address}. Check that it is on and reachable, then try again."
+msgstr "{address} 沒有回應。請確認裝置已開啟而且能連上，然後再試一次。"
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} took too long to answer. Check that it is on, then try again."
+msgstr "伺服器 {address} 太久沒有回應。請確認伺服器已開啟，然後再試一次。"
+
+#. {address} is a web address and {reason} what was wrong with its certificate, in English.
+#: lounge-plugins/src/http.rs
+msgid "Lounge couldn't trust the certificate of {address}: {reason}."
+msgstr "Lounge 無法信任 {address} 的憑證：{reason}。"
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "找不到伺服器 {address}。請檢查位址和電視的網路連線。"
+
+#. {address} is a web address and {reason} what went wrong, in English.
+#: lounge-plugins/src/http.rs
+msgid "Nothing answered at {address}: {reason}."
+msgstr "{address} 沒有回應：{reason}。"
+
+#. {address} is a web address and {host} the name of the server in it.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads into the home network, where the plugin may reach only the addresses it is given."
+msgstr "Lounge 沒有存取 {address}：{host} 指向家用網路，外掛程式在那裡只能存取指定給它的位址。"
+
+#. {address} is a web address and {host} the name of the server in it.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads to the public internet, where a certificate is always checked."
+msgstr "Lounge 沒有存取 {address}：{host} 指向公開的網際網路，那裡的憑證一律要檢查。"
+
+#. {address} is a web address and {host} the name of the server in it. "This device" is the TV.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads to this device itself."
+msgstr "Lounge 沒有存取 {address}：{host} 指向這台裝置本身。"
+
+#. {address} is a web address and {reason} why it was refused, in English.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {reason}."
+msgstr "Lounge 沒有存取 {address}：{reason}。"
+
+#. {address} is a web address and {megabytes} a whole number.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent too much: the body is larger than {megabytes} MB."
+msgstr "伺服器 {address} 傳來的資料太多：內容超過 {megabytes} MB。"
+
+#. {address} is a web address and {kilobytes} a whole number.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent too much: the body is larger than {kilobytes} KB."
+msgstr "伺服器 {address} 傳來的資料太多：內容超過 {kilobytes} KB。"
+
+#. {host} is the name of a server. The allow list is the plugin's list of the servers it may reach.
+#: lounge-plugins/src/http.rs
+msgid "This plugin may not reach {host}, which isn't on its allow list. Check the addresses in its settings."
+msgstr "這個外掛程式不能存取 {host}，因為它不在允許清單裡。請檢查外掛程式設定裡的位址。"
+
+#. {address} is what the plugin gave as a web address.
+#: lounge-plugins/src/http.rs
+msgid "Lounge can't fetch {address}, which isn't a web address."
+msgstr "Lounge 無法存取 {address}，因為它不是網址。"
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The address {address} redirected too many times. Check it, then try again."
+msgstr "網址 {address} 重新導向太多次。請檢查網址，然後再試一次。"
+
+#. {address} is a web address. The file is one packed with gzip.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent a file that could not be unpacked."
+msgstr "伺服器 {address} 傳來的檔案無法解壓縮。"
+
+#. {reason} is the system's own words for what went wrong, in English.
+#: lounge-plugins/src/lib.rs
+msgid "Lounge couldn't read or write the plugin's files: {reason}. Check that the TV has free space, then try again."
+msgstr "Lounge 無法讀寫外掛程式的檔案：{reason}。請確認電視的儲存空間是否足夠，然後再試一次。"
+
+#. {reason} says what is wrong with the file, such as "manifest.json is missing".
+#: lounge-plugins/src/lib.rs
+msgid "This file isn't a plugin Lounge can install: {reason}. Check that it is the plugin's .lgp file."
+msgstr "Lounge 無法安裝這個檔案：{reason}。請確認它是外掛程式的 .lgp 檔案。"
+
+#. {reason} is the reader's own words for what went wrong, in English.
+#: lounge-plugins/src/lib.rs
+msgid "Lounge couldn't read this plugin's manifest: {reason}. Ask its publisher for a corrected one."
+msgstr "Lounge 無法讀取這個外掛程式的資訊清單：{reason}。請向發布者取得修正後的版本。"
+
+#: lounge-plugins/src/lib.rs
+msgid "This plugin's signature doesn't match its contents, so it may have been changed. Get it again from its publisher."
+msgstr "這個外掛程式的簽章與內容不符，可能有人更動過。請向發布者重新取得。"
+
+#. {reason} says what is wrong with the manifest, in English, for its publisher.
+#: lounge-plugins/src/lib.rs
+msgid "This plugin's manifest isn't valid: {reason}. Ask its publisher for a corrected one."
+msgstr "這個外掛程式的資訊清單無效：{reason}。請向發布者取得修正後的版本。"
+
+#: lounge-plugins/src/lib.rs
+msgid "The plugin was stopped because its answer was no longer needed."
+msgstr "已經不需要外掛程式的回答，所以停止了它。"
+
+#: lounge-words/src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}、{next}"
+
+#: lounge-words/src/lib.rs
+msgid "{first} and {last}"
+msgstr "{first}、{last}"
+
+#: lounge-words/src/lib.rs
+msgctxt "decimal mark"
+msgid "."
+msgstr "."

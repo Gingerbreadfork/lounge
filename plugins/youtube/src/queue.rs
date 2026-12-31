@@ -53,7 +53,7 @@ impl Queued {
 
 /// The playlist a setting names by its id or by a link that carries it.
 pub fn parse_playlist(raw: &str) -> Result<String, String> {
-    let named = raw.split(|c: char| c.is_whitespace() || c == ',' || c == ';').filter_map(parse_piece).find_map(|source| match source {
+    let named = raw.split(|c: char| c.is_whitespace() || sdk::words::is_comma(c) || sdk::words::is_semicolon(c)).filter_map(parse_piece).find_map(|source| match source {
         Source::Playlist(id) => Some(id),
         _ => None,
     });

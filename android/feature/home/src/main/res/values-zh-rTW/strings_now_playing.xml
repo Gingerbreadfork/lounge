@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="now_playing_pane_title">正在播放</string>
+    <string name="now_playing_previous">上一個</string>
+    <string name="now_playing_pause">暫停</string>
+    <string name="now_playing_play">播放</string>
+    <string name="now_playing_next">下一個</string>
+    <string name="now_playing_up_next">接下來</string>
+    <string name="now_playing_position">播放進度</string>
+    <string name="now_playing_times">%1$s，共 %2$s</string>
+    <string name="now_playing_sound">聲音：%1$s</string>
+</resources>

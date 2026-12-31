@@ -1,0 +1,2194 @@
+# Lounge, homeassistant: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/home.rs
+msgid "Lights off"
+msgstr "燈已關閉"
+
+#: src/home.rs src/tiles.rs
+msgid "{n} light on"
+msgid_plural "{n} lights on"
+msgstr[0] "{n} 盞燈亮著"
+
+#. {lights} says how many lights are on, as in "2 lights on", and {temperature} how warm the room is, as in 21°.
+#: src/home.rs
+msgid "{lights}, {temperature}"
+msgstr "{lights}，{temperature}"
+
+#: src/home.rs src/tiles.rs
+msgid "{n} device"
+msgid_plural "{n} devices"
+msgstr[0] "{n} 個裝置"
+
+#: src/lib.rs
+msgid "Home Assistant didn't accept the access token. Check it in the plugin's settings, or make a new one."
+msgstr "Home Assistant 沒有接受這個存取權杖。請在外掛程式設定裡檢查，或建立新的權杖。"
+
+#: src/lib.rs
+msgid "Home Assistant no longer accepts this TV's sign-in. Refresh the plugin to sign in again."
+msgstr "這台電視的 Home Assistant 登入已經失效。請重新整理外掛程式，重新登入。"
+
+#: src/lib.rs
+msgid "Sign in to Home Assistant on your phone: scan the code on the plugin's page, or tap the link in the phone companion."
+msgstr "在手機上登入 Home Assistant：掃描外掛程式頁面上的 QR Code，或在「Lounge 手機版」裡點一下連結。"
+
+#: src/lib.rs
+msgid "Sign in there as you do in Home Assistant. This TV carries on by itself."
+msgstr "像平常一樣登入 Home Assistant 就好，這台電視會自動繼續。"
+
+#: src/lib.rs
+msgid "To sign in on your phone, turn on Phone companion in Lounge's settings. Or paste an access token in this plugin's settings."
+msgstr "想在手機上登入，就在 Lounge 設定裡開啟「Lounge 手機版」。也可以在這個外掛程式的設定裡貼上存取權杖。"
+
+#: src/lib.rs
+msgid "Home Assistant has blocked this TV after too many refused sign-ins. Remove the TV's address from ip_bans.yaml there, then restart Home Assistant."
+msgstr "登入失敗的次數太多，Home Assistant 已經封鎖這台電視。請從 Home Assistant 的 ip_bans.yaml 裡刪除電視的位址，再重新啟動 Home Assistant。"
+
+#: src/lib.rs
+msgid "Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network, then sign in again on your phone."
+msgstr "Home Assistant 不允許這台電視的使用者登入。請在 Home Assistant 的設定裡開啟「人員」，確認這個使用者已啟用，而且可以從這台電視的網路登入，再到手機上重新登入。"
+
+#: src/lib.rs
+msgid "Home Assistant doesn't let this TV's user sign in. Check the user there, under Settings, People, then turn on Phone companion in Lounge's settings and sign in again on your phone."
+msgstr "Home Assistant 不允許這台電視的使用者登入。請在 Home Assistant 的設定裡開啟「人員」，檢查這個使用者，再到 Lounge 設定裡開啟「Lounge 手機版」，在手機上重新登入。"
+
+#: src/lib.rs
+msgid "Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings."
+msgstr "用這個存取權杖只能查看家裡的裝置，無法控制。請在外掛程式設定裡換成管理員的權杖。"
+
+#: src/lib.rs
+msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read at once. Connect as an administrator and this plugin reads it in parts."
+msgstr "Home Assistant 的裝置清單超過外掛程式一次能讀取的 8 MB。請改用管理員帳號連線，外掛程式就能分批讀取。"
+
+#: src/lib.rs
+msgid "Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet."
+msgstr "Home Assistant 裡的燈、開關和其他裝置太多，超出這個外掛程式的容量，暫時還無法顯示這麼大的家。"
+
+#: src/lib.rs
+msgid "Home Assistant has too many devices in its areas to say which carry a label. Clear the label in the plugin's settings to see the home without rooms."
+msgstr "Home Assistant 各個分區裡的裝置太多，無法查出哪些屬於這個分類。請在外掛程式設定裡清空分類，就能不分房間查看所有裝置。"
+
+#: src/lib.rs
+msgid "Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant."
+msgstr "分類需要 Home Assistant 2024.4 或更新版本。請在外掛程式設定裡清空分類，或更新 Home Assistant。"
+
+#: src/lib.rs
+msgid "Home Assistant lets only an administrator's access token read labels. Clear the label in the plugin's settings, or use an administrator's token."
+msgstr "在 Home Assistant 裡，只有管理員的存取權杖能讀取分類。請在外掛程式設定裡清空分類，或換成管理員的權杖。"
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "這張卡片已經過期。請重新整理外掛程式，然後再試一次。"
+
+#: src/lib.rs
+msgid "Home Assistant has no label called {label}. Check the label in the plugin's settings."
+msgstr "Home Assistant 裡沒有名為「{label}」的分類。請在外掛程式設定裡檢查分類。"
+
+#: src/lib.rs
+msgid "Home Assistant at {address} can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it."
+msgstr "Home Assistant（{address}）裡有個裝置的資料無法傳送，所以列不出裝置。請在 Home Assistant 的「日誌」裡找出這個裝置，或改用管理員帳號連線來避開它。"
+
+#: src/lib.rs
+msgid "Home Assistant at {address} turned this TV away with error 403. If a proxy or a firewall stands in front of it, check that it lets this TV through."
+msgstr "Home Assistant（{address}）拒絕了這台電視，錯誤代碼 403。如果前面有代理伺服器或防火牆，請確認它允許這台電視通過。"
+
+#: src/lib.rs
+msgid "Home Assistant at {address} is still starting. The tiles come back by themselves in a minute."
+msgstr "Home Assistant（{address}）還在啟動。過一分鐘，卡片會自動恢復。"
+
+#: src/lib.rs
+msgid "Home Assistant no longer has {name}. If it was renamed there, its tile catches up in a few minutes."
+msgstr "Home Assistant 裡已經沒有「{name}」了。如果只是改了名稱，卡片過幾分鐘就會更新。"
+
+#: src/lib.rs
+msgid "Home Assistant can't reach {name}. Check its power and connection, then try again."
+msgstr "Home Assistant 連不上「{name}」。請檢查它的電源和連線，然後再試一次。"
+
+#: src/lib.rs
+msgid "Home Assistant turned that down for {name}. Check the device in Home Assistant."
+msgstr "Home Assistant 拒絕了對「{name}」的操作。請在 Home Assistant 裡檢查這個裝置。"
+
+#: src/lib.rs
+msgid "Home Assistant couldn't get {name} to do that. Check the device there, then try again."
+msgstr "Home Assistant 無法讓「{name}」完成操作。請在 Home Assistant 裡檢查這個裝置，然後再試一次。"
+
+#: src/lib.rs
+msgid "Home Assistant is still working on {name}. Look at its tile in a moment."
+msgstr "Home Assistant 還在處理「{name}」。請稍後再看它的卡片。"
+
+#: src/lib.rs
+msgid "Lights, scenes, blinds, heating, locks and cameras from Home Assistant, starting with the room this TV is in."
+msgstr "顯示 Home Assistant 裡的燈、場景、窗簾、空調、門鎖和攝影機，從這台電視所在的房間開始。"
+
+#. the title of the row of devices and sensors the person chose for the home screen.
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/lib.rs src/picks.rs src/sheets.rs
+msgid "Favourites"
+msgstr "我的最愛"
+
+#: src/lib.rs
+msgid "This room"
+msgstr "這個房間"
+
+#: src/lib.rs
+msgid "Rooms"
+msgstr "房間"
+
+#: src/lib.rs src/states.rs
+msgid "Scenes"
+msgstr "場景"
+
+#: src/lib.rs src/states.rs
+msgid "Cameras"
+msgstr "攝影機"
+
+#: src/lib.rs
+msgid "Around the home"
+msgstr "居家狀態"
+
+#: src/lib.rs
+msgid "Home Assistant address"
+msgstr "Home Assistant 位址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:8123 or http://homeassistant.local:8123."
+msgstr "例如 http://192.168.0.20:8123 或 http://homeassistant.local:8123。"
+
+#: src/lib.rs
+msgid "Access token"
+msgstr "存取權杖"
+
+#: src/lib.rs
+msgid "Leave it empty to sign in on your phone. Or make a long-lived access token in an administrator's Home Assistant profile, under Security, and paste it here."
+msgstr "留空就在手機上登入。也可以用管理員帳號在 Home Assistant 的「個人設定」裡開啟「安全性」，建立一個永久有效存取權杖，貼到這裡。"
+
+#: src/lib.rs
+msgid "Label"
+msgstr "分類"
+
+#: src/lib.rs
+msgid "Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows."
+msgstr "只顯示在 Home Assistant 裡屬於這個分類的內容，實體、裝置或整個分區都可以。留空就全部顯示。"
+
+#: src/lib.rs
+msgid "Rows of favourites"
+msgstr "我的最愛區塊"
+
+#: src/lib.rs
+msgid "Up to six names with a comma between them, such as Energy, Heating. Each is a row to put favourites in, shown once it holds one."
+msgstr "最多 6 個名稱，用逗號隔開，例如「能源，暖氣」。每個名稱會成為一個我的最愛區塊，放入內容後才會顯示。"
+
+#: src/lib.rs
+msgid "Scripts"
+msgstr "腳本"
+
+#: src/lib.rs
+msgid "Adds scripts to the Scenes row. Leave it off when most of yours are parts of automations."
+msgstr "把腳本加到「場景」區塊。如果你的腳本大多是自動化的一部分，就不用開啟。"
+
+#: src/lib.rs
+msgid "Home Assistant was given nothing to answer."
+msgstr "沒有收到要問 Home Assistant 的內容。"
+
+#: src/lib.rs
+msgid "Home Assistant took too long to answer. Try again in a moment."
+msgstr "Home Assistant 太久沒有回答。請稍後再試。"
+
+#: src/lib.rs
+msgid "This Home Assistant has no assistant to ask. Add Assist there, under Settings, Voice assistants."
+msgstr "這個 Home Assistant 裡沒有可以提問的助理。請在它的設定裡開啟「語音助理」，新增 Assist。"
+
+#: src/lib.rs
+msgid "In Home Assistant"
+msgstr "來自 Home Assistant"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "使用中"
+
+#: src/lib.rs
+msgid "Assistant"
+msgstr "助理"
+
+#: src/lib.rs
+msgid "Answers come from {assistant}"
+msgstr "由「{assistant}」回答"
+
+#: src/lib.rs
+msgid "These are the conversation agents set up in Home Assistant. Each answers by its own rules and switches what Home Assistant lets it."
+msgstr "這些是 Home Assistant 裡設定好的對話助理。每個都依自己的規則回答，也只能控制 Home Assistant 允許的裝置。"
+
+#: src/lib.rs
+msgid "{assistant} answers now."
+msgstr "現在由「{assistant}」回答。"
+
+#: src/lib.rs
+msgid "This TV has no room"
+msgstr "這台電視還沒有選擇房間"
+
+#: src/lib.rs
+msgid "This TV is in {room}"
+msgstr "這台電視在「{room}」"
+
+#: src/lib.rs
+msgid "Only {n} room can have its own row on the home screen. Turn it off first."
+msgid_plural "Only {n} rooms can have their own row on the home screen. Turn one of them off first."
+msgstr[0] "最多 {n} 個房間可以在主畫面有專屬區塊。請先關閉一個。"
+
+#: src/lib.rs
+msgid "{room} has its own row on the home screen"
+msgstr "「{room}」在主畫面有專屬區塊了"
+
+#: src/lib.rs
+msgid "{room} has no row of its own"
+msgstr "「{room}」沒有專屬區塊了"
+
+#: src/picks.rs
+msgid "Favourites holds {n} thing. Take one out first."
+msgid_plural "Favourites holds {n} things. Take one out first."
+msgstr[0] "我的最愛最多放 {n} 個。請先移除一個。"
+
+#: src/picks.rs
+msgid "Added to Favourites"
+msgstr "已加入我的最愛"
+
+#: src/picks.rs
+msgid "Taken out of Favourites"
+msgstr "已從我的最愛移除"
+
+#. said once a device has been moved to another row of favourites. {row} is the row's name.
+#: src/picks.rs
+msgid "Moved to {row}"
+msgstr "已移到「{row}」"
+
+#: src/picks.rs
+msgid "Not in Home Assistant"
+msgstr "Home Assistant 裡沒有"
+
+#. the heading over the rows of a device's sheet that say where the home screen shows it.
+#: src/picks.rs src/sheets.rs
+msgid "Home screen"
+msgstr "主畫面"
+
+#. a switch in a device's sheet that puts the device in the Favourites row of the home screen.
+#: src/picks.rs
+msgid "In Favourites"
+msgstr "加入我的最愛"
+
+#. a row in a device's sheet that opens the list of rows of favourites, to choose which one the device is in.
+#: src/picks.rs
+msgctxt "of the home screen"
+msgid "Row"
+msgstr "區塊"
+
+#. beside "Place in the row", where a device comes in the Favourites row, as in "2 of 6".
+#: src/picks.rs
+msgid "{place} of {count}"
+msgstr "{place}/{count}"
+
+#. a row that moves a device earlier or later in the Favourites row.
+#: src/picks.rs
+msgid "Place in the row"
+msgstr "區塊中的位置"
+
+#: src/picks.rs src/sheets.rs src/tiles.rs
+msgid "Not in a room"
+msgstr "未指定房間"
+
+#: src/picks.rs
+msgid "If it was renamed there, search for its new name and add that"
+msgstr "如果只是改了名稱，就搜尋新名稱，重新加入我的最愛"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} off"
+msgstr "{name}：已關閉"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} on"
+msgstr "{name}：已開啟"
+
+#. said once a scene has been set. {name} is the scene's name.
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} set"
+msgstr "{name}：已啟用"
+
+#. said once a script has been started. {name} is the script's name.
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} started"
+msgstr "{name}：已啟動"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} stopped"
+msgstr "{name}：已停止"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} opening"
+msgstr "{name}：正在開啟"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} closing"
+msgstr "{name}：正在關閉"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} paused"
+msgstr "{name}：已暫停"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} playing"
+msgstr "{name}：正在播放"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} cleaning"
+msgstr "{name}：正在清掃"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} going home"
+msgstr "{name}：正在返回充電"
+
+#: src/presses.rs
+msgid "{name} is jammed. Check the lock, then try again."
+msgstr "「{name}」卡住了。請檢查門鎖，然後再試一次。"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} locked"
+msgstr "{name}：已上鎖"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} locking"
+msgstr "{name}：正在上鎖"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name}：已解鎖"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name}：正在解鎖"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} disarmed"
+msgstr "{name}：警戒解除"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} disarming"
+msgstr "{name}：正在解除警戒"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name}：已警戒"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name}：正在進入警戒"
+
+#. said once a room's lights have been turned on. {room} is the room's name.
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{room} lights on"
+msgstr "{room}：燈已開啟"
+
+#. said once a room's lights have been turned off. {room} is the room's name.
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{room} lights off"
+msgstr "{room}：燈已關閉"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "All lights off"
+msgstr "所有燈都已關閉"
+
+#. said once the lights that were on have been turned off.
+#: src/presses.rs
+msgid "{n} light off"
+msgid_plural "{n} lights off"
+msgstr[0] "已關閉 {n} 盞燈"
+
+#. {room} is the room a device is in and {state} how it stands, worded to follow the comma, as in "Kitchen, on, 60%".
+#: src/search.rs src/sheets.rs
+msgid "{room}, {state}"
+msgstr "{room}，{state}"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/server.rs
+msgctxt "in a sentence"
+msgid "Home Assistant address"
+msgstr "Home Assistant 位址"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/server.rs
+msgid "access token"
+msgstr "存取權杖"
+
+#: src/server.rs
+msgid "Home Assistant is still working on the lights. Look at its tile in a moment."
+msgstr "Home Assistant 還在處理這些燈。請稍後再看卡片。"
+
+#: src/server.rs
+msgid "Home Assistant turned that down for the lights. Check the device in Home Assistant."
+msgstr "Home Assistant 拒絕了對這些燈的操作。請在 Home Assistant 裡檢查裝置。"
+
+#: src/server.rs
+msgid "Home Assistant couldn't get the lights to do that. Check the device there, then try again."
+msgstr "Home Assistant 無法讓這些燈完成操作。請在 Home Assistant 裡檢查裝置，然後再試一次。"
+
+#. how warm a lamp's white light is.
+#: src/sheets.rs
+msgid "Candlelight"
+msgstr "燭光"
+
+#. how warm a lamp's white light is.
+#: src/sheets.rs
+msgid "Warm"
+msgstr "暖白"
+
+#. how warm a lamp's white light is.
+#: src/sheets.rs
+msgid "Neutral"
+msgstr "自然白"
+
+#. how warm a lamp's white light is.
+#: src/sheets.rs
+msgid "Cool"
+msgstr "冷白"
+
+#. how warm a lamp's white light is.
+#: src/sheets.rs
+msgid "Daylight"
+msgstr "晝光"
+
+#: src/sheets.rs
+msgid "Red"
+msgstr "紅色"
+
+#: src/sheets.rs
+msgid "Orange"
+msgstr "橘色"
+
+#: src/sheets.rs
+msgid "Yellow"
+msgstr "黃色"
+
+#: src/sheets.rs
+msgid "Green"
+msgstr "綠色"
+
+#: src/sheets.rs
+msgid "Turquoise"
+msgstr "藍綠色"
+
+#: src/sheets.rs
+msgid "Sky blue"
+msgstr "天藍色"
+
+#: src/sheets.rs
+msgid "Blue"
+msgstr "藍色"
+
+#: src/sheets.rs
+msgid "Purple"
+msgstr "紫色"
+
+#: src/sheets.rs
+msgid "Pink"
+msgstr "粉紅色"
+
+#: src/sheets.rs
+msgid "Mode"
+msgstr "模式"
+
+#. a thermostat's ready-made setting, such as Eco or Away.
+#: src/sheets.rs
+msgid "Preset"
+msgstr "預置"
+
+#. how hard a thermostat's own fan blows.
+#: src/sheets.rs
+msgctxt "setting"
+msgid "Fan"
+msgstr "風速"
+
+#. what a speaker or a TV plays from, such as an input or an app.
+#: src/sheets.rs
+msgid "Source"
+msgstr "來源"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "On"
+msgstr "開啟"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Off"
+msgstr "關閉"
+
+#. the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
+#: src/sheets.rs
+msgctxt "a setting's switch"
+msgid "On"
+msgstr "開"
+
+#. the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
+#: src/sheets.rs
+msgctxt "a setting's switch"
+msgid "Off"
+msgstr "關"
+
+#. a script that is running now.
+#: src/sheets.rs src/wording.rs
+msgid "Running"
+msgstr "正在執行"
+
+#: src/sheets.rs
+msgid "Needs its code, so use it in Home Assistant"
+msgstr "需要密碼，請到 Home Assistant 裡操作"
+
+#: src/sheets.rs
+msgid "Yes, unlock {name}"
+msgstr "確認解鎖「{name}」"
+
+#: src/sheets.rs
+msgid "This TV"
+msgstr "這台電視"
+
+#: src/sheets.rs
+msgid "None of these"
+msgstr "都不是"
+
+#: src/sheets.rs
+msgid "Home Assistant has no areas yet. Add some there and they show here as rooms."
+msgstr "Home Assistant 裡還沒有分區。在那裡新增後，就會在這裡顯示為房間。"
+
+#: src/sheets.rs
+msgid "The first row of the home screen shows this room's lights and scenes."
+msgstr "主畫面的第一個區塊會顯示這個房間的燈和場景。"
+
+#: src/sheets.rs
+msgid "This TV's room"
+msgstr "電視所在的房間"
+
+#: src/sheets.rs
+msgid "Choose the room this TV is in"
+msgstr "選擇這台電視所在的房間"
+
+#. how many of a room's lights are on, beside "All lights".
+#: src/sheets.rs
+msgid "{n} on"
+msgid_plural "{n} on"
+msgstr[0] "{n} 盞亮著"
+
+#: src/sheets.rs
+msgid "All lights"
+msgstr "所有燈"
+
+#. the heading over a room's lesser switches.
+#: src/sheets.rs
+msgid "More"
+msgstr "其他"
+
+#: src/sheets.rs
+msgid "This TV is in this room"
+msgstr "電視在這個房間"
+
+#. a switch in a room's sheet that gives the room a row of its own on the home screen.
+#: src/sheets.rs
+msgid "Its own row on the home screen"
+msgstr "在主畫面有專屬區塊"
+
+#: src/sheets.rs
+msgid "Give these an area in Home Assistant and they move to its room."
+msgstr "在 Home Assistant 裡幫它們設定分區，就會歸到對應的房間。"
+
+#. a button that turns off every light that is on.
+#: src/sheets.rs
+msgctxt "button"
+msgid "All lights off"
+msgstr "關閉所有燈"
+
+#: src/sheets.rs
+msgid "Yes, turn off {n} light"
+msgid_plural "Yes, turn off {n} lights"
+msgstr[0] "確認關閉 {n} 盞燈"
+
+#: src/sheets.rs
+msgid "All lights are off"
+msgstr "所有燈都已關閉"
+
+#: src/sheets.rs
+msgid "{n} light"
+msgid_plural "{n} lights"
+msgstr[0] "{n} 盞燈"
+
+#. ends "3 lights in 2 rooms".
+#: src/sheets.rs
+msgid "in {n} room"
+msgid_plural "in {n} rooms"
+msgstr[0] "在 {n} 個房間"
+
+#. {spread} is the rest of the line, such as "in 2 rooms".
+#: src/sheets.rs
+msgid "{n} light {spread}"
+msgid_plural "{n} lights {spread}"
+msgstr[0] "{n} 盞燈，{spread}"
+
+#. the title of the list of lights that are on.
+#: src/sheets.rs
+msgid "Lights on"
+msgstr "亮著的燈"
+
+#: src/sheets.rs src/tiles.rs src/wording.rs
+msgid "Not responding"
+msgstr "沒有回應"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Open"
+msgstr "開啟"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Closed"
+msgstr "關閉"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "未知"
+
+#: src/sheets.rs
+msgid "Doors and windows"
+msgstr "門窗"
+
+#: src/sheets.rs src/states.rs
+msgid "Locks"
+msgstr "門鎖"
+
+#: src/sheets.rs
+msgid "Who is home"
+msgstr "誰在家"
+
+#: src/sheets.rs
+msgid "Batteries"
+msgstr "電池"
+
+#: src/sheets.rs
+msgid "Check its power and connection"
+msgstr "檢查它的電源和連線"
+
+#. the row that turns a device on or off.
+#: src/sheets.rs
+msgctxt "on or off"
+msgid "Power"
+msgstr "電源"
+
+#: src/sheets.rs
+msgid "Brightness"
+msgstr "亮度"
+
+#. how warm a lamp's white light is.
+#: src/sheets.rs
+msgid "Warmth"
+msgstr "色溫"
+
+#: src/sheets.rs
+msgid "Colour"
+msgstr "顏色"
+
+#: src/sheets.rs
+msgid "In this group"
+msgstr "這個群組裡的燈"
+
+#: src/sheets.rs
+msgid "Speed"
+msgstr "風速"
+
+#. whether a fan turns from side to side.
+#: src/sheets.rs
+msgid "Oscillate"
+msgstr "擺頭"
+
+#: src/sheets.rs
+msgctxt "button"
+msgid "Stop"
+msgstr "停止"
+
+#: src/sheets.rs
+msgctxt "button"
+msgid "Open"
+msgstr "開啟"
+
+#: src/sheets.rs
+msgid "Yes, open {name}"
+msgstr "確認開啟「{name}」"
+
+#: src/sheets.rs
+msgctxt "button"
+msgid "Close"
+msgstr "關閉"
+
+#: src/sheets.rs
+msgid "Yes, close {name}"
+msgstr "確認關閉「{name}」"
+
+#. shown before a garage door or a gate is moved.
+#: src/sheets.rs
+msgid "Check that nothing is in its way first."
+msgstr "請先確認周圍沒有東西擋住。"
+
+#. how far a blind is open.
+#: src/sheets.rs
+msgid "Position"
+msgstr "位置"
+
+#. the angle of a blind's slats.
+#: src/sheets.rs
+msgid "Tilt"
+msgstr "葉片角度"
+
+#: src/sheets.rs
+msgid "Needs its code, so unlock it in Home Assistant"
+msgstr "需要密碼，請到 Home Assistant 裡解鎖"
+
+#: src/sheets.rs
+msgid "Needs its code, so lock it in Home Assistant"
+msgstr "需要密碼，請到 Home Assistant 裡上鎖"
+
+#: src/sheets.rs
+msgctxt "button"
+msgid "Lock"
+msgstr "上鎖"
+
+#: src/sheets.rs
+msgctxt "button"
+msgid "Unlock"
+msgstr "解鎖"
+
+#. how warm and how humid it is now, as in "21°, 45%".
+#: src/sheets.rs
+msgid "{temperature}, {humidity}"
+msgstr "{temperature}，{humidity}"
+
+#. the row that shows the reading as it is now.
+#: src/sheets.rs
+msgid "Now"
+msgstr "目前"
+
+#. the temperature below which the heating comes on.
+#: src/sheets.rs
+msgid "Heat to"
+msgstr "暖氣溫度"
+
+#. the temperature above which the cooling comes on.
+#: src/sheets.rs
+msgid "Cool to"
+msgstr "冷氣溫度"
+
+#: src/sheets.rs
+msgid "Temperature"
+msgstr "溫度"
+
+#. a water heater's setting for when nobody is home.
+#: src/sheets.rs
+msgid "Away mode"
+msgstr "外出模式"
+
+#: src/sheets.rs
+msgid "Humidity"
+msgstr "濕度"
+
+#: src/sheets.rs
+msgid "Turn on"
+msgstr "開啟"
+
+#: src/sheets.rs
+msgctxt "button"
+msgid "Pause"
+msgstr "暫停"
+
+#: src/sheets.rs
+msgctxt "button"
+msgid "Play"
+msgstr "播放"
+
+#: src/sheets.rs
+msgid "Volume"
+msgstr "音量"
+
+#: src/sheets.rs
+msgid "Muted"
+msgstr "已靜音"
+
+#. a button that skips to the next track.
+#: src/sheets.rs
+msgctxt "track"
+msgid "Next"
+msgstr "下一首"
+
+#. a button that goes back to the track before.
+#: src/sheets.rs
+msgctxt "track"
+msgid "Previous"
+msgstr "上一首"
+
+#: src/sheets.rs
+msgid "Turn off"
+msgstr "關閉"
+
+#: src/sheets.rs
+msgctxt "button"
+msgid "Start"
+msgstr "開始"
+
+#. a button that sends a robot vacuum back to its dock.
+#: src/sheets.rs
+msgid "Send home"
+msgstr "返回充電"
+
+#. a button that makes a robot vacuum sound, so it can be found.
+#: src/sheets.rs
+msgid "Find it"
+msgstr "尋找"
+
+#. how hard a robot vacuum sucks.
+#: src/sheets.rs
+msgctxt "suction"
+msgid "Power"
+msgstr "吸力"
+
+#: src/sheets.rs
+msgid "Needs its code, so arm it in Home Assistant"
+msgstr "需要密碼，請到 Home Assistant 裡設定警戒"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/sheets.rs
+msgid "Arm home"
+msgstr "在家警戒"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/sheets.rs
+msgid "Arm away"
+msgstr "離家警戒"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/sheets.rs
+msgid "Arm night"
+msgstr "夜間警戒"
+
+#: src/sheets.rs
+msgid "Needs its code, so disarm it in Home Assistant"
+msgstr "需要密碼，請到 Home Assistant 裡解除警戒"
+
+#: src/sheets.rs
+msgid "Disarm"
+msgstr "解除警戒"
+
+#: src/sheets.rs
+msgid "Yes, disarm {name}"
+msgstr "確認解除「{name}」警戒"
+
+#. the row that says how a device stands.
+#: src/sheets.rs
+msgid "State"
+msgstr "狀態"
+
+#: src/states.rs src/wording.rs
+msgid "Scene"
+msgstr "場景"
+
+#: src/states.rs src/wording.rs
+msgid "Script"
+msgstr "腳本"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Light"
+msgstr "燈"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Blind"
+msgstr "窗簾"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Thermostat"
+msgstr "溫控器"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Fan"
+msgstr "風扇"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Speaker"
+msgstr "喇叭"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Switch"
+msgstr "開關"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Lock"
+msgstr "門鎖"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Vacuum"
+msgstr "掃地機器人"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Humidifier"
+msgstr "加濕器"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Water heater"
+msgstr "熱水器"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Alarm"
+msgstr "保全"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Camera"
+msgstr "攝影機"
+
+#: src/states.rs
+msgid "Person"
+msgstr "人員"
+
+#: src/states.rs
+msgid "Weather"
+msgstr "天氣"
+
+#: src/states.rs
+msgctxt "device"
+msgid "Sensor"
+msgstr "感測器"
+
+#: src/states.rs src/wording.rs
+msgid "Lights"
+msgstr "燈"
+
+#: src/states.rs
+msgid "Blinds and doors"
+msgstr "窗簾與門"
+
+#: src/states.rs
+msgid "Climate"
+msgstr "溫控"
+
+#: src/states.rs
+msgid "Fans"
+msgstr "風扇"
+
+#: src/states.rs
+msgid "Speakers and TVs"
+msgstr "喇叭與電視"
+
+#: src/states.rs
+msgid "Switches"
+msgstr "開關"
+
+#: src/states.rs
+msgid "Vacuums"
+msgstr "掃地機器人"
+
+#: src/states.rs
+msgid "Alarm"
+msgstr "保全"
+
+#: src/states.rs
+msgid "Sensors"
+msgstr "感測器"
+
+#. the title of the row that shows the whole home when it has no rooms.
+#: src/tiles.rs
+msgctxt "the whole home"
+msgid "Home"
+msgstr "家裡"
+
+#: src/tiles.rs
+msgid "Other rooms"
+msgstr "其他房間"
+
+#: src/tiles.rs
+msgid "Whole room"
+msgstr "整個房間"
+
+#: src/tiles.rs
+msgid "Choose this room"
+msgstr "選擇所在房間"
+
+#: src/tiles.rs
+msgid "See its lights here"
+msgstr "燈會顯示在這裡"
+
+#. why the rooms are not shown to someone who signed in on a phone with a user that is not an administrator.
+#. why a very large home is shown without its rooms.
+#: src/tiles.rs
+msgid "No rooms shown"
+msgstr "未顯示房間"
+
+#. why the rooms are not shown to someone who signed in on a phone with a user that is not an administrator.
+#: src/tiles.rs
+msgid "Needs an admin user"
+msgstr "需要管理員帳號"
+
+#: src/tiles.rs
+msgid "Needs an admin token"
+msgstr "需要管理員權杖"
+
+#. why a very large home is shown without its rooms.
+#. a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
+#: src/tiles.rs
+msgid "Too many devices"
+msgstr "裝置太多"
+
+#: src/tiles.rs
+msgid "No rooms yet"
+msgstr "還沒有房間"
+
+#: src/tiles.rs
+msgid "Areas show as rooms"
+msgstr "分區會顯示為房間"
+
+#: src/tiles.rs
+msgid "Gas detected"
+msgstr "偵測到瓦斯"
+
+#. CO is carbon monoxide.
+#: src/tiles.rs
+msgid "CO detected"
+msgstr "偵測到一氧化碳"
+
+#: src/tiles.rs
+msgid "Smoke detected"
+msgstr "偵測到煙霧"
+
+#: src/tiles.rs
+msgid "Water leak"
+msgstr "偵測到漏水"
+
+#. every lock in the home is locked.
+#: src/tiles.rs
+msgid "All locked"
+msgstr "已全部上鎖"
+
+#. every lock in the home is locked.
+#: src/tiles.rs
+msgid "{n} lock"
+msgid_plural "{n} locks"
+msgstr[0] "{n} 道鎖"
+
+#. how many locks cannot be said to be locked or not, since they have not reported or do not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} lock unknown"
+msgid_plural "{n} locks unknown"
+msgstr[0] "{n} 道鎖狀態未知"
+
+#: src/tiles.rs
+msgid "{n} lock unlocked"
+msgid_plural "{n} locks unlocked"
+msgstr[0] "{n} 道鎖未上鎖"
+
+#. every door and window in the home is closed.
+#: src/tiles.rs
+msgid "All closed"
+msgstr "已全部關閉"
+
+#. every door and window in the home is closed.
+#: src/tiles.rs
+msgid "{n} door or window"
+msgid_plural "{n} doors and windows"
+msgstr[0] "{n} 扇門窗"
+
+#. how many doors and windows cannot be said to be open or closed, since their sensor has not reported or does not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} unknown"
+msgid_plural "{n} unknown"
+msgstr[0] "{n} 扇狀態未知"
+
+#. {name} is a door, a window or a lock that stands open.
+#: src/tiles.rs
+msgid "{name} open"
+msgstr "{name}：開啟"
+
+#. how many doors and windows stand open.
+#: src/tiles.rs
+msgid "{n} left open"
+msgid_plural "{n} left open"
+msgstr[0] "{n} 扇開著"
+
+#. {name} is what a battery is in and {level} how full it is, such as 9%.
+#: src/tiles.rs
+msgid "{name}, {level}"
+msgstr "{name}，{level}"
+
+#: src/tiles.rs
+msgid "Battery low"
+msgstr "電量不足"
+
+#: src/tiles.rs
+msgid "{n} battery low"
+msgid_plural "{n} batteries low"
+msgstr[0] "{n} 個裝置電量不足"
+
+#. a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
+#: src/tiles.rs
+msgid "Batteries not shown"
+msgstr "未顯示電量"
+
+#. {name} is a person who is out.
+#: src/tiles.rs
+msgid "{name} away"
+msgstr "{name}：離家"
+
+#. {first} and {second} are two people who are out.
+#: src/tiles.rs
+msgid "{first} and {second} away"
+msgstr "{first}、{second}：離家"
+
+#. how many people are out.
+#: src/tiles.rs
+msgid "{n} away"
+msgid_plural "{n} away"
+msgstr[0] "{n} 人離家"
+
+#: src/tiles.rs
+msgid "Nobody home"
+msgstr "沒有人在家"
+
+#. {name} is a person who is at home.
+#: src/tiles.rs
+msgid "{name} home"
+msgstr "{name}：在家"
+
+#. {first} and {second} are two people who are at home.
+#: src/tiles.rs
+msgid "{first} and {second} home"
+msgstr "{first}、{second}：在家"
+
+#: src/tiles.rs
+msgid "{n} person home"
+msgid_plural "{n} people home"
+msgstr[0] "{n} 人在家"
+
+#. {reading} is a temperature with its scale, such as 12°C.
+#: src/tiles.rs
+msgid "{reading} outside"
+msgstr "室外 {reading}"
+
+#. no light in the home is on.
+#: src/tiles.rs
+msgctxt "state"
+msgid "All lights off"
+msgstr "所有燈都已關閉"
+
+#: src/tiles.rs
+msgid "{name} unlocked"
+msgstr "{name}：已解鎖"
+
+#: src/tiles.rs
+msgid "{name} unlocking"
+msgstr "{name}：正在解鎖"
+
+#: src/tiles.rs
+msgid "{name} locking"
+msgstr "{name}：正在上鎖"
+
+#: src/tiles.rs
+msgid "{name} jammed"
+msgstr "{name}：卡住了"
+
+#: src/tiles.rs
+msgid "{name} opening"
+msgstr "{name}：正在開啟"
+
+#. {name} is a lock and {state} how it stands, in a word this plugin has no wording for.
+#: src/tiles.rs
+msgid "{name} {state}"
+msgstr "{name}：{state}"
+
+#: src/wording.rs
+msgid "TV"
+msgstr "電視"
+
+#. {share} is a whole number, as in 60%.
+#: src/wording.rs
+msgid "{share}%"
+msgstr "{share}%"
+
+#. how long a door has been open or a lock unlocked.
+#: src/wording.rs
+msgid "For {n} minute"
+msgid_plural "For {n} minutes"
+msgstr[0] "已持續 {n} 分鐘"
+
+#. how long a door has been open or a lock unlocked.
+#: src/wording.rs
+msgid "For {n} hour"
+msgid_plural "For {n} hours"
+msgstr[0] "已持續 {n} 小時"
+
+#. how long a door has been open or a lock unlocked.
+#: src/wording.rs
+msgid "For {n} day"
+msgid_plural "For {n} days"
+msgstr[0] "已持續 {n} 天"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "on"
+msgstr "開啟"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "off"
+msgstr "關閉"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "unknown"
+msgstr "未知"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "open"
+msgstr "開啟"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "closed"
+msgstr "關閉"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "opening"
+msgstr "正在開啟"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Opening"
+msgstr "正在開啟"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "closing"
+msgstr "正在關閉"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Closing"
+msgstr "正在關閉"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "locked"
+msgstr "已上鎖"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Locked"
+msgstr "已上鎖"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "unlocked"
+msgstr "已解鎖"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Unlocked"
+msgstr "已解鎖"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "locking"
+msgstr "正在上鎖"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Locking"
+msgstr "正在上鎖"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "unlocking"
+msgstr "正在解鎖"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Unlocking"
+msgstr "正在解鎖"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "jammed"
+msgstr "卡住了"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Jammed"
+msgstr "卡住了"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "playing"
+msgstr "正在播放"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Playing"
+msgstr "正在播放"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "paused"
+msgstr "已暫停"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Paused"
+msgstr "已暫停"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "idle"
+msgstr "待命"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Idle"
+msgstr "待命"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "standby"
+msgstr "待命"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Standby"
+msgstr "待命"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "buffering"
+msgstr "正在緩衝"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Buffering"
+msgstr "正在緩衝"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "cleaning"
+msgstr "正在清掃"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Cleaning"
+msgstr "正在清掃"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "docked"
+msgstr "在充電座"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Docked"
+msgstr "在充電座"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "disarmed"
+msgstr "警戒解除"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Disarmed"
+msgstr "警戒解除"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "arming"
+msgstr "正在進入警戒"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Arming"
+msgstr "正在進入警戒"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "disarming"
+msgstr "正在解除警戒"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Disarming"
+msgstr "正在解除警戒"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "triggered"
+msgstr "已觸發"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Triggered"
+msgstr "已觸發"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "recording"
+msgstr "錄影中"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Recording"
+msgstr "錄影中"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "streaming"
+msgstr "監控中"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Streaming"
+msgstr "監控中"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "heat"
+msgstr "暖氣"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Heat"
+msgstr "暖氣"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "cool"
+msgstr "冷氣"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Cool"
+msgstr "冷氣"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "heat and cool"
+msgstr "暖氣/冷氣"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Heat and cool"
+msgstr "暖氣/冷氣"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "auto"
+msgstr "自動"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Auto"
+msgstr "自動"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "dry"
+msgstr "除濕"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Dry"
+msgstr "除濕"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "fan only"
+msgstr "僅送風"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Fan only"
+msgstr "僅送風"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "none"
+msgstr "無"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "None"
+msgstr "無"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "eco"
+msgstr "節能"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Eco"
+msgstr "節能"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "away"
+msgstr "離家"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Away"
+msgstr "離家"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "boost"
+msgstr "全速"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Boost"
+msgstr "全速"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "comfort"
+msgstr "舒適"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Comfort"
+msgstr "舒適"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "home"
+msgstr "在家"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Home"
+msgstr "在家"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "sleep"
+msgstr "睡眠"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Sleep"
+msgstr "睡眠"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "activity"
+msgstr "活動"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Activity"
+msgstr "活動"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "low"
+msgstr "低"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Low"
+msgstr "低"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "medium"
+msgstr "中"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Medium"
+msgstr "中"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "high"
+msgstr "高"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "High"
+msgstr "高"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "top"
+msgstr "上方"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Top"
+msgstr "上方"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "middle"
+msgstr "中間"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Middle"
+msgstr "中間"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "focus"
+msgstr "集中"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Focus"
+msgstr "集中"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "diffuse"
+msgstr "擴散"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Diffuse"
+msgstr "擴散"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "electric"
+msgstr "電力"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Electric"
+msgstr "電力"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "performance"
+msgstr "效能"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Performance"
+msgstr "效能"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "high demand"
+msgstr "高需求"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "High demand"
+msgstr "高需求"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "heat pump"
+msgstr "熱泵"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Heat pump"
+msgstr "熱泵"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "gas"
+msgstr "瓦斯"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Gas"
+msgstr "瓦斯"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "normal"
+msgstr "正常"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Normal"
+msgstr "正常"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "baby"
+msgstr "孩童"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Baby"
+msgstr "孩童"
+
+#. two names in a list, as in "Kitchen, Hall, Office".
+#: src/wording.rs
+msgid "{first}, {next}"
+msgstr "{first}、{next}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "not responding"
+msgstr "沒有回應"
+
+#. {mode} is a fan's mode, such as "auto".
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "on, {mode}"
+msgstr "開啟，{mode}"
+
+#. {mode} is a fan's mode, such as "auto".
+#: src/wording.rs
+msgid "On, {mode}"
+msgstr "開啟，{mode}"
+
+#. how far a blind is open, as in "40% open".
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{position} open"
+msgstr "開啟 {position}"
+
+#. how far a blind is open, as in "40% open".
+#: src/wording.rs
+msgid "{position} open"
+msgstr "開啟 {position}"
+
+#. {title} is what a speaker or a TV is playing.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "playing, {title}"
+msgstr "正在播放：{title}"
+
+#. {title} is what a speaker or a TV is playing.
+#: src/wording.rs
+msgid "Playing, {title}"
+msgstr "正在播放：{title}"
+
+#. {title} is what a speaker or a TV was playing when it was paused.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "paused, {title}"
+msgstr "已暫停：{title}"
+
+#. {title} is what a speaker or a TV was playing when it was paused.
+#: src/wording.rs
+msgid "Paused, {title}"
+msgstr "已暫停：{title}"
+
+#. a robot vacuum on its way back to its dock.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "going home"
+msgstr "正在返回充電"
+
+#. a robot vacuum on its way back to its dock.
+#: src/wording.rs
+msgid "Going home"
+msgstr "正在返回充電"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "needs attention"
+msgstr "需要處理"
+
+#: src/wording.rs
+msgid "Needs attention"
+msgstr "需要處理"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "scene"
+msgstr "場景"
+
+#. a script that is running now.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "running"
+msgstr "正在執行"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "script"
+msgstr "腳本"
+
+#. an alarm armed in its mode for when people are at home.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "armed, home"
+msgstr "在家警戒"
+
+#. an alarm armed in its mode for when people are at home.
+#: src/wording.rs
+msgid "Armed, home"
+msgstr "在家警戒"
+
+#. an alarm armed in its mode for when everyone is out.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "armed, away"
+msgstr "離家警戒"
+
+#. an alarm armed in its mode for when everyone is out.
+#: src/wording.rs
+msgid "Armed, away"
+msgstr "離家警戒"
+
+#. an alarm armed in its mode for the night.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "armed, night"
+msgstr "夜間警戒"
+
+#. an alarm armed in its mode for the night.
+#: src/wording.rs
+msgid "Armed, night"
+msgstr "夜間警戒"
+
+#. an alarm armed in its mode for when the home is left for days.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "armed, vacation"
+msgstr "度假警戒"
+
+#. an alarm armed in its mode for when the home is left for days.
+#: src/wording.rs
+msgid "Armed, vacation"
+msgstr "度假警戒"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "armed"
+msgstr "已警戒"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Armed"
+msgstr "已警戒"
+
+#. an alarm counting down before it sounds, so the person coming in can disarm it.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "entry delay"
+msgstr "進入延遲"
+
+#. an alarm counting down before it sounds, so the person coming in can disarm it.
+#: src/wording.rs
+msgid "Entry delay"
+msgstr "進入延遲"
+
+#: src/wording.rs
+msgctxt "presence, after a comma"
+msgid "home"
+msgstr "在家"
+
+#: src/wording.rs
+msgctxt "presence"
+msgid "Home"
+msgstr "在家"
+
+#: src/wording.rs
+msgctxt "presence, after a comma"
+msgid "away"
+msgstr "離家"
+
+#: src/wording.rs
+msgctxt "presence"
+msgid "Away"
+msgstr "離家"
+
+#. a sensor's reading. {number} is the number and {unit} its unit as Home Assistant writes it, as in 4.2 kW.
+#: src/wording.rs
+msgid "{number} {unit}"
+msgstr "{number} {unit}"
+
+#: src/wording.rs
+msgid "Today"
+msgstr "今天"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "today"
+msgstr "今天"
+
+#. {time} is a clock time, as in "Tomorrow, 07:30".
+#: src/wording.rs
+msgid "Tomorrow, {time}"
+msgstr "明天 {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow, {time}"
+msgstr "明天 {time}"
+
+#: src/wording.rs
+msgid "Tomorrow"
+msgstr "明天"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "tomorrow"
+msgstr "明天"
+
+#. {time} is a clock time, as in "Yesterday, 18:05".
+#: src/wording.rs
+msgid "Yesterday, {time}"
+msgstr "昨天 {time}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday, {time}"
+msgstr "昨天 {time}"
+
+#: src/wording.rs
+msgid "Yesterday"
+msgstr "昨天"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "yesterday"
+msgstr "昨天"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/wording.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "上午 {time}"
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/wording.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "下午 {time}"
+
+#. how a sensor stands that senses something now, such as movement, smoke or water.
+#: src/wording.rs
+msgctxt "state"
+msgid "Detected"
+msgstr "偵測到"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "detected"
+msgstr "偵測到"
+
+#. how a sensor stands that senses nothing now, such as no movement and no smoke.
+#: src/wording.rs
+msgctxt "state"
+msgid "Clear"
+msgstr "未偵測到"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "clear"
+msgstr "未偵測到"
+
+#. {level} is a lamp's brightness or a fan's speed, such as 60%.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "on, {level}"
+msgstr "開啟，{level}"
+
+#. {level} is a lamp's brightness or a fan's speed, such as 60%.
+#: src/wording.rs
+msgid "On, {level}"
+msgstr "開啟，{level}"
+
+#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{now}, set to {target}"
+msgstr "{now}，設定為 {target}"
+
+#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
+#: src/wording.rs
+msgid "{now}, set to {target}"
+msgstr "{now}，設定為 {target}"
+
+#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "set to {target}"
+msgstr "設定為 {target}"
+
+#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
+#: src/wording.rs
+msgid "Set to {target}"
+msgstr "設定為 {target}"
+
+#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "off, {now}"
+msgstr "關閉，{now}"
+
+#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
+#: src/wording.rs
+msgid "Off, {now}"
+msgstr "關閉，{now}"
+
+#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{now}, {low} to {high}"
+msgstr "{now}，{low}–{high}"
+
+#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
+#: src/wording.rs
+msgid "{now}, {low} to {high}"
+msgstr "{now}，{low}–{high}"
+
+#. {now} is how warm the room is and {target} how warm the thermostat is making it.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{now}, heating to {target}"
+msgstr "{now}，升溫至 {target}"
+
+#. {now} is how warm the room is and {target} how warm the thermostat is making it.
+#: src/wording.rs
+msgid "{now}, heating to {target}"
+msgstr "{now}，升溫至 {target}"
+
+#. {now} is how warm the room is and {target} how cool the thermostat is making it.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{now}, cooling to {target}"
+msgstr "{now}，降溫至 {target}"
+
+#. {now} is how warm the room is and {target} how cool the thermostat is making it.
+#: src/wording.rs
+msgid "{now}, cooling to {target}"
+msgstr "{now}，降溫至 {target}"
+
+#. the two temperatures a thermostat keeps the room between.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{low} to {high}"
+msgstr "{low}–{high}"
+
+#. the two temperatures a thermostat keeps the room between.
+#: src/wording.rs
+msgid "{low} to {high}"
+msgstr "{low}–{high}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "heating to {target}"
+msgstr "升溫至 {target}"
+
+#: src/wording.rs
+msgid "Heating to {target}"
+msgstr "升溫至 {target}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "cooling to {target}"
+msgstr "降溫至 {target}"
+
+#: src/wording.rs
+msgid "Cooling to {target}"
+msgstr "降溫至 {target}"
+
+#: src/wording.rs
+msgid "Clear"
+msgstr "晴"
+
+#: src/wording.rs
+msgid "Cloudy"
+msgstr "陰"
+
+#: src/wording.rs
+msgid "Fog"
+msgstr "霧"
+
+#: src/wording.rs
+msgid "Hail"
+msgstr "冰雹"
+
+#: src/wording.rs
+msgid "Thunderstorm"
+msgstr "雷雨"
+
+#: src/wording.rs
+msgid "Thunder and rain"
+msgstr "雷陣雨"
+
+#: src/wording.rs
+msgid "Partly cloudy"
+msgstr "多雲"
+
+#: src/wording.rs
+msgid "Heavy rain"
+msgstr "大雨"
+
+#: src/wording.rs
+msgid "Rain"
+msgstr "雨"
+
+#: src/wording.rs
+msgid "Snow"
+msgstr "雪"
+
+#: src/wording.rs
+msgid "Sleet"
+msgstr "雨夾雪"
+
+#: src/wording.rs
+msgid "Sunny"
+msgstr "晴"
+
+#: src/wording.rs
+msgid "Windy"
+msgstr "有風"

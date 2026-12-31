@@ -362,6 +362,7 @@ fn the_manifest_is_sound() {
     assert!(manifest.allows_host_with("nas.local", &setting));
     assert_eq!(links("feed://a.example/rss, HTTP://b.example/x a.example/rss").unwrap(), ["https://a.example/rss", "http://b.example/x"]);
     // A host alone gets its slash before what follows it, and a comma inside an address stays.
+    assert_eq!(links("https://a.example/rss，b.example/x").unwrap(), ["https://a.example/rss", "https://b.example/x"]);
     assert_eq!(links("q.example.com?key=abc;\nhttps://c.example/feed?tags=a,b").unwrap(), ["https://q.example.com/?key=abc", "https://c.example/feed?tags=a,b"]);
 }
 

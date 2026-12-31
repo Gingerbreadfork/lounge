@@ -93,6 +93,7 @@ class DonateTest {
 
         assertTrue(donateAsk(resources, hadFor(resources, 0, 250 * day)).startsWith("You've had Lounge on this TV for 8 months. If it has earned its place,"))
         // A TV that has only just met Lounge is asked without being told it owes anything.
+        assertTrue(donateAsk(resources, "这台电视用 Lounge 已有 8 个月。").startsWith("这台电视用 Lounge 已有 8 个月。If it has"))
         assertTrue(donateAsk(resources, null).startsWith("If it has earned its place,"))
         assertTrue(donateAsk(resources, null).endsWith("absolutely anything helps."))
     }

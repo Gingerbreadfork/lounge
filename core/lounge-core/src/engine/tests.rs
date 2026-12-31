@@ -61,6 +61,12 @@ fn preview(id: &str, app: &str, channel: i64, name: &str) -> Item {
 }
 
 #[test]
+fn a_chinese_name_says_its_app_without_spaces_around_it() {
+    assert!(says("爱奇艺推荐", "爱奇艺") && says("来自爱奇艺的推荐", "爱奇艺") && says("TED演讲", "TED"));
+    assert!(says("7PLUS: Featured", "7plus") && says("New on TED", "TED") && !says("Curated talks", "TED") && !says("推荐", "爱奇艺"));
+}
+
+#[test]
 fn a_channel_is_named_with_the_app_it_comes_from() {
     let mut g = Graph::default();
     g.replace_source("apps", vec![Item::app("org.smarttube.stable", "Main", "SmartTube"), Item::app("tv.seven", "Main", "7plus"), Item::app("com.ted", "Main", "TED")]);
@@ -708,6 +714,7 @@ fn a_channel_s_card_fills_its_tile_instead_of_a_corner() {
     }
     assert_eq!(past_the_name("МАТЧ ТВ: Футбол", "Матч ТВ"), Some("Футбол"));
     assert_eq!(past_the_name("Матчи недели", "Матч"), None);
+    assert_eq!(past_the_name("湖南卫视：快乐大本营", "湖南卫视"), Some("快乐大本营"));
     // A programme's own picture takes the tile, with the channel's logo over it.
     let mut prog = Item::content("prog:1", ItemKind::Program, "tvprovider", "Judge Nosey", DeepLink::Tune("a".into()));
     prog.artwork.landscape = Some("/art/judge-land.jpg".into());

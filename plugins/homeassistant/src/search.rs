@@ -8,10 +8,11 @@ pub(crate) fn folded(text: &str) -> String {
     text.to_lowercase().replace('ё', "е")
 }
 
-/// Whether `query`, already [folded], starts a word of `name`.
+/// Whether `query`, already [folded], starts a word of `name`. In Chinese any character may.
 pub(crate) fn matches_words(name: &str, query: &str) -> bool {
     let name = folded(name);
-    name.match_indices(query).any(|(at, _)| !name[..at].chars().next_back().is_some_and(char::is_alphanumeric))
+    let Some(first) = query.chars().next() else { return true };
+    name.match_indices(query).any(|(at, _)| !name[..at].chars().next_back().is_some_and(|before| sdk::words::carries_on(before, first)))
 }
 
 impl Home {

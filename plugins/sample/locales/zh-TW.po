@@ -1,0 +1,28 @@
+# Lounge, sample: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Sample library"
+msgstr "範例片庫"
+
+#: src/lib.rs
+msgid "Eighteen public-domain films with their posters, to see Lounge with something on it."
+msgstr "18 部公版電影，附海報，讓你看看 Lounge 有內容時的樣子。"
+
+#: src/lib.rs
+msgid "Films in the sample library"
+msgstr "範例片庫裡的電影"
+
+#. the name of a screensaver that draws a film projector's beam.
+#: src/lib.rs
+msgid "Projector"
+msgstr "放映機"
+
+#: src/lib.rs
+msgid "Smoke in the beam, from the back row"
+msgstr "從最後一排看，煙霧在光束裡繚繞"

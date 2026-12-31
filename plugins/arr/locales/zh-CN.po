@@ -1,0 +1,405 @@
+# Lounge, arr: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Sonarr and Radarr"
+msgstr "Sonarr、Radarr"
+
+#: src/lib.rs
+msgid "What is coming up, downloading now and newly arrived, from your Sonarr and Radarr."
+msgstr "显示 Sonarr 和 Radarr 里即将播出、正在下载和新到的内容。"
+
+#: src/lib.rs
+msgid "Coming up on Sonarr and Radarr"
+msgstr "即将播出 · Sonarr、Radarr"
+
+#: src/lib.rs
+msgid "Downloading on Sonarr and Radarr"
+msgstr "正在下载 · Sonarr、Radarr"
+
+#: src/lib.rs
+msgid "New on Sonarr and Radarr"
+msgstr "新内容 · Sonarr、Radarr"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Sonarr address"
+msgstr "Sonarr 地址"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8989, or …:8989/sonarr if you gave it a URL base. Leave empty if you only run Radarr."
+msgstr "例如 http://192.168.0.10:8989，设置过“基本URL”则为 …:8989/sonarr。只用 Radarr 就留空。"
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "Sonarr API key"
+msgstr "Sonarr API 密钥"
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "In Sonarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "在 Sonarr 的设置里打开“通用”，在“安全”部分可以找到。密钥有 32 个字符，用“Lounge 手机端”粘贴最方便。"
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Radarr address"
+msgstr "Radarr 地址"
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:7878, or …:7878/radarr if you gave it a URL base. Leave empty if you only run Sonarr."
+msgstr "例如 http://192.168.0.10:7878，设置过“基本URL”则为 …:7878/radarr。只用 Sonarr 就留空。"
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "Radarr API key"
+msgstr "Radarr API 密钥"
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "In Radarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "在 Radarr 的设置里打开“通用”，在“安全”部分可以找到。密钥有 32 个字符，用“Lounge 手机端”粘贴最方便。"
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "Days ahead"
+msgstr "显示未来几天"
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too."
+msgstr "“即将播出”栏目显示未来多少天的内容，从 1 到 60。昨天的内容始终显示。"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "用电视自带的搜索打开"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it, so a Jellyfin or Plex plugin that is on finds it."
+msgstr "开启后，选中的内容会在电视自带的搜索里打开，Google TV 会列出哪些平台可以看。关闭后，Lounge 会在你的应用和插件里查找，已开启的 Jellyfin 或 Plex 插件就能找到它。"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."
+msgstr "还没有内容。在插件设置里填写 Sonarr 或 Radarr 的地址和 API 密钥。"
+
+#. {service} is Sonarr or Radarr. The title of the row of what airs or is released soon.
+#: src/lib.rs
+msgid "Coming up on {service}"
+msgstr "即将播出 · {service}"
+
+#. {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "Downloading on {service}"
+msgstr "正在下载 · {service}"
+
+#. {service} is Sonarr or Radarr. The title of the row of what has just arrived.
+#: src/lib.rs
+msgid "New on {service}"
+msgstr "新内容 · {service}"
+
+#. names the setting inside "Add the {label} in the plugin's settings." {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "{service} API key"
+msgstr "{service} API 密钥"
+
+#: src/lib.rs
+msgid "{service} sent more than this plugin can read in one go. Try again later."
+msgstr "{service} 发来的内容太多，这个插件一次读不完。稍后再试。"
+
+#: src/lib.rs
+msgid "{service} rejected the API key. Check it in the plugin's settings."
+msgstr "{service} 没有接受 API 密钥。在插件设置里检查一下。"
+
+#. {service} and {other} are each Sonarr or Radarr, or another program's name.
+#: src/lib.rs
+msgid "The {service} address answers as {other}. Check the addresses in the plugin's settings."
+msgstr "{service} 的地址上运行的是 {other}。在插件设置里检查这些地址。"
+
+#: src/lib.rs
+msgid "Series finale"
+msgstr "大结局"
+
+#: src/lib.rs
+msgid "Season finale"
+msgstr "本季完结"
+
+#: src/lib.rs
+msgid "Midseason finale"
+msgstr "季中完结"
+
+#: src/lib.rs
+msgid "Series premiere"
+msgstr "剧集首播"
+
+#: src/lib.rs
+msgid "Season premiere"
+msgstr "本季首播"
+
+#. a download that has finished and is being added to the library.
+#: src/lib.rs
+msgid "Arriving"
+msgstr "正在入库"
+
+#. a download someone paused.
+#: src/lib.rs
+msgid "Paused"
+msgstr "已暂停"
+
+#. a download that has not started yet.
+#: src/lib.rs
+msgid "Waiting"
+msgstr "等待中"
+
+#. a download that failed or needs someone to look at it.
+#: src/lib.rs
+msgid "Stuck"
+msgstr "卡住了"
+
+#. a download in progress.
+#: src/lib.rs
+msgid "Downloading"
+msgstr "正在下载"
+
+#: src/lib.rs
+msgid "Yesterday"
+msgstr "昨天"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "今天"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "明天"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "January"
+msgstr "1 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "February"
+msgstr "2 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "March"
+msgstr "3 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "April"
+msgstr "4 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "May"
+msgstr "5 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "June"
+msgstr "6 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "July"
+msgstr "7 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "August"
+msgstr "8 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "September"
+msgstr "9 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "October"
+msgstr "10 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "November"
+msgstr "11 月"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "December"
+msgstr "12 月"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Sunday"
+msgstr "星期日"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Monday"
+msgstr "星期一"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "星期二"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "星期三"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Thursday"
+msgstr "星期四"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Friday"
+msgstr "星期五"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Saturday"
+msgstr "星期六"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Sunday"
+msgstr "星期日"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Monday"
+msgstr "星期一"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Tuesday"
+msgstr "星期二"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Wednesday"
+msgstr "星期三"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Thursday"
+msgstr "星期四"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Friday"
+msgstr "星期五"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Saturday"
+msgstr "星期六"
+
+#. a date without its year, as in 16 November.
+#: src/lib.rs
+msgid "{day} {month}"
+msgstr "{month} {day} 日"
+
+#: src/lib.rs
+msgid "Out on digital yesterday"
+msgstr "数字版昨天上线"
+
+#: src/lib.rs
+msgid "Out on digital today"
+msgstr "数字版今天上线"
+
+#: src/lib.rs
+msgid "Out on digital tomorrow"
+msgstr "数字版明天上线"
+
+#: src/lib.rs
+msgid "Out on digital {weekday}"
+msgstr "数字版{weekday}上线"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "Out on digital {date}"
+msgstr "数字版 {date}上线"
+
+#: src/lib.rs
+msgid "On disc yesterday"
+msgstr "碟片昨天发行"
+
+#: src/lib.rs
+msgid "On disc today"
+msgstr "碟片今天发行"
+
+#: src/lib.rs
+msgid "On disc tomorrow"
+msgstr "碟片明天发行"
+
+#: src/lib.rs
+msgid "On disc {weekday}"
+msgstr "碟片{weekday}发行"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "On disc {date}"
+msgstr "碟片 {date}发行"
+
+#: src/lib.rs
+msgid "In cinemas yesterday"
+msgstr "影院昨天上映"
+
+#: src/lib.rs
+msgid "In cinemas today"
+msgstr "影院今天上映"
+
+#: src/lib.rs
+msgid "In cinemas tomorrow"
+msgstr "影院明天上映"
+
+#: src/lib.rs
+msgid "In cinemas {weekday}"
+msgstr "影院{weekday}上映"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "In cinemas {date}"
+msgstr "影院 {date}上映"
+
+#: src/lib.rs
+msgid "Ready to watch"
+msgstr "可以观看了"
+
+#: src/lib.rs
+msgid "Aired yesterday"
+msgstr "昨天已播出"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} 集"
+
+#. {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title, its occasion such as Season finale, or a count such as 3 episodes.
+#: src/lib.rs
+msgid "{when}, {about}"
+msgstr "{when}，{about}"
+
+#. {state} is where a download is, such as Downloading or Paused. {about} is the episode's title or a count such as 2 episodes.
+#: src/lib.rs
+msgid "{state}, {about}"
+msgstr "{state}，{about}"
+
+#: src/lib.rs
+msgid "{n} new episode"
+msgid_plural "{n} new episodes"
+msgstr[0] "新增 {n} 集"

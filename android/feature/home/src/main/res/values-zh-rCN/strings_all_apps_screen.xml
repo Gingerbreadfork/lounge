@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">首字母为 %1$s 的应用</string>
+    <string name="all_apps_screen_letter_other">以数字或符号开头的应用</string>
+    <string name="all_apps_screen_empty">安装应用后，会显示在这里。</string>
+    <string name="all_apps_screen_empty_search">没有叫“%1$s”的应用。按返回键清空搜索。</string>
+    <string name="all_apps_screen_nothing">这里还没有内容。</string>
+    <string name="all_apps_screen_no_match">没有找到“%1$s”。</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="other">%2$d 个应用中有 %1$d 个符合“%3$s”。</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="other">%1$d 个应用，从 A 到 Z 排列。</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="other">%1$d 个应用，最近打开的在前。</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="other">%1$d 个应用，新安装的在前。</item>
+    </plurals>
+    <string name="all_apps_screen_hint">在应用上长按确定键，可固定到“我的应用”。按上键搜索或排序。</string>
+    <string name="all_apps_screen_hint_alphabet">在应用上长按确定键，可固定到“我的应用”。按上键搜索或排序，按左键选字母。</string>
+    <string name="all_apps_screen_sort_az">A 到 Z</string>
+    <string name="all_apps_screen_sort_opened">最近打开</string>
+    <string name="all_apps_screen_sort_installed">最近安装</string>
+    <string name="all_apps_screen_sorted_az">排序：A 到 Z。按确定键更改顺序</string>
+    <string name="all_apps_screen_sorted_opened">排序：最近打开。按确定键更改顺序</string>
+    <string name="all_apps_screen_sorted_installed">排序：最近安装。按确定键更改顺序</string>
+    <string name="all_apps_screen_change_order">更改顺序</string>
+    <string name="all_apps_screen_find">查找应用</string>
+</resources>

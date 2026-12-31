@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">贊助 Lounge</string>
+    <string name="donate_headline">沒有廣告，沒有追蹤，不用付費。</string>
+    <string name="donate_one_thing">這是 Lounge 唯一的請求。</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="other">Lounge 已經在這台電視上陪你 %1$d 週了。</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="other">Lounge 已經在這台電視上陪你 %1$d 個月了。</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Lounge 已經在這台電視上陪你一年多了。</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="other">Lounge 已經在這台電視上陪你 %1$d 年多了。</item>
+    </plurals>
+    <string name="donate_ask">如果你喜歡它，覺得值多少就給多少。即使只是一杯咖啡的錢，也能讓它繼續走下去，多少都是心意。</string>
+    <string name="donate_how">用手機大約一分鐘就能完成，所有款項都直接交給作者。不管有沒有贊助，Lounge 都一樣好用。</string>
+    <string name="donate_thank_you">作者感謝你的支持</string>
+    <string name="donate_point_camera">用手機相機對準這裡</string>
+    <string name="donate_give_with">贊助方式</string>
+    <string name="donate_note_paypal">用手機相機掃描。\n金額由你決定。</string>
+    <string name="donate_note_coin">用錢包掃描。\n這個地址只能接收 %1$s。</string>
+    <string name="donate_code_description">透過 %1$s 贊助 Lounge 的 QR Code，收款地址：%2$s</string>
+</resources>

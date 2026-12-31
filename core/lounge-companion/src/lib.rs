@@ -369,17 +369,23 @@ pub trait CompanionActions: Send + Sync {
     fn download(&self, url: &str, into: &Path) -> Result<(), String>;
 }
 
-/// Whether `text` opens as a sentence does: with a capital, after any mark that opens a
-/// question, an exclamation or a quotation in the language it is written in.
-fn opens_with_a_capital(text: &str) -> bool {
-    text.trim_start_matches(|c: char| matches!(c, '¿' | '¡' | '«' | '„' | '“' | '"' | '‹') || c.is_whitespace()).chars().next().is_some_and(char::is_uppercase)
+/// Whether `text` opens as a sentence does: with a capital, after any mark that opens a question,
+/// an exclamation or a quotation in its language. Chinese and Japanese have no capitals, so such an
+/// opening counts where most of the text is written so, and not for an app's name before English.
+fn opens_as_a_sentence(text: &str) -> bool {
+    let first = text.trim_start_matches(|c: char| matches!(c, '¿' | '¡' | '«' | '„' | '“' | '"' | '‹' | '《' | '「') || c.is_whitespace()).chars().next();
+    first.is_some_and(|c| c.is_uppercase() || lounge_words::spaceless(c) && lounge_words::mostly_spaceless(text))
 }
 
+/// The marks that end a Chinese sentence.
+const FULL_WIDTH_ENDS: [char; 3] = ['。', '？', '！'];
+
 /// Whether `text` is a sentence written for a screen: a capital first, a full stop or question
-/// mark last, and no longer than a few lines. An address or a title with a colon may sit inside it.
+/// mark last, and no longer than a few lines. A full-width mark, which only written text ends with,
+/// needs no capital. An address or a title with a colon may sit inside it.
 pub fn reads_as_sentence(text: &str) -> bool {
     let t = text.trim();
-    opens_with_a_capital(t) && t.ends_with(['.', '?']) && t.chars().count() <= 400
+    (t.ends_with(FULL_WIDTH_ENDS) || opens_as_a_sentence(t) && t.ends_with(['.', '?'])) && t.chars().count() <= 400
 }
 
 /// Whether `text` holds a colon as a developer writes one, "error: detail". French sets a
@@ -397,8 +403,8 @@ pub fn sentence_or(detail: &str, fallback: &str) -> String {
         let w = w.trim_end_matches(['.', ',', '?', '!']);
         w.char_indices().any(|(i, c)| c == '.' && w[..i].ends_with(|p: char| p.is_ascii_alphabetic()) && w[i + 1..].starts_with(|n: char| n.is_ascii_alphabetic()))
     };
-    let ends = d.ends_with(['.', '?']);
-    let written = opens_with_a_capital(d)
+    let ends = d.ends_with(['.', '?']) || d.ends_with(FULL_WIDTH_ENDS);
+    let written = (opens_as_a_sentence(d) || d.ends_with(FULL_WIDTH_ENDS))
         && !has_a_developers_colon(d)
         && !d.contains("Exception")
         && !d.split_whitespace().any(package)
@@ -407,7 +413,11 @@ pub fn sentence_or(detail: &str, fallback: &str) -> String {
         tracing::warn!("companion: {d}");
         return fallback.to_string();
     }
-    if ends { d.to_string() } else { format!("{d}.") }
+    match ends {
+        true => d.to_string(),
+        false if lounge_words::mostly_spaceless(d) => format!("{d}。"),
+        false => format!("{d}."),
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -553,6 +563,20 @@ mod tests {
         for written in ["Une autre application est au premier plan\u{a0}: appuyez sur Accueil, puis réessayez.", "¿Sigue instalada la aplicación?", "„Kodi“ wurde nicht gefunden."] {
             assert_eq!(sentence_or(written, fallback), written);
             assert!(reads_as_sentence(written), "{written}");
+        }
+        // Chinese has no capitals and full-width marks.
+        assert!(reads_as_sentence("plex.tv 没有响应。"));
+        for written in ["Jellyfin 没有响应。请检查服务器，然后重试。", "该应用还在吗？", "请先配对！", "「Kodi」沒有回應。請檢查伺服器。"] {
+            assert_eq!(sentence_or(written, fallback), written);
+            assert!(reads_as_sentence(written), "{written}");
+        }
+        assert_eq!(sentence_or("该应用没有在播放任何内容", fallback), "该应用没有在播放任何内容。");
+        assert_eq!(sentence_or("Couldn't open 爱奇艺", fallback), "Couldn't open 爱奇艺.");
+        assert_eq!(sentence_or("无法打开 YouTube", fallback), fallback, "more Latin letters than Chinese");
+        assert_eq!(sentence_or("电视无法打开 Kodi", fallback), "电视无法打开 Kodi。");
+        for raw in ["no launch intent for 爱奇艺", "爱奇艺 failed to start", "爱奇艺 failed to start."] {
+            assert_eq!(sentence_or(raw, fallback), fallback, "{raw}");
+            assert!(!reads_as_sentence(raw), "{raw}");
         }
         assert_eq!(sentence_or(&"Ä".repeat(200), fallback), format!("{}.", "Ä".repeat(200)));
     }

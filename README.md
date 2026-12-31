@@ -311,10 +311,11 @@ Settings, Look has a switch to keep each of them, and a TV that keeps falling be
 once.
 The whole design system is in [DESIGN.md](DESIGN.md).
 
-Lounge follows the TV's language, or the one you choose in Settings: English, Czech, Dutch,
-Filipino, French, German, Hungarian, Indonesian, Italian, Polish, Portuguese (Brazil's and
-Portugal's), Romanian, Russian, Spanish and Turkish. The phone and the plugins follow suit. To fix a
-translation or add a language, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
+Lounge follows the TV's language, or the one you choose in Settings: English, Chinese
+(Simplified and Traditional), Czech, Dutch, Filipino, French, German, Hungarian, Indonesian,
+Italian, Polish, Portuguese (Brazil's and Portugal's), Romanian, Russian, Spanish and Turkish.
+The phone and the plugins follow suit. To fix a translation or add a language, see
+[docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 <p align="center">
   <img src="docs/screenshots/onboarding.png" width="49%" alt="The first setup screen: themes in a grid with a live preview of the home screen beside them">

@@ -28,6 +28,7 @@ import tv.lounge.core.QrCode
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.requestWhenReady
+import tv.lounge.update.twoSentences
 
 /**
  * An address in groups of four over two even lines, so it can be checked by eye against what a
@@ -71,7 +72,7 @@ internal fun hadFor(resources: Resources, sinceMs: Long?, nowMs: Long): String? 
 }
 
 /** The page's ask, after [had], the sentence on how long this TV has had Lounge, where that is known. */
-internal fun donateAsk(resources: Resources, had: String?): String = listOfNotNull(had, resources.getString(R.string.donate_ask)).joinToString(" ")
+internal fun donateAsk(resources: Resources, had: String?): String = resources.getString(R.string.donate_ask).let { ask -> if (had == null) ask else twoSentences(had, ask) }
 
 /**
  * The page for giving: why, under the mark and its lamp, and a code for each way to give

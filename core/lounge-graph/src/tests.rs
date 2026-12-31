@@ -15,6 +15,9 @@ fn facts_keep_what_is_usable_and_nothing_else() {
     let long = "A detective returns to the town she left, where nothing is as she remembers it.";
     assert_eq!(Facts::kept(None, &[], Some(long), 4, 40).unwrap().summary.as_deref(), Some("A detective returns to the town she…"));
     assert_eq!(Facts::kept(None, &[], Some("ééééééééééééééé"), 4, 10).unwrap().summary.as_deref(), Some("éééééééééé…"));
+    // Chinese has no spaces to cut at, so an early one takes nothing with it.
+    let film = "《流浪地球》讲述了 2075 年太阳即将毁灭，人类带着地球逃离太阳系的故事。";
+    assert_eq!(Facts::kept(None, &[], Some(film), 4, 23).unwrap().summary.as_deref(), Some("《流浪地球》讲述了 2075 年太阳即将毁灭…"));
 }
 
 fn app(pkg: &str, label: &str, used: Option<i64>) -> Item {

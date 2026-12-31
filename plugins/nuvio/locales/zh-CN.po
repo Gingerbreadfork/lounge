@@ -1,0 +1,106 @@
+# Lounge, nuvio: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Nuvio rejected the email or password. Check them in the plugin's settings."
+msgstr "Nuvio 的邮箱或密码不对。在插件设置里检查一下。"
+
+#: src/lib.rs
+msgid "TMDB didn't accept the API key. Check the TMDB API key in the plugin's settings, or leave it empty."
+msgstr "TMDB 没有接受 API 密钥。在插件设置里检查一下 TMDB API 密钥，或留空。"
+
+#: src/lib.rs
+msgid "Continue watching, up next and your library from your Nuvio account's sync, opened in Nuvio."
+msgstr "把 Nuvio 账号里同步的“继续观看”、“接下来”和“媒体库”带到主屏幕，用 Nuvio 打开。"
+
+#: src/lib.rs
+msgid "Library on Nuvio"
+msgstr "媒体库 · Nuvio"
+
+#: src/lib.rs
+msgid "Email"
+msgstr "邮箱"
+
+#. a position is how far into a film or an episode someone stopped.
+#: src/lib.rs
+msgid "The email of your Nuvio account. Positions come from Nuvio's own sync: a profile that follows Trakt, Simkl or MDBList for its progress keeps none there, so use the Trakt plugin for that one."
+msgstr "Nuvio 账号的邮箱。观看进度来自 Nuvio 自己的同步：用 Trakt、Simkl 或 MDBList 记录进度的个人资料，在 Nuvio 里没有进度，这种情况用 Trakt 插件。"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "密码"
+
+#. one of the profiles of a Nuvio account, each a person with their own lists.
+#: src/lib.rs
+msgid "Profile"
+msgstr "个人资料"
+
+#: src/lib.rs
+msgid "Leave empty for the first profile, or type another profile's name as Nuvio shows it."
+msgstr "留空就用第一个。要用别的，按 Nuvio 里显示的名称填写。"
+
+#: src/lib.rs
+msgid "Library row"
+msgstr "“媒体库”栏目"
+
+#: src/lib.rs
+msgid "The movies and shows saved in your Nuvio library, newest first."
+msgstr "Nuvio 媒体库里保存的电影和剧集，最新的在前。"
+
+#: src/lib.rs
+msgid "TMDB API key"
+msgstr "TMDB API 密钥"
+
+#. "API Key (v3)" and "Read Access Token" are what TMDB's settings page calls them.
+#: src/lib.rs
+msgid "Fill this in when tiles show a code like tmdb:1234 instead of a name. Use the API Key (v3) from themoviedb.org/settings/api, not the Read Access Token."
+msgstr "如果卡片显示的是 tmdb:1234 这样的编号而不是片名，就填写这一项。用 themoviedb.org/settings/api 上的“API Key (v3)”，不是“Read Access Token”。"
+
+#: src/lib.rs
+msgid "Self-hosted server address"
+msgstr "自建服务器地址"
+
+#: src/lib.rs
+msgid "Leave empty for Nuvio's own. For a self-hosted backend, its address, like https://nuvio.example.com."
+msgstr "留空就用 Nuvio 官方的。自建后端填它的地址，例如 https://nuvio.example.com。"
+
+#: src/lib.rs
+msgid "Installed from Google Play"
+msgstr "从 Google Play 安装"
+
+#: src/lib.rs
+msgid "On if you installed Nuvio from Google Play, off if from GitHub or a downloaded APK."
+msgstr "Nuvio 是从 Google Play 装的就开启；从 GitHub 或下载的 APK 装的就关闭。"
+
+#. {name} is the profile name typed in the plugin's settings.
+#: src/lib.rs
+msgid "Nuvio has no profile called {name}. Leave the field empty for the first profile."
+msgstr "Nuvio 里没有叫“{name}”的个人资料。留空就用第一个。"
+
+#. {name} is the profile name typed in the plugin's settings, and {names} the account's profiles with commas between them.
+#: src/lib.rs
+msgid "Nuvio has no profile called {name}. Besides the first, it has: {names}."
+msgstr "Nuvio 里没有叫“{name}”的个人资料。除了第一个，还有：{names}。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "email"
+msgstr "邮箱"
+
+#: src/lib.rs
+msgid "This Nuvio server doesn't allow signing in with an email and password, which is the only way this plugin can."
+msgstr "这台 Nuvio 服务器不允许用邮箱和密码登录，而这个插件只能这样登录。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "password"
+msgstr "密码"
+
+#: src/lib.rs
+msgid "The Nuvio server turned the sign-in away. Lounge checks the server's settings again on the next refresh."
+msgstr "Nuvio 服务器拒绝了登录。下次刷新时，Lounge 会重新检查服务器的设置。"

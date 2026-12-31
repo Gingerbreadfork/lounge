@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sound_output_speakers">TV-hangszórók</string>
+    <string name="sound_output_bluetooth">Bluetooth</string>
     <string name="sound_output_optical">Optikai</string>
     <string name="sound_output_line">Vonali kimenet</string>
     <string name="sound_output_headphones">Fejhallgató</string>

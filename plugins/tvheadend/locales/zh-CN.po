@@ -1,0 +1,146 @@
+# Lounge, tvheadend: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Tvheadend server."
+msgstr "把 Tvheadend 服务器上的直播频道、节目单和录像带到主屏幕。"
+
+#: src/lib.rs
+msgid "Recordings on Tvheadend"
+msgstr "录像 · Tvheadend"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:9981"
+msgstr "例如 http://192.168.0.10:9981"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "用户名"
+
+#: src/lib.rs
+msgid "Leave both empty if the server allows anonymous access."
+msgstr "如果服务器允许匿名访问，用户名和密码都留空。"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "密码"
+
+#: src/lib.rs
+msgid "Persistent auth token"
+msgstr "永久认证令牌"
+
+#. Configuration, Users, Access entries and Persistent authentication are names in Tvheadend's own menus.
+#: src/lib.rs
+msgid "Lets the TV play streams without a password. In Tvheadend go to Configuration, Users, Access entries, open your user and turn on Persistent authentication; the token appears there."
+msgstr "让电视不用密码就能播放。在 Tvheadend 里依次打开“Configuration”、“Users”、“Access entries”，打开你的用户，开启“Persistent authentication”，令牌就会显示在那里。"
+
+#. a setting and its help. Configuration and Stream are menus in Tvheadend, and pass is a profile's name, kept as it is.
+#: src/lib.rs
+msgid "Stream profile"
+msgstr "流配置"
+
+#. a setting and its help. Configuration and Stream are menus in Tvheadend, and pass is a profile's name, kept as it is.
+#: src/lib.rs
+msgid "A profile from Configuration, Stream. The default, pass, sends the channel as it is."
+msgstr "“Configuration”的“Stream”里的一个配置。默认的 pass 会原样发送频道。"
+
+#: src/lib.rs
+msgid "Only channels tagged"
+msgstr "只看带这个标签的频道"
+
+#: src/lib.rs
+msgid "A channel tag name such as TV. Empty means every enabled channel."
+msgstr "频道标签的名称，例如 TV。留空表示所有已启用的频道。"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "录像数量"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "最新的几个。"
+
+#: src/lib.rs
+msgid "Tvheadend has no enabled channels. Map some services to channels in Tvheadend first."
+msgstr "Tvheadend 没有已启用的频道。先在 Tvheadend 里把一些服务映射为频道。"
+
+#. shown on the plugin's page. The persistent auth token is one of this plugin's settings; name it as its label does.
+#: src/lib.rs
+msgid "Without a persistent auth token, Tvheadend may refuse the streams and pictures the TV asks for. Add the token in the plugin's settings."
+msgstr "没有永久认证令牌，Tvheadend 可能会拒绝电视要的视频流和图片。在插件设置里填写令牌。"
+
+#. {algorithm} is a technical name as the server sent it, such as SHA-256.
+#: src/lib.rs
+msgid "Tvheadend asks for Digest sign-in with {algorithm}, which the plugin cannot answer. In Tvheadend's general settings, set the digest hash type to MD5."
+msgstr "Tvheadend 要求用 {algorithm} 的 Digest 方式登录，这个插件不支持。在 Tvheadend 的常规设置里，把 Digest 哈希类型设为 MD5。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "Tvheadend refused this user. Check that its access entry allows the web interface."
+msgstr "Tvheadend 拒绝了这个用户。看看它在“Access entries”里的条目是否允许使用网页界面。"
+
+#: src/lib.rs
+msgid "Tvheadend wants a username and password. Enter them in the plugin's settings."
+msgstr "Tvheadend 需要用户名和密码。在插件设置里填写。"
+
+#: src/lib.rs
+msgid "Tvheadend refused the request without saying how to sign in. In Tvheadend's general settings, check the authentication type."
+msgstr "Tvheadend 拒绝了请求，也没有说明怎么登录。在 Tvheadend 的常规设置里检查一下认证类型。"
+
+#: src/lib.rs
+msgid "Tvheadend rejected the username or password. Check them in the plugin's settings."
+msgstr "Tvheadend 的用户名或密码不对。在插件设置里检查一下。"
+
+#: src/lib.rs
+msgid "Tvheadend has no channel tag called \"{name}\". Check the tag's name in the plugin's settings."
+msgstr "Tvheadend 里没有叫“{name}”的频道标签。在插件设置里检查一下标签名称。"
+
+#. {when} is a phrase such as "On now" or "Starts in 20 minutes", and {channel} is a channel's name.
+#: src/lib.rs
+msgid "{when}, {channel}"
+msgstr "{when}，{channel}"
+
+#. a search result for a programme still to come. {when} is a phrase such as "Starts in 20 minutes", and {channel} is a channel's name. The last sentence says what a press on the result does: it plays that channel at once, with whatever is on it now.
+#: src/lib.rs
+msgid "{when}, {channel}. Opens the channel now."
+msgstr "{when}，{channel}。按确定键直接打开频道。"
+
+#. a search result for a programme still to come. {when} is a phrase such as "Starts in 20 minutes". The last sentence says what a press on the result does: it plays the channel at once, with whatever is on it now.
+#: src/lib.rs
+msgid "{when}. Opens the channel now."
+msgstr "{when}。按确定键直接打开频道。"
+
+#. said of a programme that is being broadcast at this moment.
+#: src/lib.rs
+msgid "On now"
+msgstr "正在播出"
+
+#: src/lib.rs
+msgid "Starts in {n} minute"
+msgid_plural "Starts in {n} minutes"
+msgstr[0] "{n} 分钟后开始"
+
+#: src/lib.rs
+msgid "Starts in {n} hour"
+msgid_plural "Starts in {n} hours"
+msgstr[0] "{n} 小时后开始"
+
+#: src/lib.rs
+msgid "Starts in {n} day"
+msgid_plural "Starts in {n} days"
+msgstr[0] "{n} 天后开始"

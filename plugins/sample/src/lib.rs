@@ -80,7 +80,7 @@ impl sdk::Plugin for Sample {
                 let mut item = Item {
                     id: format!("film:{}", f.id),
                     title: f.title.into(),
-                    subtitle: Some(format!("{}, {}", f.year, f.by)),
+                    subtitle: Some(format!("{}{}{}", f.year, sdk::words::comma(), f.by)),
                     duration_ms: Some(f.minutes * 60_000),
                     poster: Some(f.poster.into()),
                     thumbnail: f.still.map(|still| still.into()),

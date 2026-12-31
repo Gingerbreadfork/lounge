@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="other">%1$d 条通知</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="other">%1$d 条通知，%2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="other">%1$d 条新的</item>
+    </plurals>
+    <string name="notifications_byline">%1$s，%2$s</string>
+    <string name="notifications_when_just_now">刚刚</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="other">%1$d 分钟前</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="other">%1$d 小时前</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="other">%1$d 天前</item>
+    </plurals>
+    <string name="notifications_dismiss_all">全部清除</string>
+    <plurals name="notifications_staying">
+        <item quantity="other">%1$d 条会保留，直到应用将它撤回</item>
+    </plurals>
+    <string name="notifications_taken_back">应用已撤回这条通知，没有可打开的内容。</string>
+    <string name="notifications_offered">应用的通知现在可以显示在顶栏里。可在设置里的“通知”中开启</string>
+    <string name="notifications_stays">这条通知会保留，直到应用将它撤回。</string>
+    <string name="notifications_sent">已发送</string>
+    <string name="notifications_dismiss">清除</string>
+    <string name="notifications_hide_app">隐藏“%1$s”的所有通知</string>
+    <string name="notifications_hide_app_subtitle">Lounge 不再显示它的通知</string>
+    <string name="notifications_settings_subtitle">这台电视上应用的通知，在顶栏里一按就能看到。</string>
+    <string name="notifications_needs_access">需要通知使用权。按确定键去开启。</string>
+    <string name="notifications_not_allowed">未允许</string>
+    <string name="notifications_hidden_apps">已隐藏的应用</string>
+    <string name="notifications_footnote_privacy">Lounge 读取通知只为在这里显示，关闭后完全不读取。通知不会保存，也不会离开这台电视。</string>
+    <string name="notifications_footnote_left_out">下载等还没结束的事项不会显示，正在播放的内容也不会。</string>
+</resources>

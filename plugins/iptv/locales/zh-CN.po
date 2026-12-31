@@ -1,0 +1,121 @@
+# Lounge, iptv: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "IPTV playlist"
+msgstr "IPTV 播放列表"
+
+#: src/lib.rs
+msgid "Channels from an M3U playlist, with programme information from an XMLTV guide."
+msgstr "播放 M3U 播放列表里的频道，节目信息来自 XMLTV 节目单。"
+
+#: src/lib.rs
+msgid "Playlist address (M3U)"
+msgstr "播放列表地址（M3U）"
+
+#: src/lib.rs
+msgid "The .m3u or .m3u8 playlist your provider gave you."
+msgstr "服务商给你的 .m3u 或 .m3u8 播放列表。"
+
+#: src/lib.rs
+msgid "Guide address (XMLTV)"
+msgstr "节目单地址（XMLTV）"
+
+#: src/lib.rs
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own."
+msgstr "留空就用播放列表自带的节目单，或 Xtream 服务商的节目单。"
+
+#: src/lib.rs
+msgid "Only this group"
+msgstr "只看这个分组"
+
+#: src/lib.rs
+msgid "Shows only the channels in this group, for very large playlists."
+msgstr "只显示这个分组里的频道，适合特别大的播放列表。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "playlist address"
+msgstr "播放列表地址"
+
+#: src/lib.rs
+msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
+msgstr "播放列表的“{group}”分组里没有频道。在插件设置里检查一下分组名称。"
+
+#: src/lib.rs
+msgid "The playlist's groups with the most channels are: {groups}."
+msgstr "播放列表里频道最多的分组有：{groups}。"
+
+#: src/lib.rs
+msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
+msgstr "播放列表里没有频道。在插件设置里检查一下播放列表地址。"
+
+#: src/lib.rs
+msgid "The playlist has {total} channels and the TV shows the first {shown}. Choose a group in the plugin's settings to see others."
+msgstr "播放列表有 {total} 个频道，电视只显示前 {shown} 个。想看其他频道，在插件设置里填上分组名称。"
+
+#: src/lib.rs
+msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "频道太多，放不下节目单了。在插件设置里填一个频道少一些的分组名称。"
+
+#: src/lib.rs
+msgid "The guide is too large for the TV to read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "节目单太大，电视读不了，所以频道没有节目信息。可以找服务商要一份小一点的，比如天数少一些的。"
+
+#: src/lib.rs
+msgid "The TV ran out of time reading the guide, so some channels show without it. It tries again within the hour."
+msgstr "电视没来得及读完节目单，所以有些频道没有节目信息。一小时内会再试。"
+
+#: src/lib.rs
+msgid "The TV keeps running out of time reading the guide, so some channels show without it. It tries again every few hours."
+msgstr "电视总是来不及读完节目单，所以有些频道没有节目信息。每隔几小时会再试。"
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Choose a group with fewer channels in the plugin's settings, or ask your provider for a smaller guide."
+msgstr "节目单很大，电视只读了一部分，所以有些频道没有节目信息。在插件设置里填一个频道少一些的分组名称，或找服务商要一份小一点的节目单。"
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "节目单很大，电视只读了一部分，所以有些频道没有节目信息。可以找服务商要一份小一点的，比如天数少一些的。"
+
+#: src/lib.rs
+msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "频道太多，只放得下一部分节目单。在插件设置里填一个频道少一些的分组名称。"
+
+#: src/lib.rs
+msgid "The guide names none of the playlist's channels, so they show without it."
+msgstr "节目单里没有播放列表中的任何频道，所以频道没有节目信息。"
+
+#: src/lib.rs
+msgid "The guide didn't come through, so the channels show without it."
+msgstr "没能收到节目单，所以频道没有节目信息。"
+
+#: src/lib.rs
+msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
+msgstr "播放列表超过了插件能读的 8 MB。可以找服务商要一份小一点的，比如只含直播频道的。"
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "节目单超过了插件能读的 8 MB，所以频道没有节目信息。可以找服务商要一份小一点的，比如天数少一些的。"
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "节目单超过了插件能读的 8 MB，所以频道没有节目信息。压缩成 .gz 的节目单可以更大：如果服务商有，把它的地址填到插件设置里。"
+
+#: src/lib.rs
+msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."
+msgstr "播放列表服务器 {host} 返回错误 {status}。检查播放列表地址，再试一次。"
+
+#: src/lib.rs
+msgid "The playlist server didn't answer at {host}. Check the playlist address, then try again."
+msgstr "播放列表服务器 {host} 没有响应。检查播放列表地址，再试一次。"
+
+#. the name shown for a playlist channel that has none. {number} is its place in the playlist.
+#: src/lib.rs
+msgid "Channel {number}"
+msgstr "频道 {number}"

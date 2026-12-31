@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_title">儿童模式</string>
+    <string name="kids_row_about">主屏幕只显示选定的应用，退出时要输入密码</string>
+    <string name="kids_sheet_subtitle">主屏幕只显示选定的应用。在遥控器上按对 4 次方向键才能退出。</string>
+    <string name="kids_apps_title">应用</string>
+    <string name="kids_apps_none">选择孩子可以打开的应用</string>
+    <string name="kids_apps_more">%1$s，另有 %2$d 个</string>
+    <string name="kids_code_title">密码</string>
+    <string name="kids_code_about">退出儿童模式时要按的 4 次方向键</string>
+    <string name="kids_code_set">已设置</string>
+    <string name="kids_code_not_set">未设置</string>
+    <string name="kids_start_title">开启儿童模式</string>
+    <string name="kids_start_about">输入密码前，这台电视只显示这些应用</string>
+    <string name="kids_start_needs_apps">先选择至少一个应用</string>
+    <string name="kids_start_needs_code">先设置密码</string>
+    <string name="kids_lock_group">锁定程度</string>
+    <string name="kids_lock_full">已锁定。儿童模式开启时，其他应用都会锁定，按键和语音都打不开。电视自带的设置仍能打开，Android 不允许锁定的应用也一样，例如应用商店。</string>
+    <string name="kids_lock_not_home">Lounge 不是这台电视的主屏幕，按主页键会回到电视自带的主屏幕，那里不受儿童模式限制。高级权限可以把 Lounge 设为主屏幕。</string>
+    <string name="kids_lock_home_button">Lounge 不是这台电视的主屏幕。“按键识别”接管了主页键，按一下会打开 Lounge，但长按会打开电视自带的主屏幕，那里不受儿童模式限制。高级权限可以把 Lounge 设为主屏幕。</string>
+    <string name="kids_home_title">把 Lounge 设为主屏幕</string>
+    <string name="kids_home_about">这样按主页键也不会离开儿童模式</string>
+    <string name="kids_lock_soft">未完全锁定。Lounge 只显示选定的应用，但用遥控器上的按键或电视的语音助手仍能打开其他应用。开启高级权限就能堵上这个漏洞。</string>
+    <string name="kids_power_title">开启高级权限</string>
+    <string name="kids_power_about">这样儿童模式下其他应用都会锁定</string>
+    <string name="kids_footnote_phone">已配对的手机可以开启或关闭儿童模式，不用旧密码也能设置新密码。</string>
+    <string name="kids_footnote_inside">儿童模式管不到应用里面的内容。想限制应用里显示什么，就用那个应用自己的儿童账号。</string>
+    <string name="kids_footnote_settings">电视自带的设置仍能打开，在那里可以重置 Lounge。儿童模式适合年龄较小的孩子。</string>
+    <string name="kids_apps_sheet_title">儿童模式的应用</string>
+    <string name="kids_apps_sheet_subtitle">孩子只能打开这些应用。主屏幕上也只会出现能用这些应用打开的内容。</string>
+    <string name="kids_app_allowed">已允许</string>
+    <string name="kids_grownups">家长</string>
+    <string name="kids_grownups_description">输入密码退出儿童模式</string>
+    <string name="kids_code_leave_title">仅限家长</string>
+    <string name="kids_code_leave_body">按 4 次方向键输入密码，退出儿童模式。</string>
+    <string name="kids_code_choose_title">设置密码</string>
+    <string name="kids_code_choose_body">在遥控器上按 4 次方向键，例如上、上、左、右。</string>
+    <string name="kids_code_again_title">再输一次</string>
+    <string name="kids_code_again_body">再按一遍同样的 4 个方向键。</string>
+    <string name="kids_code_mismatch">两次输入不一致。重新开始。</string>
+    <string name="kids_code_saved">儿童模式的密码已设置</string>
+    <string name="kids_code_wait">错误次数太多，还要等 %1$s 才能再试。</string>
+    <string name="kids_code_forgot_hint">忘记了？按确定键。</string>
+    <string name="kids_code_progress">已按 %1$d 次，共 %2$d 次</string>
+    <string name="kids_forgot_title">忘记密码了？</string>
+    <string name="kids_forgot_body">儿童模式可以在 24 小时后自动结束，密码也会随之清除。在那之前，屏幕上会一直显示提示。用已配对的手机可以立即关闭儿童模式。</string>
+    <string name="kids_forgot_start">开始 24 小时倒计时</string>
+    <string name="kids_forgot_back">返回</string>
+    <string name="kids_reset_notice">有人选择了忘记密码，儿童模式将在%1$s %2$s 结束。输入密码即可取消。</string>
+    <string name="kids_reset_short">儿童模式将在%1$s %2$s 结束</string>
+    <string name="kids_held_notice">儿童模式已结束，但有些应用还处于锁定状态。开启高级权限就能解锁。</string>
+    <string name="kids_left">儿童模式已关闭</string>
+    <string name="kids_started">儿童模式已开启。选择顶部的锁可以退出。</string>
+    <plurals name="kids_code_wrong">
+        <item quantity="other">密码不对，还可以试 %1$d 次。</item>
+    </plurals>
+    <string name="kids_time_group">时间</string>
+    <string name="kids_daily_title">每日时长</string>
+    <string name="kids_daily_about">儿童模式下电视开着时才计时，显示屏保时不算。%1$s 开始新的一天，重新计时。</string>
+    <string name="kids_bedtime_title">就寝时间</string>
+    <string name="kids_bedtime_about">从这时起到早上，是休息时间</string>
+    <string name="kids_morning_title">起床时间</string>
+    <string name="kids_morning_about">到这个时间，应用又可以用了</string>
+    <string name="kids_limits_locked">时间一到，允许的应用也会锁定，正在使用的会关闭，等有时间了再恢复。</string>
+    <string name="kids_limits_open">时间一到，Lounge 会提示该休息了，但已经打开的应用会继续播放。</string>
+    <string name="kids_warning_unseen">时间快到时的提醒还不能显示在其他应用上。按确定键允许。</string>
+    <plurals name="kids_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="other">还能看 %1$d 分钟电视</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="other">%1$d 分钟后就该睡觉了</item>
+    </plurals>
+    <string name="kids_warn_message">找个合适的地方停下来吧。</string>
+    <string name="kids_rest_day">今天的电视就看到这里。</string>
+    <string name="kids_rest_bedtime">该睡觉了。%1$s 再来看电视。</string>
+    <string name="kids_code_rest_body">按 4 次方向键输入密码，可以延长时间或退出儿童模式。</string>
+    <string name="kids_rest_more_title">再看一会儿？</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="other">再看 %1$d 分钟</item>
+    </plurals>
+    <string name="kids_rest_leave">退出儿童模式</string>
+    <string name="kids_held_home">休息已结束，但有些应用还处于锁定状态。开启高级权限就能解锁。</string>
+    <string name="kids_clock_waiting">电视的时钟变动过。等它准确运行一段时间，或由家长在儿童模式里更改一项时间设置后，就寝时间和新一天的计时才会恢复。</string>
+    <string name="kids_clock_unset">电视的时钟还没有设置。设置好之前，儿童模式的每日时长和就寝时间不起作用。</string>
+    <string name="kids_clock_after_start">电视重启过，时钟还没有确认。等它准确运行一段时间，或由家长在儿童模式里更改一项时间设置后，每日时长和就寝时间才会起作用。</string>
+</resources>

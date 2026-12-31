@@ -1,0 +1,60 @@
+# Lounge, archive: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. names the service where a sentence starts with it, as in "The Internet Archive didn't answer."
+#: src/lib.rs
+msgid "The Internet Archive"
+msgstr "Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films on the Internet Archive"
+msgstr "故事片 · Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films collection"
+msgstr "故事片合集"
+
+#: src/lib.rs
+msgid "Classic cartoons on the Internet Archive"
+msgstr "经典动画片 · Internet Archive"
+
+#: src/lib.rs
+msgid "Classic cartoons collection"
+msgstr "经典动画片合集"
+
+#: src/lib.rs
+msgid "Classic television on the Internet Archive"
+msgstr "经典电视节目 · Internet Archive"
+
+#: src/lib.rs
+msgid "Classic television collection"
+msgstr "经典电视节目合集"
+
+#: src/lib.rs
+msgid "Free films, cartoons and television from archive.org, played on the TV."
+msgstr "来自 archive.org 的免费电影、动画片和电视节目，直接在电视上播放。"
+
+#: src/lib.rs
+msgid "An archive.org collection id, the last part of its address, such as feature_films."
+msgstr "archive.org 上的合集 ID，也就是合集地址的最后一段，例如 feature_films。"
+
+#: src/lib.rs
+msgid "Items per row"
+msgstr "每个栏目的数量"
+
+#: src/lib.rs
+msgid "The Internet Archive has nothing in these collections. Check the collections in the plugin's settings."
+msgstr "Internet Archive 的这些合集里没有内容。在插件设置里检查一下合集。"
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "这张卡片已经过期。刷新插件，再试一次。"
+
+#: src/lib.rs
+msgid "This item has no video file the TV can play. Try another one."
+msgstr "这项内容没有电视能播放的视频文件。换一个试试。"

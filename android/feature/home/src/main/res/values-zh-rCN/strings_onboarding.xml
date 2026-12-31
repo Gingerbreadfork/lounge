@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_start">开始</string>
+    <string name="onboarding_skip">跳过</string>
+    <string name="onboarding_look_title">欢迎使用 Lounge</string>
+    <string name="onboarding_look_body">这台电视，围着你爱看的内容来布置。先选一个喜欢的外观，以后随时能换。</string>
+    <string name="onboarding_look_controller">用手柄时，A 键选择，B 键返回，Y 键打开卡片的选项，Start 键搜索，Select 键打开设置。</string>
+    <string name="onboarding_access_title">允许 Lounge 看到什么？</string>
+    <string name="onboarding_access_body">每一项都会让主屏幕多一部分内容。数据不会离开这台电视，不想允许的可以不开。</string>
+    <string name="onboarding_access_power">这些权限也可以在下一步用“高级权限”开启。</string>
+    <string name="onboarding_power_title">设为主屏幕</string>
+    <string name="onboarding_power_body_done">设置好了，按主页键就会打开 Lounge。有了高级权限，还能开启上一步里的权限、打开电视、切换信号源。</string>
+    <string name="onboarding_power_body">Google TV 没有这个选项。高级权限可以借助电视的 USB 调试来设置，电视只会问一次：勾选“一律允许”，再选择“允许”。</string>
+    <string name="onboarding_power_connect">开启高级权限</string>
+    <string name="onboarding_power_connected">已连接</string>
+    <string name="onboarding_power_waiting">正在等待允许…</string>
+    <string name="onboarding_power_debugging_first">先开启 USB 调试</string>
+    <string name="onboarding_power_by_usb_debugging">USB 调试</string>
+    <string name="onboarding_power_look_at_prompt">查看提示</string>
+    <string name="onboarding_power_open_developer_options">打开开发者选项</string>
+    <string name="onboarding_power_connecting">正在连接…</string>
+    <string name="onboarding_power_asks_once">电视只会问一次</string>
+    <string name="onboarding_home_title">把 Lounge 设为主屏幕</string>
+    <string name="onboarding_home_done">已完成</string>
+    <string name="onboarding_home_working">正在设置…</string>
+    <string name="onboarding_home_failed">没有成功</string>
+    <string name="onboarding_home_do">立即设置</string>
+    <string name="onboarding_home_other_ways">其他方法</string>
+    <string name="onboarding_home_without_debugging">不开启 USB 调试，也能用主页键打开 Lounge。</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="other">这台电视总是先打开自带的主屏幕，所以 Lounge 也会停用“%1$s”。不会卸载任何应用。想重新启用，在设置里打开“高级权限”，记得在卸载 Lounge 之前完成。</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s”、“%2$s</string>
+    <string name="onboarding_power_home_stays">电视自带的主屏幕会保留，投屏、齿轮键和节目单照常可用。想撤销，在设置里打开“高级权限”。</string>
+    <string name="onboarding_phone_title">添加手机</string>
+    <string name="onboarding_phone_body_on">用手机相机扫描二维码。手机可以当遥控器和键盘，还能整理栏目、安装插件。</string>
+    <string name="onboarding_phone_body_off">开启“Lounge 手机端”，就会显示供手机扫描的二维码。手机可以当遥控器和键盘，还能整理栏目、安装插件。</string>
+    <string name="onboarding_phone_footnote">所有数据都只在家庭网络里传输。以后想取消配对，在设置里打开“Lounge 手机端”。</string>
+    <string name="onboarding_phone_qr">配对码</string>
+    <string name="onboarding_phone_type_code">或输入这个配对码</string>
+    <string name="onboarding_phone_at">在 %1$s 输入</string>
+    <string name="onboarding_done_title">都准备好了</string>
+    <string name="onboarding_done_body">随时按主页键回到舞台。在卡片上长按确定键打开菜单。常用选项都在设置里，其余的在手机上。</string>
+    <string name="onboarding_done_body_apps">Lounge 在电视的应用列表里，从那里打开就能回到舞台。想用主页键打开，在设置里打开“默认主屏幕”。在卡片上长按确定键打开菜单。常用选项都在设置里，其余的在手机上。</string>
+    <string name="onboarding_done_reach">在舞台按上键，就能找到搜索和设置。</string>
+    <string name="onboarding_done_reach_controls">在舞台按上键，就能找到搜索、电视控制和设置。</string>
+    <string name="onboarding_done_reach_guide">在舞台按上键，就能找到搜索、节目单和设置。</string>
+    <string name="onboarding_done_reach_guide_controls">在舞台按上键，就能找到搜索、节目单、电视控制和设置。</string>
+    <string name="onboarding_done_back">按返回键总是回到上一级，在栏目里按则回到舞台。</string>
+    <string name="onboarding_done_plugins">插件可以接入媒体服务器、电视直播和家里的灯。在设置里打开“插件”。</string>
+</resources>

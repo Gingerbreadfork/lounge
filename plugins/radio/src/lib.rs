@@ -288,7 +288,8 @@ fn common_name(typed: &str) -> Option<&'static str> {
 /// The code of the country called `typed`, in lower case, in any language of [COUNTRIES].
 fn known_name(typed: &str) -> Option<&'static str> {
     // An accent may come as a mark of its own after its letter, as after the i of a lowered İ.
-    let typed: String = typed.replace('\u{2019}', "'").replace('ё', "е").chars().filter(|c| !matches!(c, '\u{300}'..='\u{36F}')).collect();
+    // Taiwan writes its own name with either of two characters.
+    let typed: String = typed.replace('\u{2019}', "'").replace('ё', "е").replace('臺', "台").chars().filter(|c| !matches!(c, '\u{300}'..='\u{36F}')).collect();
     COUNTRIES.lines().find_map(|line| {
         let (code, names) = line.split_once(';')?;
         names.split(';').any(|name| name.replace('ё', "е") == typed).then_some(code)
@@ -452,7 +453,7 @@ fn wanted(line: &str) -> Wanted {
 /// space or is an address or station id of its own.
 fn entries(raw: &str) -> Vec<String> {
     let mut all: Vec<String> = Vec::new();
-    for line in raw.lines() {
+    for line in raw.replace(sdk::words::is_comma, ",").lines() {
         let mut in_query = false;
         for part in line.split(',') {
             let own = part.trim();
@@ -519,7 +520,7 @@ impl Station {
             .filter(|t| !t.is_empty() && t.chars().count() <= 24 && !FORMATS.contains(&t.as_str()) && *t != named && *t != code && !station.contains(t.as_str()) && !frequency(t))
             .take(2);
         let facts: Vec<String> = (with_country && !country.is_empty()).then_some(country).into_iter().chain(kinds).collect();
-        let joined = facts.join(", ");
+        let joined = facts.join(sdk::words::comma());
         let mut chars = joined.chars();
         chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()
     }
@@ -650,6 +651,7 @@ mod tests {
             ["https://example.org/live?codecs=mp3,aac", "Triple J", "https://b.example/x.mp3", "042d3140-227c-4fac-9387-4903b692d5f2", "Radio Paradise"]
         );
         assert_eq!(entries("Triple J,ABC Classic"), ["Triple J", "ABC Classic"]);
+        assert_eq!(entries("中国之声，Triple J"), ["中国之声", "Triple J"]);
         // A comma outside a query, or with nothing after it, still ends the address.
         assert_eq!(entries("https://a.example/x.mp3,\nRadio Paradise"), ["https://a.example/x.mp3", "Radio Paradise"]);
         assert_eq!(entries("https://a.example/x.mp3,,https://b.example/y"), ["https://a.example/x.mp3", "https://b.example/y"]);
@@ -736,6 +738,14 @@ mod tests {
             ("Германия", "DE"),
             ("ВЕЛИКОБРИТАНИЯ", "GB"),
             ("Китай", "CN"),
+            ("中国", "CN"),
+            ("美国", "US"),
+            ("美國", "US"),
+            ("英國", "GB"),
+            ("澳洲", "AU"),
+            ("台灣", "TW"),
+            ("臺灣", "TW"),
+            ("香港", "HK"),
             ("США", "US"),
             ("Соединённые Штаты", "US"),
             ("соединенные штаты", "US"),

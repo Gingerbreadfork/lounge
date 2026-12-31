@@ -38,6 +38,7 @@ import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
 import tv.lounge.feature.home.tv.openDeveloperOptions
 import tv.lounge.platform.HomeStanding
+import tv.lounge.update.twoSentences
 
 /** Said when Do it now ran and Lounge is still not the home screen. */
 @StringRes
@@ -138,7 +139,7 @@ fun HomeRoleSheet(
                 icon = SettingsGlyphs.Home,
                 title = stringResource(R.string.sheets_home_tv_screen_title),
                 // The page behind it closes at once on some TVs, and nothing tells which before it is opened.
-                subtitle = stringResource(R.string.holds_two_sentences, stringResource(R.string.holds_home_choose), stringResource(R.string.sheets_home_tv_screen_closes)),
+                subtitle = twoSentences(stringResource(R.string.holds_home_choose), stringResource(R.string.sheets_home_tv_screen_closes)),
                 subtitleLines = WHOLE,
                 onClick = { runCatching { context.startActivity(choice) }.onFailure { say(context.getString(HOME_NOT_TAKEN)) } },
             )

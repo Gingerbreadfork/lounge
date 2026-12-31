@@ -166,7 +166,7 @@ impl Place {
     /// "Portland, Oregon, United States", or the coordinates to the kilometre.
     fn name(&self) -> String {
         match &self.town {
-            Some(town) => [Some(town), self.region.as_ref()].into_iter().flatten().cloned().collect::<Vec<_>>().join(", "),
+            Some(town) => [Some(town), self.region.as_ref()].into_iter().flatten().cloned().collect::<Vec<_>>().join(sdk::words::comma()),
             None => format!("{:.2}, {:.2}", self.latitude, self.longitude),
         }
     }
@@ -200,6 +200,8 @@ struct Found {
     #[serde(default)]
     country: Option<String>,
     #[serde(default)]
+    country_code: Option<String>,
+    #[serde(default)]
     population: Option<f64>,
     /// GeoNames' kind of place. Towns and cities start with "PPL".
     #[serde(default)]
@@ -209,15 +211,42 @@ struct Found {
 impl Found {
     /// How many people live there. A country, a mountain or a town of unknown size counts none.
     fn size(&self) -> f64 {
-        let town = self.feature_code.as_deref().is_some_and(|code| code.starts_with("PPL"));
-        if town { self.population.unwrap_or(0.0) } else { 0.0 }
+        if self.is_town() { self.population.unwrap_or(0.0) } else { 0.0 }
+    }
+
+    fn is_town(&self) -> bool {
+        // Hong Kong and Macau are listed under their Chinese names as regions, not as towns.
+        self.feature_code.as_deref().is_some_and(|code| code.starts_with("PPL") || code == "PCLS" && sdk::words::in_chinese())
+    }
+
+    /// Its [`Standing`] when found under a name in `language`. Japanese has districts of its own
+    /// under the names of Taiwan's, so a city known only by a Japanese name is a town like any other.
+    fn standing(&self, language: &str) -> Standing {
+        let at_home = self.writes_traditional();
+        match self.is_town() {
+            false => Standing::NoTown,
+            true if at_home && self.size() > 0.0 || self.size() >= CITY && language != "ja" => Standing::Wanted,
+            true if at_home => Standing::AtHome,
+            true => Standing::Town,
+        }
+    }
+
+    /// Whether it is where traditional characters are written.
+    fn writes_traditional(&self) -> bool {
+        self.country_code.as_deref().is_some_and(|code| ["TW", "HK", "MO"].contains(&code))
+    }
+
+    /// Its region in Chinese, without the parts that have only an English name, or none when both do.
+    fn chinese_region(&self) -> Option<(Option<String>, Option<String>)> {
+        let chinese = |part: &Option<String>| part.clone().filter(|part| in_chinese(part));
+        Some((chinese(&self.admin1), chinese(&self.country))).filter(|(admin1, country)| admin1.is_some() || country.is_some())
     }
 
     fn into_place(self, asked: &str) -> Place {
         // A city state is its own region and country, and says so once.
         let mut around: Vec<String> = [self.admin1, self.country].into_iter().flatten().filter(|part| !part.trim().is_empty() && *part != self.name).collect();
         around.dedup();
-        Place { asked: asked.to_string(), town: Some(self.name), region: (!around.is_empty()).then(|| around.join(", ")), latitude: self.latitude, longitude: self.longitude }
+        Place { asked: asked.to_string(), town: Some(self.name), region: (!around.is_empty()).then(|| around.join(sdk::words::comma())), latitude: self.latitude, longitude: self.longitude }
     }
 }
 
@@ -311,7 +340,8 @@ fn locate(asked: &str) -> Result<Place, Failure> {
         return Ok(place);
     }
     let now_ms = host::now_ms();
-    let missed = host::kv_get(MISSED_KEY).and_then(|v| serde_json::from_slice::<Missed>(&v).ok());
+    let missed_key = missed_key(&spoken);
+    let missed = host::kv_get(&missed_key).and_then(|v| serde_json::from_slice::<Missed>(&v).ok());
     if let Some(missed) = missed.filter(|m| m.asked == asked && (0..DAY_MS).contains(&(now_ms - m.at_ms))) {
         sdk::info!("Open-Meteo found nothing for \"{asked}\" {} ago and is asked again once a day has passed", span(now_ms - missed.at_ms));
         return Err(Failure::Lasting(unknown_place(asked)));
@@ -319,13 +349,14 @@ fn locate(asked: &str) -> Result<Place, Failure> {
     let (found, language) = find(asked)?;
     let Some(found) = found.into_iter().next() else {
         if let Ok(json) = serde_json::to_vec(&Missed { asked: asked.to_string(), at_ms: now_ms }) {
-            host::kv_set(MISSED_KEY, &json);
+            host::kv_set(&missed_key, &json);
         }
         return Err(Failure::Lasting(unknown_place(asked)));
     };
     // A town found under another language's name is named in the language the row is in.
     let named = if language == spoken { None } else { named_in(&found, &spoken) };
-    let place = named.unwrap_or(found).into_place(asked);
+    let named = if spoken == TRADITIONAL { in_traditional(asked, found, named) } else { named.unwrap_or(found) };
+    let place = named.into_place(asked);
     if let Ok(json) = serde_json::to_vec(&place) {
         host::kv_set(&key, &json);
     }
@@ -336,6 +367,9 @@ fn locate(asked: &str) -> Result<Place, Failure> {
 /// much in English is asked for in other languages too, and the largest town any of them knows
 /// by it is taken.
 fn find(asked: &str) -> Result<(Vec<Found>, &'static str), Failure> {
+    if spoken() == TRADITIONAL && in_chinese(asked) {
+        return find_in_traditional(asked);
+    }
     let mut best = (search(asked, "en")?, "en");
     if size(&best.0) < KNOWN_TOWN {
         for language in languages_for(asked) {
@@ -351,6 +385,73 @@ fn find(asked: &str) -> Result<(Vec<Found>, &'static str), Failure> {
     Ok(best)
 }
 
+/// [`find`] for a name in Chinese characters when Lounge is in traditional ones. The name is asked
+/// for in each language, and then with the word for a city, under which Open-Meteo lists most of
+/// Taiwan's, until a place of the first [`Standing`] is found. That is at most three requests for
+/// each of [`also_called`].
+fn find_in_traditional(asked: &str) -> Result<(Vec<Found>, &'static str), Failure> {
+    let mut best: Option<((Standing, f64), Found, &'static str)> = None;
+    'asking: for name in also_called(asked) {
+        for language in [TRADITIONAL, "zh", "ja"] {
+            for found in search_for(&name, language, 10)? {
+                let rank = (found.standing(language), found.size());
+                if best.as_ref().is_none_or(|(before, ..)| rank > *before) {
+                    best = Some((rank, found, language));
+                }
+            }
+            if best.as_ref().is_some_and(|((standing, _), ..)| *standing == Standing::Wanted) {
+                break 'asking;
+            }
+        }
+    }
+    Ok(best.map_or((Vec::new(), TRADITIONAL), |(_, found, language)| (vec![found], language)))
+}
+
+/// How likely a place is the one meant by a name in traditional characters, the least first.
+#[derive(Clone, Copy, PartialEq, PartialOrd)]
+enum Standing {
+    /// A mountain, an island or anything else that is no town.
+    NoTown,
+    Town,
+    /// A town in Taiwan, Hong Kong or Macau whose size is not known, which may be a hamlet.
+    AtHome,
+    /// A town there of a known size, or a city anywhere.
+    Wanted,
+}
+
+/// The names to look a place up by: as typed, then as a city. A county goes by the city it is named after.
+fn also_called(asked: &str) -> Vec<String> {
+    let mut names = vec![asked.to_string()];
+    if asked.chars().all(sdk::words::is_han) {
+        match asked.strip_suffix('縣') {
+            Some(county) => names.extend([format!("{county}市"), county.to_string()]),
+            None if asked.ends_with(['市', '區', '鎮', '鄉']) => {}
+            None => names.push(format!("{asked}市")),
+        }
+    }
+    names
+}
+
+/// `found` as it is `named` in traditional characters. Open-Meteo has only an English name there for
+/// many places, and then the name it was found under is kept, or else the one `asked` for, with
+/// what the region is called in Chinese.
+fn in_traditional(asked: &str, found: Found, named: Option<Found>) -> Found {
+    let region = named.as_ref().and_then(Found::chinese_region).or_else(|| found.chinese_region());
+    let typed = asked.split([',', '，']).next().unwrap_or(asked).trim();
+    let names = [named.as_ref().map_or("", |named| &named.name), &found.name, typed];
+    let Some(name) = names.into_iter().find(|name| in_chinese(name)).map(str::to_string) else { return named.unwrap_or(found) };
+    let place = named.unwrap_or(found);
+    let (admin1, country) = region.unwrap_or_else(|| (place.admin1.clone(), place.country.clone()));
+    Found { name, admin1, country, ..place }
+}
+
+/// Chinese in traditional characters, as Open-Meteo names it.
+const TRADITIONAL: &str = "zh-TW";
+
+fn in_chinese(name: &str) -> bool {
+    name.contains(sdk::words::is_han)
+}
+
 /// The same place under its names in `language`, when Open-Meteo will say them.
 fn named_in(found: &Found, language: &str) -> Option<Found> {
     get_json(&format!("{PLACE_BY_ID}?id={}&language={language}&format=json", found.id?)).ok()
@@ -358,6 +459,9 @@ fn named_in(found: &Found, language: &str) -> Option<Found> {
 
 /// The language the row is written in, as Open-Meteo names languages.
 fn spoken() -> String {
+    if sdk::words::language() == TRADITIONAL {
+        return TRADITIONAL.to_string();
+    }
     sdk::words::language().split('-').next().unwrap_or("en").to_string()
 }
 
@@ -366,8 +470,17 @@ fn place_key(language: &str) -> String {
     if language == "en" { PLACE_KEY.to_string() } else { format!("{PLACE_KEY}:{language}") }
 }
 
+/// Where a name Open-Meteo did not know is remembered. What Chinese finds differs from the rest.
+fn missed_key(language: &str) -> String {
+    if sdk::words::in_chinese() { format!("{MISSED_KEY}:{language}") } else { MISSED_KEY.to_string() }
+}
+
 fn search(asked: &str, language: &str) -> Result<Vec<Found>, Failure> {
-    let found: Geocoding = get_json(&format!("{GEOCODING}?name={}&count=1&language={language}&format=json", sdk::url_encode(asked)))?;
+    search_for(asked, language, 1)
+}
+
+fn search_for(asked: &str, language: &str, most: u32) -> Result<Vec<Found>, Failure> {
+    let found: Geocoding = get_json(&format!("{GEOCODING}?name={}&count={most}&language={language}&format=json", sdk::url_encode(&asked.replace('，', ", "))))?;
     Ok(found.results)
 }
 
@@ -393,6 +506,7 @@ fn unknown_place(asked: &str) -> String {
 /// A latitude and a longitude typed as two numbers. They are told from a postcode such as
 /// "040 01" by a comma or semicolon between them, or by a decimal in either.
 fn coordinates(text: &str) -> Option<(f64, f64)> {
+    let text = sdk::words::usual_width(text);
     let parts: Vec<&str> = text.split_whitespace().collect();
     let (first, second, marked) = match parts[..] {
         [first, second] => (first, second, first.ends_with([',', ';']) || text.contains('.') || (first.contains(',') && second.contains(','))),

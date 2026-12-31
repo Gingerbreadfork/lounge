@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_with_about">电视启动，或唤醒后停在 Lounge 时，会自动打开所选的内容。按主页键仍会回到 Lounge。</string>
+    <string name="start_with_home">Lounge 主屏幕</string>
+    <string name="start_with_home_about">不自动打开任何内容</string>
+    <string name="start_with_inputs">信号源</string>
+    <string name="start_with_apps">应用</string>
+    <string name="start_with_missing">这台电视上暂时没有</string>
+</resources>

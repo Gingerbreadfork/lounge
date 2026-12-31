@@ -343,6 +343,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             prefs.all.collect {
                 nowPrefs = it
                 tv.lounge.design.Language.choose(it.language)
+                launch { runCatching { tv.lounge.feature.home.apps.warmNameOrder(resources) } }
                 theme = it.palette()
                 sounds = it.soundChoice()
                 looks(visualsFor(tier, it.liteMode, it.liteKeeps))

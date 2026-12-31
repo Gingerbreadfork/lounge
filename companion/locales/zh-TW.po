@@ -1,0 +1,2114 @@
+# Lounge, phone: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. the first tab, which shows what is on the TV's home screen
+#: src/App.svelte src/pages/Apps.svelte
+msgid "Home"
+msgstr "首頁"
+
+#. the tab with the remote control for the TV
+#: src/App.svelte src/pages/Remote.svelte
+msgid "Remote"
+msgstr "遙控"
+
+#. the tab that arranges the TV's home screen
+#: src/App.svelte src/pages/Layout.svelte
+msgid "Layout"
+msgstr "版面"
+
+#: src/App.svelte src/pages/More.svelte src/pages/Plugins.svelte
+msgid "Plugins"
+msgstr "外掛程式"
+
+#. the last tab, for backups, paired phones, diagnostics and about
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "More"
+msgstr "更多"
+
+#: src/App.svelte
+msgid "Sections"
+msgstr "頁面"
+
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte src/pages/Home.svelte
+msgid "Close"
+msgstr "關閉"
+
+#: src/lib/LiveView.svelte
+msgid "Resting. Tap to carry on."
+msgstr "畫面已暫停。點一下就能繼續。"
+
+#: src/lib/LiveView.svelte
+msgid "The picture has stopped arriving. Still trying."
+msgstr "畫面中斷了，正在重試。"
+
+#: src/lib/LiveView.svelte
+msgid "The picture isn't arriving. Still trying."
+msgstr "沒有收到畫面，正在重試。"
+
+#: src/lib/LiveView.svelte src/lib/PluginPanel.svelte
+msgid "One moment"
+msgstr "請稍候"
+
+#. {title} is the name of a live picture, such as a camera
+#: src/lib/LiveView.svelte
+msgid "{title} is on the TV"
+msgstr "「{title}」已在電視上顯示"
+
+#. a button that puts this live picture on the TV's screen
+#: src/lib/LiveView.svelte
+msgid "On the TV"
+msgstr "在電視上顯示"
+
+#: src/lib/Notifications.svelte
+msgid "Dismissed on the TV"
+msgstr "已在電視上清除"
+
+#: src/lib/Notifications.svelte
+msgid "Notifications"
+msgstr "通知"
+
+#: src/lib/Notifications.svelte
+msgid "What apps on the TV want to tell you."
+msgstr "電視上的 App 傳來的訊息。"
+
+#: src/lib/Notifications.svelte
+msgid "The TV isn't showing notifications. Turn them on in Settings on the TV."
+msgstr "Lounge 還沒有顯示通知。請在電視的 Lounge 設定裡開啟通知。"
+
+#: src/lib/Notifications.svelte
+msgid "Nothing on the TV to read."
+msgstr "電視上沒有通知。"
+
+#. over a notification: the app it is from and how long ago, such as "Plex, 3 minutes ago"
+#: src/lib/Notifications.svelte
+msgid "{app}, {when}"
+msgstr "{app}，{when}"
+
+#. a button that removes one notification from the TV; {title} is the notification's title
+#: src/lib/Notifications.svelte
+msgid "Dismiss {title}"
+msgstr "清除「{title}」"
+
+#: src/lib/Notifications.svelte
+msgid "Dismiss all"
+msgstr "全部清除"
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "The TV isn't answering. Check it is on, then open this again."
+msgstr "電視沒有回應。請確認電視已開機，再重新開啟這個頁面。"
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Settings.svelte
+msgid "Reading them from the TV…"
+msgstr "正在從電視讀取…"
+
+#. a button that goes back to the panel this one was opened from
+#: src/lib/PluginPanel.svelte
+msgid "Back"
+msgstr "返回"
+
+#. "this" and "it" are a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "The TV couldn't read this from the plugin. Close it and try again."
+msgstr "電視無法從外掛程式讀取這項內容。請關閉後再試一次。"
+
+#. a button that turns down what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, less"
+msgstr "調低「{title}」"
+
+#. a button that turns up what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, more"
+msgstr "調高「{title}」"
+
+#. "it" is a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "Reading it from the TV…"
+msgstr "正在從電視讀取…"
+
+#. read out after a row is moved; {place} is its new place in a list of {count} rows
+#: src/lib/Reorder.svelte
+msgid "{name} is now {place} of {count}"
+msgstr "「{name}」現在排在第 {place} 個，共 {count} 個"
+
+#: src/lib/Reorder.svelte
+msgid "Drag to move {name}, or use the arrow keys"
+msgstr "拖曳可移動「{name}」，也可以用方向鍵"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} up"
+msgstr "上移「{name}」"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} down"
+msgstr "下移「{name}」"
+
+#: src/lib/TileSheet.svelte src/pages/Layout.svelte
+msgid "Unpinned from the Stage"
+msgstr "已從舞台取消釘選"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the Stage"
+msgstr "已釘選到舞台"
+
+#: src/lib/TileSheet.svelte
+msgid "Unpinned from Your apps"
+msgstr "已從「我的 App」取消釘選"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the front of Your apps"
+msgstr "已釘選到「我的 App」最前面"
+
+#: src/lib/TileSheet.svelte
+msgid "Hidden from every row"
+msgstr "已在所有區塊中隱藏"
+
+#. {source} is the app or plugin whose titles are hidden from Continue watching
+#: src/lib/TileSheet.svelte
+msgid "Everything from {source} hidden"
+msgstr "已隱藏「{source}」的所有內容"
+
+#: src/lib/TileSheet.svelte
+msgid "It will not be shown again"
+msgstr "以後不會再顯示"
+
+#. {row} is a home screen row's title, such as "Continue watching"
+#: src/lib/TileSheet.svelte
+msgid "{row} row hidden"
+msgstr "已隱藏「{row}」區塊"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by {name} now"
+msgstr "現在顯示為「{name}」"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by its own name again"
+msgstr "已恢復原來的名稱"
+
+#: src/lib/TileSheet.svelte
+msgid "Don't show this again"
+msgstr "不再顯示"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte
+msgid "Press"
+msgstr "按下"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte src/pages/Home.svelte src/pages/Remote.svelte
+msgid "Open on the TV"
+msgstr "在電視上開啟"
+
+#: src/lib/TileSheet.svelte
+msgid "Its name on Lounge"
+msgstr "在 Lounge 裡的名稱"
+
+#: src/lib/TileSheet.svelte src/pages/Tell.svelte
+msgid "Save"
+msgstr "儲存"
+
+#. a button; {name} is what the app's maker calls it
+#: src/lib/TileSheet.svelte
+msgid "Use {name}"
+msgstr "使用「{name}」"
+
+#: src/lib/TileSheet.svelte
+msgid "Rename"
+msgstr "重新命名"
+
+#: src/lib/TileSheet.svelte
+msgid "A name of your own for it on Lounge"
+msgstr "在 Lounge 裡幫它取個名字"
+
+#. a menu choice; {source} is the app or plugin a title comes from
+#: src/lib/TileSheet.svelte
+msgid "Hide everything from {source}"
+msgstr "隱藏「{source}」的所有內容"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sending…"
+msgstr "正在傳送…"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sent"
+msgstr "已傳送"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Didn't work"
+msgstr "沒有成功"
+
+#: src/lib/TvControls.svelte
+msgid "TV controls"
+msgstr "電視控制"
+
+#: src/lib/TvControls.svelte
+msgid "Turn the TV on or off and switch its input."
+msgstr "開關電視、切換輸入來源。"
+
+#: src/lib/TvControls.svelte
+msgid "Volume and playback are on the remote, and work without it."
+msgstr "音量和播放控制在「遙控」裡，沒有進階權限也能用。"
+
+#: src/lib/TvControls.svelte
+msgid "Lounge asks the TV through its HDMI cable; the TV decides what it does."
+msgstr "Lounge 透過 HDMI 線向電視提出要求，要怎麼做由電視決定。"
+
+#: src/lib/api.ts
+msgid "Lounge on the TV isn't answering. Check the TV is on and this phone is on the same Wi-Fi."
+msgstr "電視上的 Lounge 沒有回應。請確認電視已開機，而且手機和電視連上同一個 Wi-Fi。"
+
+#: src/lib/api.ts
+msgid "The TV took too long to answer. Check it is on, then try again."
+msgstr "電視太久沒有回應。請確認電視已開機，然後再試一次。"
+
+#: src/lib/api.ts
+msgid "Pair this phone with the TV first."
+msgstr "請先將這支手機與電視配對。"
+
+#: src/lib/api.ts
+msgid "That is too much to send to the TV at once."
+msgstr "內容太多，無法一次傳送到電視。"
+
+#: src/lib/api.ts
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "電視上的 Lounge 發生問題。請稍後再試。"
+
+#: src/lib/api.ts
+msgid "The TV couldn't do that. Try again."
+msgstr "電視無法完成這個操作。請再試一次。"
+
+#: src/lib/api.ts
+msgid "That didn't work. Try again."
+msgstr "沒有成功。請再試一次。"
+
+#: src/lib/giving.ts
+msgid "The source code"
+msgstr "原始碼"
+
+#: src/lib/giving.ts
+msgid "Report a problem"
+msgstr "回報問題"
+
+#: src/lib/giving.ts
+msgid "What's new"
+msgstr "更新內容"
+
+#: src/lib/giving.ts
+msgid "Gingerbreadfork on X"
+msgstr "X 上的 Gingerbreadfork"
+
+#: src/lib/state.svelte.ts src/pages/Remote.svelte
+msgid "Opened on the TV"
+msgstr "已在電視上開啟"
+
+#. {device} is the TV's name
+#: src/lib/state.svelte.ts
+msgid "Paired with {device}"
+msgstr "已與「{device}」配對"
+
+#: src/lib/state.svelte.ts
+msgid "Connected"
+msgstr "已連線"
+
+#: src/lib/state.svelte.ts
+msgid "Reconnecting…"
+msgstr "正在重新連線…"
+
+#: src/lib/state.svelte.ts
+msgid "Connecting…"
+msgstr "正在連線…"
+
+#: src/lib/state.svelte.ts
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "電視已解除與這支手機的配對。重新配對就能繼續使用。"
+
+#: src/lib/state.svelte.ts
+msgid "This browser has forgotten its pairing with the TV. Pair it again to carry on."
+msgstr "這個瀏覽器的配對資訊遺失了。重新配對就能繼續使用。"
+
+#. {title} is the name of an app, a film or anything else on the home screen
+#: src/lib/state.svelte.ts
+msgid "Opening {title} on the TV"
+msgstr "正在電視上開啟「{title}」"
+
+#: src/lib/words.ts
+msgid "Pin to the front of Your apps"
+msgstr "釘選到「我的 App」最前面"
+
+#. under "Pin to the front of Your apps": what the app does once pinned
+#: src/lib/words.ts
+msgid "Stays put ahead of recent apps"
+msgstr "固定排在最近開啟的 App 前面"
+
+#: src/lib/words.ts
+msgid "Unpin from Your apps"
+msgstr "從「我的 App」取消釘選"
+
+#. under "Unpin from Your apps": the app moves with the ones opened lately
+#: src/lib/words.ts
+msgid "Follows what you open again"
+msgstr "重新依最近開啟的順序排列"
+
+#: src/lib/words.ts
+msgid "Pin to the Stage"
+msgstr "釘選到舞台"
+
+#. under "Pin to the Stage": where the pinned thing stays
+#: src/lib/words.ts
+msgid "Stays in the big pictures up top"
+msgstr "一直留在上方的大圖裡"
+
+#: src/lib/words.ts
+msgid "Unpin from the Stage"
+msgstr "從舞台取消釘選"
+
+#. under "Unpin from the Stage": what follows for the place it held
+#: src/lib/words.ts
+msgid "What you watch takes its place"
+msgstr "位置讓給你正在看的內容"
+
+#. a menu choice; {title} is the name of the tile or row it hides
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/lib/words.ts src/pages/Layout.svelte
+msgid "Hide {title}"
+msgstr "隱藏「{title}」"
+
+#. under "Hide {title}": the tile is left out of every row
+#: src/lib/words.ts
+msgid "Off every row until you show it"
+msgstr "不再出現在任何區塊，直到你重新顯示"
+
+#. under "Hide everything from {source}": the app or plugin is left out of the Continue watching row
+#: src/lib/words.ts
+msgid "Off Continue watching until you show it"
+msgstr "不再出現在「繼續觀看」，直到你重新顯示"
+
+#: src/lib/words.ts
+msgid "Hide this row"
+msgstr "隱藏這個區塊"
+
+#. under "Hide this row": the phone's Layout tab shows the row again
+#: src/lib/words.ts
+msgid "The Layout tab brings it back"
+msgstr "可以在「版面」裡重新顯示"
+
+#. a menu choice that opens a control's own settings
+#: src/lib/words.ts
+msgid "Adjust"
+msgstr "調整"
+
+#. under "Adjust": what the choice opens
+#: src/lib/words.ts
+msgid "Its own settings, here on the phone"
+msgstr "在手機上開啟它自己的設定"
+
+#. two items of a list that goes on
+#: src/lib/words.ts
+msgid "{first}, {next}"
+msgstr "{first}、{next}"
+
+#. the end of a list
+#: src/lib/words.ts
+msgid "{first} and {last}"
+msgstr "{first}、{last}"
+
+#. the mark between a whole number and its decimals, a comma in many languages
+#: src/lib/words.ts
+msgctxt "decimal mark"
+msgid "."
+msgstr "."
+
+#: src/lib/words.ts
+msgid "under a minute"
+msgstr "不到 1 分鐘"
+
+#: src/lib/words.ts src/pages/Kids.svelte
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} 分鐘"
+
+#: src/lib/words.ts src/pages/Kids.svelte
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} 小時"
+
+#. a length of time; {minutes} is a count of minutes such as "5 minutes"
+#: src/lib/words.ts
+msgid "{n} hour {minutes}"
+msgid_plural "{n} hours {minutes}"
+msgstr[0] "{n} 小時 {minutes}"
+
+#: src/lib/words.ts
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} 天"
+
+#: src/lib/words.ts
+msgid "just now"
+msgstr "剛剛"
+
+#: src/lib/words.ts
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} 分鐘前"
+
+#: src/lib/words.ts
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} 小時前"
+
+#: src/lib/words.ts
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} 天前"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte
+msgid "All apps"
+msgstr "所有 App"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "Your TV"
+msgstr "我的電視"
+
+#: src/pages/Apps.svelte
+msgid "Find an app"
+msgstr "尋找 App"
+
+#: src/pages/Apps.svelte
+msgid "Open {title} on the TV"
+msgstr "在電視上開啟「{title}」"
+
+#: src/pages/Apps.svelte
+msgid "No app is called “{query}”."
+msgstr "沒有名為「{query}」的 App。"
+
+#: src/pages/Apps.svelte
+msgid "The TV has no apps to open yet."
+msgstr "電視上還沒有可以開啟的 App。"
+
+#: src/pages/Apps.svelte
+msgid "The TV isn't answering, so its apps can't be listed yet."
+msgstr "電視沒有回應，暫時無法列出 App。"
+
+#: src/pages/Apps.svelte
+msgid "Reading the apps from the TV…"
+msgstr "正在從電視讀取 App…"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "on"
+msgstr "開"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "off"
+msgstr "關"
+
+#. read out after a tile's title, for something broadcast live
+#: src/pages/Home.svelte
+msgid "live"
+msgstr "直播"
+
+#. read out after a tile's title, for something pinned to the Stage
+#: src/pages/Home.svelte
+msgid "pinned to the Stage"
+msgstr "已釘選到舞台"
+
+#. read out after a tile's title, for an app pinned to the front of Your apps
+#: src/pages/Home.svelte
+msgid "pinned"
+msgstr "已釘選"
+
+#: src/pages/Home.svelte
+msgid "What's on"
+msgstr "電視內容"
+
+#: src/pages/Home.svelte
+msgid "{n} notification on the TV"
+msgid_plural "{n} notifications on the TV"
+msgstr[0] "電視上有 {n} 則通知"
+
+#: src/pages/Home.svelte
+msgid "Notifications on the TV"
+msgstr "電視上的通知"
+
+#. shown once in Safari on an iPhone or iPad. "Home Screen" is where the iPhone keeps its apps, named as Safari's own "Add to Home Screen" names it
+#: src/pages/Home.svelte
+msgid "Safari can forget this pairing after a week without a visit. To keep it, add this page to the Home Screen and pair there."
+msgstr "如果一週沒有開啟這個頁面，Safari 可能會遺失配對資訊。想一直保留，請將這個頁面加入主畫面，再從那裡配對。"
+
+#. above a link another app shared with Lounge, which can then be opened on the TV
+#: src/pages/Home.svelte
+msgid "Shared with Lounge"
+msgstr "已分享到 Lounge"
+
+#: src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte
+msgid "Not now"
+msgstr "以後再說"
+
+#. a button for what is playing on the TV: skips back to the track or episode before
+#: src/pages/Home.svelte
+msgid "Previous"
+msgstr "上一個"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Pause"
+msgstr "暫停"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Play"
+msgstr "播放"
+
+#. a button for what is playing on the TV: skips to the next track or episode
+#: src/pages/Home.svelte
+msgid "Next"
+msgstr "下一個"
+
+#. said after a button is pressed; {action} is the button's own label, such as "Play" or "Resume"
+#: src/pages/Home.svelte
+msgid "{action} on the TV"
+msgstr "在電視上{action}"
+
+#: src/pages/Home.svelte
+msgid "Hold a tile to pin it to the Stage or the front of Your apps, or to hide it."
+msgstr "長按卡片，可以釘選到舞台或「我的 App」最前面，也可以隱藏。"
+
+#. Lounge's name for the big pictures at the top of the TV's home screen
+#: src/pages/Home.svelte
+msgid "Stage"
+msgstr "舞台"
+
+#. a small label on something broadcast live
+#: src/pages/Home.svelte
+msgid "Live"
+msgstr "直播"
+
+#: src/pages/Home.svelte
+msgid "Open any app on the TV"
+msgstr "開啟電視上的任何 App"
+
+#: src/pages/Home.svelte src/pages/More.svelte
+msgid "Waiting for the TV…"
+msgstr "正在等待電視…"
+
+#: src/pages/Kids.svelte
+msgid "Choose at least one app below first."
+msgstr "請先在下面選擇至少一個 App。"
+
+#: src/pages/Kids.svelte
+msgid "Set a code below first, so Kids mode can be left on the TV."
+msgstr "請先在下面設定密碼，才能在電視上退出兒童模式。"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is off"
+msgstr "兒童模式已關閉"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is on"
+msgstr "兒童模式已開啟"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode needs at least one app. Turn it off first."
+msgstr "兒童模式至少需要一個 App。請先關閉兒童模式。"
+
+#: src/pages/Kids.svelte
+msgid "The code is set"
+msgstr "密碼已設定"
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "今天還剩 {hours} 小時 {minutes} 分鐘"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "今天還剩 {n} 分鐘"
+
+#: src/pages/Kids.svelte src/pages/More.svelte
+msgid "Kids mode"
+msgstr "兒童模式"
+
+#: src/pages/Kids.svelte
+msgid "On. The TV shows only the apps you allowed."
+msgstr "已開啟。電視只顯示你允許的 App。"
+
+#: src/pages/Kids.svelte
+msgid "Off. Turn it on and the TV shows only the apps you allowed."
+msgstr "已關閉。開啟後，電視只顯示你允許的 App。"
+
+#. {when} is a weekday and a time, such as "Friday 16:40"
+#: src/pages/Kids.svelte
+msgid "Someone told the TV the code was forgotten. Kids mode ends by itself on {when}."
+msgstr "有人在電視上表示忘了密碼。兒童模式自動結束的時間：{when}。"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode stays on"
+msgstr "兒童模式會繼續開啟"
+
+#: src/pages/Kids.svelte
+msgid "Keep Kids mode on"
+msgstr "繼續使用兒童模式"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "時間"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "該睡覺囉。{time} 再來看電視。"
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "今天的時間用完了。"
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "就寢時間從 {time} 開始。"
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "再加 {n} 分鐘"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "每日時間"
+
+#: src/pages/Kids.svelte src/pages/Plugins.svelte
+msgid "Off"
+msgstr "關"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "兒童模式下，電視開著時才會計時，顯示螢幕保護程式時不計。{time} 開始新的一天，重新計時。"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "就寢時間"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "起床時間"
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "電視的時鐘還沒有設定。設定好之前，兒童模式的每日時間和就寢時間都不會生效。"
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "電視重新啟動過，時鐘還沒有確認。等時鐘正常走一段時間，或由家長在兒童模式裡變更一項時間設定後，每日時間和就寢時間才會生效。"
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "電視的時鐘變動過。等時鐘正常走一段時間，或由家長在兒童模式裡變更一項時間設定後，就寢時間和新一天的計時才會恢復。"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "時間用完後，電視會休息，直到又有可用的時間。會鎖定哪些 App，由電視上的兒童模式設定決定。"
+
+#: src/pages/Kids.svelte
+msgid "Apps children may open"
+msgstr "孩子可以開啟的 App"
+
+#: src/pages/Kids.svelte
+msgid "Everything else stays off the TV in Kids mode. What there is to watch shows only when it opens in one of these."
+msgstr "兒童模式下，電視上不會出現其他 App。主畫面也只會顯示能用這些 App 開啟的內容。"
+
+#: src/pages/Kids.svelte
+msgid "Code"
+msgstr "密碼"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
+msgstr "在電視遙控器上按對 4 次方向鍵，就能退出兒童模式。忘了密碼？在這裡設定新的。"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
+msgstr "在電視遙控器上按對 4 次方向鍵，就能退出兒童模式。現在還沒有設定密碼。"
+
+#. read out as the arrows of a new code are tapped; {n} of {of}
+#: src/pages/Kids.svelte
+msgid "{n} of {of} chosen"
+msgstr "已選 {n} 個，共 {of} 個"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Up"
+msgstr "上"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Left"
+msgstr "左"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Right"
+msgstr "右"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Down"
+msgstr "下"
+
+#: src/pages/Kids.svelte
+msgid "Save code"
+msgstr "儲存密碼"
+
+#: src/pages/Kids.svelte
+msgid "Start again"
+msgstr "重新輸入"
+
+#: src/pages/Kids.svelte
+msgid "Set a new code"
+msgstr "設定新密碼"
+
+#: src/pages/Kids.svelte
+msgid "Set a code"
+msgstr "設定密碼"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
+msgstr "兒童模式管不到 App 裡面的內容。想限制 App 裡顯示什麼，請使用那個 App 自己的兒童個人檔案。"
+
+#: src/pages/Kids.svelte src/pages/Tell.svelte
+msgid "Asking the TV…"
+msgstr "正在詢問電視…"
+
+#: src/pages/Layout.svelte
+msgid "Saved to the TV"
+msgstr "已儲存到電視"
+
+#: src/pages/Layout.svelte
+msgid "Rows reordered"
+msgstr "區塊順序已變更"
+
+#. {name} is the title of a home screen row
+#: src/pages/Layout.svelte
+msgid "{name} hidden on the TV"
+msgstr "已在電視上隱藏「{name}」"
+
+#: src/pages/Layout.svelte
+msgid "Rows back to their usual order"
+msgstr "區塊已還原為預設順序"
+
+#. "Your apps" is the row's name: its pinned apps are in a new order
+#: src/pages/Layout.svelte
+msgid "Your apps reordered"
+msgstr "「我的 App」順序已變更"
+
+#: src/pages/Layout.svelte
+msgid "{app} pinned to the front of Your apps"
+msgstr "已將「{app}」釘選到「我的 App」最前面"
+
+#: src/pages/Layout.svelte
+msgid "{app} unpinned from Your apps"
+msgstr "已從「我的 App」取消釘選「{app}」"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows pinned apps only"
+msgstr "「我的 App」只顯示釘選的 App"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows {n} recent app"
+msgid_plural "Your apps shows {n} recent apps"
+msgstr[0] "「我的 App」會顯示 {n} 個最近開啟的 App"
+
+#. {group} is the name of a group of apps just made; its apps are chosen next
+#: src/pages/Layout.svelte
+msgid "{group} made. Now choose its apps."
+msgstr "已建立「{group}」。接著選擇它的 App。"
+
+#. {group} is the new name of a group of apps
+#: src/pages/Layout.svelte
+msgid "Renamed to {group}"
+msgstr "已重新命名為「{group}」"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} added to {group}"
+msgstr "已將「{app}」加到「{group}」"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} removed from {group}"
+msgstr "已將「{app}」移出「{group}」"
+
+#. the apps in a group are in a new order
+#: src/pages/Layout.svelte
+msgid "Group reordered"
+msgstr "群組順序已變更"
+
+#. {group} is the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{group} deleted"
+msgstr "已刪除「{group}」"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} is back in Continue watching"
+msgstr "「{source}」已重新顯示在「繼續觀看」裡"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} hidden from Continue watching"
+msgstr "已在「繼續觀看」裡隱藏「{source}」"
+
+#. {name} is the title of a row, an app, a film or anything else that was hidden
+#: src/pages/Layout.svelte
+msgid "{name} is back on the TV"
+msgstr "「{name}」已重新顯示在電視上"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "Nothing to continue now"
+msgstr "現在沒有可繼續觀看的內容"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} 項"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, nothing to continue now"
+msgstr "已隱藏，現在沒有可繼續觀看的內容"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, {n} title"
+msgid_plural "Hidden, {n} titles"
+msgstr[0] "已隱藏，{n} 項"
+
+#: src/pages/Layout.svelte
+msgid "Home screen"
+msgstr "主畫面"
+
+#: src/pages/Layout.svelte
+msgid "Saving…"
+msgstr "正在儲存…"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "Rows, top to bottom"
+msgstr "區塊，從上到下"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "{n} hidden"
+msgid_plural "{n} hidden"
+msgstr[0] "已隱藏 {n} 個"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "All shown"
+msgstr "已全部顯示"
+
+#: src/pages/Layout.svelte
+msgid "Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show."
+msgstr "拖曳圓點可以調整順序。空的區塊不會出現在畫面上，有內容後才會顯示。"
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden, {detail}"
+msgstr "已隱藏，{detail}"
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden"
+msgstr "已隱藏"
+
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/pages/Layout.svelte
+msgid "Show {title}"
+msgstr "顯示「{title}」"
+
+#: src/pages/Layout.svelte
+msgid "Put the rows back in their usual order"
+msgstr "還原區塊的預設順序"
+
+#. under the button "Put the rows back in their usual order": hidden rows stay hidden
+#: src/pages/Layout.svelte
+msgid "Keeps what you have hidden."
+msgstr "隱藏的內容保持不變。"
+
+#. the heading over the things pinned to the Stage
+#: src/pages/Layout.svelte
+msgid "On the Stage"
+msgstr "舞台上的內容"
+
+#. "What's on" is the phone's first page; {choice} is the menu choice "Pin to the Stage"
+#: src/pages/Layout.svelte
+msgid "Pinned things stay among the big pictures at the top. Hold a tile on What's on and choose “{choice}”."
+msgstr "釘選的內容會一直留在上方的大圖裡。在「電視內容」裡長按卡片，再選擇「{choice}」。"
+
+#: src/pages/Layout.svelte
+msgid "Unpin"
+msgstr "取消釘選"
+
+#: src/pages/Layout.svelte
+msgid "Your apps"
+msgstr "我的 App"
+
+#: src/pages/Layout.svelte
+msgid "Pinned apps stay at the front in this order, then the apps you opened last. Everything else is in All apps on the TV, where holding OK on an app pins it."
+msgstr "釘選的 App 會依這個順序排在最前面，後面是最近開啟的 App。其他 App 都在電視的「所有 App」裡，在那裡選取 App 並長按 OK 鍵就能釘選。"
+
+#: src/pages/Layout.svelte
+msgid "Recent apps shown after the pins"
+msgstr "釘選的 App 後面顯示幾個最近開啟的 App"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned only"
+msgstr "只有釘選的 App"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "最近 {n} 個"
+
+#. under the name of an app that is pinned to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned"
+msgstr "已釘選"
+
+#: src/pages/Layout.svelte
+msgid "Find an app to pin"
+msgstr "尋找要釘選的 App"
+
+#. a button that pins the app to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pin"
+msgstr "釘選"
+
+#: src/pages/Layout.svelte
+msgid "No app called “{query}”."
+msgstr "沒有名為「{query}」的 App。"
+
+#. the heading over the groups of apps, each a row of its own on the TV
+#: src/pages/Layout.svelte
+msgid "App groups"
+msgstr "App 群組"
+
+#: src/pages/Layout.svelte
+msgid "A group is a row of apps on the TV under a name you give it, such as Kids or Sport. Drag it into place among the rows at the top of this page."
+msgstr "群組是電視上的一排 App，名稱由你來取，例如「兒童」或「運動」。在這個頁面上方的區塊清單裡，把它拖曳到想放的位置。"
+
+#: src/pages/Layout.svelte
+msgid "No apps yet"
+msgstr "還沒有 App"
+
+#: src/pages/Layout.svelte
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} 個 App"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Done"
+msgstr "完成"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Edit"
+msgstr "編輯"
+
+#. the label of the field that holds a group's name
+#: src/pages/Layout.svelte
+msgid "Name"
+msgstr "名稱"
+
+#. a button that takes an app out of a group
+#: src/pages/Layout.svelte
+msgid "Remove"
+msgstr "移除"
+
+#. a button that puts an app in a group
+#: src/pages/Layout.svelte
+msgid "Add"
+msgstr "加入"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Delete this group"
+msgstr "刪除這個群組"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Yes, delete this group"
+msgstr "確認刪除群組"
+
+#: src/pages/Layout.svelte
+msgid "Its apps stay on the TV."
+msgstr "裡面的 App 會留在電視上。"
+
+#. the field that names a new group of apps, and the button that makes it
+#: src/pages/Layout.svelte
+msgid "Name a new group"
+msgstr "為新群組取個名稱"
+
+#: src/pages/Layout.svelte
+msgid "Make it"
+msgstr "建立"
+
+#. the heading over the list of things hidden from every row
+#: src/pages/Layout.svelte
+msgctxt "heading"
+msgid "Hidden from every row"
+msgstr "已在所有區塊中隱藏"
+
+#. "What's on" is the phone's first page, OK is the remote's button and Hide is the menu choice
+#: src/pages/Layout.svelte
+msgid "Nothing is hidden. Hold a tile on What's on, or OK on the TV, and choose Hide."
+msgstr "沒有隱藏的內容。在「電視內容」裡長按卡片，或在電視上長按 OK 鍵，再選擇「隱藏」。"
+
+#. a button that puts a hidden thing back on the home screen
+#. a button that shows the words just typed as a pop-up on the TV
+#: src/pages/Layout.svelte src/pages/Remote.svelte
+msgid "Show"
+msgstr "顯示"
+
+#. the heading over the apps and plugins that bring titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "Continue watching comes from"
+msgstr "「繼續觀看」的來源"
+
+#: src/pages/Layout.svelte
+msgid "Nothing to continue yet. Apps and plugins are listed here once they bring something."
+msgstr "還沒有可繼續觀看的內容。App 和外掛程式提供內容後，就會列在這裡。"
+
+#: src/pages/Layout.svelte
+msgid "Everything is shown unless you hide it here, or hold a tile and hide everything from its app."
+msgstr "預設會全部顯示。可以在這裡隱藏，也可以長按卡片，隱藏那個 App 的所有內容。"
+
+#: src/pages/Layout.svelte
+msgid "Loading the layout…"
+msgstr "正在載入版面…"
+
+#: src/pages/More.svelte
+msgid "Key removed. Nothing can show pop-ups now."
+msgstr "金鑰已移除，現在沒有裝置能在電視上顯示彈出訊息了。"
+
+#. the example title of a doorbell pop-up
+#: src/pages/More.svelte
+msgid "Someone is at the door"
+msgstr "門口有人"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copied"
+msgstr "已複製"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Couldn't copy it. Press and hold the text to copy it."
+msgstr "無法複製。請長按文字來複製。"
+
+#: src/pages/More.svelte
+msgid "Layout and settings restored on the TV"
+msgstr "已還原電視上的版面和設定"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "The TV has forgotten this phone"
+msgstr "電視已解除與這支手機的配對"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "{name} forgotten"
+msgstr "已解除「{name}」的配對"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "{coin} address copied"
+msgstr "已複製 {coin} 地址"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "Couldn't copy it. Press and hold the address to copy it."
+msgstr "無法複製。請長按地址來複製。"
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on this TV."
+msgstr "這台電視上的版本是 Lounge {version}。"
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on {model}."
+msgstr "{model} 上的版本是 Lounge {version}。"
+
+#. how many plugins are installed and how many of those are turned on
+#: src/pages/More.svelte
+msgid "{installed} installed, {on} on"
+msgstr "已安裝 {installed} 個，開啟 {on} 個"
+
+#. diagnostics: how many films, apps and other things the TV holds
+#: src/pages/More.svelte
+msgid "Things Lounge knows about"
+msgstr "已收錄的內容"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "Last rebuild took"
+msgstr "上次更新主畫面花費"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "{n} ms"
+msgstr "{n} 毫秒"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "Last change arrived"
+msgstr "上次收到變更"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "never"
+msgstr "從未"
+
+#. diagnostics: the size of what Lounge keeps on the TV
+#: src/pages/More.svelte
+msgid "Saved data"
+msgstr "已儲存的資料"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "Work waiting"
+msgstr "待處理的工作"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "none"
+msgstr "無"
+
+#. diagnostics: how many requests the TV app has made of Lounge's core
+#: src/pages/More.svelte
+msgid "Requests answered"
+msgstr "已回應的請求"
+
+#. diagnostics: how long Lounge has been running, such as "2 hours 5 minutes"
+#: src/pages/More.svelte
+msgid "Running for"
+msgstr "運作時間"
+
+#. diagnostics: a number that goes up each time the home screen changes
+#: src/pages/More.svelte
+msgid "Home screen version"
+msgstr "主畫面版本"
+
+#. diagnostics: how capable the TV's hardware is
+#: src/pages/More.svelte
+msgid "Device tier"
+msgstr "裝置效能等級"
+
+#: src/pages/More.svelte src/pages/Settings.svelte
+msgid "TV settings"
+msgstr "Lounge 設定"
+
+#: src/pages/More.svelte
+msgid "The theme, the sizes and the switches from Settings on the TV"
+msgstr "電視的 Lounge 設定裡的主題、大小和各項開關"
+
+#: src/pages/More.svelte
+msgid "Only the apps you choose on the TV, turned on and off from here"
+msgstr "電視上只顯示你選的 App，可以在這裡開啟或關閉"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Tell your home"
+msgstr "連動智慧家庭"
+
+#: src/pages/More.svelte
+msgid "Let Home Assistant know when something plays, pauses or the TV sleeps"
+msgstr "開始播放、暫停或電視待機時，通知 Home Assistant"
+
+#: src/pages/More.svelte
+msgid "Back up"
+msgstr "備份"
+
+#: src/pages/More.svelte
+msgid "Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included."
+msgstr "版面、隱藏和釘選的內容、外掛程式設定，以及電視的主題、背景和按鍵音，都會存成一個 JSON 檔案。不包含密碼和私人網址。"
+
+#: src/pages/More.svelte
+msgid "Download backup"
+msgstr "下載備份"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restoring…"
+msgstr "正在還原…"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restore {file}"
+msgstr "還原「{file}」"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#. a button that puts back the backup made at the time beside it
+#: src/pages/More.svelte
+msgid "Yes, replace the TV's layout and settings"
+msgstr "確認取代電視的版面和設定"
+
+#: src/pages/More.svelte
+msgid "Restore from file"
+msgstr "從檔案還原"
+
+#: src/pages/More.svelte
+msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
+msgstr "還原時，電視上的區塊，以及釘選和隱藏的內容，都會換成檔案裡的。如果檔案裡有主題、背景和按鍵音，也會一起取代。"
+
+#: src/pages/More.svelte
+msgid "The TV also keeps a backup of its own before each update."
+msgstr "每次更新前，電視也會自己保留一份備份。"
+
+#. a button that puts back the backup made at the time beside it
+#: src/pages/More.svelte
+msgid "Restore"
+msgstr "還原"
+
+#: src/pages/More.svelte
+msgid "Paired phones"
+msgstr "已配對的手機"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "This phone"
+msgstr "這支手機"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "Seen {when}"
+msgstr "上次連線：{when}"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Forget"
+msgstr "解除配對"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Yes, forget it"
+msgstr "確認解除配對"
+
+#: src/pages/More.svelte
+msgid "Pop-ups from your home"
+msgstr "智慧家庭彈出訊息"
+
+#: src/pages/More.svelte
+msgid "Home Assistant, or anything in your home that can call an address, can put a pop-up on the TV: the camera's picture when someone rings the door, say. It needs a key made here, which lets it show pop-ups and nothing else."
+msgstr "Home Assistant，或家裡任何能呼叫網址的裝置，都可以在電視上顯示彈出訊息，例如有人按門鈴時顯示攝影機畫面。這需要在這裡產生一組金鑰，它只能用來顯示彈出訊息，不能做別的事。"
+
+#: src/pages/More.svelte
+msgid "This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it."
+msgstr "這組金鑰只會顯示一次。請把下面的內容放進 Home Assistant 的 configuration.yaml，再重新啟動 Home Assistant。"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copy"
+msgstr "複製"
+
+#: src/pages/More.svelte
+msgid "Then add this to the actions of an automation that runs when the bell rings, with your Home Assistant's address and your camera in place of the ones here."
+msgstr "接著，在門鈴響時執行的自動化裡，把下面的內容加到「然後執行」，並把 Home Assistant 位址和攝影機換成你自己的。"
+
+#: src/pages/More.svelte
+msgid "Sent. Look at the TV."
+msgstr "已傳送。請看電視。"
+
+#: src/pages/More.svelte
+msgid "Send a test pop-up"
+msgstr "傳送測試訊息"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Make a new key"
+msgstr "產生新金鑰"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Yes, the old key stops working"
+msgstr "確認，舊金鑰會失效"
+
+#: src/pages/More.svelte
+msgid "Remove the key"
+msgstr "移除金鑰"
+
+#: src/pages/More.svelte
+msgid "Yes, remove it"
+msgstr "確認移除"
+
+#: src/pages/More.svelte
+msgid "Make a key"
+msgstr "產生金鑰"
+
+#: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "人體感應、門窗和其他感測器有現成的藍圖。放好上面的指令後，Home Assistant 會問你要用哪些感測器、彈出訊息寫什麼、用哪台攝影機，然後幫你建好自動化。"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Import the blueprint"
+msgstr "匯入藍圖"
+
+#: src/pages/More.svelte
+msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
+msgstr "在電視的「進階權限」裡執行「在其他 App 上顯示彈出訊息」後，不管電視上在播什麼，都能顯示彈出訊息。在那之前，只會顯示在主畫面上。"
+
+#: src/pages/More.svelte
+msgid "Diagnostics"
+msgstr "診斷資訊"
+
+#: src/pages/More.svelte
+msgid "updates every 5 seconds"
+msgstr "每 5 秒更新一次"
+
+#: src/pages/More.svelte
+msgid "Support Lounge"
+msgstr "贊助 Lounge"
+
+#: src/pages/More.svelte
+msgid "No adverts. No tracking. No price."
+msgstr "沒有廣告，沒有追蹤，不用付費。"
+
+#: src/pages/More.svelte
+msgid "This is the one thing Lounge asks for."
+msgstr "這是 Lounge 唯一的請求。"
+
+#: src/pages/More.svelte
+msgid "If it has earned its place on your TV, give what it has been worth to you. Even the price of a coffee keeps it going, and absolutely anything helps."
+msgstr "如果你喜歡它，覺得值多少就給多少。即使只是一杯咖啡的錢，也能讓它繼續走下去，多少都是心意。"
+
+#: src/pages/More.svelte
+msgid "Give with PayPal"
+msgstr "用 PayPal 贊助"
+
+#: src/pages/More.svelte
+msgid "You choose the amount. All of it goes straight to its maker, and Lounge stays just the same whether you give or not."
+msgstr "金額由你決定，全部直接交給作者。不管有沒有贊助，Lounge 都一樣好用。"
+
+#: src/pages/More.svelte
+msgid "Copy address"
+msgstr "複製地址"
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Send only {coin} to this address."
+msgstr "這個地址只能接收 {coin}。"
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Open it in a wallet"
+msgstr "在錢包中開啟"
+
+#: src/pages/More.svelte
+msgid "About"
+msgstr "關於"
+
+#: src/pages/More.svelte
+msgid "A home screen for your TV, laid out around what you're watching. Free and open source under the MIT licence."
+msgstr "以你正在看的內容為中心的電視主畫面。免費、開放原始碼，採用 MIT 授權。"
+
+#: src/pages/More.svelte
+msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
+msgstr "這些頁面上的內容，都只會透過你自己的網路在手機和電視之間傳送。下面的連結和贊助方式會在網際網路上開啟。"
+
+#: src/pages/More.svelte
+msgid "Open-source licences"
+msgstr "開放原始碼授權"
+
+#. a label above the name of the person who makes Lounge
+#: src/pages/More.svelte
+msgid "Made by"
+msgstr "作者"
+
+#: src/pages/More.svelte
+msgid "Forget this phone"
+msgstr "解除這支手機的配對"
+
+#: src/pages/More.svelte
+msgid "Yes, forget this phone"
+msgstr "確認解除這支手機的配對"
+
+#. {screen} is where "Phone companion" goes, the name of a screen in the TV's Settings
+#: src/pages/Pair.svelte
+msgid "In Settings on the TV, open {screen}. Scan the QR code, or type the six digits it shows."
+msgstr "在電視的 Lounge 設定裡開啟「{screen}」。掃描 QR Code，或輸入電視上顯示的 6 位數字。"
+
+#: src/pages/Pair.svelte
+msgid "Pair with your TV"
+msgstr "與電視配對"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pairing…"
+msgstr "正在配對…"
+
+#: src/pages/Pair.svelte
+msgid "Phone companion"
+msgstr "Lounge 手機版"
+
+#: src/pages/Pair.svelte
+msgid "Pairing code"
+msgstr "配對碼"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pair"
+msgstr "配對"
+
+#: src/pages/Pair.svelte
+msgid "Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here."
+msgstr "所有資料都只在你自己的網路裡傳送。電視會一直記住這支手機，直到你在電視上或這裡的「更多」中解除配對。"
+
+#. {ending} is where the file ending .lgp goes
+#: src/pages/Plugins.svelte
+msgid "A signed {ending} bundle, from a file on this phone or a link."
+msgstr "已簽署的 {ending} 外掛程式套件，可以用手機上的檔案或連結安裝。"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is on"
+msgstr "「{plugin}」已開啟"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is off"
+msgstr "「{plugin}」已關閉"
+
+#: src/pages/Plugins.svelte
+msgid "Refreshing…"
+msgstr "正在重新整理…"
+
+#: src/pages/Plugins.svelte
+msgid "Asking for a new code…"
+msgstr "正在取得新代碼…"
+
+#. said once the TV has forgotten the account a plugin was signed in with
+#: src/pages/Plugins.svelte
+msgid "Signed out of {plugin}"
+msgstr "已登出「{plugin}」"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} removed"
+msgstr "已移除「{plugin}」"
+
+#: src/pages/Plugins.svelte src/pages/Settings.svelte
+msgid "Saved"
+msgstr "已儲存"
+
+#: src/pages/Plugins.svelte
+msgid "Fill in the settings, then turn it on."
+msgstr "請先填好設定，再開啟。"
+
+#. said once a saved password, key or address has been removed from the TV
+#: src/pages/Plugins.svelte
+msgid "Removed"
+msgstr "已移除"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} installed"
+msgstr "已安裝「{plugin}」"
+
+#. stands in a password field that already has a value saved
+#: src/pages/Plugins.svelte
+msgid "•••••••• (saved)"
+msgstr "••••••••（已儲存）"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Sign in"
+msgstr "需要登入"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Needs setup"
+msgstr "需要設定"
+
+#. a plugin's state, in a small label beside its name: its last try failed
+#: src/pages/Plugins.svelte
+msgid "Problem"
+msgstr "有問題"
+
+#. the state of a plugin or of one of its settings: turned on
+#. a plugin's state in the list: it is turned on.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "On"
+msgstr "開"
+
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update"
+msgstr "因更新而關閉"
+
+#. the state of a plugin or of one of its settings: turned off
+#. a plugin's state in the list: it is turned off.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "Off"
+msgstr "關"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."; {setting} is the label of one of its settings
+#: src/pages/Plugins.svelte
+msgid "what you enter in {setting}"
+msgstr "「{setting}」中填寫的位址"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "any public site"
+msgstr "任何公開網站"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "devices on your home network"
+msgstr "家用網路裡的裝置"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "this TV"
+msgstr "這台電視"
+
+#: src/pages/Plugins.svelte
+msgid "It can reach nothing."
+msgstr "不能存取任何位址。"
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}, accepting a home server's own certificate."
+msgstr "可以存取：{places}，並接受家用伺服器的自簽憑證。"
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}."
+msgstr "可以存取：{places}。"
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} second while Lounge is on the TV's screen."
+msgid_plural "It refreshes every {n} seconds while Lounge is on the TV's screen."
+msgstr[0] "Lounge 顯示在電視上時，每 {n} 秒重新整理一次。"
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} minute while the TV is on."
+msgid_plural "It refreshes every {n} minutes while the TV is on."
+msgstr[0] "電視開著時，每 {n} 分鐘重新整理一次。"
+
+#: src/pages/Plugins.svelte
+msgid "That plugin isn't installed on the TV any more."
+msgstr "電視上已經沒有這個外掛程式了。"
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so this plugin can't be shown yet."
+msgstr "電視沒有回應，暫時無法顯示這個外掛程式。"
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugin from the TV…"
+msgstr "正在從電視讀取外掛程式…"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}, by {publisher}"
+msgstr "版本 {version}，發布者：{publisher}"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}"
+msgstr "版本 {version}"
+
+#. a button; {page} is the name or address of a sign-in page
+#: src/pages/Plugins.svelte
+msgid "Open {page}"
+msgstr "開啟 {page}"
+
+#. between the button "Open {page}" and a sign-in code set large below: open the page and enter the code
+#: src/pages/Plugins.svelte
+msgid "and enter"
+msgstr "然後輸入"
+
+#: src/pages/Plugins.svelte
+msgid "The TV carries on by itself once you have signed in."
+msgstr "登入後，電視會自動繼續。"
+
+#. for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "The AI model's server answered {when}"
+msgstr "AI 模型伺服器上次回應：{when}"
+
+#. how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "{n} item, refreshed {when}"
+msgid_plural "{n} items, refreshed {when}"
+msgstr[0] "{n} 項內容，{when}重新整理過"
+
+#: src/pages/Plugins.svelte
+msgid "Fetching for the first time…"
+msgstr "正在第一次取得內容…"
+
+#. {places} lists the sites a plugin's update wants to connect to
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update, which also asks to reach {places}."
+msgstr "因更新而關閉，新版本還要求存取：{places}。"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn off"
+msgstr "關閉"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Allow and turn on"
+msgstr "允許並開啟"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn on"
+msgstr "開啟"
+
+#: src/pages/Plugins.svelte
+msgid "Refresh now"
+msgstr "立即重新整理"
+
+#. a button beside a sign-in code: has the plugin ask its service for another code
+#: src/pages/Plugins.svelte
+msgid "Get a new code"
+msgstr "取得新代碼"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Sign out"
+msgstr "登出"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Yes, sign out"
+msgstr "確認登出"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "The settings stay as they are. A password saved there signs in again."
+msgstr "設定會保留。如果裡面存有密碼，會用它重新登入。"
+
+#. under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin
+#: src/pages/Plugins.svelte
+msgid "Finish typing and leave the field, and it turns on."
+msgstr "輸入完成並離開輸入欄位後，外掛程式就會開啟。"
+
+#: src/pages/Plugins.svelte
+msgid "Settings"
+msgstr "設定"
+
+#. {label} is the label of a setting that may be left empty
+#: src/pages/Plugins.svelte
+msgid "{label} (optional)"
+msgstr "{label}（選填）"
+
+#: src/pages/Plugins.svelte
+msgid "On"
+msgstr "開"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgid "Remove what is saved"
+msgstr "移除已儲存的內容"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgctxt "what is saved"
+msgid "Yes, remove it"
+msgstr "確認移除"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgid "Log"
+msgstr "記錄"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Hide"
+msgstr "隱藏"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Show"
+msgstr "顯示"
+
+#: src/pages/Plugins.svelte
+msgid "Nothing logged yet."
+msgstr "還沒有記錄。"
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "It is told what you mark as watched or hide."
+msgstr "這個外掛程式會知道你把哪些內容標示為已觀看或隱藏。"
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "Updates are taken only from its publisher, whose key starts {key}."
+msgstr "只接受原發布者提供的更新，發布者的金鑰以 {key} 開頭。"
+
+#: src/pages/Plugins.svelte
+msgid "Remove plugin"
+msgstr "移除外掛程式"
+
+#: src/pages/Plugins.svelte
+msgid "Yes, remove it and its settings"
+msgstr "確認移除外掛程式和它的設定"
+
+#: src/pages/Plugins.svelte
+msgid "They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings."
+msgstr "外掛程式可以從你使用的服務帶來區塊、頻道和節目表。每個外掛程式只能存取自己列出的位址，也只看得到自己的設定。"
+
+#. under the name of a plugin that is on: how many things it brings to the TV
+#: src/pages/Plugins.svelte
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} 項"
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so its plugins can't be listed yet."
+msgstr "電視沒有回應，暫時無法列出外掛程式。"
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugins on the TV…"
+msgstr "正在讀取電視上的外掛程式…"
+
+#: src/pages/Plugins.svelte
+msgid "No plugins yet. Install one below."
+msgstr "還沒有外掛程式。請在下面安裝一個。"
+
+#: src/pages/Plugins.svelte
+msgid "Install a plugin"
+msgstr "安裝外掛程式"
+
+#: src/pages/Plugins.svelte
+msgid "Installing…"
+msgstr "正在安裝…"
+
+#: src/pages/Plugins.svelte
+msgid "Choose file"
+msgstr "選擇檔案"
+
+#: src/pages/Plugins.svelte
+msgid "Link to a plugin"
+msgstr "外掛程式連結"
+
+#: src/pages/Plugins.svelte
+msgid "Install"
+msgstr "安裝"
+
+#: src/pages/Remote.svelte
+msgid "Shown on the TV"
+msgstr "已在電視上顯示"
+
+#: src/pages/Remote.svelte
+msgid "Sent to Lounge on the TV"
+msgstr "已傳送到電視上的 Lounge"
+
+#: src/pages/Remote.svelte
+msgid "Searching the TV for “{query}”"
+msgstr "正在電視上搜尋「{query}」"
+
+#: src/pages/Remote.svelte
+msgid "Nothing was heard. Press the microphone and speak."
+msgstr "沒有聽到聲音。請按麥克風，再說一次。"
+
+#: src/pages/Remote.svelte
+msgid "The browser did not allow the microphone. The keyboard's own dictation works in the field."
+msgstr "瀏覽器沒有允許使用麥克風。你可以在輸入欄位裡使用鍵盤內建的語音輸入。"
+
+#: src/pages/Remote.svelte
+msgid "Voice did not work this time. Try again, or use the keyboard."
+msgstr "這次語音輸入沒有成功。請再試一次，或用鍵盤輸入。"
+
+#: src/pages/Remote.svelte
+msgid "TV power and input"
+msgstr "電視電源與輸入來源"
+
+#: src/pages/Remote.svelte
+msgid "Direction pad"
+msgstr "方向鍵"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "OK"
+msgstr "OK"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Back"
+msgstr "返回"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Home"
+msgstr "主畫面"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Menu"
+msgstr "選單"
+
+#: src/pages/Remote.svelte
+msgid "Playback and volume"
+msgstr "播放與音量"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Rewind"
+msgstr "倒轉"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Play or pause"
+msgstr "播放/暫停"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Fast forward"
+msgstr "快轉"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume down"
+msgstr "調低音量"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Mute"
+msgstr "靜音"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume up"
+msgstr "調高音量"
+
+#: src/pages/Remote.svelte
+msgid "Type on the TV"
+msgstr "在電視上輸入"
+
+#: src/pages/Remote.svelte
+msgid "Type, search or paste a link"
+msgstr "輸入文字、搜尋或貼上連結"
+
+#: src/pages/Remote.svelte
+msgid "Stop listening"
+msgstr "停止聆聽"
+
+#: src/pages/Remote.svelte
+msgid "Speak"
+msgstr "語音"
+
+#. a button that types the text into the field open on the TV
+#: src/pages/Remote.svelte
+msgid "Type"
+msgstr "輸入"
+
+#: src/pages/Remote.svelte
+msgid "Ask AI"
+msgstr "問 AI"
+
+#: src/pages/Remote.svelte
+msgid "Search the TV"
+msgstr "在電視上搜尋"
+
+#: src/pages/Remote.svelte
+msgid "The TV is thinking…"
+msgstr "電視正在思考…"
+
+#: src/pages/Remote.svelte
+msgid "No answer came. Try again."
+msgstr "沒有收到回答。請再試一次。"
+
+#. {model} is the name of an AI model, such as llama3
+#: src/pages/Remote.svelte
+msgid "AI answer from {model}"
+msgstr "{model} 的 AI 回答"
+
+#: src/pages/Remote.svelte
+msgid "AI answer"
+msgstr "AI 回答"
+
+#: src/pages/Remote.svelte
+msgid "The TV is asking whether to go ahead. Answer it there."
+msgstr "電視正在詢問是否繼續。請在電視上回答。"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."
+msgstr "貼上連結就能在電視上開啟，也可以輸入問題，讓「問 AI」在電視上回答。"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV."
+msgstr "貼上連結就能在電視上開啟。"
+
+#: src/pages/Remote.svelte
+msgid "Say it on the TV"
+msgstr "在電視上留言"
+
+#: src/pages/Remote.svelte
+msgid "A few words to show on the TV"
+msgstr "想在電視上顯示的幾句話"
+
+#: src/pages/Remote.svelte
+msgid "It shows in the corner of the TV for a few seconds, over whatever is on."
+msgstr "文字會在電視角落顯示幾秒，不管正在播什麼。"
+
+#: src/pages/Settings.svelte
+msgid "Rows, groups of apps and what is hidden are under Layout."
+msgstr "區塊、App 群組和隱藏的內容都在「版面」裡。"
+
+#: src/pages/Tell.svelte
+msgid "Something starts playing, or goes on to its next title"
+msgstr "開始播放，或接著播放下一項"
+
+#: src/pages/Tell.svelte
+msgid "It is paused"
+msgstr "暫停播放"
+
+#: src/pages/Tell.svelte
+msgid "It ends or is closed"
+msgstr "播放結束或關閉"
+
+#: src/pages/Tell.svelte
+msgid "The TV wakes"
+msgstr "電視喚醒"
+
+#: src/pages/Tell.svelte
+msgid "The TV goes to sleep"
+msgstr "電視進入待機"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver starts"
+msgstr "螢幕保護程式開始"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver ends"
+msgstr "螢幕保護程式結束"
+
+#: src/pages/Tell.svelte
+msgid "Lounge's home screen comes to the front"
+msgstr "回到 Lounge 主畫面"
+
+#: src/pages/Tell.svelte
+msgid "Something is opened on the TV through Lounge"
+msgstr "透過 Lounge 在電視上開啟內容"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode starts"
+msgstr "兒童模式開始"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode ends"
+msgstr "兒童模式結束"
+
+#: src/pages/Tell.svelte
+msgid "A button on the remote that was given this job is pressed"
+msgstr "按下設為「連動智慧家庭」的遙控器按鍵"
+
+#: src/pages/Tell.svelte
+msgid "Saved. The TV tells that address from now on."
+msgstr "已儲存。從現在起，電視會通知這個網址。"
+
+#: src/pages/Tell.svelte
+msgid "The TV tells nothing any more"
+msgstr "電視不再傳送任何訊息"
+
+#: src/pages/Tell.svelte
+msgid "The address took it"
+msgstr "網址已收到測試"
+
+#: src/pages/Tell.svelte
+msgid "The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there."
+msgstr "電視上有動靜時，例如電影開始或暫停、電視喚醒或待機、開啟 App，電視可以呼叫家裡的一個網址。這樣，Home Assistant 或其他支援 webhook 的服務就能在播電影時調暗燈光。填寫網址之前什麼都不會傳送，之後也只會傳到那裡。"
+
+#: src/pages/Tell.svelte
+msgid "Address to call"
+msgstr "要呼叫的網址"
+
+#: src/pages/Tell.svelte
+msgid "Send a test"
+msgstr "傳送測試"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Stop telling"
+msgstr "停止連動"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Yes, forget the address"
+msgstr "確認刪除這個網址"
+
+#: src/pages/Tell.svelte
+msgid "Last told: {event}, {when}."
+msgstr "上次傳送：{event}，{when}。"
+
+#: src/pages/Tell.svelte
+msgid "Last try: {event}, {when}. {problem}"
+msgstr "上次嘗試：{event}，{when}。{problem}"
+
+#: src/pages/Tell.svelte
+msgid "With Home Assistant"
+msgstr "搭配 Home Assistant"
+
+#: src/pages/Tell.svelte
+msgid "Import the blueprint and choose a webhook ID in it, a name of your own that is hard to guess. The address to put above is your Home Assistant's address, then /api/webhook/, then that ID. The blueprint then asks what to do when something plays, is paused or ends, and when the TV wakes or sleeps."
+msgstr "匯入藍圖，在裡面填一個 webhook ID，也就是自己取的、別人很難猜到的名稱。上面要填的網址是 Home Assistant 的位址，加上 /api/webhook/，再加上這個 ID。接著藍圖會問你，在播放、暫停或結束時，以及電視喚醒或待機時，要做什麼。"
+
+#: src/pages/Tell.svelte
+msgid "Home Assistant takes a call for any webhook ID, known to it or not, so a test that is taken does not show the ID is right. The trace of the automation does."
+msgstr "不管認不認得這個 webhook ID，Home Assistant 都會接受呼叫，所以測試成功不代表 ID 正確。要確認，請看那個自動化的「紀錄」。"
+
+#: src/pages/Tell.svelte
+msgid "More examples"
+msgstr "更多範例"
+
+#: src/pages/Tell.svelte
+msgid "What the TV tells"
+msgstr "電視會傳送什麼"
+
+#: src/pages/Tell.svelte
+msgid "Each call is a POST with JSON like this. Every one says what happened and how the TV stands, so an automation needs no memory of its own."
+msgstr "每次呼叫都是一個 POST 請求，帶有像這樣的 JSON。每次都會說明發生了什麼事、電視現在是什麼狀態，所以自動化不用自己記住狀態。"
+
+#: src/pages/Tell.svelte
+msgid "Playing, pausing and ending are what apps report of themselves, which Lounge sees through its access to notifications: Settings on the TV, then Access. For an address on your home network use http, unless its certificate is one the TV trusts."
+msgstr "播放、暫停和結束是由 App 自己回報的，Lounge 要有通知存取權才能看到，可在電視的 Lounge 設定裡開啟「權限」來允許。家用網路裡的網址請用 http，除非它的憑證是電視信任的。"
+
+#: src/pages/Tell.svelte
+msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
+msgstr "想讓遙控器上的某個按鍵來做這件事，請在電視的 Lounge 設定裡開啟「遙控器與按鍵音」，再開啟「遙控器按鍵」，按下那個按鍵，然後選擇「連動智慧家庭」。"

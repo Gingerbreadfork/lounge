@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_sheets_one_moment">稍等</string>
+    <string name="plugin_sheets_not_answering">没有响应</string>
+    <string name="plugin_sheets_no_answer">插件没有响应。稍后再试。</string>
+    <string name="plugin_sheets_didnt_work">没有成功</string>
+    <string name="plugin_sheets_stale">插件暂时没有响应。这是上次的内容。</string>
+</resources>

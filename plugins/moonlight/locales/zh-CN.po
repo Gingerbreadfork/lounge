@@ -1,0 +1,126 @@
+# Lounge, moonlight: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Your gaming PCs and the games on them, streamed with Moonlight; a game left running comes back in Continue watching."
+msgstr "显示你的游戏电脑和上面的游戏，用 Moonlight 串流；没退出的游戏会出现在“继续观看”里。"
+
+#: src/lib.rs
+msgid "Games on Moonlight"
+msgstr "游戏 · Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs on Moonlight"
+msgstr "游戏电脑 · Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs"
+msgstr "游戏电脑"
+
+#: src/lib.rs
+msgid "Names or addresses of the PCs running Sunshine, like gaming-pc or 192.168.0.50, each paired in Moonlight first. Separate several with spaces or commas, and add :port if Sunshine's port was changed from 47989. Pair each PC in Moonlight and open it there once, so Moonlight knows its games."
+msgstr "运行 Sunshine 的电脑的名称或地址，例如 gaming-pc 或 192.168.0.50。多台用空格或逗号隔开；如果 Sunshine 的端口不是 47989，在地址后加上英文冒号和端口号。每台电脑都要先在 Moonlight 里配对，并打开一次，这样 Moonlight 才知道上面有哪些游戏。"
+
+#: src/lib.rs
+msgid "Sunshine username"
+msgstr "Sunshine 用户名"
+
+#: src/lib.rs
+msgid "The sign-in for Sunshine's web page, which lets Lounge list each PC's games. The same one is used on every PC, and the page is at https://192.168.0.50:47990 for a PC at 192.168.0.50. Without it only the PCs are shown. Apollo's page has no sign-in a plugin can use, so an Apollo PC is shown without its games."
+msgstr "Sunshine 网页的登录信息，Lounge 用它列出每台电脑上的游戏。所有电脑共用一套；地址为 192.168.0.50 的电脑，网页在 https://192.168.0.50:47990。不填就只显示电脑。插件无法登录 Apollo 的网页，所以 Apollo 电脑不会显示游戏。"
+
+#: src/lib.rs
+msgid "Sunshine password"
+msgstr "Sunshine 密码"
+
+#: src/lib.rs
+msgid "Moonlight app"
+msgstr "Moonlight 应用"
+
+#: src/lib.rs
+msgid "The app the tiles open: com.limelight for Moonlight, com.limelight.noir for Artemis."
+msgstr "卡片用哪个应用打开：Moonlight 填 com.limelight，Artemis 填 com.limelight.noir。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "addresses of your gaming PCs"
+msgstr "游戏电脑的地址"
+
+#. the setting is the one labelled "Gaming PCs".
+#: src/lib.rs
+msgid "The gaming PCs setting holds no name or address. Add one in the plugin's settings, like gaming-pc or 192.168.0.50."
+msgstr "“游戏电脑”里没有名称或地址。在插件设置里填一个，例如 gaming-pc 或 192.168.0.50。"
+
+#: src/lib.rs
+msgid "Sunshine refused the username or password. Check them in the plugin's settings."
+msgstr "Sunshine 的用户名或密码不对。在插件设置里检查一下。"
+
+#: src/lib.rs
+msgid "The PC at {address} can't be reached by that name. Use its IP address, or a name ending in .local or .lan."
+msgstr "用 {address} 这个名称连不上电脑。换成它的 IP 地址，或以 .local 或 .lan 结尾的名称。"
+
+#: src/lib.rs
+msgid "The PC at {address} didn't answer. Check that it is on and Sunshine is running, then try again."
+msgstr "电脑（{address}）没有响应。看看它有没有开机、Sunshine 有没有运行，再试一次。"
+
+#: src/lib.rs
+msgid "Game in progress"
+msgstr "运行中的游戏"
+
+#. {pc} is a gaming PC's name.
+#: src/lib.rs
+msgid "Running on {pc}"
+msgstr "正在“{pc}”上运行"
+
+#. {game} is the name of the game a PC is running.
+#: src/lib.rs
+msgid "{game} running"
+msgstr "{game}：运行中"
+
+#: src/lib.rs
+msgid "Game running"
+msgstr "游戏运行中"
+
+#: src/lib.rs
+msgid "Online, sign-in refused"
+msgstr "在线，登录未通过"
+
+#: src/lib.rs
+msgid "Online, Apollo lists no games"
+msgstr "在线，Apollo 不提供游戏列表"
+
+#: src/lib.rs
+msgid "Online, web page refused this TV"
+msgstr "在线，网页拒绝了这台电视"
+
+#: src/lib.rs
+msgid "Online, Sunshine has no sign-in yet"
+msgstr "在线，Sunshine 还没设登录信息"
+
+#: src/lib.rs
+msgid "Online, {n} game"
+msgid_plural "Online, {n} games"
+msgstr[0] "在线，{n} 个游戏"
+
+#. a gaming PC that is on and answering.
+#: src/lib.rs
+msgid "Online"
+msgstr "在线"
+
+#: src/lib.rs
+msgid "Not reachable by this name"
+msgstr "用这个名称连不上"
+
+#: src/lib.rs
+msgid "Not answering"
+msgstr "没有响应"
+
+#. the title of a row of one gaming PC's games. {pc} is the PC's name.
+#: src/lib.rs
+msgid "Games on {pc}"
+msgstr "游戏 · {pc}"

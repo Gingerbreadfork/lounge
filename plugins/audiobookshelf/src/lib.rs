@@ -775,7 +775,7 @@ impl Metadata {
     }
 
     fn author(&self) -> Option<String> {
-        let joined = self.authors.iter().map(|a| a.name.as_str()).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(", ");
+        let joined = self.authors.iter().map(|a| a.name.as_str()).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(sdk::words::name_comma());
         self.author_name.clone().filter(|a| !a.is_empty()).or_else(|| Some(joined).filter(|a| !a.is_empty()))
     }
 }

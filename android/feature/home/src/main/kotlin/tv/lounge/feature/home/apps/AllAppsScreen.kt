@@ -67,7 +67,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -107,15 +106,18 @@ import tv.lounge.feature.home.R
 import tv.lounge.feature.home.TileView
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.isBack
+import tv.lounge.feature.home.namesLanguage
 import tv.lounge.feature.home.pivotSpec
 import tv.lounge.feature.home.requestWhenReady
 import tv.lounge.feature.home.screensaver.words
+import tv.lounge.feature.home.search.closedUp
 import tv.lounge.feature.home.search.plain
 import tv.lounge.feature.home.tilePress
 import tv.lounge.feature.home.tileSize
 import tv.lounge.feature.home.title
 import tv.lounge.feature.home.trapFocus
 import tv.lounge.feature.home.tv.label
+import tv.lounge.feature.home.usualWidth
 import java.text.Collator
 import java.util.Locale
 
@@ -163,13 +165,14 @@ fun AllAppsScreen(
 
     // The list is arranged afresh for a new order or query. An app list that changes while the
     // screen is open keeps the order on screen, so a tile never moves out from under focus.
-    val language = LocalConfiguration.current.locales[0]
+    val language = namesLanguage()
     val names = remember(language) { nameOrder(language) }
-    var shown by remember { mutableStateOf(arrange(apps, sort, query, names)) }
+    val byPinyin = remember(language) { Pinyin.orders(language) }
+    var shown by remember { mutableStateOf(arrange(apps, sort, query, names, byPinyin)) }
     var arrangedFor by remember { mutableStateOf(Triple(sort, query, language)) }
     LaunchedEffect(apps, sortNow, query, language) {
         val asked = Triple(sortNow, query, language)
-        val next = arrange(apps, sortNow, query, names)
+        val next = arrange(apps, sortNow, query, names, byPinyin)
         shown = if (arrangedFor != asked) next else settle(shown, next)
         arrangedFor = asked
     }
@@ -183,8 +186,8 @@ fun AllAppsScreen(
     val letterRequesters = remember { HashMap<Char, FocusRequester>() }
     fun letterRequester(c: Char) = letterRequesters.getOrPut(c) { FocusRequester() }
 
-    val rail = remember(apps, names) { railOf(apps, names) }
-    val letters = remember(shown) { shown.map { letterOf(it.title) } }
+    val rail = remember(apps, names) { railOf(apps, names, byPinyin) }
+    val letters = remember(shown, byPinyin) { shown.map { letterOf(it.title, byPinyin) } }
     val firstOfLetter = remember(letters) { letters.withIndex().groupBy({ it.value }, { it.index }).mapValues { it.value.first() } }
     var focusedIndex by remember { mutableIntStateOf(-1) }
     var focusedTileId by remember { mutableStateOf<String?>(null) }
@@ -546,13 +549,28 @@ private fun sortLine(sort: String): Int = when (sort) {
     else -> R.plurals.all_apps_screen_count_az
 }
 
-/** Names in the order [language] reads them, in any case: "Équipe" sits with the Es, and "Ёлка" before "Жук". */
-internal fun nameOrder(language: Locale = Locale.getDefault()): Collator = Collator.getInstance(language).apply { strength = Collator.PRIMARY }
+/**
+ * Names in the order [language] reads them, in any case: "Équipe" sits with the Es, and "Ёлка"
+ * before "Жук". Chinese goes by the letter a name files under first, so that names in either script
+ * share one alphabet by pinyin, or in traditional characters stand together ahead of A.
+ */
+internal fun nameOrder(language: Locale = Locale.getDefault()): Comparator<String> {
+    val collator = Collator.getInstance(language).apply { strength = Collator.PRIMARY }
+    val byName = Comparator<String> { a, b -> collator.compare(a, b) }
+    if (language.language != "zh") return byName
+    val byPinyin = Pinyin.orders(language)
+    return compareBy<String> { letterOf(it, byPinyin) }.then(byName)
+}
 
-/** The apps in the chosen order, narrowed to those whose name has every word typed. */
-private fun arrange(apps: List<Tile>, sort: String, query: String, names: Collator): List<Tile> {
+/** The apps in the chosen order, narrowed to those whose name has every word typed or, [byPinyin], starts with the initials typed. */
+internal fun arrange(apps: List<Tile>, sort: String, query: String, names: Comparator<String>, byPinyin: Boolean): List<Tile> {
     val words = plain(query).split(' ').filter { it.isNotEmpty() }
-    val matching = if (words.isEmpty()) apps else apps.filter { t -> val name = plain(t.title); words.all { name.contains(it) } }
+    val initials = if (byPinyin) Pinyin.typed(words) else null
+    val matching = if (words.isEmpty()) apps else apps.filter { t ->
+        val name = plain(t.title)
+        val closed = closedUp(name)
+        words.all { name.contains(it) || closed?.contains(it) == true } || initials != null && Pinyin.initials(t.title)?.startsWith(initials) == true
+    }
     val byName = Comparator<Tile> { a, b -> names.compare(a.title, b.title) }
     return when (sort) {
         Prefs.SORT_OPENED -> matching.sortedWith(compareBy<Tile> { it.openedRank ?: Int.MAX_VALUE }.then(byName))
@@ -572,10 +590,13 @@ private fun settle(prev: List<Tile>, next: List<Tile>): List<Tile> {
 
 /**
  * The rail entry a title files under: its first letter, Latin or Cyrillic, with any accent taken
- * off, or # for anything else. Without its accent Ё is Е and Й is И.
+ * off, or # for anything else. Without its accent Ё is Е and Й is И. [byPinyin], a Chinese
+ * character files under the letter its pinyin starts with.
  */
-internal fun letterOf(title: String): Char {
-    val first = title.trim().firstOrNull() ?: return '#'
+internal fun letterOf(title: String, byPinyin: Boolean = false): Char {
+    val name = usualWidth(title).trim()
+    val first = name.firstOrNull() ?: return '#'
+    if (byPinyin) Pinyin.letterOf(name)?.let { return it }
     val plain = java.text.Normalizer.normalize(first.toString(), java.text.Normalizer.Form.NFD).firstOrNull()?.uppercaseChar() ?: '#'
     return if (plain in 'A'..'Z' || Character.UnicodeScript.of(plain.code) == Character.UnicodeScript.CYRILLIC) plain else '#'
 }
@@ -584,7 +605,7 @@ internal fun letterOf(title: String): Char {
  * The letters down the rail: the Latin alphabet, or once an app's name is in Cyrillic, only the
  * letters that [apps] begin with, in the order [names] puts them.
  */
-internal fun railOf(apps: List<Tile>, names: Collator): List<Char> {
-    val begun = apps.mapTo(HashSet()) { letterOf(it.title) }
+internal fun railOf(apps: List<Tile>, names: Comparator<String>, byPinyin: Boolean = false): List<Char> {
+    val begun = apps.mapTo(HashSet()) { letterOf(it.title, byPinyin) }
     return if (ALPHABET.containsAll(begun)) ALPHABET else begun.sortedWith(compareBy(names) { it.toString() })
 }

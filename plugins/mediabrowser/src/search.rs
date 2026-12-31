@@ -44,6 +44,7 @@ pub struct KeptGenres {
 pub fn kind_filter(query: &str, genres: impl FnOnce() -> Vec<String>) -> Option<String> {
     let mut years: Vec<u32> = Vec::new();
     let mut other: Vec<&str> = Vec::new();
+    let query = years_apart(query);
     for word in query.split_whitespace() {
         match years_named(word) {
             Some(named) => years.extend(named),
@@ -61,6 +62,27 @@ pub fn kind_filter(query: &str, genres: impl FnOnce() -> Vec<String>) -> Option<
         parts.push(format!("Years={}", years.iter().map(u32::to_string).collect::<Vec<_>>().join(",")));
     }
     (!parts.is_empty()).then(|| parts.join("&"))
+}
+
+/// `query` with a year or decade as Chinese writes it, as in "90年代的喜剧片", set apart from what
+/// follows and written as "90s" or as the year alone.
+fn years_apart(query: &str) -> String {
+    let mut out = String::with_capacity(query.len());
+    let mut rest = query;
+    while let Some(at) = rest.find('年') {
+        let after = &rest[at + '年'.len_utf8()..];
+        out.push_str(&rest[..at]);
+        rest = if rest[..at].ends_with(|c: char| c.is_ascii_digit()) {
+            let decade = after.strip_prefix('代');
+            out.push_str(if decade.is_some() { "s " } else { " " });
+            let after = decade.unwrap_or(after);
+            after.strip_prefix('的').unwrap_or(after)
+        } else {
+            out.push('年');
+            after
+        };
+    }
+    out + rest
 }
 
 /// The years a word names: itself when it is a year, or the ten of a decade such as "1990s",
@@ -98,8 +120,12 @@ pub fn genre_words(text: &str) -> Vec<String> {
 
 /// A word without its plural ending, so "comedies" is "comedy" and "westerns" is "western". A
 /// Russian word goes without its last а, я, и, ы, ь or й, which makes "комедия" and "комедии" one.
+/// A Chinese one goes without its word for a film, so "科幻片" is "科幻".
 fn singular(word: &str) -> String {
     let letters = word.chars().count();
+    if let Some(kind) = word.strip_suffix("电影").or_else(|| word.strip_suffix("電影")).or_else(|| word.strip_suffix('片')).filter(|kind| kind.chars().count() > 1) {
+        return kind.to_string();
+    }
     match word.strip_suffix("ies") {
         Some(stem) if letters > 4 => format!("{stem}y"),
         _ if letters > 4 && word.ends_with('s') && !word.ends_with("ss") => word[..word.len() - 1].to_string(),

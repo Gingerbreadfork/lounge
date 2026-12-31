@@ -5,7 +5,7 @@
   import { language, t, tr } from '../lib/lang.svelte';
   import Icon from '../lib/Icon.svelte';
   import { act, app, done, go, quiet, toast, unpair } from '../lib/state.svelte';
-  import { ago, decimal, span } from '../lib/words';
+  import { ago, decimal, sentences, span } from '../lib/words';
 
   let diag = $state<Diagnostics | null>(null);
   let devices = $state<Device[]>([]);
@@ -314,7 +314,7 @@
     <div class="card about">
       <div class="lockup"><img src="/mark.png" alt="" width="66" height="36" /><span class="name">Lounge</span></div>
       <p>{t("A home screen for your TV, laid out around what you're watching. Free and open source under the MIT licence.")}</p>
-      <p class="caption">{running()} {t('Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet.')}</p>
+      <p class="caption">{sentences(running(), t('Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet.'))}</p>
     </div>
     <div class="list">
       {#each aboutLinks as link (link.href)}

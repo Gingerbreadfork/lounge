@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -54,6 +55,7 @@ import java.util.Locale
 import tv.lounge.feature.home.Overlay
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.ask.line
+import tv.lounge.feature.home.comma
 import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.search.plain
 import tv.lounge.feature.home.sheets.SheetGroup
@@ -244,7 +246,7 @@ internal fun WhatsNewContent(
     val long = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale) }
     val short = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     val name = "Lounge $asked"
-    val dated = listOfNotNull(name.takeIf { current }, notes?.released?.format(long), stringResource(R.string.whats_new_not_installed).takeIf { !installed }).joinToString(", ").ifEmpty { null }
+    val dated = listOfNotNull(name.takeIf { current }, notes?.released?.format(long), stringResource(R.string.whats_new_not_installed).takeIf { !installed }).joinToString(comma(LocalResources.current)).ifEmpty { null }
     SheetHeading(if (current) stringResource(R.string.whats_new_title) else name, dated)
     val returning = returnTo != null && (waiting?.version == returnTo || earlier.any { it.version == returnTo })
     var first = !returning

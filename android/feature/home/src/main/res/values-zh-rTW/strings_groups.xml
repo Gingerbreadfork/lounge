@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">App 群組</string>
+    <string name="groups_subtitle">把 App 放在一起，取個名字，就是一個區塊。</string>
+    <string name="groups_subtitle_app">按 OK 鍵把「%1$s」加入或移出群組。</string>
+    <string name="groups_none">還沒有群組。在下面取個名字就能建立。</string>
+    <string name="groups_new_label">新增群組</string>
+    <string name="groups_new_hint">取個名字，例如「兒童」或「運動」</string>
+    <string name="groups_added">已加入</string>
+    <string name="groups_not_added">未加入</string>
+    <string name="groups_no_apps">還沒有 App</string>
+    <plurals name="groups_apps">
+        <item quantity="other">%1$d 個 App</item>
+    </plurals>
+    <string name="groups_footnote">群組裡有了 App，就會成為主畫面上的一個區塊。可到設定的「區塊」移動或隱藏。</string>
+    <string name="group_subtitle">主畫面上的一排 App。</string>
+    <string name="group_name_label">名稱</string>
+    <string name="group_apps_heading">App</string>
+    <string name="group_delete">刪除這個群組</string>
+    <string name="group_delete_confirm">確認刪除群組</string>
+    <string name="group_delete_subtitle">裡面的 App 會留在電視上</string>
+</resources>

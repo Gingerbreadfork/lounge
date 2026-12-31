@@ -1,0 +1,209 @@
+# Lounge, spotify: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again on the next refresh."
+msgstr "請求太頻繁，Spotify 要求先暫停一下。下次重新整理時會再試一次。"
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again within the hour."
+msgstr "請求太頻繁，Spotify 要求先暫停一下。一小時內會再試一次。"
+
+#: src/lib.rs
+msgid "Spotify is asking for a long pause between requests. It tries again when the pause is over, which can take up to a day."
+msgstr "請求太頻繁，Spotify 要求多等一段時間。時間到了會再試一次，最久可能要一天。"
+
+#: src/lib.rs
+msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
+msgstr "這個 App 今天的 Spotify 額度用完了。明天恢復。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Spotify 的登入已經失效。請按「立即重新整理」重新登入。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify says this sign-in doesn't cover what the plugin reads. Press Refresh now to sign in again."
+msgstr "Spotify 表示這次登入的權限不夠外掛程式使用。請按「立即重新整理」重新登入。"
+
+#: src/lib.rs
+msgid "Recently played, your playlists, saved albums and podcasts from your Spotify account, or any Spotify links you paste, opened in Spotify."
+msgstr "顯示 Spotify 帳號裡最近播放的內容、播放清單、已儲存的專輯和 Podcast，也可以貼上任何 Spotify 連結，都用 Spotify 開啟。"
+
+#: src/lib.rs
+msgid "Recently played on Spotify"
+msgstr "最近播放 · Spotify"
+
+#: src/lib.rs
+msgid "Your playlists on Spotify"
+msgstr "我的播放清單 · Spotify"
+
+#: src/lib.rs
+msgid "Saved albums on Spotify"
+msgstr "已儲存的專輯 · Spotify"
+
+#: src/lib.rs
+msgid "Your podcasts on Spotify"
+msgstr "我的 Podcast · Spotify"
+
+#: src/lib.rs
+msgid "Your picks on Spotify"
+msgstr "我的精選 · Spotify"
+
+#: src/lib.rs
+msgid "Spotify links"
+msgstr "Spotify 連結"
+
+#. "Share" and "Copy link" are menu entries in the Spotify app.
+#: src/lib.rs
+msgid "Playlists, albums, artists or podcasts to keep on the home, one share link per line. Needs no account. Share, Copy link in Spotify gives you one."
+msgstr "想放在主畫面上的播放清單、專輯、藝人或 Podcast，每行一個分享連結。不需要帳號。在 Spotify 裡依序選擇「分享」、「複製連結」就能取得。"
+
+#: src/lib.rs
+msgid "Spotify Client ID"
+msgstr "Spotify Client ID"
+
+#. {redirect} is a web address. "Web API" and "User Management" are names on Spotify's developer dashboard.
+#: src/lib.rs
+msgid "To show your own listening, playlists, albums and podcasts, make an app at Spotify and paste its Client ID here. At developer.spotify.com/dashboard, signed in with a Premium account, create an app: tick Web API and give it the redirect URI {redirect}, exactly. If another account will listen, add it under User Management. The sign-in link then appears here and on the TV."
+msgstr "想顯示自己聽過的內容、播放清單、專輯和 Podcast，就在 Spotify 建立一個 App，把它的 Client ID 貼到這裡。用 Premium 帳號登入 developer.spotify.com/dashboard 建立 App：勾選「Web API」，redirect URI 填 {redirect}，必須完全相同。如果是另一個帳號要聽，就在「User Management」裡加入它。之後登入連結會顯示在這裡和電視上。"
+
+#: src/lib.rs
+msgid "Sign-in address"
+msgstr "登入後的網址"
+
+#: src/lib.rs
+msgid "Paste the whole address of the page Spotify sends you to after you sign in. After you agree on the sign-in page, the browser goes to a page that can't be reached; that is expected, so copy its address from the address bar."
+msgstr "登入後，把 Spotify 轉到的那個網頁的完整網址貼到這裡。在登入頁同意後，瀏覽器會轉到一個打不開的網頁，這是正常的，從網址列複製它的網址就好。"
+
+#: src/lib.rs
+msgid "Recently played row"
+msgstr "「最近播放」區塊"
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "「播放清單」區塊"
+
+#: src/lib.rs
+msgid "Saved albums row"
+msgstr "「已儲存的專輯」區塊"
+
+#: src/lib.rs
+msgid "Podcasts row"
+msgstr "「Podcast」區塊"
+
+#: src/lib.rs
+msgid "The shows you follow."
+msgstr "你追蹤的 Podcast。"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."
+msgstr "還沒有內容。請在外掛程式設定裡貼上幾個 Spotify 連結，或輸入帳號要用的 Client ID。"
+
+#. "Sign-in address" is the name of one of this plugin's settings.
+#: src/lib.rs
+msgid "After you agree, copy the whole address of the page that can't be reached into the Sign-in address setting."
+msgstr "同意後，把那個打不開的網頁的完整網址複製到「登入後的網址」這一項。"
+
+#. "Plugins" is a page of the phone companion and {link} a web address.
+#: src/lib.rs
+msgid "Sign in on your phone: in the phone companion open Plugins, then Spotify, and tap the link there, or open {link}."
+msgstr "在手機上登入：在「Lounge 手機版」開啟「外掛程式」，再開啟「Spotify」，點一下裡面的連結，或直接開啟 {link}。"
+
+#: src/lib.rs
+msgid "Spotify ends every sign-in after six months, so it is time to sign in again."
+msgstr "Spotify 的登入每 6 個月會到期，現在該重新登入了。"
+
+#: src/lib.rs
+msgid "The sign-in was declined on the phone."
+msgstr "有人在手機上拒絕了這次登入。"
+
+#. {why} is a sentence or two of its own saying what went wrong.
+#: src/lib.rs
+msgid "Couldn't renew the Spotify sign-in. {why}"
+msgstr "無法更新 Spotify 的登入狀態。{why}"
+
+#: src/lib.rs
+msgid "Spotify does not know this Client ID. Check it against the app in the developer dashboard."
+msgstr "Spotify 找不到這個 Client ID。請到開發人員後台對照你的 App 檢查一下。"
+
+#. {redirect} is a web address.
+#: src/lib.rs
+msgid "The app's redirect URI must be {redirect}, exactly. Set it in the app's dashboard, then sign in again."
+msgstr "App 的 redirect URI 必須和 {redirect} 完全相同。請在 App 的後台設定好，再重新登入。"
+
+#: src/lib.rs
+msgid "That sign-in came from an earlier link."
+msgstr "這次登入用的是先前的舊連結。"
+
+#: src/lib.rs
+msgid "That sign-in address did not work; a code is good for a few minutes and once."
+msgstr "這個登入網址無法使用。代碼只在幾分鐘內有效，而且只能用一次。"
+
+#: src/lib.rs
+msgid "Spotify doesn't know this Client ID. Check it in the plugin's settings."
+msgstr "Spotify 找不到這個 Client ID。請在外掛程式設定裡檢查。"
+
+#. "User Management" is a page of Spotify's developer dashboard.
+#: src/lib.rs
+msgid "Spotify's app is in development mode and this account is not on its list. Add the account under User Management in the app's dashboard."
+msgstr "這個 Spotify App 處於開發模式，而這個帳號不在它的名單裡。請在 App 後台的「User Management」裡加入這個帳號。"
+
+#: src/lib.rs
+msgid "Spotify needs the account that made the app to have Premium. Make the app with a Premium account, then paste its Client ID in the plugin's settings."
+msgstr "Spotify 要求建立 App 的帳號必須是 Premium 帳號。請用 Premium 帳號建立 App，再把它的 Client ID 貼到外掛程式設定裡。"
+
+#: src/lib.rs
+msgid "Spotify refused the request. Check the app in the developer dashboard."
+msgstr "Spotify 拒絕了請求。請到開發人員後台檢查 App。"
+
+#: src/lib.rs
+msgid "Artist"
+msgstr "藝人"
+
+#. Spotify's own name for the songs a person has liked, as the Spotify app shows it.
+#: src/lib.rs
+msgid "Liked Songs"
+msgstr "已按讚的歌曲"
+
+#: src/lib.rs
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} 首"
+
+#. {owner} is the name of the person whose playlist it is.
+#: src/lib.rs
+msgid "{owner}, {n} song"
+msgid_plural "{owner}, {n} songs"
+msgstr[0] "{owner}，{n} 首"
+
+#: src/lib.rs
+msgid "Playlist"
+msgstr "播放清單"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} 集"
+
+#: src/lib.rs
+msgid "Album"
+msgstr "專輯"
+
+#: src/lib.rs
+msgid "Podcast"
+msgstr "Podcast"
+
+#: src/lib.rs
+msgid "Episode"
+msgstr "單集"
+
+#: src/lib.rs
+msgid "Song"
+msgstr "歌曲"

@@ -1,0 +1,105 @@
+# Lounge, kodi: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Kodi turned down the plugin's request. Check that Kodi is up to date, then try again."
+msgstr "Kodi 拒絕了外掛程式的請求。請確認 Kodi 是最新版本，然後再試一次。"
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "這張卡片已經過期。請重新整理外掛程式，然後再試一次。"
+
+#: src/lib.rs
+msgid "Continue watching, up next, recently added and Live TV from your Kodi library; Kodi plays them."
+msgstr "把 Kodi 媒體庫裡的「繼續觀看」、「接下來」、「最近新增」和電視直播帶到主畫面，用 Kodi 播放。"
+
+#: src/lib.rs
+msgid "Up next on Kodi"
+msgstr "接下來 · Kodi"
+
+#: src/lib.rs
+msgid "New on Kodi"
+msgstr "新內容 · Kodi"
+
+#: src/lib.rs
+msgid "Kodi address"
+msgstr "Kodi 位址"
+
+#. Settings, Services, Control and Allow remote control via HTTP are names in Kodi's own menus.
+#: src/lib.rs
+msgid "Like http://192.168.0.20:8080, or http://localhost:8080 for Kodi on this TV. In Kodi's Settings, Services, Control, turn on Allow remote control via HTTP."
+msgstr "例如 http://192.168.0.20:8080，Kodi 裝在這台電視上就用 http://localhost:8080。在 Kodi 的設定裡依序開啟「服務」、「控制」，再開啟「允許 HTTP 遠端遙控」。"
+
+#. a setting and its help. The second kodi is the username itself, kept as it is.
+#: src/lib.rs
+msgid "Username"
+msgstr "使用者名稱"
+
+#. a setting and its help. The second kodi is the username itself, kept as it is.
+#: src/lib.rs
+msgid "Kodi's default is kodi."
+msgstr "Kodi 的預設值是 kodi。"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "密碼"
+
+#: src/lib.rs
+msgid "Kodi app"
+msgstr "Kodi App"
+
+#: src/lib.rs
+msgid "The package brought to the front after Kodi starts playing."
+msgstr "Kodi 開始播放後，要切換過去的 App 套件名稱。"
+
+#: src/lib.rs
+msgid "Bring Kodi to the front"
+msgstr "播放時切換到 Kodi"
+
+#: src/lib.rs
+msgid "On when Kodi runs on this TV. Off when it is another box: it starts playing and this TV stays where it is."
+msgstr "Kodi 裝在這台電視上就開啟，裝在其他裝置上就關閉：由那台裝置播放，這台電視的畫面不變。"
+
+#: src/lib.rs
+msgid "Live TV channels"
+msgstr "電視直播頻道"
+
+#: src/lib.rs
+msgid "Kodi's PVR channels in Live now and the guide."
+msgstr "在「正在直播」和節目表裡顯示 Kodi 的 PVR 頻道。"
+
+#: src/lib.rs
+msgid "Kodi has no episodes of this show. Update Kodi's library, then try again."
+msgstr "Kodi 裡沒有這部影集的內容。請先在 Kodi 裡更新媒體庫，然後再試一次。"
+
+#: src/lib.rs
+msgid "Kodi would not play it. Refresh the plugin, then try again."
+msgstr "Kodi 無法播放。請重新整理外掛程式，然後再試一次。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Kodi address"
+msgstr "Kodi 位址"
+
+#. {address} is the address in the settings and {local} the one to use, such as http://localhost:8080.
+#: src/lib.rs
+msgid "The address {address} is this TV's own, which a plugin may not use. For Kodi on this TV, set the address to {local}."
+msgstr "{address} 是這台電視自己的位址，外掛程式不能使用。要連到這台電視上的 Kodi，請把位址設為 {local}。"
+
+#: src/lib.rs
+msgid "Kodi on this TV answers only while it is open, so its tiles are from the last time it was."
+msgstr "這台電視上的 Kodi 開著時才會回應，所以這些卡片是它上次開啟時的內容。"
+
+#: src/lib.rs
+msgid "Kodi didn't answer at {address}. Check that it is running and allows remote control over HTTP, then try again."
+msgstr "Kodi（{address}）沒有回應。請確認它正在執行，並允許透過 HTTP 遠端控制，然後再試一次。"
+
+#: src/lib.rs
+msgid "Kodi refused the username or password. Check them in the plugin's settings."
+msgstr "Kodi 的使用者名稱或密碼不對。請在外掛程式設定裡檢查。"

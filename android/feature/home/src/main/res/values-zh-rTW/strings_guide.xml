@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_reading">正在讀取節目表</string>
+    <string name="guide_no_channels">還沒有頻道</string>
+    <plurals name="guide_channels_at">
+        <item quantity="other">%1$d 個頻道，%2$s</item>
+    </plurals>
+    <string name="guide_no_channels_help">電視 App 或外掛程式提供節目資訊後，頻道就會顯示在這裡。</string>
+    <string name="guide_no_programme">沒有節目資訊</string>
+    <string name="guide_watch">觀看</string>
+    <string name="guide_programme_spoken">%1$s，%2$s，%3$s</string>
+    <string name="guide_on_now_until">正在播出，%1$s 結束</string>
+    <string name="guide_from_to">%1$s–%2$s</string>
+</resources>

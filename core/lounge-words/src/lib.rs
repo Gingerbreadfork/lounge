@@ -5,6 +5,7 @@
 mod pack;
 mod plural;
 mod po;
+mod script;
 
 use std::borrow::Cow;
 use std::cell::RefCell;
@@ -14,6 +15,7 @@ use std::sync::{Arc, OnceLock, RwLock};
 pub use pack::Packing;
 pub use plural::forms;
 pub use po::{Entry, parse};
+pub use script::{carries_on, close_up, comma, first_sentence, in_chinese, is_comma, is_han, is_semicolon, last_word_end, mostly_spaceless, name_comma, sentences, spaceless, trim_cut, usual_width};
 
 /// The language text is written in, and the one used when nothing else fits.
 pub const SOURCE: &str = "en";
@@ -111,7 +113,7 @@ fn in_use() -> Option<Arc<Words>> {
 
 /// The tag among `have` that serves someone who asked for `wanted`: the tag itself, then its
 /// language without a region, then another region of the same language. Portuguese outside the
-/// Americas reads as Portugal's.
+/// Americas reads as Portugal's, and Chinese in one kind of characters is never served the other.
 pub fn best<'a>(wanted: &str, have: impl IntoIterator<Item = &'a str>) -> Option<&'a str> {
     let wanted = wanted.replace('_', "-").to_ascii_lowercase();
     let (language, region) = match wanted.split_once('-') {
@@ -129,7 +131,16 @@ pub fn best<'a>(wanted: &str, have: impl IntoIterator<Item = &'a str>) -> Option
             return Some(found);
         }
     }
+    if language == "zh" {
+        return have.iter().copied().find(|h| h.get(..2).is_some_and(|l| l.eq_ignore_ascii_case("zh")) && traditional(h) == traditional(&wanted));
+    }
     find(language).or_else(|| have.iter().copied().find(|h| h.split('-').next().is_some_and(|l| l.eq_ignore_ascii_case(language))))
+}
+
+/// Whether a Chinese tag names traditional characters, by its script or else by its region.
+fn traditional(tag: &str) -> bool {
+    let has = |parts: &[&str]| tag.split(['-', '_']).skip(1).any(|part| parts.iter().any(|p| p.eq_ignore_ascii_case(part)));
+    has(&["hant"]) || !has(&["hans"]) && has(&["tw", "hk", "mo"])
 }
 
 /// Puts `wanted` in use for the whole process, from the catalogs in `shipped`, earlier ones
@@ -367,6 +378,19 @@ msgstr ""
         let chosen = |wanted| best(wanted, have);
         assert_eq!((chosen("de"), chosen("de-CH"), chosen("DE_de"), chosen("es-MX")), (Some("de"), Some("de"), Some("de"), Some("es")));
         assert_eq!((chosen("pt"), chosen("pt-BR"), chosen("pt-PT"), chosen("pt-AO"), chosen("pt-US")), (Some("pt-BR"), Some("pt-BR"), Some("pt-PT"), Some("pt-PT"), Some("pt-BR")));
+        let chinese = |wanted: &str| best(wanted, ["de", "zh-CN"]);
+        assert_eq!((chinese("zh"), chinese("zh-CN"), chinese("zh_CN"), chinese("zh-SG"), chinese("zh-Hans-CN")), (Some("zh-CN"), Some("zh-CN"), Some("zh-CN"), Some("zh-CN"), Some("zh-CN")));
+        assert_eq!((chinese("zh-TW"), chinese("zh-HK"), chinese("zh-Hant"), chinese("zh-Hant-MO")), (None, None, None, None));
+        // With both, in either order, each is served its own characters.
+        for both in [["zh-CN", "zh-TW"], ["zh-TW", "zh-CN"]] {
+            for simplified in ["zh", "zh-CN", "zh_CN", "zh-SG", "zh-MY", "zh-Hans", "zh-Hans-CN", "zh-Hans-HK"] {
+                assert_eq!(best(simplified, both), Some("zh-CN"), "{simplified}");
+            }
+            for traditional in ["zh-TW", "zh_TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-HK", "zh-Hant-SG"] {
+                assert_eq!(best(traditional, both), Some("zh-TW"), "{traditional}");
+            }
+        }
+        assert_eq!((best("zh-CN", ["zh-TW"]), best("zh-HK", ["zh-Hant"]), best("zh-CN", ["zh-Hans"])), (None, Some("zh-Hant"), Some("zh-Hans")));
         assert_eq!((chosen("pl"), chosen("en-GB"), chosen("")), (None, None, None));
         assert_eq!(best("es-AR", ["es-ES"]), Some("es-ES"));
     }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">正在播放</string>
+    <string name="ambient_tv_own">电视自带</string>
+    <string name="ambient_subtitle_ours">显示图片或舒缓的动态画面，配上时钟。画面会缓缓移动、变暗，保护 OLED 屏幕。</string>
+    <string name="ambient_subtitle_other">电视闲置时，显示图片或舒缓的动态画面，配上时钟。</string>
+    <string name="ambient_switching">正在切换…</string>
+    <string name="ambient_ok_puts_back">按确定键恢复之前的屏保</string>
+    <string name="ambient_power_puts_back">高级权限可以恢复之前的屏保</string>
+    <string name="ambient_ok_makes_lounge">按确定键把 Lounge 设为屏保</string>
+    <string name="ambient_ok_opens_tv_settings">按确定键打开电视的屏保设置：在那里选择 Lounge，再按返回键</string>
+    <string name="ambient_tv_did_not_take">电视的设置没能把 Lounge 设为屏保。按确定键打开“高级权限”，开启 USB 调试后就能设置</string>
+    <string name="ambient_tv_cannot_choose">这台电视的设置里无法选择屏保。按确定键打开“高级权限”，开启 USB 调试后就能设置</string>
+    <string name="ambient_ok_opens_power_setup">按确定键打开“高级权限”，可把 Lounge 设为屏保</string>
+    <string name="ambient_not_taken">更改没有生效。再试一次，或在电视的设置里打开“系统”，再打开“屏保”。</string>
+    <string name="ambient_style_title">样式</string>
+    <string name="ambient_style_pictures">图片</string>
+    <string name="ambient_style_pictures_about">来自主屏幕的图片</string>
+    <string name="ambient_style_mix">轮播</string>
+    <string name="ambient_style_mix_about">随机播放所有动态画面，每个几分钟</string>
+    <string name="ambient_style_too_heavy">这台电视带不动“%1$s”，改为显示“图片”</string>
+    <string name="ambient_style_not_drawn">这台电视没能画出“%1$s”，改为显示“图片”</string>
+    <string name="ambient_preview_title">全屏预览</string>
+    <string name="ambient_preview_subtitle">按任意键返回</string>
+    <string name="ambient_footnote_pictures">图片来自主屏幕上已有的内容，动态画面由电视实时绘制，都不需要另外下载。</string>
+    <string name="ambient_footnote_when">屏保何时启动由电视决定。想更改时间，在电视的设置里打开“系统”，再打开“屏保”。</string>
+    <string name="ambient_after_title">等待时间</string>
+    <string name="ambient_after_subtitle">电视闲置多久后启动屏保</string>
+    <string name="ambient_after_needs_power">更改这项设置需要高级权限。按确定键打开。</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+</resources>

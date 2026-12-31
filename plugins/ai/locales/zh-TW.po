@@ -1,0 +1,136 @@
+# Lounge, ai: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "AI 模型"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "用你選擇的模型回答「問 AI」的問題，模型放在家用網路裡或網際網路上都可以。支援所有相容 OpenAI 聊天 API 的伺服器，例如 Ollama、LM Studio、OpenRouter、OpenAI。"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "伺服器位址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "例如家裡的 Ollama 填 http://192.168.0.20:11434，OpenAI 填 https://api.openai.com。"
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API 金鑰"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "伺服器不需要金鑰就留空。用「Lounge 手機版」貼上最方便。"
+
+#: src/lib.rs
+msgid "Model"
+msgstr "模型"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "伺服器上列出的模型名稱。留空就用清單中的第一個。"
+
+#: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "這個外掛程式在這裡沒有更多內容了。"
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "由 {model} 回答"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "外掛程式設定裡填了 {model}，所以會使用這個模型。清空那裡的名稱，就能從這份清單裡選擇。"
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "這個外掛程式無法開啟這項內容。"
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "{model} 花了 {seconds} 秒回答。"
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "伺服器上的模型"
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "伺服器沒有列出任何模型。"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "使用中"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "測試"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "問一個問題試試看"
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "模型 {model} 無法使用「問 AI」需要的工具。請在外掛程式設定裡換一個模型。"
+
+#: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "伺服器 {address} 沒有聊天 API，外掛程式設定裡的位址可能不對。"
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "伺服器 {address} 沒有名為 {model} 的模型。請在外掛程式設定裡檢查模型名稱。"
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "伺服器 {address} 不接受給 {model} 的問題。請在外掛程式設定裡換一個模型試試。"
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "AI 模型的回答是空白的。請換個說法再問一次。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "伺服器位址"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "AI 模型的伺服器（{address}）太久沒有回答，可能還在載入模型。請稍後再試。"
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "AI 模型的伺服器（{address}）沒有回應。請確認它正在執行，然後再試一次。"
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "這個外掛程式無法讀取 AI 模型（{address}）傳回的內容。"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "AI 模型的伺服器（{address}）沒有接受 API 金鑰。請在外掛程式設定裡檢查。"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "AI 模型的伺服器（{address}）暫時不再接受提問。請過一會兒再試。"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "AI 模型的伺服器（{address}）傳回錯誤 {status}。請檢查伺服器，然後再試一次。"
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "伺服器 {address} 沒有列出任何模型。請在外掛程式設定裡填寫模型名稱。"
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "現在由 {new} 回答，不再使用 {old}。想換其他模型，可以在外掛程式設定裡選擇。"

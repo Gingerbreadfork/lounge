@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">這項內容要在 Lounge 裡開啟。請先在電視上開啟 Lounge，然後再試一次。</string>
+    <string name="android_platform_opened_from_behind">電視上現在顯示的不是 Lounge。Lounge 必須設為主畫面，才能在背景開啟內容。請先在電視上開啟 Lounge，然後再試一次。</string>
+    <string name="android_platform_still_starting">電視上的 Lounge 還在啟動。請稍後再試。</string>
+    <string name="android_platform_unknown_key">電視上的 Lounge 不認得這個按鍵。請更新 Lounge，然後再試一次。</string>
+    <string name="android_platform_keys_need_power_setup">電視正在顯示其他 App。請在電視上開啟進階權限，手機的按鍵才有作用。</string>
+    <string name="android_platform_busy">電視還在處理剛才按的鍵。請稍後再試。</string>
+    <string name="android_platform_typing_needs_lounge">電視正在顯示其他 App，而手機只能在 Lounge 裡輸入文字。請按主畫面鍵，然後再試一次。</string>
+    <string name="android_platform_no_field">請先開啟搜尋，或選取 Lounge 裡的輸入欄位。</string>
+    <string name="android_platform_settings_not_saved">電視無法儲存設定。請確認儲存空間是否足夠，然後再試一次。</string>
+    <string name="android_platform_link_unknown">Lounge 無法開啟這種連結</string>
+    <string name="android_platform_link_refused">Lounge 不會開啟這個連結</string>
+    <string name="android_platform_needs_notification_access">「正在播放」需要通知存取權</string>
+    <string name="android_platform_not_playing">這個 App 沒有在播放內容</string>
+    <string name="android_platform_no_player">沒有播放器能播放這項內容。請安裝 VLC 或其他播放器。</string>
+    <string name="android_platform_no_video_player">沒有影片播放器能播放這項內容。請安裝 VLC 或其他播放器。</string>
+    <string name="android_platform_lite_on">精簡模式已開啟。可到 Lounge 設定的「外觀」關閉</string>
+</resources>

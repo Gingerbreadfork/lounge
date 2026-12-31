@@ -1,0 +1,52 @@
+# Lounge, hdhomerun: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Over-the-air channels and a guide from an HDHomeRun tuner on your network."
+msgstr "用家庭网络里的 HDHomeRun 调谐器收看无线电视频道，并显示节目单。"
+
+#: src/lib.rs
+msgid "Tuner address"
+msgstr "调谐器地址"
+
+#: src/lib.rs
+msgid "Leave it empty and the tuner is found automatically. Otherwise use its address, like http://192.168.0.20."
+msgstr "留空会自动查找调谐器。也可以填它的地址，例如 http://192.168.0.20。"
+
+#: src/lib.rs
+msgid "Hide channels marked DRM"
+msgstr "隐藏标有 DRM 的频道"
+
+#: src/lib.rs
+msgid "They cannot play outside HDHomeRun's own app."
+msgstr "只能在 HDHomeRun 自己的应用里播放。"
+
+#: src/lib.rs
+msgid "No HDHomeRun answered at {address}. Check the tuner and its address, then try again."
+msgstr "HDHomeRun（{address}）没有响应。检查调谐器和它的地址，再试一次。"
+
+#: src/lib.rs
+msgid "The HDHomeRun at {address} didn't send its channels. Check the tuner, then try again."
+msgstr "HDHomeRun（{address}）没有发来频道。检查调谐器，再试一次。"
+
+#. {tuner} is the name the tuner gives itself, such as HDHomeRun FLEX 4K.
+#: src/lib.rs
+msgid "{tuner} has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "{tuner} 还没有频道。先在 HDHomeRun 应用里搜索频道。"
+
+#: src/lib.rs
+msgid "The tuner has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "调谐器还没有频道。先在 HDHomeRun 应用里搜索频道。"
+
+#: src/lib.rs
+msgid "Could not look for tuners. Check the TV's internet connection, or enter the tuner's address in the plugin's settings."
+msgstr "没能查找调谐器。检查电视的网络连接，或在插件设置里填写调谐器地址。"
+
+#: src/lib.rs
+msgid "No HDHomeRun tuner was found on this network. Enter its address in the plugin's settings."
+msgstr "在这个网络里没有找到 HDHomeRun 调谐器。在插件设置里填写它的地址。"

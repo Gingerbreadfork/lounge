@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">Lounge 没能启动</string>
+    <string name="recovery_storage_full">电视的存储空间满了，Lounge 没能打开保存的布局和设置。在电视设置里腾出一些空间，再试一次。</string>
+    <string name="recovery_storage">没能打开保存的布局和设置。先重试一次。如果还是这样，就重新开始：原来的布局和设置会另外存放，Lounge 从头来过，应用、频道和信号源会自动恢复。</string>
+    <string name="recovery_other">Lounge 的核心程序没能加载。先重试一次。如果还是这样，就重新开始，或重新安装 Lounge。</string>
+    <string name="recovery_crashed">Lounge 连续几次刚启动就自行关闭，所以先停在这里，不再自动重试。新版本也许能解决，现在就可以检查更新。也可以再试一次。</string>
+    <string name="recovery_look_for_update">检查更新</string>
+    <string name="recovery_no_update">还没有更新的版本。</string>
+    <string name="recovery_opening">正在打开…</string>
+    <string name="recovery_start_fresh">重新开始</string>
+    <string name="recovery_start_fresh_confirm">确认重新开始</string>
+    <string name="recovery_settings">电视设置</string>
+    <string name="recovery_settings_stuck">没能打开这台电视的设置。改从电视自带的主屏幕打开。</string>
+    <string name="recovery_open_home">打开“%1$s”</string>
+    <string name="recovery_turn_home_on">重新启用“%1$s”</string>
+    <string name="recovery_home_stuck">没能打开“%1$s”。在电视的设置里打开“应用”，就能找到它。</string>
+    <string name="recovery_still_wont_open">还是打不开。</string>
+</resources>

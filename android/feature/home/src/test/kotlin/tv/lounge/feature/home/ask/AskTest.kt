@@ -563,6 +563,14 @@ class AskTest {
     }
 
     @Test
+    fun aChineseGenreIsNamedWithItsWordForAFilmAndItsYears() {
+        for (query in listOf("科幻", "科幻片", "科幻电影", "2020年的科幻片", "90年代科幻片")) assertEquals(query, setOf("科幻"), genresNamed(query, listOf("科幻", "喜剧", "动画片")))
+        for (query in listOf("動作片", "動作電影", "90年代的動作片")) assertEquals(query, setOf("動作"), genresNamed(query, listOf("動作", "喜劇", "恐怖")))
+        assertEquals(setOf("动画片"), genresNamed("动画", listOf("科幻", "动画片")))
+        assertEquals(emptySet<String>(), genresNamed("图片", listOf("科幻", "动画片")))
+    }
+
+    @Test
     fun aRussianGenreIsNamedInThePluralAndATitleNamesNone() {
         val genres = listOf("Комедия", "Драма", "Война", "История", "Приключения", "Ужасы", "Фантастика", "Музыка", "Боевик и приключения", "НФ и Фэнтези", "Семейный")
         fun named(query: String) = genresNamed(query, genres).toList()
@@ -696,6 +704,7 @@ class AskTest {
         assertEquals(R.string.ask_confirm_press, confirmWords(asked.each.single()))
         // The question names the state the door is in, since the press may take it either way.
         assertEquals("Front Door (Unlocked)", pressedName(asked.each.single(), R.string.ask_confirm_press))
+        assertEquals("Front Door（Unlocked）", pressedName(asked.each.single(), R.string.ask_confirm_press, chinese = true))
         assertEquals("Front Door", pressedName(asked.each.single(), R.string.ask_confirm_turn_on))
         assertEquals(listOf("plugin:ha:door"), (session.carryOut(asked) as AskAnswer.Open).things.map { it.tile.id })
         assertEquals(R.string.ask_confirm_turn_on, confirmWords(Switching(AskThing("t2", lamp, TileKind.COMPACT, "Home"), true)))
@@ -938,7 +947,7 @@ class AskTest {
         assertNull(languageName("sv"))
         assertEquals("Brazilian Portuguese", languageName("pt-BR"))
         // Every language Lounge is written in has a name for the model.
-        val written = listOf("en", "cs", "de", "es", "fil", "fr", "hu", "id", "in", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr")
+        val written = listOf("en", "cs", "de", "es", "fil", "fr", "hu", "id", "in", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr", "zh-CN", "zh-TW")
         assertEquals(emptyList<String>(), written.filter { languageName(it) == null })
         val told = askInstructions(null, ZonedDateTime.now(), "Nothing yet.", AskMay(), hasTv = false, tvControls = emptyList())
         assertTrue("Answer in the language the person used." in told)

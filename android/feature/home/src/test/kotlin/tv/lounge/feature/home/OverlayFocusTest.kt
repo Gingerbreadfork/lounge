@@ -49,6 +49,9 @@ import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.platform.Prefs
 import tv.lounge.feature.home.apps.AllAppsScreen
+import tv.lounge.feature.home.apps.Pinyin
+import tv.lounge.feature.home.apps.PinyinInitials
+import tv.lounge.feature.home.apps.arrange
 import tv.lounge.feature.home.apps.letterOf
 import tv.lounge.feature.home.apps.nameOrder
 import tv.lounge.feature.home.apps.railOf
@@ -265,8 +268,8 @@ class OverlayFocusTest {
 
     @Test
     fun aNameIsInOrderAndFiledUnderItsLetterInEitherAlphabet() {
-        assertEquals(listOf('Y', 'E', '#', '#', '#'), listOf("YouTube", " équipe", "7plus", "日本", "").map(::letterOf))
-        assertEquals(listOf('К', 'Я', 'Е', 'И'), listOf("Кинопоиск", "яндекс Музыка", "Ёлка", "Йога").map(::letterOf))
+        assertEquals(listOf('Y', 'E', '#', '#', '#'), listOf("YouTube", " équipe", "7plus", "日本", "").map { letterOf(it) })
+        assertEquals(listOf('К', 'Я', 'Е', 'И'), listOf("Кинопоиск", "яндекс Музыка", "Ёлка", "Йога").map { letterOf(it) })
         val latin = nameOrder(Locale.ENGLISH)
         assertEquals(listOf("Alpha", "Équipe", "etch", "Zeta"), listOf("Zeta", "etch", "Équipe", "Alpha").sortedWith(latin))
         val russian = nameOrder(Locale.forLanguageTag("ru"))
@@ -275,6 +278,73 @@ class OverlayFocusTest {
         assertEquals(listOf('#') + ('A'..'Z'), railOf(appsNamed("Zeta", "7plus", "日本"), latin))
         assertEquals(listOf('#', 'E', 'Y'), railOf(appsNamed("YouTube", "Équipe", "7plus", "Кинопоиск"), latin).filter { it <= 'Z' })
         assertEquals(listOf('Е', 'И', 'К', 'Я'), railOf(appsNamed("Яндекс", "YouTube", "Кинопоиск", "Йога", "Ива", "Ёлка"), russian).filter { it > 'Z' })
+    }
+
+    @Test
+    fun chineseNamesShareTheAlphabetWithLatinOnesByPinyin() {
+        val chinese = Locale.SIMPLIFIED_CHINESE
+        val names = listOf("哔哩哔哩", "YouTube", "爱奇艺", "360影视", "微信", "Bilibili TV", "ＱＱ音乐", "腾讯视频", "Amazon")
+        assertEquals(listOf('B', 'Y', 'A', '#', 'W', 'B', 'Q', 'T', 'A'), names.map { letterOf(it, byPinyin = true) })
+        val sorted = names.sortedWith(nameOrder(chinese))
+        assertEquals("#AABBQTWY".toList(), sorted.map { letterOf(it, byPinyin = true) })
+        assertEquals(listOf('#') + ('A'..'Z'), railOf(appsNamed(*names.toTypedArray()), nameOrder(chinese), byPinyin = true))
+        // Some words are read otherwise than character by character.
+        assertEquals(listOf("qqyy", "cqyh", "wdjz", "ktykq", "kl"), listOf("QQ音乐", "重庆银行", "我的家长", "空调遥控器", "快乐").map(Pinyin::initials))
+        assertEquals(listOf('C', 'Y', 'X', 'Z'), listOf("重庆卫视", "音乐", "厦门", "重点").map { letterOf(it, byPinyin = true) })
+        // Every other language, and traditional Chinese, files a Chinese name under # as it is.
+        assertEquals(listOf(true, true, true, false, false, false, false), listOf("zh", "zh-CN", "zh-Hans-SG", "zh-TW", "zh-Hant", "ja", "en").map { Pinyin.orders(Locale.forLanguageTag(it)) })
+        assertEquals(listOf("Zeta", "日本"), listOf("日本", "Zeta").sortedWith(nameOrder(Locale.ENGLISH)))
+    }
+
+    @Test
+    fun namesAreOrderedByTheKindOfChineseOnScreen() {
+        for (set in listOf("zh", "zh-CN", "zh-SG", "zh-MY", "zh-US", "zh-AU", "zh-GB", "zh-Hans-HK", "zh-TW", "zh-HK", "zh-Hant")) {
+            val resources = org.robolectric.RuntimeEnvironment.getApplication()
+                .createConfigurationContext(android.content.res.Configuration().apply { setLocale(Locale.forLanguageTag(set)) }).resources
+            // Which texts a bare zh-MY reads is Android's to say, and the order goes with them.
+            val simplified = resources.getString(tv.lounge.design.R.string.language_tag) == "zh-CN"
+            assertEquals(set, simplified, Pinyin.orders(namesLanguage(resources)))
+        }
+        val swedish = android.content.res.Configuration().apply { setLocale(Locale.forLanguageTag("sv")) }
+        assertEquals("sv", namesLanguage(org.robolectric.RuntimeEnvironment.getApplication().createConfigurationContext(swedish).resources).language)
+    }
+
+    /** That they stand together is shown here; the strokes are the desktop's order, not the one Android has. */
+    @Test
+    fun namesInTraditionalChineseStandTogetherAheadOfTheAlphabet() {
+        val names = listOf("YouTube", "愛奇藝", "Amazon", "三立新聞", "7-ELEVEN", "公視")
+        for (tag in listOf("zh-TW", "zh-HK", "zh-Hant")) {
+            val order = nameOrder(Locale.forLanguageTag(tag))
+            val sorted = names.sortedWith(order)
+            assertEquals("###" + "#AY", sorted.joinToString("") { letterOf(it).toString() })
+            // By strokes, as the desktop's own tables have it.
+            assertEquals(listOf("三立新聞", "公視", "愛奇藝"), sorted.filter { it.codePoints().anyMatch(::isHan) })
+            assertEquals(listOf('#') + ('A'..'Z'), railOf(appsNamed(*names.toTypedArray()), order))
+        }
+    }
+
+    @Test
+    fun withoutTheReadingsNoLanguageGoesByPinyin() {
+        var builds = 0
+        val broken = PinyinInitials { builds++; error("no data") }
+        assertEquals(listOf(false, false), listOf(Locale.SIMPLIFIED_CHINESE, Locale.ENGLISH).map(broken::orders))
+        broken.warmUp()
+        assertEquals(null, broken.initials("爱奇艺"))
+        assertEquals(1, builds)
+    }
+
+    @Test
+    fun aChineseAppIsFoundByAnyPartOfItsNameAndByItsInitials() {
+        val apps = appsNamed("爱奇艺", "腾讯视频", "YouTube 儿童版", "Weixin")
+        fun found(typed: String, byPinyin: Boolean = true) = arrange(apps, Prefs.SORT_AZ, typed, nameOrder(Locale.SIMPLIFIED_CHINESE), byPinyin).map { it.title }
+        assertEquals(listOf("腾讯视频"), found("视频"))
+        assertEquals(listOf("YouTube 儿童版"), found("youtube儿童"))
+        assertEquals(listOf("YouTube 儿童版"), found("ＹｏｕＴｕｂｅ"))
+        assertEquals(listOf("爱奇艺"), found("aqy"))
+        assertEquals(listOf("腾讯视频"), found("TX"))
+        assertEquals(listOf("QQ音乐"), arrange(appsNamed("QQ音乐", "QQ"), Prefs.SORT_AZ, "qqyy", nameOrder(Locale.SIMPLIFIED_CHINESE), byPinyin = true).map { it.title })
+        assertEquals(emptyList<String>(), found("sp"))
+        assertEquals(emptyList<String>(), found("aqy", byPinyin = false))
     }
 
     @Test

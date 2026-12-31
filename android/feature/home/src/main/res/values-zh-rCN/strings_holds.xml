@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">给遥控器按键换个用途。按确定键打开“遥控器按键”。</string>
+    <string name="holds_value_changed">已更改</string>
+    <string name="holds_value_stopped">已停止</string>
+    <string name="holds_home_lost">Lounge 原本是主屏幕，后来变了，可能是更新造成的。</string>
+    <string name="holds_home_back_on">“%1$s”又启用了，可能是更新造成的。它可能会抢占主页键。</string>
+    <string name="holds_buttons_stalled">Android 显示“按键识别”已开启，但并没有启动它，更新后可能会这样。</string>
+    <string name="holds_buttons_off">Android 关闭了“按键识别”，遥控器按键恢复了原来的功能。</string>
+    <string name="holds_power_lost">高级权限断开了，儿童模式要靠它锁定其他应用。</string>
+    <string name="holds_ok_power_setup_mends">按确定键，用高级权限修复。</string>
+    <string name="holds_ok_mends">按确定键重新开启。</string>
+    <string name="holds_ok_shows_how">按确定键，查看这台电视上的修复方法。</string>
+    <string name="holds_ok_accessibility_again">按确定键打开“无障碍功能”，把“Lounge 遥控器按键”关闭再开启，就能重新启动。</string>
+    <string name="holds_ok_accessibility">按确定键打开“无障碍功能”，在那里重新开启。</string>
+    <string name="holds_ok_power_setup">按确定键打开“高级权限”。</string>
+    <string name="holds_home_choose">在那里把 Lounge 选为主屏幕，再按返回键。</string>
+    <string name="holds_home_mended">Lounge 又是主屏幕了</string>
+    <string name="holds_buttons_mended">“按键识别”已恢复</string>
+    <string name="holds_buttons_not_mended">“按键识别”没能启动。在电视的设置里打开“无障碍功能”看看。</string>
+    <string name="holds_home_back_off">另一个主屏幕已再次停用</string>
+    <string name="holds_home_not_mended">高级权限没能把 Lounge 重新设为主屏幕。打开“高级权限”，可以看到试过哪些操作。</string>
+    <string name="holds_home_back_not_off">高级权限没能再次停用另一个主屏幕。</string>
+</resources>

@@ -240,7 +240,8 @@ fn fitting(mut shown: Vec<Headline>) -> (Vec<Headline>, Vec<u8>) {
 fn links(setting: &str) -> Result<Vec<String>, String> {
     let mut links: Vec<String> = Vec::new();
     // An address may hold a comma, so only one at an address's end is taken to part two.
-    for part in setting.split_whitespace().map(|part| part.trim_end_matches([',', ';'])).filter(|part| !part.is_empty()) {
+    // None holds a full-width mark.
+    for part in setting.split(|c: char| c.is_whitespace() || matches!(c, '，' | '；' | '、')).map(|part| part.trim_end_matches([',', ';'])).filter(|part| !part.is_empty()) {
         let (scheme, rest) = part.split_once("://").unwrap_or(("https", part));
         // A site named by its host alone is asked for its front page.
         let host_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());

@@ -500,7 +500,7 @@ pub fn cma_painting(w: CmaWork) -> Option<Painting> {
 
 /// "Artist, date, Museum", leaving out what is not known.
 pub fn line(artist: &str, date: &str, museum: &str) -> String {
-    [artist.trim(), date.trim(), museum].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join(", ")
+    [artist.trim(), date.trim(), museum].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join(sdk::words::comma())
 }
 
 fn clip(s: &str, max: usize) -> String {

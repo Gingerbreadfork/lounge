@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_views_no_setting">電視沒有這項設定。</string>
+    <string name="phone_views_no_notification">電視上已經沒有這則通知。</string>
+</resources>

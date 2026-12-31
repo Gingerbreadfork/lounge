@@ -27,6 +27,10 @@ class PluginWordsTest {
         assertEquals("Адрес, т. е. имя. Your phone shows the full steps.", shortHelp(resources, "Адрес, т. е. имя. Затем " + "слово ".repeat(30)))
         // German opens a quote after an abbreviation too, so its „ starts no sentence.
         assertEquals("Der Name des Raums bzw. „Wohnzimmer“, wenn er keinen hat. Your phone shows the full steps.", shortHelp(resources, "Der Name des Raums bzw. „Wohnzimmer“, wenn er keinen hat. Danach " + "wort ".repeat(30)))
+        // Chinese sets no space after a sentence, and half as many characters fill the lines.
+        assertEquals("填写服务器地址。 Your phone shows the full steps.", shortHelp(resources, "填写服务器地址。" + "地址".repeat(40)))
+        assertEquals("选择“网络。” Your phone shows the full steps.", shortHelp(resources, "选择“网络。”" + "地址".repeat(40)))
+        assertEquals("填写服务器地址。" + "地址".repeat(30), shortHelp(resources, "填写服务器地址。" + "地址".repeat(30)))
         // Help short enough to read whole stays whole.
         assertEquals(
             "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84.",

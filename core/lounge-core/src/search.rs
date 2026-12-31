@@ -78,12 +78,14 @@ pub(crate) fn as_found(inner: &Inner, query: &str, found: impl FnMut(Vec<Row>)) 
 
 fn run(inner: &Inner, asker: SearchFor, query: &str, wait: Duration, gather: Duration, mut found: impl FnMut(Vec<Row>)) {
     // In Kids mode a search keeps to what is on the home, which is already only what is allowed.
-    if query.chars().count() < 2 || inner.state.lock().kids.on {
+    let query = lounge_words::usual_width(query);
+    // One letter says too little to look for, but one Chinese character can be a word.
+    if (query.chars().count() < 2 && !query.contains(lounge_words::is_han)) || inner.state.lock().kids.on {
         return;
     }
     let turn = inner.plugins.searches.start(asker);
     let (reply, answers) = crossbeam_channel::unbounded();
-    let job = PluginJob::Search { query: query.to_string(), turn: turn.clone(), reply };
+    let job = PluginJob::Search { query, turn: turn.clone(), reply };
     if inner.plugins.call(job).is_err() {
         return;
     }

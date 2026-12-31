@@ -245,7 +245,7 @@ fn several_libraries_each_have_a_row_and_one_keeps_the_row_it_had() {
     drop(tv);
 
     // A heading keeps to its length in every language whatever the library is called, and an id to its letters.
-    for lang in ["en", "cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr"] {
+    for lang in ["en", "cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "tr", "zh-CN", "zh-TW"] {
         let heading = sdk::words::in_language(lang, &[<Plex as sdk::Plugin>::locales()], || library_title(&"Extraordinarily long library name ".repeat(3)));
         assert!(heading.chars().count() <= 60 && heading.contains('…'), "{lang}: {heading}");
     }
@@ -654,6 +654,7 @@ fn recently_added_handles_every_type() {
     assert_eq!(first_sentence("A widow is chased. Through Paris."), "A widow is chased.");
     assert_eq!(first_sentence(&"a".repeat(200)), "a".repeat(160));
     assert_eq!(first_sentence(&"ж".repeat(200)), "ж".repeat(160));
+    assert_eq!(first_sentence("她被人追赶。整个巴黎都在找她。"), "她被人追赶。");
     assert_eq!((items[1].title.as_str(), items[1].subtitle.as_deref()), ("The Bear", Some("Season 2")));
     assert!(items[1].poster.is_some());
     assert_eq!(items[0].action.view.as_deref(), Some("plex://libraries/abc/unmatched/%2Flibrary%2Fmetadata%2F1"));
@@ -693,4 +694,13 @@ fn hubs_search_flattens_the_useful_hubs() {
     let found: Vec<Item> = c.media_container.hub.iter().filter(|h| matches!(h.kind.as_str(), "movie" | "show" | "episode")).flat_map(|h| h.metadata.iter().filter_map(|m| s.recent_item(m))).collect();
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].title, "Nosferatu");
+}
+
+#[test]
+fn library_names_are_set_apart_by_a_comma_in_either_width() {
+    let tv = with_token();
+    tv.set("libraries", "Films, TV Shows");
+    assert_eq!(libraries_setting(), ["Films", "TV Shows"]);
+    tv.set("libraries", "电影，电视剧、动画");
+    assert_eq!(libraries_setting(), ["电影", "电视剧", "动画"]);
 }

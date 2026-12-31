@@ -20,7 +20,7 @@ fn keep_picks(picks: &[String]) {
 pub(crate) fn pick_row_names() -> Vec<String> {
     let first = t!("Favourites").to_lowercase();
     let mut names: Vec<String> = Vec::new();
-    for entry in host::setting("rows").unwrap_or_default().split([',', '\n']) {
+    for entry in host::setting("rows").unwrap_or_default().split(|c| c == '\n' || sdk::words::is_comma(c)) {
         let name = brief(&sdk::heading(entry));
         let lower = name.to_lowercase();
         if !name.is_empty() && lower != first && !names.iter().any(|other| other.to_lowercase() == lower) {

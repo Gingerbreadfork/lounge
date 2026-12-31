@@ -50,6 +50,16 @@ class SearchIndexTest {
     }
 
     @Test
+    fun aChineseAppIsFoundByItsInitialsOnlyWhereNamesGoByPinyin() {
+        val home = home(listOf(testRow("apps", testTile("app:a", "爱奇艺"), testTile("app:b", "The Bear"))), emptyList())
+        fun found(query: String, names: String) =
+            SearchIndex(home, testSearchTitles.copy(names = java.util.Locale.forLanguageTag(names))).search(query).flatMap { it.tiles }.map { it.id }
+        assertEquals(listOf("app:a"), found("aqy", "zh-CN"))
+        assertEquals(listOf("app:b"), found("bear", "zh-CN"))
+        assertEquals(emptyList<String>(), found("qy", "zh-CN") + found("aqy", "zh-TW") + found("aqy", "en"))
+    }
+
+    @Test
     fun aRandomHomeIsSearchedTheSame() {
         val random = Random(7)
         repeat(5) {

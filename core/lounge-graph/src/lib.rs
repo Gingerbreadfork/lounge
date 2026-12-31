@@ -200,8 +200,8 @@ impl Facts {
             }
             // Cut at the last whole word that fits.
             let cut: String = s.chars().take(summary_chars).collect();
-            let end = cut.rfind(' ').filter(|&i| i > summary_chars / 2).unwrap_or(cut.len());
-            format!("{}…", cut[..end].trim_end_matches([',', ';', ':', ' ']))
+            let end = lounge_words::last_word_end(&cut).filter(|&i| i > summary_chars / 2).unwrap_or(cut.len());
+            format!("{}…", lounge_words::trim_cut(&cut[..end], &[',', ';', ':', ' ']))
         });
         (year.is_some() || !kept.is_empty() || summary.is_some()).then_some(Facts { year, genres: kept, summary })
     }

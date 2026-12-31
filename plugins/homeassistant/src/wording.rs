@@ -41,6 +41,9 @@ fn uncapitalised(text: &str) -> String {
     }
 }
 
+/// What ends the name of a room in Chinese and Japanese: "主卧室灯" is not the 主卧's "室灯".
+const ROOM_ENDINGS: [&str; 7] = ["室", "间", "間", "房", "厅", "廳", "部屋"];
+
 /// A thing's name inside its room: without the room's name in front, and the kind's own word
 /// when nothing else is left.
 pub(crate) fn short_name(name: &str, room: Option<&str>, e: &Entity) -> String {
@@ -48,7 +51,8 @@ pub(crate) fn short_name(name: &str, room: Option<&str>, e: &Entity) -> String {
     let starts = name.len() >= room.len() && name.is_char_boundary(room.len()) && folded(&name[..room.len()]) == folded(room);
     let rest = if starts { &name[room.len()..] } else { return name.to_string() };
     // "Kitchenette lamp" is not the kitchen's.
-    if rest.chars().next().is_some_and(char::is_alphanumeric) {
+    let edge = room.chars().next_back().unwrap_or(' ');
+    if rest.chars().next().is_some_and(|next| sdk::words::carries_on(next, edge)) || ROOM_ENDINGS.iter().any(|ending| rest.starts_with(ending)) {
         return name.to_string();
     }
     let rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == ':' || c == '-');
@@ -361,7 +365,7 @@ fn moment(e: &Entity, after: bool) -> Option<String> {
                 // Translators: a time from noon on, on a 12-hour clock, as in "3:30 pm".
                 tc!("from noon", "{time} pm", time = format!("{}:{minute:02}", (hour + 11) % 12 + 1))
             };
-            Some(dated(day, &date_of(day), Some(time)))
+            Some(sdk::words::close_up(&dated(day, &date_of(day), Some(time))))
         }
         _ => None,
     }

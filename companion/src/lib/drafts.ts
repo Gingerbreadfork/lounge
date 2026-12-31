@@ -29,7 +29,7 @@ function hostOf(url: string): string | null {
 
 /** Every host an address setting names: one address or several, each with or without its scheme. */
 export function hosts(value: string): string[] {
-  const parts = value.split(/[ ,;\n\t]/).map((part) => part.trim()).filter(Boolean);
+  const parts = value.split(/[ ,;，；、\n\t]/).map((part) => part.trim()).filter(Boolean);
   return parts.flatMap((part) => hostOf(part) ?? hostOf(`http://${part}`) ?? []);
 }
 

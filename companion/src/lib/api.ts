@@ -180,7 +180,8 @@ let answered = () => {};
 
 /** Whether the TV's text already reads as a sentence for a person rather than for a developer. */
 function written(text: string): boolean {
-  return /^[¿¡«„“"‹\s]*\p{Lu}/u.test(text) && /[.?]$/.test(text) && !text.includes('Exception') && text.length <= 400;
+  // A full-width mark ends only written text, and Chinese has no capitals to open with.
+  return (/^[¿¡«„“"‹\s]*\p{Lu}.*[.?]$/su.test(text) || /[。？！]$/.test(text)) && !text.includes('Exception') && text.length <= 400;
 }
 
 /** The TV's own sentence for a failure, or one for its status when it sent none. */

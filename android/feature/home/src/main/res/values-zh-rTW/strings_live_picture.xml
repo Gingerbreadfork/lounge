@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">畫面已暫停。按 OK 鍵繼續。</string>
+    <string name="live_picture_stopped">畫面中斷了，正在重試。</string>
+    <string name="live_picture_not_arriving">沒有收到畫面，正在重試。</string>
+    <string name="live_picture_waiting">請稍候</string>
+</resources>

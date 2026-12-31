@@ -112,8 +112,11 @@ import tv.lounge.feature.home.WhileStarted
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.ask.line
 import tv.lounge.feature.home.ask.readAsk
+import tv.lounge.feature.home.closeUp
+import tv.lounge.feature.home.inChinese
 import tv.lounge.feature.home.inKidsMode
 import tv.lounge.feature.home.isDefaultHome
+import tv.lounge.feature.home.nameComma
 import tv.lounge.feature.home.notifications.AlertPopups
 import tv.lounge.feature.home.notifications.AppIcon
 import tv.lounge.feature.home.notifications.OverAppsRow
@@ -534,10 +537,16 @@ private fun resetNotice(atMs: Long): String = resetWords(R.string.kids_reset_not
 @Composable
 private fun resetWords(@androidx.annotation.StringRes words: Int, atMs: Long): String {
     val context = LocalContext.current
-    val locale = LocalResources.current.configuration.locales[0]
+    val resources = LocalResources.current
     val at = Instant.ofEpochMilli(atMs).atZone(ZoneId.systemDefault())
-    return stringResource(words, at.dayOfWeek.getDisplayName(TextStyle.FULL, locale), DateFormat.getTimeFormat(context).format(java.util.Date(atMs)))
+    val day = at.dayOfWeek.getDisplayName(TextStyle.FULL, resources.configuration.locales[0])
+    if (inChinese(resources)) return chineseReset(resources, words, day, at.toLocalTime(), is24HourClock())
+    return stringResource(words, day, DateFormat.getTimeFormat(context).format(java.util.Date(atMs)))
 }
+
+/** The same in Chinese, whose clock is worded as on Lounge's other screens and follows the day with no space. */
+internal fun chineseReset(resources: Resources, @androidx.annotation.StringRes words: Int, day: String, time: LocalTime, is24Hour: Boolean): String =
+    closeUp(resources.getString(words, day, Words.clock(resources, time, is24Hour)))
 
 /**
  * The panel that takes four arrow presses. To leave Kids mode they are the code, shown only as
@@ -947,8 +956,8 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
             title = stringResource(R.string.kids_apps_title),
             subtitle = when {
                 chosen.isEmpty() -> stringResource(R.string.kids_apps_none)
-                chosen.size <= NAMED_APPS -> chosen.joinToString(", ") { it.title }
-                else -> stringResource(R.string.kids_apps_more, chosen.take(NAMED_APPS).joinToString(", ") { it.title }, chosen.size - NAMED_APPS)
+                chosen.size <= NAMED_APPS -> chosen.joinToString(nameComma(LocalResources.current)) { it.title }
+                else -> stringResource(R.string.kids_apps_more, chosen.take(NAMED_APPS).joinToString(nameComma(LocalResources.current)) { it.title }, chosen.size - NAMED_APPS)
             },
             subtitleLines = WHOLE,
             value = chosen.size.takeIf { it > 0 }?.toString(),

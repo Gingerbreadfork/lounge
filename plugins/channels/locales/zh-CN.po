@@ -1,0 +1,54 @@
+# Lounge, channels: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Channels DVR server."
+msgstr "把 Channels DVR 服务器上的直播频道、节目单和录像带到主屏幕。"
+
+#: src/lib.rs
+msgid "Recordings on Channels DVR"
+msgstr "录像 · Channels DVR"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8089"
+msgstr "例如 http://192.168.0.10:8089"
+
+#: src/lib.rs
+msgid "Only favourite channels"
+msgstr "仅显示收藏的频道"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "录像数量"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "最新的几个。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
+msgstr "Channels DVR 没有可显示的频道。在它的设置里添加来源，或者关闭“仅显示收藏的频道”。"
+
+#: src/lib.rs
+msgid "No Channels DVR answered at {address}. Check the server and its address, then try again."
+msgstr "Channels DVR（{address}）没有响应。检查服务器和地址，再试一次。"
+
+#: src/lib.rs
+msgid "Channels DVR's list of channels is larger than the 8 MB a plugin may read. In Channels DVR, remove a source with very many channels, then try again."
+msgstr "Channels DVR 的频道列表超过了插件能读取的 8 MB。在 Channels DVR 里移除频道特别多的来源，再试一次。"

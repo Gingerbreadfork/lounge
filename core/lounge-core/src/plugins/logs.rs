@@ -100,12 +100,17 @@ pub(crate) struct Logs {
 const SHORTEST_CUT: usize = 6;
 
 impl Logs {
-    /// Notes where a secret handed to a plugin leads. One setting may hold several addresses.
+    /// Notes where a secret handed to a plugin leads. One setting may hold several addresses. Those
+    /// set apart by a semicolon or a Chinese comma are noted too, but a password may hold such a mark,
+    /// so a value that is no address without splitting there is still left out as a word.
     pub(super) fn note_secret(&self, plugin: &str, value: &str) {
-        let servers: Vec<String> = value.split(|c: char| c.is_whitespace() || c == ',').filter_map(server_of).collect();
+        let plain = |c: char| c.is_whitespace() || c == ',';
+        let named = value.split(plain).filter_map(server_of).next().is_some();
+        let servers: Vec<String> = value.split(plain).chain(value.split(|c: char| plain(c) || matches!(c, ';' | '，' | '、' | '；'))).filter_map(server_of).collect();
         if !servers.is_empty() {
             self.secret_servers.lock().entry(plugin.to_string()).or_default().extend(servers);
-        } else if value.trim().len() >= SHORTEST_CUT {
+        }
+        if !named && value.trim().len() >= SHORTEST_CUT {
             self.secret_words.lock().entry(plugin.to_string()).or_default().insert(value.trim().to_string());
         }
     }

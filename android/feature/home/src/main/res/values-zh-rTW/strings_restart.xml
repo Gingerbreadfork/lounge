@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">重新啟動這台電視</string>
+    <string name="restart_tv_confirm">確認重新啟動這台電視</string>
+    <string name="restart_tv_subtitle">關閉電視，再重新啟動</string>
+    <string name="restart_tv_needs_power_setup">需要進階權限。按 OK 鍵開啟。</string>
+    <string name="restart_tv_restarting">正在重新啟動…</string>
+    <string name="restart_tv_did_not_restart">這台電視沒有重新啟動。請改在電視的設定裡重新啟動。</string>
+    <string name="restart_lounge_title">重新啟動 Lounge</string>
+    <string name="restart_lounge_subtitle">關閉 Lounge 再重新開啟，適合畫面不正常的時候</string>
+</resources>

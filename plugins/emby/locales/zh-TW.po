@@ -1,0 +1,54 @@
+# Lounge, emby: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Continue watching, recently added and favourites from your Emby server."
+msgstr "把 Emby 伺服器上的「繼續觀看」、「最近新增」和「我的最愛」帶到主畫面。"
+
+#: src/lib.rs
+msgid "Recently added on Emby"
+msgstr "最近新增 · Emby"
+
+#: src/lib.rs
+msgid "Favourites on Emby"
+msgstr "我的最愛 · Emby"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "伺服器位址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8096"
+msgstr "例如 http://192.168.0.10:8096"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "使用者名稱"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "密碼"
+
+#. a row's title on the TV's home. {library} is the name of a library on the Emby server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Emby"
+msgstr "最近新增：{library} · Emby"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "伺服器位址"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "username"
+msgstr "使用者名稱"
+
+#: src/lib.rs
+msgid "Emby rejected the username or password. Check them in the plugin's settings."
+msgstr "Emby 的使用者名稱或密碼不對。請在外掛程式設定裡檢查。"

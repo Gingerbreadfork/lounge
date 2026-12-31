@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">移除 Lounge</string>
+    <string name="remove_row_subtitle">把电视恢复原样，再卸载 Lounge</string>
+    <string name="remove_title">移除 Lounge</string>
+    <string name="remove_subtitle">先恢复 Lounge 在这台电视上改过的设置，再由 Android 让你确认卸载。</string>
+    <string name="remove_checking">正在查看 Lounge 改过什么</string>
+    <string name="remove_unreadable">没能读取这台电视的设置</string>
+    <string name="remove_unreadable_subtitle">按确定键重新查看</string>
+    <string name="remove_put_back_heading">先恢复这些</string>
+    <string name="remove_nothing">没有需要恢复的设置。</string>
+    <string name="remove_held_title">解锁儿童模式锁定的应用</string>
+    <plurals name="remove_held_detail">
+        <item quantity="other">还有 %1$d 个应用处于锁定状态。</item>
+    </plurals>
+    <string name="remove_step_put_back">恢复</string>
+    <string name="remove_step_running">正在恢复</string>
+    <string name="remove_step_done">已完成</string>
+    <string name="remove_step_failed">没有成功</string>
+    <string name="remove_step_not_taken">这一项还没有恢复。再试一次，或到“高级权限”里恢复。</string>
+    <string name="remove_connect_first">先开启高级权限</string>
+    <string name="remove_connect_first_subtitle">只有高级权限能恢复这些设置</string>
+    <string name="remove_go">恢复并卸载</string>
+    <string name="remove_go_confirm">确认恢复并卸载</string>
+    <string name="remove_working">正在恢复设置</string>
+    <string name="remove_uninstall">卸载 Lounge</string>
+    <string name="remove_uninstall_confirm">确认卸载 Lounge</string>
+    <string name="remove_uninstall_anyway">不恢复，直接卸载</string>
+    <string name="remove_uninstall_anyway_confirm">确认不恢复，直接卸载</string>
+    <string name="remove_footnote_goes">Lounge 的设置、权限和“Lounge 遥控器按键”服务会一起移除。USB 调试会一直开着，直到你在开发者选项里关闭。</string>
+    <string name="remove_footnote_keep">如果最后决定留下 Lounge，高级权限可以重新把它设为主屏幕。</string>
+</resources>

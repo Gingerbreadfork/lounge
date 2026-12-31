@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">主畫面區塊</string>
+    <string name="rows_sheet_subtitle">按 OK 鍵顯示或隱藏區塊。長按 OK 鍵拿起區塊，用上鍵和下鍵移動，再按 OK 鍵或返回鍵放下。</string>
+    <string name="rows_sheet_loading">正在載入…</string>
+    <string name="rows_sheet_moving">移動中</string>
+    <string name="rows_sheet_shown">已顯示</string>
+    <string name="rows_sheet_empty">空的</string>
+    <string name="rows_sheet_reset">還原區塊的預設順序</string>
+    <string name="rows_sheet_reset_confirm">確認還原</string>
+    <string name="rows_sheet_reset_keeps">隱藏的內容保持不變</string>
+    <string name="rows_sheet_reset_done">已還原。隱藏的內容仍然隱藏。</string>
+    <string name="rows_sheet_hidden_group">已在所有區塊中隱藏</string>
+    <string name="rows_sheet_hidden_none">沒有隱藏的內容。在任意卡片上長按 OK 鍵，選擇「隱藏」。</string>
+    <string name="rows_sheet_continue_group">「繼續觀看」的來源</string>
+    <string name="rows_sheet_continue_none">還沒有可繼續觀看的內容。App 和外掛程式提供內容後，就會列在這裡。</string>
+    <string name="rows_sheet_source_nothing">現在沒有可繼續觀看的內容</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="other">%1$d 項</item>
+    </plurals>
+    <string name="rows_sheet_footnote">空的區塊不會顯示，有內容後才會出現。</string>
+    <string name="rows_sheet_footnote_channels">App 提供的區塊，可到設定的「App 頻道」開啟。</string>
+</resources>

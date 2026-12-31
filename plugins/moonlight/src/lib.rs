@@ -256,7 +256,7 @@ impl Address {
 /// The web page's address, with `https` or its port, names the PC as well as the GameStream one.
 pub fn parse_hosts(value: &str) -> Vec<Address> {
     let mut out: Vec<Address> = Vec::new();
-    for token in value.split([' ', ',', '\n', '\t', ';']).map(str::trim).filter(|t| !t.is_empty()) {
+    for token in value.split(|c| matches!(c, ' ' | '\n' | '\t') || sdk::words::is_comma(c) || sdk::words::is_semicolon(c)).map(str::trim).filter(|t| !t.is_empty()) {
         let (scheme, token) = token.split_once("://").map_or((None, token), |(s, rest)| (Some(s.to_ascii_lowercase()), rest));
         let token = token.split(['/', '?', '#']).next().unwrap_or("").trim_end_matches('.');
         let (host, port) = match token.strip_prefix('[') {

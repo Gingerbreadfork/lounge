@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">主屏幕栏目</string>
+    <string name="rows_sheet_subtitle">按确定键显示或隐藏栏目。长按确定键拿起栏目，用上键和下键移动，按确定键或返回键放下。</string>
+    <string name="rows_sheet_loading">正在加载…</string>
+    <string name="rows_sheet_moving">移动中</string>
+    <string name="rows_sheet_shown">已显示</string>
+    <string name="rows_sheet_empty">空</string>
+    <string name="rows_sheet_reset">恢复栏目的默认顺序</string>
+    <string name="rows_sheet_reset_confirm">确认恢复</string>
+    <string name="rows_sheet_reset_keeps">隐藏的内容保持不变</string>
+    <string name="rows_sheet_reset_done">已恢复。隐藏的内容仍然隐藏。</string>
+    <string name="rows_sheet_hidden_group">已在所有栏目中隐藏</string>
+    <string name="rows_sheet_hidden_none">没有隐藏的内容。在任意卡片上长按确定键，选择“隐藏”。</string>
+    <string name="rows_sheet_continue_group">“继续观看”的来源</string>
+    <string name="rows_sheet_continue_none">还没有可继续观看的内容。应用和插件提供内容后，会列在这里。</string>
+    <string name="rows_sheet_source_nothing">现在没有可继续观看的内容</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="other">%1$d 项</item>
+    </plurals>
+    <string name="rows_sheet_footnote">空栏目不会显示，有内容后才出现。</string>
+    <string name="rows_sheet_footnote_channels">应用提供的栏目，可在设置里的“应用频道”中开启。</string>
+</resources>

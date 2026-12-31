@@ -283,6 +283,7 @@ fn each_language_writes_a_price_its_own_way() {
 fn the_settings_are_read_forgivingly() {
     assert_eq!(asked(" BTC, eth ;Shiba Inu\n\nbtc,, "), ["BTC", "eth", "Shiba Inu"]);
     assert_eq!(asked("Биткоин, биткоин"), ["Биткоин"]);
+    assert_eq!(asked("BTC，ETH；比特币、狗狗币"), ["BTC", "ETH", "比特币", "狗狗币"]);
     assert!(asked("  ").is_empty());
     let many: Vec<String> = (0..40).map(|n| format!("c{n}")).collect();
     assert_eq!(asked(&many.join(",")).len(), MOST);

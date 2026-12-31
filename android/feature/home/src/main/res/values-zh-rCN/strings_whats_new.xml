@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">更新内容</string>
+    <string name="whats_new_row_about">Lounge 每个版本带来了什么</string>
+    <string name="whats_new_unread">新</string>
+    <string name="whats_new_not_installed">尚未安装</string>
+    <string name="whats_new_none">这个版本没有更新说明。</string>
+    <string name="whats_new_in_english">更新说明是英文的。</string>
+    <string name="whats_new_waiting">等待安装</string>
+    <string name="whats_new_earlier">更早的版本</string>
+</resources>

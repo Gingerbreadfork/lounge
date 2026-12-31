@@ -1,0 +1,136 @@
+# Lounge, ai: zh-CN
+#
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "AI 模型"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "用你选择的模型为“问 AI”提供回答，模型在家庭网络里或互联网上都行。支持任何兼容 OpenAI 聊天 API 的服务器，例如 Ollama、LM Studio、OpenRouter、OpenAI。"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "例如家里的 Ollama 填 http://192.168.0.20:11434，OpenAI 填 https://api.openai.com。"
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API 密钥"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "服务器不需要密钥就留空。用“Lounge 手机端”粘贴最方便。"
+
+#: src/lib.rs
+msgid "Model"
+msgstr "模型"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "服务器列出的模型名称。留空则使用列表中的第一个。"
+
+#: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "这个插件在这里没有更多内容了。"
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "由 {model} 回答"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "插件设置里填了 {model}，所以会使用它。清空那里的名称，就可以从这个列表里选择。"
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "这个插件无法打开这项内容。"
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "{model} 用了 {seconds} 秒回答。"
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "服务器上的模型"
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "服务器没有列出任何模型。"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "使用中"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "测试一下"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "问个问题试试"
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "模型 {model} 无法使用“问 AI”需要的工具。在插件设置里换一个模型。"
+
+#: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "服务器 {address} 没有聊天 API，插件设置里的地址可能不对。"
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "服务器 {address} 没有叫 {model} 的模型。在插件设置里检查模型名称。"
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "服务器 {address} 不接受发给 {model} 的问题。在插件设置里换一个模型试试。"
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "AI 模型的回答是空的。换个说法再问一次。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "服务器地址"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "AI 模型的服务器（{address}）太久没有回答，可能还在加载模型。稍后再试。"
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "AI 模型的服务器（{address}）没有响应。确认它正在运行，再试一次。"
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "AI 模型（{address}）返回的内容，这个插件读不懂。"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "AI 模型的服务器（{address}）没有接受 API 密钥。在插件设置里检查一下。"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "AI 模型的服务器（{address}）暂时不再接受提问。过一会儿再试。"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "AI 模型的服务器（{address}）返回错误 {status}。检查服务器，再试一次。"
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "服务器 {address} 没有列出任何模型。在插件设置里填写模型名称。"
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "现在由 {new} 回答，不再使用 {old}。想换别的模型，可以在插件设置里选择。"

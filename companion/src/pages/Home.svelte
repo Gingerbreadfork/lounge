@@ -8,6 +8,7 @@
   import Notifications from '../lib/Notifications.svelte';
   import { act, app, dismissShare, go, openShare, press, pressing, quiet } from '../lib/state.svelte';
   import TileSheet from '../lib/TileSheet.svelte';
+  import { comma } from '../lib/words';
 
   let snapshot = $derived(app.state?.snapshot ?? null);
   let spotlight = $derived(snapshot?.stage.spotlights[0] ?? null);
@@ -87,7 +88,7 @@
     if (tile.stagePinned) parts.push(t('pinned to the Stage'));
     // Translators: read out after a tile's title, for an app pinned to the front of Your apps
     else if (tile.pinned) parts.push(t('pinned'));
-    return parts.join(', ');
+    return parts.join(comma());
   }
   function progressPct(p: number | null | undefined) {
     return p == null ? null : Math.round(Math.max(0, Math.min(1, p)) * 100);

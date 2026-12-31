@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_not_over_apps">Lounge 還無法在其他 App 上顯示彈出訊息。請在電視的 Lounge 設定裡開啟「進階權限」，執行「在其他 App 上顯示彈出訊息」。</string>
+</resources>

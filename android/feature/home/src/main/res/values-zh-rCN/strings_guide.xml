@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_reading">正在读取节目单</string>
+    <string name="guide_no_channels">还没有频道</string>
+    <plurals name="guide_channels_at">
+        <item quantity="other">%1$d 个频道，%2$s</item>
+    </plurals>
+    <string name="guide_no_channels_help">有电视应用或插件提供节目信息后，频道会显示在这里。</string>
+    <string name="guide_no_programme">没有节目信息</string>
+    <string name="guide_watch">观看</string>
+    <string name="guide_programme_spoken">%1$s，%2$s，%3$s</string>
+    <string name="guide_on_now_until">正在播出，%1$s 结束</string>
+    <string name="guide_from_to">%1$s–%2$s</string>
+</resources>

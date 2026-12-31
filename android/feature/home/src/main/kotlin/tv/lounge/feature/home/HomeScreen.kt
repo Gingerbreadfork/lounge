@@ -1410,16 +1410,20 @@ internal fun friendlyReason(resources: Resources, e: Throwable, reason: String, 
         e is tv.lounge.core.CoreException.Plugin -> R.string.home_screen_error_plugin_stopped
         else -> R.string.home_screen_error_other
     }
-    return resources.getString(sentence, title)
+    // The words that stand in for a channel's name are no name, so they go without its quotes.
+    val unnamed = resources.getString(R.string.home_screen_that_channel)
+    return resources.getString(sentence, title).let { if (title == unnamed) unquoted(it, unnamed) else it }
 }
 
 /**
  * Whether [text] is already a sentence for the screen: a capital first, a full stop or question mark last.
- * A mark that opens a question, an exclamation or a quotation may come before the capital.
+ * A mark that opens a question, an exclamation or a quotation may come before the capital. A
+ * full-width mark ends only written text, and Chinese has no capitals.
  */
 internal fun readsAsSentence(text: String): Boolean {
     val t = text.trim()
-    return t.trimStart('¿', '¡', '«', '„', '“', '"', '‹', ' ', '\u00A0').firstOrNull()?.isUpperCase() == true && (t.endsWith('.') || t.endsWith('?')) && t.length <= 400
+    if (t.isEmpty() || t.length > 400) return false
+    return t.last() in "。？！" || t.trimStart('¿', '¡', '«', '„', '“', '"', '‹', ' ', '\u00A0').firstOrNull()?.isUpperCase() == true && (t.endsWith('.') || t.endsWith('?'))
 }
 
 internal fun hasTvListings(context: android.content.Context): Boolean =

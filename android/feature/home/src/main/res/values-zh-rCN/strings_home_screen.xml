@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_background_too_heavy">这台电视带不动“%1$s”，背景改为静止</string>
+    <string name="home_screen_background_not_drawn">这台电视没能画出“%1$s”，背景改为静止</string>
+    <string name="home_screen_hidden">已在所有栏目中隐藏。按返回键撤销</string>
+    <string name="home_screen_shown">已在所有栏目中恢复显示</string>
+    <string name="home_screen_undone">已恢复显示</string>
+    <string name="home_screen_source_hidden">已隐藏来自“%1$s”的所有内容。按返回键撤销，以后也可在设置里的“栏目”中恢复</string>
+    <string name="home_screen_row_hidden">已隐藏“%1$s”。按返回键撤销，以后也可在设置里的“栏目”中恢复</string>
+    <string name="home_screen_row_hidden_unnamed">已隐藏这个栏目。按返回键撤销，以后也可在设置里的“栏目”中恢复</string>
+    <string name="home_screen_pinned_app">已固定到“我的应用”最前面</string>
+    <string name="home_screen_unpinned_app">已从“我的应用”取消固定</string>
+    <string name="home_screen_pinned_stage">已固定到舞台</string>
+    <string name="home_screen_unpinned_stage">已从舞台取消固定</string>
+    <string name="home_screen_that_channel">所选频道</string>
+    <string name="home_screen_error_storage_full">电视的存储空间满了。在电视的设置里腾出一些空间，再试一次。</string>
+    <string name="home_screen_error_gone">“%1$s”已不在这台电视上，可能是它的应用把它移除了。</string>
+    <string name="home_screen_error_nothing_opens">这台电视上没有能打开“%1$s”的应用。看看它的应用还在不在电视上。</string>
+    <string name="home_screen_error_not_installed">这台电视没有安装“%1$s”。从 Play 商店安装，再试一次。</string>
+    <string name="home_screen_error_no_video_player">这台电视上没有能播放“%1$s”的应用。安装 VLC 或其他视频播放器，再试一次。</string>
+    <string name="home_screen_error_no_player">这台电视上没有能播放“%1$s”的应用。安装 VLC 或其他播放器，再试一次。</string>
+    <string name="home_screen_error_notification_access">Lounge 还看不到正在播放的内容。在设置里开启通知使用权。</string>
+    <string name="home_screen_error_not_playing">这个应用已停止播放。打开应用，重新开始播放。</string>
+    <string name="home_screen_error_no_answer">“%1$s”的来源没有响应。看看它是否在运行，再试一次。</string>
+    <string name="home_screen_error_busy">电视正忙。稍后再试。</string>
+    <string name="home_screen_error_wrong_link">Lounge 无法从这里打开“%1$s”。可以到它的应用里打开。</string>
+    <string name="home_screen_error_not_allowed">Android 不允许 Lounge 打开“%1$s”。可以到它的应用里打开。</string>
+    <string name="home_screen_error_plugin_stopped">“%1$s”的插件中途停止了。稍后再试。</string>
+    <string name="home_screen_error_other">没能打开“%1$s”。稍后再试。</string>
+    <string name="home_screen_rows_all_shown">已全部显示</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="other">已隐藏 %1$d 个</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">通知已清除</string>
+    <string name="home_screen_notification_dismissed">已清除</string>
+    <string name="home_screen_notifications_app_hidden">已隐藏“%1$s”的通知。可在设置里的“通知”中恢复</string>
+    <string name="home_screen_removed_from_group">已移出“%1$s”</string>
+    <string name="home_screen_group_deleted">已删除“%1$s”</string>
+    <string name="home_screen_cant_listen">语音输入没能启动。再试一次。</string>
+    <string name="home_screen_accessory_low">“%1$s”电量不足，还剩 %2$s。</string>
+    <string name="home_screen_marked_watched">已标为已看</string>
+</resources>

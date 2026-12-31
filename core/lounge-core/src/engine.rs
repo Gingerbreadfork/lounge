@@ -163,9 +163,10 @@ pub(crate) fn channel_named(id: i64) -> String {
 /// 7plus, and "Curated talks" does not say TED.
 fn says(name: &str, app: &str) -> bool {
     let (name, app) = (name.to_lowercase(), app.to_lowercase());
+    let (Some(first), Some(last)) = (app.chars().next(), app.chars().next_back()) else { return true };
     name.match_indices(&app).any(|(at, found)| {
         let (before, after) = (name[..at].chars().next_back(), name[at + found.len()..].chars().next());
-        !before.is_some_and(char::is_alphanumeric) && !after.is_some_and(char::is_alphanumeric)
+        !before.is_some_and(|c| lounge_words::carries_on(c, first)) && !after.is_some_and(|c| lounge_words::carries_on(c, last))
     })
 }
 
@@ -998,7 +999,7 @@ fn past_the_name<'a>(title: &'a str, name: &str) -> Option<&'a str> {
         return None;
     }
     let spaced = rest.trim_start();
-    if let Some(after) = spaced.strip_prefix([':', '-', '–', '—', '|']) {
+    if let Some(after) = spaced.strip_prefix([':', '-', '–', '—', '|', '：', '｜']) {
         return Some(after.trim_start());
     }
     let after_a_space = spaced.len() < rest.len() && (name.contains(char::is_whitespace) || numbers_an_episode(spaced));
@@ -1139,7 +1140,7 @@ fn content_meta(graph: &Graph, it: &Item) -> String {
             parts.push(app);
         }
     }
-    parts.join(", ")
+    parts.join(lounge_words::comma())
 }
 
 fn app_label(graph: &Graph, it: &Item) -> Option<String> {

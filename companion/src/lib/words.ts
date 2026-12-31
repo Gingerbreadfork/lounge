@@ -1,7 +1,10 @@
-import { t, tc, tn } from './lang.svelte';
+import { language, t, tc, tn } from './lang.svelte';
+
+/** Full-width letters, digits and signs, as a Chinese keyboard may type them, in their usual width. */
+const usualWidth = (text: string) => text.replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\u3000/g, ' ');
 
 /** Lower case without accents, so a filter finds "İzle" from "izle". Turkish's dotless i counts as i. */
-export const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '').replace(/ı/g, 'i');
+export const plain = (text: string) => usualWidth(text).toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '').replace(/ı/g, 'i');
 
 // What each pin does, in the same words the TV's menu uses, so both screens explain themselves alike.
 export const words = {
@@ -40,6 +43,19 @@ export function list(items: string[]): string {
   for (const next of items.slice(1, -1)) said = t('{first}, {next}', { first: said, next });
   // Translators: the end of a list
   return t('{first} and {last}', { first: said, last: items[items.length - 1] });
+}
+
+const chinese = () => language().split('-')[0] === 'zh';
+
+/** What stands between the parts of a line in the language in use: "Heat, live, pinned". */
+export const comma = () => (chinese() ? '，' : ', ');
+
+/** `text` without a space between two Chinese characters, as a time of day set into a sentence may leave. */
+export const closeUp = (text: string) => text.replace(/(\p{Script=Han}) (?=\p{Script=Han})/gu, '$1');
+
+/** Sentences one after another, with a space between two unless the first ends in a full-width mark. */
+export function sentences(...said: string[]): string {
+  return said.filter(Boolean).reduce((all, next) => (all && !/[。！？]$/.test(all) ? `${all} ${next}` : all + next), '');
 }
 
 /** `value` with `places` decimals, with the decimal mark of the language in use. */

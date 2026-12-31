@@ -1,251 +1,251 @@
-# Written by tools/country-names.mjs from Unicode CLDR 48.0, in: cs de es fil fr hu id it nl pl pt-BR pt-PT ro ru tr
-AD;andorra;andorre;andora;андорра
-AE;الإمارات العربية المتحدة;united arab emirates;spojené arabské emiráty;spojene arabske emiraty;vereinigte arabische emirate;emiratos árabes unidos;emiratos arabes unidos;émirats arabes unis;emirats arabes unis;egyesült arab emírségek;egyesult arab emirsegek;uni emirat arab;emirati arabi uniti;verenigde arabische emiraten;zjednoczone emiraty arabskie;emirados árabes unidos;emirados arabes unidos;emiratele arabe unite;оаэ;birleşik arap emirlikleri;birlesik arap emirlikleri
-AF;افغانستان;afghanistan;afghánistán;afganistán;afganistan;afganisztán;afganisztan;afeganistão;afeganistao;афганистан
-AG;antigua & barbuda;antigua a barbuda;antigua und barbuda;antigua y barbuda;antigua-et-barbuda;antigua és barbuda;antigua es barbuda;antigua dan barbuda;antigua e barbuda;antigua en barbuda;antigua i barbuda;antígua e barbuda;antigua și barbuda;antigua si barbuda;антигуа и барбуда;antigua ve barbuda
-AI;anguilla;anguila;ангилья
-AL;shqipëri;shqiperi;albania;albánie;albanie;albanien;albánia;albanië;albânia;албания;arnavutluk
-AM;հայաստան;armenia;arménie;armenie;armenien;örményország;ormenyorszag;armenië;armênia;arménia;армения;ermenistan
-AO;angola;ангола
-AQ;antarctica;antarktida;antarktis;antártida;antartida;antarctique;antarktisz;antarktika;antartide;antarktyda;антарктида
-AR;argentina;argentinien;argentine;argentína;argentinië;argentinie;argentyna;аргентина;arjantin
-AS;american samoa;americká samoa;americka samoa;amerikanisch-samoa;samoa americana;samoa américaines;samoa americaines;amerikai szamoa;samoa amerika;samoa americane;amerikaans-samoa;samoa amerykańskie;samoa amerykanskie;samoa americană;американское самоа;amerikan samoası;amerikan samoasi
-AT;österreich;osterreich;austria;rakousko;autriche;ausztria;oostenrijk;áustria;австрия;avusturya
-AU;australia;austrálie;australie;australien;ausztrália;ausztralia;australië;austrália;австралия;avustralya
-AW;aruba;аруба
-AX;åland;aland;åland islands;aland islands;ålandy;alandy;ålandinseln;alandinseln;islas aland;îles åland;iles aland;åland-szigetek;aland-szigetek;kepulauan aland;isole åland;isole aland;wyspy alandzkie;ilhas aland;alanda;insulele åland;insulele aland;аландские о-ва;åland adaları;aland adalari
-AZ;azərbaycan;azerbaycan;azerbaijan;ázerbájdžán;azerbajdzan;aserbaidschan;azerbaiyán;azerbaiyan;azerbaïdjan;azerbaidjan;azerbajdzsán;azerbajdzsan;azerbaigian;azerbeidzjan;azerbejdżan;azerbejdzan;azerbaijão;azerbaijao;азербайджан;азербаиджан
-BA;bosna i hercegovina;bosnia & herzegovina;bosnia;bosna a hercegovina;bosnien und herzegowina;bosnia y herzegovina;bosnia and herzegovina;bosnie-herzégovine;bosnie-herzegovine;bosznia-hercegovina;bosnia dan herzegovina;bosnia ed erzegovina;bosnië en herzegovina;bosnie en herzegovina;bośnia i hercegowina;bosnia i hercegowina;bósnia e herzegovina;bosnia e herzegovina;bosnia și herțegovina;bosnia si hertegovina;босния и герцеговина;bosna-hersek
-BB;barbados;barbade;барбадос
-BD;বাংলাদেশ;bangladesh;bangladéš;banglades;bangladesch;bangladés;bangladesz;bangladeche;бангладеш;bangladeş
-BE;belgië;belgie;belgium;belgien;bélgica;belgica;belgique;belgia;belgio;бельгия;belçika;belcika
-BF;burkina faso;burquina faso;буркина-фасо
-BG;българия;bulgaria;bulharsko;bulgarien;bulgarie;bulgária;bulgarije;bułgaria;болгария;bulgaristan
-BH;البحرين;bahrain;bahrajn;baréin;barein;bahreïn;bahrein;barém;barem;бахрейн;бахреин;bahreyn
-BI;uburundi;burundi;бурунди
-BJ;bénin;benin;benín;benim;бенин
-BL;saint-barthélemy;saint-barthelemy;st. barthélemy;st. barthelemy;st barthelemy;stbarthelemy;svatý bartoloměj;svaty bartolomej;san bartolomé;san bartolome;saint barthélemy;saint barthelemy;são bartolomeu;sao bartolomeu;сен-бартелеми
-BM;bermuda;bermudy;bermudas;bermudes;бермудские о-ва
-BN;brunei;brunej;brunei darussalam;brunéi;бруней;брунеи
-BO;bolivia;bolívie;bolivie;bolivien;bolívia;boliwia;боливия;bolivya
-BQ;caribbean netherlands;karibské nizozemsko;karibske nizozemsko;karibische niederlande;caribe neerlandés;caribe neerlandes;pays-bas caribéens;pays-bas caribeens;holland karib-térség;holland karib-terseg;belanda karibia;caraibi olandesi;caribisch nederland;niderlandy karaibskie;países baixos caribenhos;paises baixos caribenhos;insulele caraibe olandeze;бонэйр, синт-эстатиус и саба;бонэир, синт-эстатиус и саба;karayip hollandası;karayip hollandasi
-BR;brasil;brazil;brazílie;brazilie;brasilien;brésil;bresil;brazília;brazilia;brasile;brazilië;brazylia;бразилия;brezilya
-BS;bahamas;bahamy;bahama-szigetek;bahama;bahama's;baamas;багамы;bahamalar
-BT;འབྲུག;bhutan;bhútán;bután;butan;bhoutan;bhután;butão;butao;бутан
-BV;bouvetøya;bouvetoya;bouvet island;bouvetův ostrov;bouvetuv ostrov;bouvetinsel;isla bouvet;île bouvet;ile bouvet;bouvet-sziget;pulau bouvet;isola bouvet;bouveteiland;wyspa bouveta;ilha bouvet;insula bouvet;о-в буве;bouvet adası;bouvet adasi
-BW;botswana;botsuana;ботсвана;botsvana
-BY;беларусь;belarus;bělorusko;belorusko;bielorrusia;biélorussie;bielorussie;belarusz;bielorussia;białoruś;bialorus;bielorrússia;bielorrussia
-BZ;belize;belice;белиз
-CA;canada;kanada;canadá;канада
-CC;kepulauan cocos (keeling);cocos (keeling) islands;cocos islands;kokosové ostrovy;kokosove ostrovy;kokosinseln;islas cocos;îles cocos;iles cocos;kókusz (keeling)-szigetek;kokusz (keeling)-szigetek;isole cocos (keeling);cocoseilanden;wyspy kokosowe;ilhas cocos (keeling);ilhas dos cocos (keeling);insulele cocos (keeling);кокосовые о-ва;cocos (keeling) adaları;cocos (keeling) adalari
-CD;congo-kinshasa;congo - kinshasa;kongo – kinshasa;kongo-kinshasa;república democrática del congo;republica democratica del congo;kongó – kinshasa;kongo - kinshasa;demokratyczna republika konga;конго - киншаса;kongo - kinşasa;kongo - kinsasa
-CF;ködörösêse tî bêafrîka;kodorosese ti beafrika;central african republic;středoafrická republika;stredoafricka republika;zentralafrikanische republik;república centroafricana;republica centroafricana;république centrafricaine;republique centrafricaine;közép-afrikai köztársaság;kozep-afrikai koztarsasag;republik afrika tengah;repubblica centrafricana;centraal-afrikaanse republiek;republika środkowoafrykańska;republika srodkowoafrykanska;república centro-africana;republica centro-africana;republica centrafricană;republica centrafricana;центрально-африканская республика;orta afrika cumhuriyeti
-CG;congo-brazzaville;congo - brazzaville;kongo – brazzaville;kongo-brazzaville;congo;kongó – brazzaville;kongo - brazzaville;kongo;república do congo;republica do congo;конго - браззавиль;kongo - brazavil
-CH;schweiz;switzerland;švýcarsko;svycarsko;suiza;suisse;svájc;svajc;swiss;svizzera;zwitserland;szwajcaria;suíça;suica;elveția;elvetia;швейцария;швеицария;isviçre;isvicre
-CI;côte d'ivoire;cote d'ivoire;pobřeží slonoviny;pobrezi slonoviny;elefántcsontpart;elefantcsontpart;costa d'avorio;ivoorkust;costa do marfim;côte d'ivoire (costa do marfim);cote d'ivoire (costa do marfim);кот-д'ивуар;côte d'ıvoire
-CK;cook islands;cookovy ostrovy;cookinseln;islas cook;îles cook;iles cook;cook-szigetek;kepulauan cook;isole cook;cookeilanden;wyspy cooka;ilhas cook;insulele cook;о-ва кука;cook adaları;cook adalari
-CL;chile;chili;cile;чили;şili;sili
-CM;cameroun;cameroon;kamerun;camerún;camerun;kameroen;camarões;camaroes;камерун
-CN;中国;china;čína;cina;chine;kína;kina;tiongkok;chiny;китай;китаи;çin;cin
-CO;colombia;kolumbie;kolumbien;colombie;kolumbia;kolombia;colômbia;columbia;колумбия;kolombiya
-CR;costa rica;kostarika;kosta rika;kostaryka;коста-рика
-CU;cuba;kuba;куба;küba
-CV;cabo verde;cape verde;kapverdy;cap-vert;zöld-foki köztársaság;zold-foki koztarsasag;tanjung verde;capo verde;kaapverdië;kaapverdie;republika zielonego przylądka;republika zielonego przyladka;capul verde;кабо-верде
-CW;curaçao;curacao;curazao;curaçau;curacau;кюрасао
-CX;christmas island;vánoční ostrov;vanocni ostrov;weihnachtsinsel;isla de navidad;île christmas;ile christmas;karácsony-sziget;karacsony-sziget;pulau natal;isola christmas;christmaseiland;wyspa bożego narodzenia;wyspa bozego narodzenia;ilha christmas;ilha do natal;insula christmas;о-в рождества;christmas adası;christmas adasi
-CY;κύπρος;κυπρος;cyprus;kypr;zypern;chipre;chypre;ciprus;siprus;cipro;cypr;cipru;кипр;kıbrıs;kibris
-CZ;česko;cesko;czechia;tschechien;chequia;tchéquie;tchequie;csehország;csehorszag;ceko;cechia;tsjechië;tsjechie;czechy;tchéquia;tchequia;chéquia;cehia;чехия;çekya;cekya
-DE;deutschland;germany;německo;nemecko;alemania;allemagne;németország;nemetorszag;jerman;germania;duitsland;niemcy;alemanha;германия;almanya
-DJ;djibouti;džibutsko;dzibutsko;dschibuti;yibuti;dzsibuti;jibuti;gibuti;dżibuti;dzibuti;djibuti;джибути;cibuti
-DK;danmark;denmark;dánsko;dansko;dänemark;danemark;dinamarca;dánia;dania;danimarca;denemarken;danemarca;дания;danimarka
-DM;dominica;dominika;dominique;domínica;доминика
-DO;república dominicana;republica dominicana;dominican republic;dominikánská republika;dominikanska republika;dominikanische republik;république dominicaine;republique dominicaine;dominikai köztársaság;dominikai koztarsasag;republik dominika;repubblica dominicana;dominicaanse republiek;dominikana;republica dominicană;доминиканская республика;dominik cumhuriyeti
-DZ;الجزائر;algeria;alžírsko;alzirsko;algerien;argelia;algérie;algerie;algéria;aljazair;algerije;algieria;argélia;алжир;cezayir
-EC;ecuador;ekvádor;ekvador;équateur;equateur;ekuador;ekwador;equador;эквадор
-EE;eesti;estonia;estonsko;estland;estonie;észtország;esztorszag;estônia;estónia;эстония;estonya
-EG;مصر;egypt;ägypten;agypten;egipto;égypte;egypte;egyiptom;mesir;egitto;egipt;egito;египет;mısır;misir
-EH;الصحراء الغربية;western sahara;západní sahara;zapadni sahara;westsahara;sáhara occidental;sahara occidental;kanlurang sahara;nyugat-szahara;sahara barat;sahara occidentale;westelijke sahara;sahara zachodnia;saara ocidental;sara ocidental;sahara occidentală;sahara occidentala;западная сахара;batı sahra;bati sahra
-ER;ኤርትራ;eritrea;érythrée;erythree;erytrea;eritreia;eritreea;эритрея;eritre
-ES;españa;espana;spain;španělsko;spanelsko;spanien;espagne;spanyolország;spanyolorszag;spanyol;spagna;spanje;hiszpania;espanha;spania;испания;ispanya
-ET;ኢትዮጵያ;ethiopia;etiopie;äthiopien;athiopien;etiopía;etiopia;éthiopie;ethiopie;etiópia;ethiopië;эфиопия;etiyopya
-FI;suomi;finland;finsko;finnland;finlandia;finlande;finnország;finnorszag;finlândia;finlanda;финляндия;finlandiya
-FJ;fiji;fidži;fidzi;fidschi;fiyi;fidji;fidzsi;figi;fidżi;фиджи
-FK;falkland islands;falklandské ostrovy;falklandske ostrovy;falklandinseln;islas malvinas;îles malouines;iles malouines;falkland-szigetek;kepulauan falkland;isole falkland;falklandeilanden;falklandy;ilhas malvinas;ilhas falkland;insulele falkland;фолклендские о-ва;falkland adaları;falkland adalari
-FM;micronesia;mikronésie;mikronesie;mikronesien;micronésie;micronesie;mikronézia;mikronezia;mikronesia;mikronezja;micronésia;micronezia;федеративные штаты микронезии;mikronezya
-FO;føroyar;foroyar;faroe islands;faerské ostrovy;faerske ostrovy;färöer;faroer;islas feroe;îles féroé;iles feroe;feröer szigetek;feroer szigetek;kepulauan faroe;isole fær øer;isole faer oer;faeröer;faeroer;wyspy owcze;ilhas faroé;ilhas faroe;insulele feroe;фарерские о-ва;faroe adaları;faroe adalari
-FR;france;francie;frankreich;francia;franciaország;franciaorszag;prancis;frankrijk;francja;frança;franca;franța;franta;франция;fransa
-GA;gabon;gabun;gabón;gabão;gabao;габон
-GB;united kingdom;spojené království;spojene kralovstvi;vereinigtes königreich;vereinigtes konigreich;reino unido;royaume-uni;r.-u.;r-u;egyesült királyság;egyesult kiralysag;inggris raya;regno unito;verenigd koninkrijk;wielka brytania;wlk. bryt.;wlk bryt;wlkbryt;regatul unit;великобритания;британия;birleşik krallık;birlesik krallik
-GD;grenada;granada;grenade;гренада
-GE;საქართველო;georgia;gruzie;georgien;géorgie;georgie;grúzia;gruzia;georgië;gruzja;geórgia;грузия;gürcistan;gurcistan
-GF;guyane française;guyane francaise;french guiana;francouzská guyana;francouzska guyana;französisch-guayana;franzosisch-guayana;guayana francesa;francia guyana;guyana prancis;guyana francese;frans-guyana;gujana francuska;guiana francesa;guyana franceză;guyana franceza;французская гвиана;fransız guyanası;fransiz guyanasi
-GG;guernsey;guernesey;гернси
-GH;gaana;ghana;ghána;gana;гана
-GI;gibraltar;gibraltár;gibilterra;гибралтар;cebelitarık;cebelitarik
-GL;kalaallit nunaat;greenland;grónsko;gronsko;grönland;gronland;groenlandia;groenland;grenlandia;groenlândia;gronelândia;gronelandia;groenlanda;гренландия
-GM;gambia;gambie;gâmbia;гамбия;gambiya
-GN;guinée;guinee;guinea;gwinea;guiné;guine;guineea;гвинея;gine
-GP;guadeloupe;guadalupe;guadalupa;gwadelupa;guadelupa;гваделупа
-GQ;guinea ecuatorial;equatorial guinea;rovníková guinea;rovnikova guinea;äquatorialguinea;aquatorialguinea;guinée équatoriale;guinee equatoriale;egyenlítői-guinea;egyenlitoi-guinea;guinea ekuatorial;guinea equatoriale;equatoriaal-guinea;gwinea równikowa;gwinea rownikowa;guiné equatorial;guine equatorial;guineea ecuatorială;guineea ecuatoriala;экваториальная гвинея;ekvator ginesi
-GR;ελλάδα;ελλαδα;greece;řecko;recko;griechenland;grecia;grèce;grece;görögország;gorogorszag;yunani;griekenland;grecja;grécia;греция;yunanistan
-GS;south georgia & south sandwich islands;jižní georgie a jižní sandwichovy ostrovy;jizni georgie a jizni sandwichovy ostrovy;südgeorgien und die südlichen sandwichinseln;sudgeorgien und die sudlichen sandwichinseln;islas georgia del sur y sandwich del sur;géorgie du sud-et-les îles sandwich du sud;georgie du sud-et-les iles sandwich du sud;déli-georgia és déli-sandwich-szigetek;deli-georgia es deli-sandwich-szigetek;georgia selatan & kep. sandwich selatan;georgia selatan & kep sandwich selatan;georgiaselatan&kepsandwichselatan;georgia del sud e sandwich australi;zuid-georgia en zuidelijke sandwicheilanden;georgia południowa i sandwich południowy;georgia poludniowa i sandwich poludniowy;ilhas geórgia do sul e sandwich do sul;ilhas georgia do sul e sandwich do sul;georgia de sud și insulele sandwich de sud;georgia de sud si insulele sandwich de sud;южная георгия и южные сандвичевы о-ва;güney georgia ve güney sandwich adaları;guney georgia ve guney sandwich adalari
-GT;guatemala;gwatemala;гватемала
-GU;guam;guame;гуам
-GW;guiné-bissau;guine-bissau;guinea-bissau;guinea-bisáu;guinea-bisau;guinée-bissau;guinee-bissau;bissau-guinea;gwinea bissau;guineea-bissau;гвинея-бисау;gine-bissau
-GY;guyana;gujana;guiana;гайана;гаиана
-HK;中国香港特别行政区;香港;hong kong sar china;hong kong;hongkong – zao číny;hongkong – zao ciny;hongkong;sonderverwaltungsregion hongkong;rae de hong kong (china);r.a.s. chinoise de hong kong;ras chinoise de hong kong;raschinoisedehongkong;hongkong kkt;hong kong dak tiongkok;ras di hong kong;hongkong sar van china;sra hongkong (chiny);hong kong, rae da china;r.a.s. hong kong, china;ras hong kong, china;rashongkong,china;гонконг (сар);гонконг;çin hong kong öib;cin hong kong oib
-HM;heard & mcdonald islands;heardův ostrov a mcdonaldovy ostrovy;hearduv ostrov a mcdonaldovy ostrovy;heard und mcdonaldinseln;islas heard y mcdonald;îles heard-et-macdonald;iles heard-et-macdonald;heard-sziget és mcdonald-szigetek;heard-sziget es mcdonald-szigetek;pulau heard dan kepulauan mcdonald;isole heard e mcdonald;heard en mcdonaldeilanden;wyspy heard i mcdonalda;ilhas heard e mcdonald;insula heard și insulele mcdonald;insula heard si insulele mcdonald;о-ва херд и макдональд;heard adası ve mcdonald adaları;heard adasi ve mcdonald adalari
-HN;honduras;гондурас
-HR;hrvatska;croatia;chorvatsko;kroatien;croacia;croatie;horvátország;horvatorszag;kroasia;croazia;kroatië;kroatie;chorwacja;croácia;croația;хорватия;hırvatistan;hirvatistan
-HT;haiti;haití;haïti;гаити
-HU;magyarország;magyarorszag;hungary;maďarsko;madarsko;ungarn;hungría;hungria;hongrie;hungaria;ungheria;hongarije;węgry;wegry;ungaria;венгрия;macaristan
-ID;indonesia;indonésie;indonesie;indonesien;indonézia;indonezia;indonesië;indonezja;indonésia;индонезия;endonezya
-IE;ireland;éire;eire;irsko;irland;irlanda;irlande;írország;irorszag;irlandia;ierland;ирландия
-IL;ישראל;إسرائيل;israel;izrael;israël;israele;израиль;israil
-IM;isle of man;ostrov man;isla de man;île de man;ile de man;man-sziget;pulau man;isola di man;wyspa man;ilha de man;insula man;о-в мэн;man adası;man adasi
-IN;भारत;india;indie;indien;inde;índia;индия;hindistan
-IO;british indian ocean territory;britské indickooceánské území;britske indickooceanske uzemi;britisches territorium im indischen ozean;territorio británico del océano índico;territorio britanico del oceano indico;territoire britannique de l'océan indien;territoire britannique de l'ocean indien;brit indiai-óceáni terület;brit indiai-oceani terulet;wilayah inggris di samudra hindia;territorio britannico dell'oceano indiano;brits indische oceaanterritorium;brytyjskie terytorium oceanu indyjskiego;território britânico do oceano índico;territorio britanico do oceano indico;teritoriul britanic din oceanul indian;британская территория в индийском океане;британская территория в индииском океане;britanya hint okyanusu toprakları;britanya hint okyanusu topraklari
-IQ;العراق;iraq;irák;irak;iraque;ирак;ırak
-IR;ایران;iran;írán;irán;irã;ira;irão;irao;иран
-IS;ísland;island;iceland;islandia;islande;izland;islanda;ijsland;islândia;исландия;izlanda
-IT;italia;italy;itálie;italie;italien;olaszország;olaszorszag;italië;włochy;wlochy;itália;италия;italya
-JE;jersey;джерси
-JM;jamaica;jamajka;jamaika;jamaïque;jamaique;giamaica;ямайка;ямаика
-JO;الأردن;jordan;jordánsko;jordansko;jordanien;jordania;jordanie;jordánia;yordania;giordania;jordanië;jordânia;iordania;иордания;ürdün;urdun
+# Written by tools/country-names.mjs from Unicode CLDR 48.0, in: cs de es fil fr hu id it nl pl pt-BR pt-PT ro ru tr zh-CN zh-TW
+AD;andorra;andorre;andora;андорра;安道尔;安道爾
+AE;الإمارات العربية المتحدة;united arab emirates;spojené arabské emiráty;spojene arabske emiraty;vereinigte arabische emirate;emiratos árabes unidos;emiratos arabes unidos;émirats arabes unis;emirats arabes unis;egyesült arab emírségek;egyesult arab emirsegek;uni emirat arab;emirati arabi uniti;verenigde arabische emiraten;zjednoczone emiraty arabskie;emirados árabes unidos;emirados arabes unidos;emiratele arabe unite;оаэ;birleşik arap emirlikleri;birlesik arap emirlikleri;阿拉伯联合酋长国;阿拉伯聯合大公國
+AF;افغانستان;afghanistan;afghánistán;afganistán;afganistan;afganisztán;afganisztan;afeganistão;afeganistao;афганистан;阿富汗
+AG;antigua & barbuda;antigua a barbuda;antigua und barbuda;antigua y barbuda;antigua-et-barbuda;antigua és barbuda;antigua es barbuda;antigua dan barbuda;antigua e barbuda;antigua en barbuda;antigua i barbuda;antígua e barbuda;antigua și barbuda;antigua si barbuda;антигуа и барбуда;antigua ve barbuda;安提瓜和巴布达;安地卡及巴布達
+AI;anguilla;anguila;ангилья;安圭拉;安奎拉
+AL;shqipëri;shqiperi;albania;albánie;albanie;albanien;albánia;albanië;albânia;албания;arnavutluk;阿尔巴尼亚;阿爾巴尼亞
+AM;հայաստան;armenia;arménie;armenie;armenien;örményország;ormenyorszag;armenië;armênia;arménia;армения;ermenistan;亚美尼亚;亞美尼亞
+AO;angola;ангола;安哥拉
+AQ;antarctica;antarktida;antarktis;antártida;antartida;antarctique;antarktisz;antarktika;antartide;antarktyda;антарктида;南极洲;南極洲
+AR;argentina;argentinien;argentine;argentína;argentinië;argentinie;argentyna;аргентина;arjantin;阿根廷
+AS;american samoa;americká samoa;americka samoa;amerikanisch-samoa;samoa americana;samoa américaines;samoa americaines;amerikai szamoa;samoa amerika;samoa americane;amerikaans-samoa;samoa amerykańskie;samoa amerykanskie;samoa americană;американское самоа;amerikan samoası;amerikan samoasi;美属萨摩亚;美屬薩摩亞
+AT;österreich;osterreich;austria;rakousko;autriche;ausztria;oostenrijk;áustria;австрия;avusturya;奥地利;奧地利
+AU;australia;austrálie;australie;australien;ausztrália;ausztralia;australië;austrália;австралия;avustralya;澳大利亚;澳洲
+AW;aruba;аруба;阿鲁巴;荷屬阿魯巴
+AX;åland;aland;åland islands;aland islands;ålandy;alandy;ålandinseln;alandinseln;islas aland;îles åland;iles aland;åland-szigetek;aland-szigetek;kepulauan aland;isole åland;isole aland;wyspy alandzkie;ilhas aland;alanda;insulele åland;insulele aland;аландские о-ва;åland adaları;aland adalari;奥兰群岛;奧蘭群島
+AZ;azərbaycan;azerbaycan;azerbaijan;ázerbájdžán;azerbajdzan;aserbaidschan;azerbaiyán;azerbaiyan;azerbaïdjan;azerbaidjan;azerbajdzsán;azerbajdzsan;azerbaigian;azerbeidzjan;azerbejdżan;azerbejdzan;azerbaijão;azerbaijao;азербайджан;азербаиджан;阿塞拜疆;亞塞拜然
+BA;bosna i hercegovina;bosnia & herzegovina;bosnia;bosna a hercegovina;bosnien und herzegowina;bosnia y herzegovina;bosnia and herzegovina;bosnie-herzégovine;bosnie-herzegovine;bosznia-hercegovina;bosnia dan herzegovina;bosnia ed erzegovina;bosnië en herzegovina;bosnie en herzegovina;bośnia i hercegowina;bosnia i hercegowina;bósnia e herzegovina;bosnia e herzegovina;bosnia și herțegovina;bosnia si hertegovina;босния и герцеговина;bosna-hersek;波斯尼亚和黑塞哥维那;波士尼亞與赫塞哥維納
+BB;barbados;barbade;барбадос;巴巴多斯;巴貝多
+BD;বাংলাদেশ;bangladesh;bangladéš;banglades;bangladesch;bangladés;bangladesz;bangladeche;бангладеш;bangladeş;孟加拉国;孟加拉
+BE;belgië;belgie;belgium;belgien;bélgica;belgica;belgique;belgia;belgio;бельгия;belçika;belcika;比利时;比利時
+BF;burkina faso;burquina faso;буркина-фасо;布基纳法索;布吉納法索
+BG;българия;bulgaria;bulharsko;bulgarien;bulgarie;bulgária;bulgarije;bułgaria;болгария;bulgaristan;保加利亚;保加利亞
+BH;البحرين;bahrain;bahrajn;baréin;barein;bahreïn;bahrein;barém;barem;бахрейн;бахреин;bahreyn;巴林
+BI;uburundi;burundi;бурунди;布隆迪;蒲隆地
+BJ;bénin;benin;benín;benim;бенин;贝宁;貝南
+BL;saint-barthélemy;saint-barthelemy;st. barthélemy;st. barthelemy;st barthelemy;stbarthelemy;svatý bartoloměj;svaty bartolomej;san bartolomé;san bartolome;saint barthélemy;saint barthelemy;são bartolomeu;sao bartolomeu;сен-бартелеми;圣巴泰勒米;聖巴瑟米
+BM;bermuda;bermudy;bermudas;bermudes;бермудские о-ва;百慕大;百慕達
+BN;brunei;brunej;brunei darussalam;brunéi;бруней;брунеи;文莱;汶萊
+BO;bolivia;bolívie;bolivie;bolivien;bolívia;boliwia;боливия;bolivya;玻利维亚;玻利維亞
+BQ;caribbean netherlands;karibské nizozemsko;karibske nizozemsko;karibische niederlande;caribe neerlandés;caribe neerlandes;pays-bas caribéens;pays-bas caribeens;holland karib-térség;holland karib-terseg;belanda karibia;caraibi olandesi;caribisch nederland;niderlandy karaibskie;países baixos caribenhos;paises baixos caribenhos;insulele caraibe olandeze;бонэйр, синт-эстатиус и саба;бонэир, синт-эстатиус и саба;karayip hollandası;karayip hollandasi;荷属加勒比区;荷蘭加勒比區
+BR;brasil;brazil;brazílie;brazilie;brasilien;brésil;bresil;brazília;brazilia;brasile;brazilië;brazylia;бразилия;brezilya;巴西
+BS;bahamas;bahamy;bahama-szigetek;bahama;bahama's;baamas;багамы;bahamalar;巴哈马;巴哈馬
+BT;འབྲུག;bhutan;bhútán;bután;butan;bhoutan;bhután;butão;butao;бутан;不丹
+BV;bouvetøya;bouvetoya;bouvet island;bouvetův ostrov;bouvetuv ostrov;bouvetinsel;isla bouvet;île bouvet;ile bouvet;bouvet-sziget;pulau bouvet;isola bouvet;bouveteiland;wyspa bouveta;ilha bouvet;insula bouvet;о-в буве;bouvet adası;bouvet adasi;布韦岛;布威島
+BW;botswana;botsuana;ботсвана;botsvana;博茨瓦纳;波札那
+BY;беларусь;belarus;bělorusko;belorusko;bielorrusia;biélorussie;bielorussie;belarusz;bielorussia;białoruś;bialorus;bielorrússia;bielorrussia;白俄罗斯;白俄羅斯
+BZ;belize;belice;белиз;伯利兹;貝里斯
+CA;canada;kanada;canadá;канада;加拿大
+CC;kepulauan cocos (keeling);cocos (keeling) islands;cocos islands;kokosové ostrovy;kokosove ostrovy;kokosinseln;islas cocos;îles cocos;iles cocos;kókusz (keeling)-szigetek;kokusz (keeling)-szigetek;isole cocos (keeling);cocoseilanden;wyspy kokosowe;ilhas cocos (keeling);ilhas dos cocos (keeling);insulele cocos (keeling);кокосовые о-ва;cocos (keeling) adaları;cocos (keeling) adalari;科科斯（基林）群岛;科克斯（基靈）群島
+CD;congo-kinshasa;congo - kinshasa;kongo – kinshasa;kongo-kinshasa;república democrática del congo;republica democratica del congo;kongó – kinshasa;kongo - kinshasa;demokratyczna republika konga;конго - киншаса;kongo - kinşasa;kongo - kinsasa;刚果（金）;剛果（金夏沙）
+CF;ködörösêse tî bêafrîka;kodorosese ti beafrika;central african republic;středoafrická republika;stredoafricka republika;zentralafrikanische republik;república centroafricana;republica centroafricana;république centrafricaine;republique centrafricaine;közép-afrikai köztársaság;kozep-afrikai koztarsasag;republik afrika tengah;repubblica centrafricana;centraal-afrikaanse republiek;republika środkowoafrykańska;republika srodkowoafrykanska;república centro-africana;republica centro-africana;republica centrafricană;republica centrafricana;центрально-африканская республика;orta afrika cumhuriyeti;中非共和国;中非共和國
+CG;congo-brazzaville;congo - brazzaville;kongo – brazzaville;kongo-brazzaville;congo;kongó – brazzaville;kongo - brazzaville;kongo;república do congo;republica do congo;конго - браззавиль;kongo - brazavil;刚果（布）;剛果（布拉薩）
+CH;schweiz;switzerland;švýcarsko;svycarsko;suiza;suisse;svájc;svajc;swiss;svizzera;zwitserland;szwajcaria;suíça;suica;elveția;elvetia;швейцария;швеицария;isviçre;isvicre;瑞士
+CI;côte d'ivoire;cote d'ivoire;pobřeží slonoviny;pobrezi slonoviny;elefántcsontpart;elefantcsontpart;costa d'avorio;ivoorkust;costa do marfim;côte d'ivoire (costa do marfim);cote d'ivoire (costa do marfim);кот-д'ивуар;côte d'ıvoire;科特迪瓦;象牙海岸
+CK;cook islands;cookovy ostrovy;cookinseln;islas cook;îles cook;iles cook;cook-szigetek;kepulauan cook;isole cook;cookeilanden;wyspy cooka;ilhas cook;insulele cook;о-ва кука;cook adaları;cook adalari;库克群岛;庫克群島
+CL;chile;chili;cile;чили;şili;sili;智利
+CM;cameroun;cameroon;kamerun;camerún;camerun;kameroen;camarões;camaroes;камерун;喀麦隆;喀麥隆
+CN;中国;china;čína;cina;chine;kína;kina;tiongkok;chiny;китай;китаи;çin;cin;中國
+CO;colombia;kolumbie;kolumbien;colombie;kolumbia;kolombia;colômbia;columbia;колумбия;kolombiya;哥伦比亚;哥倫比亞
+CR;costa rica;kostarika;kosta rika;kostaryka;коста-рика;哥斯达黎加;哥斯大黎加
+CU;cuba;kuba;куба;küba;古巴
+CV;cabo verde;cape verde;kapverdy;cap-vert;zöld-foki köztársaság;zold-foki koztarsasag;tanjung verde;capo verde;kaapverdië;kaapverdie;republika zielonego przylądka;republika zielonego przyladka;capul verde;кабо-верде;佛得角;維德角
+CW;curaçao;curacao;curazao;curaçau;curacau;кюрасао;库拉索;庫拉索
+CX;christmas island;vánoční ostrov;vanocni ostrov;weihnachtsinsel;isla de navidad;île christmas;ile christmas;karácsony-sziget;karacsony-sziget;pulau natal;isola christmas;christmaseiland;wyspa bożego narodzenia;wyspa bozego narodzenia;ilha christmas;ilha do natal;insula christmas;о-в рождества;christmas adası;christmas adasi;圣诞岛;聖誕島
+CY;κύπρος;κυπρος;cyprus;kypr;zypern;chipre;chypre;ciprus;siprus;cipro;cypr;cipru;кипр;kıbrıs;kibris;塞浦路斯;賽普勒斯
+CZ;česko;cesko;czechia;tschechien;chequia;tchéquie;tchequie;csehország;csehorszag;ceko;cechia;tsjechië;tsjechie;czechy;tchéquia;tchequia;chéquia;cehia;чехия;çekya;cekya;捷克
+DE;deutschland;germany;německo;nemecko;alemania;allemagne;németország;nemetorszag;jerman;germania;duitsland;niemcy;alemanha;германия;almanya;德国;德國
+DJ;djibouti;džibutsko;dzibutsko;dschibuti;yibuti;dzsibuti;jibuti;gibuti;dżibuti;dzibuti;djibuti;джибути;cibuti;吉布提;吉布地
+DK;danmark;denmark;dánsko;dansko;dänemark;danemark;dinamarca;dánia;dania;danimarca;denemarken;danemarca;дания;danimarka;丹麦;丹麥
+DM;dominica;dominika;dominique;domínica;доминика;多米尼克
+DO;república dominicana;republica dominicana;dominican republic;dominikánská republika;dominikanska republika;dominikanische republik;république dominicaine;republique dominicaine;dominikai köztársaság;dominikai koztarsasag;republik dominika;repubblica dominicana;dominicaanse republiek;dominikana;republica dominicană;доминиканская республика;dominik cumhuriyeti;多米尼加共和国;多明尼加共和國
+DZ;الجزائر;algeria;alžírsko;alzirsko;algerien;argelia;algérie;algerie;algéria;aljazair;algerije;algieria;argélia;алжир;cezayir;阿尔及利亚;阿爾及利亞
+EC;ecuador;ekvádor;ekvador;équateur;equateur;ekuador;ekwador;equador;эквадор;厄瓜多尔;厄瓜多
+EE;eesti;estonia;estonsko;estland;estonie;észtország;esztorszag;estônia;estónia;эстония;estonya;爱沙尼亚;愛沙尼亞
+EG;مصر;egypt;ägypten;agypten;egipto;égypte;egypte;egyiptom;mesir;egitto;egipt;egito;египет;mısır;misir;埃及
+EH;الصحراء الغربية;western sahara;západní sahara;zapadni sahara;westsahara;sáhara occidental;sahara occidental;kanlurang sahara;nyugat-szahara;sahara barat;sahara occidentale;westelijke sahara;sahara zachodnia;saara ocidental;sara ocidental;sahara occidentală;sahara occidentala;западная сахара;batı sahra;bati sahra;西撒哈拉
+ER;ኤርትራ;eritrea;érythrée;erythree;erytrea;eritreia;eritreea;эритрея;eritre;厄立特里亚;厄利垂亞
+ES;españa;espana;spain;španělsko;spanelsko;spanien;espagne;spanyolország;spanyolorszag;spanyol;spagna;spanje;hiszpania;espanha;spania;испания;ispanya;西班牙
+ET;ኢትዮጵያ;ethiopia;etiopie;äthiopien;athiopien;etiopía;etiopia;éthiopie;ethiopie;etiópia;ethiopië;эфиопия;etiyopya;埃塞俄比亚;衣索比亞
+FI;suomi;finland;finsko;finnland;finlandia;finlande;finnország;finnorszag;finlândia;finlanda;финляндия;finlandiya;芬兰;芬蘭
+FJ;fiji;fidži;fidzi;fidschi;fiyi;fidji;fidzsi;figi;fidżi;фиджи;斐济;斐濟
+FK;falkland islands;falklandské ostrovy;falklandske ostrovy;falklandinseln;islas malvinas;îles malouines;iles malouines;falkland-szigetek;kepulauan falkland;isole falkland;falklandeilanden;falklandy;ilhas malvinas;ilhas falkland;insulele falkland;фолклендские о-ва;falkland adaları;falkland adalari;福克兰群岛;福克蘭群島
+FM;micronesia;mikronésie;mikronesie;mikronesien;micronésie;micronesie;mikronézia;mikronezia;mikronesia;mikronezja;micronésia;micronezia;федеративные штаты микронезии;mikronezya;密克罗尼西亚;密克羅尼西亞
+FO;føroyar;foroyar;faroe islands;faerské ostrovy;faerske ostrovy;färöer;faroer;islas feroe;îles féroé;iles feroe;feröer szigetek;feroer szigetek;kepulauan faroe;isole fær øer;isole faer oer;faeröer;faeroer;wyspy owcze;ilhas faroé;ilhas faroe;insulele feroe;фарерские о-ва;faroe adaları;faroe adalari;法罗群岛;法羅群島
+FR;france;francie;frankreich;francia;franciaország;franciaorszag;prancis;frankrijk;francja;frança;franca;franța;franta;франция;fransa;法国;法國
+GA;gabon;gabun;gabón;gabão;gabao;габон;加蓬;加彭
+GB;united kingdom;spojené království;spojene kralovstvi;vereinigtes königreich;vereinigtes konigreich;reino unido;royaume-uni;r.-u.;r-u;egyesült királyság;egyesult kiralysag;inggris raya;regno unito;verenigd koninkrijk;wielka brytania;wlk. bryt.;wlk bryt;wlkbryt;regatul unit;великобритания;британия;birleşik krallık;birlesik krallik;英国;英國
+GD;grenada;granada;grenade;гренада;格林纳达;格瑞那達
+GE;საქართველო;georgia;gruzie;georgien;géorgie;georgie;grúzia;gruzia;georgië;gruzja;geórgia;грузия;gürcistan;gurcistan;格鲁吉亚;喬治亞
+GF;guyane française;guyane francaise;french guiana;francouzská guyana;francouzska guyana;französisch-guayana;franzosisch-guayana;guayana francesa;francia guyana;guyana prancis;guyana francese;frans-guyana;gujana francuska;guiana francesa;guyana franceză;guyana franceza;французская гвиана;fransız guyanası;fransiz guyanasi;法属圭亚那;法屬圭亞那
+GG;guernsey;guernesey;гернси;根西岛;根息
+GH;gaana;ghana;ghána;gana;гана;加纳;迦納
+GI;gibraltar;gibraltár;gibilterra;гибралтар;cebelitarık;cebelitarik;直布罗陀;直布羅陀
+GL;kalaallit nunaat;greenland;grónsko;gronsko;grönland;gronland;groenlandia;groenland;grenlandia;groenlândia;gronelândia;gronelandia;groenlanda;гренландия;格陵兰;格陵蘭
+GM;gambia;gambie;gâmbia;гамбия;gambiya;冈比亚;甘比亞
+GN;guinée;guinee;guinea;gwinea;guiné;guine;guineea;гвинея;gine;几内亚;幾內亞
+GP;guadeloupe;guadalupe;guadalupa;gwadelupa;guadelupa;гваделупа;瓜德罗普;瓜地洛普
+GQ;guinea ecuatorial;equatorial guinea;rovníková guinea;rovnikova guinea;äquatorialguinea;aquatorialguinea;guinée équatoriale;guinee equatoriale;egyenlítői-guinea;egyenlitoi-guinea;guinea ekuatorial;guinea equatoriale;equatoriaal-guinea;gwinea równikowa;gwinea rownikowa;guiné equatorial;guine equatorial;guineea ecuatorială;guineea ecuatoriala;экваториальная гвинея;ekvator ginesi;赤道几内亚;赤道幾內亞
+GR;ελλάδα;ελλαδα;greece;řecko;recko;griechenland;grecia;grèce;grece;görögország;gorogorszag;yunani;griekenland;grecja;grécia;греция;yunanistan;希腊;希臘
+GS;south georgia & south sandwich islands;jižní georgie a jižní sandwichovy ostrovy;jizni georgie a jizni sandwichovy ostrovy;südgeorgien und die südlichen sandwichinseln;sudgeorgien und die sudlichen sandwichinseln;islas georgia del sur y sandwich del sur;géorgie du sud-et-les îles sandwich du sud;georgie du sud-et-les iles sandwich du sud;déli-georgia és déli-sandwich-szigetek;deli-georgia es deli-sandwich-szigetek;georgia selatan & kep. sandwich selatan;georgia selatan & kep sandwich selatan;georgiaselatan&kepsandwichselatan;georgia del sud e sandwich australi;zuid-georgia en zuidelijke sandwicheilanden;georgia południowa i sandwich południowy;georgia poludniowa i sandwich poludniowy;ilhas geórgia do sul e sandwich do sul;ilhas georgia do sul e sandwich do sul;georgia de sud și insulele sandwich de sud;georgia de sud si insulele sandwich de sud;южная георгия и южные сандвичевы о-ва;güney georgia ve güney sandwich adaları;guney georgia ve guney sandwich adalari;南乔治亚和南桑威奇群岛;南喬治亞與南三明治群島
+GT;guatemala;gwatemala;гватемала;危地马拉;瓜地馬拉
+GU;guam;guame;гуам;关岛;關島
+GW;guiné-bissau;guine-bissau;guinea-bissau;guinea-bisáu;guinea-bisau;guinée-bissau;guinee-bissau;bissau-guinea;gwinea bissau;guineea-bissau;гвинея-бисау;gine-bissau;几内亚比绍;幾內亞比索
+GY;guyana;gujana;guiana;гайана;гаиана;圭亚那;蓋亞那
+HK;中国香港特别行政区;香港;hong kong sar china;hong kong;hongkong – zao číny;hongkong – zao ciny;hongkong;sonderverwaltungsregion hongkong;rae de hong kong (china);r.a.s. chinoise de hong kong;ras chinoise de hong kong;raschinoisedehongkong;hongkong kkt;hong kong dak tiongkok;ras di hong kong;hongkong sar van china;sra hongkong (chiny);hong kong, rae da china;r.a.s. hong kong, china;ras hong kong, china;rashongkong,china;гонконг (сар);гонконг;çin hong kong öib;cin hong kong oib;中國香港特別行政區
+HM;heard & mcdonald islands;heardův ostrov a mcdonaldovy ostrovy;hearduv ostrov a mcdonaldovy ostrovy;heard und mcdonaldinseln;islas heard y mcdonald;îles heard-et-macdonald;iles heard-et-macdonald;heard-sziget és mcdonald-szigetek;heard-sziget es mcdonald-szigetek;pulau heard dan kepulauan mcdonald;isole heard e mcdonald;heard en mcdonaldeilanden;wyspy heard i mcdonalda;ilhas heard e mcdonald;insula heard și insulele mcdonald;insula heard si insulele mcdonald;о-ва херд и макдональд;heard adası ve mcdonald adaları;heard adasi ve mcdonald adalari;赫德岛和麦克唐纳群岛;赫德島及麥唐納群島
+HN;honduras;гондурас;洪都拉斯;宏都拉斯
+HR;hrvatska;croatia;chorvatsko;kroatien;croacia;croatie;horvátország;horvatorszag;kroasia;croazia;kroatië;kroatie;chorwacja;croácia;croația;хорватия;hırvatistan;hirvatistan;克罗地亚;克羅埃西亞
+HT;haiti;haití;haïti;гаити;海地
+HU;magyarország;magyarorszag;hungary;maďarsko;madarsko;ungarn;hungría;hungria;hongrie;hungaria;ungheria;hongarije;węgry;wegry;ungaria;венгрия;macaristan;匈牙利
+ID;indonesia;indonésie;indonesie;indonesien;indonézia;indonezia;indonesië;indonezja;indonésia;индонезия;endonezya;印度尼西亚;印尼
+IE;ireland;éire;eire;irsko;irland;irlanda;irlande;írország;irorszag;irlandia;ierland;ирландия;爱尔兰;愛爾蘭
+IL;ישראל;إسرائيل;israel;izrael;israël;israele;израиль;israil;以色列
+IM;isle of man;ostrov man;isla de man;île de man;ile de man;man-sziget;pulau man;isola di man;wyspa man;ilha de man;insula man;о-в мэн;man adası;man adasi;马恩岛;曼島
+IN;भारत;india;indie;indien;inde;índia;индия;hindistan;印度
+IO;british indian ocean territory;britské indickooceánské území;britske indickooceanske uzemi;britisches territorium im indischen ozean;territorio británico del océano índico;territorio britanico del oceano indico;territoire britannique de l'océan indien;territoire britannique de l'ocean indien;brit indiai-óceáni terület;brit indiai-oceani terulet;wilayah inggris di samudra hindia;territorio britannico dell'oceano indiano;brits indische oceaanterritorium;brytyjskie terytorium oceanu indyjskiego;território britânico do oceano índico;territorio britanico do oceano indico;teritoriul britanic din oceanul indian;британская территория в индийском океане;британская территория в индииском океане;britanya hint okyanusu toprakları;britanya hint okyanusu topraklari;英属印度洋领地;英屬印度洋領地
+IQ;العراق;iraq;irák;irak;iraque;ирак;ırak;伊拉克
+IR;ایران;iran;írán;irán;irã;ira;irão;irao;иран;伊朗
+IS;ísland;island;iceland;islandia;islande;izland;islanda;ijsland;islândia;исландия;izlanda;冰岛;冰島
+IT;italia;italy;itálie;italie;italien;olaszország;olaszorszag;italië;włochy;wlochy;itália;италия;italya;意大利;義大利
+JE;jersey;джерси;泽西岛;澤西島
+JM;jamaica;jamajka;jamaika;jamaïque;jamaique;giamaica;ямайка;ямаика;牙买加;牙買加
+JO;الأردن;jordan;jordánsko;jordansko;jordanien;jordania;jordanie;jordánia;yordania;giordania;jordanië;jordânia;iordania;иордания;ürdün;urdun;约旦;約旦
 JP;日本;japan;japonsko;japón;japon;japán;jepang;giappone;japonia;japão;japao;япония;japonya
-KE;kenya;keňa;kena;kenia;quênia;quenia;quénia;кения
-KG;кыргызстан;kyrgyzstan;kyrgyzstán;kirgisistan;kirguistán;kirguistan;kirghizstan;kirgizisztán;kirgizisztan;kirgizstan;kirghizistan;kirgizië;kirgizie;kirgistan;quirguistão;quirguistao;kârgâzstan;kargazstan;киргизия;kırgızistan;kirgizistan
-KH;កម្ពុជា;cambodia;kambodža;kambodza;kambodscha;camboya;cambodge;kambodzsa;kamboja;cambogia;cambodja;kambodża;camboja;cambodgia;камбоджа;kamboçya;kambocya
-KI;kiribati;quiribati;quiribáti;кирибати
-KM;جزر القمر;comoros;komory;komoren;comoras;comores;comore-szigetek;komoro;comore;comoren;коморы;komorlar
-KN;st. kitts & nevis;st kitts & nevis;stkitts&nevis;svatý kryštof a nevis;svaty krystof a nevis;st. kitts und nevis;st kitts und nevis;stkittsundnevis;san cristóbal y nieves;san cristobal y nieves;saint-christophe-et-niévès;saint-christophe-et-nieves;saint kitts és nevis;saint kitts es nevis;saint kitts dan nevis;saint kitts e nevis;saint kitts en nevis;saint kitts i nevis;são cristóvão e névis;sao cristovao e nevis;são cristóvão e neves;sao cristovao e neves;saint kitts și nevis;saint kitts si nevis;сент-китс и невис;saint kitts ve nevis
-KP;북한;north korea;severní korea;severni korea;nordkorea;corea del norte;hilagang korea;corée du nord;coree du nord;észak-korea;eszak-korea;korea utara;corea del nord;noord-korea;korea północna;korea polnocna;coreia do norte;coreea de nord;кндр;kuzey kore
-KR;대한민국;한국;south korea;jižní korea;jizni korea;südkorea;sudkorea;corea del sur;timog korea;corée du sud;coree du sud;dél-korea;del-korea;korea selatan;corea del sud;zuid-korea;korea południowa;korea poludniowa;coreia do sul;coreea de sud;республика корея;güney kore;guney kore
-KW;الكويت;kuwait;kuvajt;koweït;koweit;kuvait;koeweit;kuwejt;kuweit;кувейт;кувеит;kuveyt
-KY;cayman islands;kajmanské ostrovy;kajmanske ostrovy;kaimaninseln;islas caimán;islas caiman;îles caïmans;iles caimans;kajmán-szigetek;kajman-szigetek;kepulauan cayman;isole cayman;kaaimaneilanden;kajmany;ilhas cayman;ilhas caimão;ilhas caimao;insulele cayman;о-ва кайман;о-ва каиман;cayman adaları;cayman adalari
-KZ;казахстан;kazakhstan;kazachstán;kazachstan;kasachstan;kazajistán;kazajistan;kazahsztán;kazahsztan;kazakistan;cazaquistão;cazaquistao;kazahstan
-LA;ລາວ;laos;laosz;лаос
-LB;لبنان;lebanon;libanon;líbano;libano;liban;ливан;lübnan;lubnan
-LC;st. lucia;st lucia;stlucia;svatá lucie;svata lucie;santa lucía;santa lucia;saint lucia;sainte-lucie;santa lúcia;sfânta lucia;sfanta lucia;сент-люсия
-LI;liechtenstein;lichtenštejnsko;lichtenstejnsko;listenstaine;лихтенштейн;лихтенштеин
-LK;ශ්‍රී ලංකාව;sri lanka;srí lanka;sri lanca;шри-ланка
-LR;liberia;libérie;liberie;libéria;либерия;liberya
-LS;lesotho;lesoto;лесото
-LT;lietuva;lithuania;litva;litauen;lituania;lituanie;litvánia;litvania;litouwen;litwa;lituânia;литва;litvanya
-LU;luxembourg;lëtzebuerg;letzebuerg;lucembursko;luxemburg;luxemburgo;luksemburg;lussemburgo;люксембург;lüksemburg
-LV;latvija;latvia;lotyšsko;lotyssko;lettland;letonia;lettonie;lettország;lettorszag;lettonia;letland;łotwa;lotwa;letônia;letónia;латвия;letonya
-LY;ليبيا;libya;libye;libyen;libia;líbia;libië;libie;ливия
-MA;المغرب;morocco;maroko;marokko;marruecos;maroc;marokkó;marocco;marrocos;марокко;fas
-MC;monaco;monako;mónaco;mônaco;монако
-MD;republica moldova;moldova;moldavsko;republik moldau;moldavia;moldavie;moldavië;mołdawia;moldawia;moldávia;молдова
-ME;црна гора;montenegro;černá hora;cerna hora;monténégro;montenegró;czarnogóra;czarnogora;muntenegru;черногория;karadağ;karadag
-MF;saint-martin;st. martin;st martin;stmartin;svatý martin (francie);svaty martin (francie);san martín;san martin;saint martin;são martinho;sao martinho;são martinho (saint-martin);sao martinho (saint-martin);sfântul martin;sfantul martin;сен-мартен
-MG;madagasikara;madagascar;madagaskar;madagaszkár;madagaszkar;madagáscar;мадагаскар
-MH;marshall islands;marshallovy ostrovy;marshallinseln;islas marshall;îles marshall;iles marshall;marshall-szigetek;kepulauan marshall;isole marshall;marshalleilanden;wyspy marshalla;ilhas marshall;insulele marshall;маршалловы о-ва;marshall adaları;marshall adalari
-MK;северна македонија;north macedonia;severní makedonie;severni makedonie;nordmazedonien;macedonia del norte;macédoine du nord;macedoine du nord;észak-macedónia;eszak-macedonia;makedonia utara;macedonia del nord;noord-macedonië;noord-macedonie;macedonia północna;macedonia polnocna;macedônia do norte;macedonia do norte;macedónia do norte;macedonia de nord;северная македония;kuzey makedonya
-ML;mali;мали
-MM;မြန်မာ;myanmar (burma);myanmar;myanmar (barma);myanmar (birmania);myanmar (birmanie);mianmar;myanmar (birma);mjanma (birma);mianmar (birmânia);mianmar (birmania);мьянма (бирма)
-MN;монгол;mongolia;mongolsko;mongolei;mongolie;mongólia;mongolië;монголия;moğolistan;mogolistan
-MO;中国澳门特别行政区;澳门;macao sar china;macao;macao – zao číny;macao – zao ciny;sonderverwaltungsregion macau;macau;rae de macao (china);macau sar china;r.a.s. chinoise de macao;ras chinoise de macao;raschinoisedemacao;makaó kkt;makao kkt;makaó;makao;makau dak tiongkok;makau;ras di macao;macau sar van china;sra makau (chiny);macau, rae da china;r.a.s. macao, china;ras macao, china;rasmacao,china;макао (сар);макао;çin makao öib;cin makao oib
-MP;northern mariana islands;severní mariany;severni mariany;nördliche marianen;nordliche marianen;islas marianas del norte;îles mariannes du nord;iles mariannes du nord;északi mariana-szigetek;eszaki mariana-szigetek;kepulauan mariana utara;isole marianne settentrionali;noordelijke marianen;mariany północne;mariany polnocne;ilhas marianas do norte;insulele mariane de nord;северные марианские о-ва;kuzey mariana adaları;kuzey mariana adalari
-MQ;martinique;martinik;martinica;martynika;мартиника
-MR;موريتانيا;mauritania;mauritánie;mauritanie;mauretanien;mauritánia;mauritanië;mauretania;mauritânia;мавритания;moritanya
-MS;montserrat;monserrate;монтсеррат
-MT;malta;malte;málta;мальта
-MU;maurice;mauritius;mauricius;mauricio;maurício;maurícia;mauricia;маврикий;маврикии
-MV;maldives;maledivy;malediven;maldivas;maldív-szigetek;maldiv-szigetek;maladewa;maldive;maldiven;malediwy;мальдивы;maldivler
-MW;malawi;malaui;maláui;малави;malavi
-MX;méxico;mexico;mexiko;mexique;mexikó;meksiko;messico;meksyk;mexic;мексика;meksika
-MY;malaysia;malajsie;malasia;malaisie;malajzia;maleisië;maleisie;malezja;malásia;малайзия;малаизия;malezya
-MZ;moçambique;mocambique;mozambique;mosambik;mozambik;mozambico;mozambic;мозамбик
-NA;namibië;namibie;namibia;namíbia;намибия;namibya
-NC;nouvelle-calédonie;nouvelle-caledonie;new caledonia;nová kaledonie;nova kaledonie;neukaledonien;nueva caledonia;új-kaledónia;uj-kaledonia;kaledonia baru;nuova caledonia;nieuw-caledonië;nieuw-caledonie;nowa kaledonia;nova caledônia;nova caledonia;nova caledónia;noua caledonie;новая каледония;yeni kaledonya
-NE;nijar;niger;níger;нигер;nijer
-NF;norfolk island;norfolk;norfolkinsel;isla norfolk;île norfolk;ile norfolk;norfolk-sziget;kepulauan norfolk;isola norfolk;ilha norfolk;insula norfolk;о-в норфолк;norfolk adası;norfolk adasi
-NG;nigeria;nigérie;nigerie;nigéria;нигерия;nijerya
-NI;nicaragua;nikaragua;nicarágua;никарагуа
-NL;nederland;netherlands;nizozemsko;niederlande;países bajos;paises bajos;pays-bas;hollandia;belanda;paesi bassi;holandia;países baixos;paises baixos;țările de jos;tarile de jos;нидерланды;hollanda
-NO;norge;norway;norsko;norwegen;noruega;norvège;norvege;norvégia;norvegia;norwegia;noorwegen;норвегия;norveç;norvec
-NP;नेपाल;nepal;nepál;népal;непал
-NR;nauru;науру
-NU;niue;niuê;ниуэ
-NZ;new zealand;aotearoa;nový zéland;novy zeland;neuseeland;nueva zelanda;nouvelle-zélande;nouvelle-zelande;új-zéland;uj-zeland;selandia baru;nuova zelanda;nieuw-zeeland;nowa zelandia;nova zelândia;nova zelandia;noua zeelandă;noua zeelanda;новая зеландия;yeni zelanda
-OM;عُمان;oman;omán;omã;oma;оман;umman
-PA;panamá;panama;панама
-PE;perú;peru;pérou;perou;perù;перу
-PF;polynésie française;polynesie francaise;french polynesia;francouzská polynésie;francouzska polynesie;französisch-polynesien;franzosisch-polynesien;polinesia francesa;francia polinézia;francia polinezia;polinesia prancis;polinesia francese;frans-polynesië;frans-polynesie;polinezja francuska;polinésia francesa;polinezia franceză;polinezia franceza;французская полинезия;fransız polinezyası;fransiz polinezyasi
-PG;papua new guinea;papua-nová guinea;papua-nova guinea;papua-neuguinea;papúa nueva guinea;papua nueva guinea;papouasie-nouvelle-guinée;papouasie-nouvelle-guinee;pápua új-guinea;papua uj-guinea;papua nugini;papua nuova guinea;papoea-nieuw-guinea;papua-nowa gwinea;papua-nova guiné;papua-nova guine;papua-noua guinee;папуа — новая гвинея;papua yeni gine
-PH;pilipinas;philippines;filipíny;filipiny;philippinen;filipinas;fülöp-szigetek;fulop-szigetek;filipina;filippine;filipijnen;filipine;филиппины;filipinler
-PK;پاکستان;pakistan;pákistán;pakistán;pakisztán;pakisztan;paquistão;paquistao;пакистан
-PL;polska;poland;polsko;polen;polonia;pologne;lengyelország;lengyelorszag;polandia;polônia;polónia;польша;polonya
-PM;saint-pierre-et-miquelon;st. pierre & miquelon;st pierre & miquelon;stpierre&miquelon;saint-pierre a miquelon;st. pierre und miquelon;st pierre und miquelon;stpierreundmiquelon;san pedro y miquelón;san pedro y miquelon;saint-pierre és miquelon;saint-pierre es miquelon;saint pierre dan miquelon;saint-pierre e miquelon;saint-pierre en miquelon;saint-pierre i miquelon;são pedro e miquelão;sao pedro e miquelao;saint-pierre și miquelon;saint-pierre si miquelon;сен-пьер и микелон;saint pierre ve miquelon
-PN;pitcairn islands;pitcairn;pitcairnovy ostrovy;pitcairninseln;islas pitcairn;îles pitcairn;iles pitcairn;pitcairn-szigetek;kepulauan pitcairn;isole pitcairn;pitcairneilanden;ilhas pitcairn;insulele pitcairn;о-ва питкэрн;pitcairn adaları;pitcairn adalari
-PR;puerto rico;portoriko;porto rico;puerto riko;portorico;portoryko;пуэрто-рико;porto riko
-PS;الأراضي الفلسطينية;فلسطين;palestinian territories;palestine;palestinská území;palestinska uzemi;palestina;palästinensische autonomiegebiete;palastinensische autonomiegebiete;palästina;palastina;territorios palestinos;territoires palestiniens;palesztin autonómia;palesztin autonomia;palesztina;wilayah palestina;territori palestinesi;palestijnse gebieden;terytoria palestyńskie;terytoria palestynskie;palestyna;territórios palestinos;territórios palestinianos;territorios palestinianos;teritoriile palestiniene;палестинские территории;палестина;filistin bölgeleri;filistin bolgeleri;filistin
-PT;portugal;portugalsko;portugália;portugalia;portogallo;португалия;portekiz
-PW;palau;palaos;палау
-PY;paraguay;paragwaj;paraguai;парагвай;парагваи
-QA;قطر;qatar;katar;catar;катар
-RE;la réunion;la reunion;réunion;reunion;reunión;riunione;reunião;reuniao;реюньон
-RO;românia;romania;rumunsko;rumänien;rumanien;rumanía;rumania;roumanie;románia;roemenië;roemenie;rumunia;romênia;romenia;roménia;румыния;romanya
-RS;србија;serbia;srbsko;serbien;serbie;szerbia;servië;servie;sérvia;servia;сербия;sırbistan;sirbistan
-RU;россия;russia;rusko;russland;rusia;russie;oroszország;oroszorszag;rusland;rosja;rússia;rusya
-RW;u rwanda;rwanda;ruanda;руанда
-SA;المملكة العربية السعودية;saudi arabia;saúdská arábie;saudska arabie;saudi-arabien;arabia saudí;arabia saudi;arabie saoudite;szaúd-arábia;szaud-arabia;arab saudi;arabia saudita;saoedi-arabië;saoedi-arabie;arabia saudyjska;arábia saudita;arabia saudită;саудовская аравия;suudi arabistan
-SB;solomon islands;šalamounovy ostrovy;salamounovy ostrovy;salomonen;islas salomón;islas salomon;îles salomon;iles salomon;salamon-szigetek;kepulauan solomon;isole salomone;salomonseilanden;wyspy salomona;ilhas salomão;ilhas salomao;insulele solomon;соломоновы о-ва;solomon adaları;solomon adalari
-SC;seychelles;seychely;seychellen;seychelle-szigetek;seszele;seicheles;сейшельские о-ва;сеишельские о-ва;seyşeller;seyseller
-SD;السودان;sudan;súdán;sudán;soudan;szudán;szudan;soedan;sudão;sudao;судан
-SE;sverige;sweden;švédsko;svedsko;schweden;suecia;suède;suede;svédország;svedorszag;swedia;svezia;zweden;szwecja;suécia;suedia;швеция;isveç;isvec
-SG;singapore;singapur;singapour;szingapúr;szingapur;singapura;сингапур
-SH;st. helena;st helena;sthelena;svatá helena;svata helena;santa elena;sainte-hélène;sainte-helene;szent ilona;saint helena;sant'elena;sint-helena;wyspa świętej heleny;wyspa swietej heleny;santa helena;sfânta elena;sfanta elena;о-в св. елены;о-в св елены;о-всвелены
-SI;slovenija;slovenia;slovinsko;slowenien;eslovenia;slovénie;slovenie;szlovénia;szlovenia;slovenië;słowenia;slowenia;eslovênia;eslovénia;словения;slovenya
-SJ;svalbard og jan mayen;svalbard & jan mayen;špicberky a jan mayen;spicberky a jan mayen;spitzbergen und jan mayen;svalbard y jan mayen;svalbard et jan mayen;svalbard és jan mayen;svalbard es jan mayen;kepulauan svalbard dan jan mayen;svalbard e jan mayen;spitsbergen en jan mayen;svalbard i jan mayen;svalbard și jan mayen;svalbard si jan mayen;шпицберген и ян-майен;шпицберген и ян-маиен;svalbard ve jan mayen
-SK;slovensko;slovakia;slowakei;eslovaquia;slovaquie;szlovákia;szlovakia;slovacchia;slowakije;słowacja;slowacja;eslováquia;slovacia;словакия;slovakya
-SL;sierra leone;sierra leona;serra leoa;сьерра-леоне
-SM;san marino;saint-marin;são marinho;sao marinho;сан-марино
-SN;senegaal;senegal;sénégal;szenegál;szenegal;сенегал
-SO;soomaaliya;somalia;somálsko;somalsko;somalie;szomália;szomalia;somalië;somália;сомали;somali
-SR;suriname;surinam;суринам
-SS;جنوب السودان;south sudan;jižní súdán;jizni sudan;südsudan;sudsudan;sudán del sur;sudan del sur;timog sudan;soudan du sud;dél-szudán;del-szudan;sudan selatan;sud sudan;zuid-soedan;sudan południowy;sudan poludniowy;sudão do sul;sudao do sul;sudanul de sud;южный судан;южныи судан;güney sudan;guney sudan
-ST;são tomé e príncipe;sao tome e principe;são tomé & príncipe;sao tome & principe;svatý tomáš a princův ostrov;svaty tomas a princuv ostrov;são tomé und príncipe;sao tome und principe;santo tomé y príncipe;santo tome y principe;sao tomé-et-principe;sao tome-et-principe;são tomé és príncipe;sao tome es principe;sao tome dan principe;sao tomé en principe;sao tome en principe;wyspy świętego tomasza i książęca;wyspy swietego tomasza i ksiazeca;são tomé și príncipe;sao tome si principe;сан-томе и принсипи;sao tome ve principe
-SV;el salvador;salvador;salwador;сальвадор
-SX;sint maarten;svatý martin (nizozemsko);svaty martin (nizozemsko);saint-martin (partie néerlandaise);saint-martin (partie neerlandaise);sint-maarten;são martinho (sint maarten);sao martinho (sint maarten);синт-мартен
-SY;سوريا;syria;sýrie;syrie;syrien;siria;szíria;sziria;suriah;syrië;síria;сирия;suriye
-SZ;eswatini;esuatini;swaziland;szváziföld;szvazifold;essuatíni;essuatini;эсватини;esvatini
-TC;turks & caicos islands;turks a caicos;turks- und caicosinseln;islas turcas y caicos;îles turques-et-caïques;iles turques-et-caiques;turks- és caicos-szigetek;turks- es caicos-szigetek;kepulauan turks dan caicos;isole turks e caicos;turks- en caicoseilanden;turks i caicos;ilhas turcas e caicos;insulele turks și caicos;insulele turks si caicos;тёркс и кайкос;теркс и каикос;turks ve caicos adaları;turks ve caicos adalari
-TD;تشاد;chad;čad;cad;tschad;tchad;csád;csad;ciad;tsjaad;czad;chade;чад;çad
-TF;terres australes françaises;terres australes francaises;french southern territories;francouzská jižní území;francouzska jizni uzemi;französische süd- und antarktisgebiete;franzosische sud- und antarktisgebiete;territorios australes franceses;francia déli területek;francia deli teruletek;wilayah selatan prancis;terre australi francesi;franse gebieden in de zuidelijke indische oceaan;francuskie terytoria południowe i antarktyczne;francuskie terytoria poludniowe i antarktyczne;territórios franceses do sul;territorios franceses do sul;territórios austrais franceses;territorios austrais franceses;teritoriile australe și antarctice franceze;teritoriile australe si antarctice franceze;французские южные территории;fransız güney toprakları;fransiz guney topraklari
-TG;togo;того
-TH;ไทย;thailand;thajsko;tailandia;thaïlande;thailande;thaiföld;thaifold;thailandia;tajlandia;tailândia;thailanda;таиланд;tayland
-TJ;тоҷикистон;tajikistan;tádžikistán;tadzikistan;tadschikistan;tayikistán;tayikistan;tadjikistan;tádzsikisztán;tadzsikisztan;tagikistan;tadzjikistan;tadżykistan;tadzykistan;tadjiquistão;tadjiquistao;tajiquistão;tajiquistao;таджикистан;tacikistan
-TK;tokelau;toquelau;токелау
-TL;timor-leste;východní timor;vychodni timor;timor oriental;kelet-timor;timor leste;timor est;oost-timor;timor wschodni;восточный тимор;восточныи тимор
-TM;türkmenistan;turkmenistan;turkmenistán;turkménistan;türkmenisztán;turkmenisztan;turcomenistão;turcomenistao;turquemenistão;turquemenistao;туркменистан
-TN;تونس;tunisia;tunisko;tunesien;túnez;tunez;tunisie;tunézia;tunezia;tunesië;tunesie;tunezja;tunísia;тунис;tunus
-TO;tonga;тонга
-TR;türkiye;turkiye;turecko;türkei;turkei;turquía;turquia;turquie;törökország;torokorszag;turki;turchia;turkije;turcja;turcia;турция
-TT;trinidad & tobago;trinidad a tobago;trinidad und tobago;trinidad y tobago;trinité-et-tobago;trinite-et-tobago;trinidad és tobago;trinidad es tobago;trinidad dan tobago;trinidad e tobago;trinidad en tobago;trynidad i tobago;trindade e tobago;trinidad și tobago;trinidad si tobago;тринидад и тобаго;trinidad ve tobago
-TV;tuvalu;тувалу
-TW;台湾;taiwan;tchaj-wan;taiwán;taïwan;tajvan;tajwan;тайвань;таивань;tayvan
-TZ;tanzania;tanzanie;tansania;tanzánia;tanzânia;танзания;tanzanya
-UA;україна;украіна;ukraine;ukrajina;ucrania;ukrajna;ukraina;ucraina;oekraïne;oekraine;ucrânia;украина;ukrayna
-UG;uganda;ouganda;oeganda;уганда
-UM;u.s. outlying islands;us outlying islands;usoutlyingislands;menší odlehlé ostrovy usa;mensi odlehle ostrovy usa;amerikanische überseeinseln;amerikanische uberseeinseln;islas menores alejadas de ee. uu.;islas menores alejadas de ee uu;islasmenoresalejadasdeeeuu;îles mineures éloignées des états-unis;iles mineures eloignees des etats-unis;az usa lakatlan külbirtokai;az usa lakatlan kulbirtokai;kepulauan terluar as;isole minori esterne degli stati uniti;kleine afgelegen eilanden van de verenigde staten;dalekie wyspy mniejsze stanów zjednoczonych;dalekie wyspy mniejsze stanow zjednoczonych;ilhas menores distantes dos eua;ilhas menores afastadas dos eua;insulele îndepărtate ale s.u.a.;insulele indepartate ale s.u.a.;insulele indepartate ale sua;insuleleindepartatealesua;внешние малые о-ва (сша);abd küçük harici adaları;abd kucuk harici adalari
-US;united states;spojené státy;spojene staty;usa;vereinigte staaten;estados unidos;ee. uu.;ee uu;eeuu;u.s.;états-unis;etats-unis;é.-u.;e.-u.;e-u;egyesült államok;egyesult allamok;amerika serikat;stati uniti;verenigde staten;stany zjednoczone;eua;statele unite ale americii;s.u.a.;sua;соединенные штаты;сша;amerika birleşik devletleri;amerika birlesik devletleri;abd
-UY;uruguay;urugwaj;uruguai;уругвай;уругваи
-UZ;o'zbekiston;uzbekistan;uzbekistán;usbekistan;ouzbékistan;ouzbekistan;üzbegisztán;uzbegisztan;oezbekistan;uzbequistão;uzbequistao;usbequistão;usbequistao;узбекистан;özbekistan;ozbekistan
-VA;città del vaticano;citta del vaticano;vatican city;vatikán;vatikan;vatikanstadt;ciudad del vaticano;état de la cité du vatican;etat de la cite du vatican;vaticaanstad;watykan;cidade do vaticano;statul cetății vaticanului;statul cetatii vaticanului;ватикан
-VC;st. vincent & grenadines;st vincent & grenadines;stvincent&grenadines;svatý vincenc a grenadiny;svaty vincenc a grenadiny;st. vincent und die grenadinen;st vincent und die grenadinen;stvincentunddiegrenadinen;san vicente y las granadinas;saint-vincent-et-les grenadines;saint vincent és a grenadine-szigetek;saint vincent es a grenadine-szigetek;saint vincent dan grenadine;saint vincent e grenadine;saint vincent en de grenadines;saint vincent i grenadyny;são vicente e granadinas;sao vicente e granadinas;saint vincent și grenadinele;saint vincent si grenadinele;сент-винсент и гренадины;saint vincent ve grenadinler
-VE;venezuela;wenezuela;венесуэла
-VG;british virgin islands;britské panenské ostrovy;britske panenske ostrovy;britische jungferninseln;islas vírgenes británicas;islas virgenes britanicas;îles vierges britanniques;iles vierges britanniques;brit virgin-szigetek;kepulauan virgin britania raya;isole vergini britanniche;britse maagdeneilanden;brytyjskie wyspy dziewicze;ilhas virgens britânicas;ilhas virgens britanicas;insulele virgine britanice;виргинские о-ва (великобритания);britanya virjin adaları;britanya virjin adalari
-VI;u.s. virgin islands;us virgin islands;usvirginislands;americké panenské ostrovy;americke panenske ostrovy;amerikanische jungferninseln;islas vírgenes de ee. uu.;islas virgenes de ee. uu.;islas virgenes de ee uu;islasvirgenesdeeeuu;îles vierges des états-unis;iles vierges des etats-unis;amerikai virgin-szigetek;kepulauan virgin amerika serikat;isole vergini americane;amerikaanse maagdeneilanden;wyspy dziewicze stanów zjednoczonych;wyspy dziewicze stanow zjednoczonych;ilhas virgens americanas;ilhas virgens dos eua;insulele virgine americane;виргинские о-ва (сша);abd virjin adaları;abd virjin adalari
-VN;việt nam;viet nam;vietnam;viêt nam;vietnám;wietnam;vietnã;vietna;vietname;вьетнам
-VU;vanuatu;вануату
-WF;wallis-et-futuna;wallis & futuna;wallis a futuna;wallis und futuna;wallis y futuna;wallis és futuna;wallis es futuna;kepulauan wallis dan futuna;wallis e futuna;wallis en futuna;wallis i futuna;wallis și futuna;wallis si futuna;уоллис и футуна;wallis ve futuna
-WS;samoa;szamoa;самоа
-XK;kosovë;kosove;kosovo;koszovó;koszovo;kosowo;косово;kosova
-YE;اليمن;yemen;jemen;yémen;yaman;iêmen;iemen;iémen;йемен;иемен
-YT;mayotte;majotta;maiote;майотта;маиотта
-ZA;south africa;jihoafrická republika;jihoafricka republika;südafrika;sudafrika;sudáfrica;sudafrica;afrique du sud;dél-afrikai köztársaság;del-afrikai koztarsasag;afrika selatan;zuid-afrika;republika południowej afryki;republika poludniowej afryki;áfrica do sul;africa do sul;africa de sud;южно-африканская республика;güney afrika;guney afrika
-ZM;zambia;zambie;sambia;zâmbia;замбия;zambiya
-ZW;zimbabwe;simbabwe;zimbabue;zimbábue;zimbabué;зимбабве;zimbabve
+KE;kenya;keňa;kena;kenia;quênia;quenia;quénia;кения;肯尼亚;肯亞
+KG;кыргызстан;kyrgyzstan;kyrgyzstán;kirgisistan;kirguistán;kirguistan;kirghizstan;kirgizisztán;kirgizisztan;kirgizstan;kirghizistan;kirgizië;kirgizie;kirgistan;quirguistão;quirguistao;kârgâzstan;kargazstan;киргизия;kırgızistan;kirgizistan;吉尔吉斯斯坦;吉爾吉斯
+KH;កម្ពុជា;cambodia;kambodža;kambodza;kambodscha;camboya;cambodge;kambodzsa;kamboja;cambogia;cambodja;kambodża;camboja;cambodgia;камбоджа;kamboçya;kambocya;柬埔寨
+KI;kiribati;quiribati;quiribáti;кирибати;基里巴斯;吉里巴斯
+KM;جزر القمر;comoros;komory;komoren;comoras;comores;comore-szigetek;komoro;comore;comoren;коморы;komorlar;科摩罗;葛摩
+KN;st. kitts & nevis;st kitts & nevis;stkitts&nevis;svatý kryštof a nevis;svaty krystof a nevis;st. kitts und nevis;st kitts und nevis;stkittsundnevis;san cristóbal y nieves;san cristobal y nieves;saint-christophe-et-niévès;saint-christophe-et-nieves;saint kitts és nevis;saint kitts es nevis;saint kitts dan nevis;saint kitts e nevis;saint kitts en nevis;saint kitts i nevis;são cristóvão e névis;sao cristovao e nevis;são cristóvão e neves;sao cristovao e neves;saint kitts și nevis;saint kitts si nevis;сент-китс и невис;saint kitts ve nevis;圣基茨和尼维斯;聖克里斯多福及尼維斯
+KP;북한;north korea;severní korea;severni korea;nordkorea;corea del norte;hilagang korea;corée du nord;coree du nord;észak-korea;eszak-korea;korea utara;corea del nord;noord-korea;korea północna;korea polnocna;coreia do norte;coreea de nord;кндр;kuzey kore;朝鲜;北韓
+KR;대한민국;한국;south korea;jižní korea;jizni korea;südkorea;sudkorea;corea del sur;timog korea;corée du sud;coree du sud;dél-korea;del-korea;korea selatan;corea del sud;zuid-korea;korea południowa;korea poludniowa;coreia do sul;coreea de sud;республика корея;güney kore;guney kore;韩国;南韓
+KW;الكويت;kuwait;kuvajt;koweït;koweit;kuvait;koeweit;kuwejt;kuweit;кувейт;кувеит;kuveyt;科威特
+KY;cayman islands;kajmanské ostrovy;kajmanske ostrovy;kaimaninseln;islas caimán;islas caiman;îles caïmans;iles caimans;kajmán-szigetek;kajman-szigetek;kepulauan cayman;isole cayman;kaaimaneilanden;kajmany;ilhas cayman;ilhas caimão;ilhas caimao;insulele cayman;о-ва кайман;о-ва каиман;cayman adaları;cayman adalari;开曼群岛;開曼群島
+KZ;казахстан;kazakhstan;kazachstán;kazachstan;kasachstan;kazajistán;kazajistan;kazahsztán;kazahsztan;kazakistan;cazaquistão;cazaquistao;kazahstan;哈萨克斯坦;哈薩克
+LA;ລາວ;laos;laosz;лаос;老挝;寮國
+LB;لبنان;lebanon;libanon;líbano;libano;liban;ливан;lübnan;lubnan;黎巴嫩
+LC;st. lucia;st lucia;stlucia;svatá lucie;svata lucie;santa lucía;santa lucia;saint lucia;sainte-lucie;santa lúcia;sfânta lucia;sfanta lucia;сент-люсия;圣卢西亚;聖露西亞
+LI;liechtenstein;lichtenštejnsko;lichtenstejnsko;listenstaine;лихтенштейн;лихтенштеин;列支敦士登;列支敦斯登
+LK;ශ්‍රී ලංකාව;sri lanka;srí lanka;sri lanca;шри-ланка;斯里兰卡;斯里蘭卡
+LR;liberia;libérie;liberie;libéria;либерия;liberya;利比里亚;賴比瑞亞
+LS;lesotho;lesoto;лесото;莱索托;賴索托
+LT;lietuva;lithuania;litva;litauen;lituania;lituanie;litvánia;litvania;litouwen;litwa;lituânia;литва;litvanya;立陶宛
+LU;luxembourg;lëtzebuerg;letzebuerg;lucembursko;luxemburg;luxemburgo;luksemburg;lussemburgo;люксембург;lüksemburg;卢森堡;盧森堡
+LV;latvija;latvia;lotyšsko;lotyssko;lettland;letonia;lettonie;lettország;lettorszag;lettonia;letland;łotwa;lotwa;letônia;letónia;латвия;letonya;拉脱维亚;拉脫維亞
+LY;ليبيا;libya;libye;libyen;libia;líbia;libië;libie;ливия;利比亚;利比亞
+MA;المغرب;morocco;maroko;marokko;marruecos;maroc;marokkó;marocco;marrocos;марокко;fas;摩洛哥
+MC;monaco;monako;mónaco;mônaco;монако;摩纳哥;摩納哥
+MD;republica moldova;moldova;moldavsko;republik moldau;moldavia;moldavie;moldavië;mołdawia;moldawia;moldávia;молдова;摩尔多瓦;摩爾多瓦
+ME;црна гора;montenegro;černá hora;cerna hora;monténégro;montenegró;czarnogóra;czarnogora;muntenegru;черногория;karadağ;karadag;黑山;蒙特內哥羅
+MF;saint-martin;st. martin;st martin;stmartin;svatý martin (francie);svaty martin (francie);san martín;san martin;saint martin;são martinho;sao martinho;são martinho (saint-martin);sao martinho (saint-martin);sfântul martin;sfantul martin;сен-мартен;法属圣马丁;法屬聖馬丁
+MG;madagasikara;madagascar;madagaskar;madagaszkár;madagaszkar;madagáscar;мадагаскар;马达加斯加;馬達加斯加
+MH;marshall islands;marshallovy ostrovy;marshallinseln;islas marshall;îles marshall;iles marshall;marshall-szigetek;kepulauan marshall;isole marshall;marshalleilanden;wyspy marshalla;ilhas marshall;insulele marshall;маршалловы о-ва;marshall adaları;marshall adalari;马绍尔群岛;馬紹爾群島
+MK;северна македонија;north macedonia;severní makedonie;severni makedonie;nordmazedonien;macedonia del norte;macédoine du nord;macedoine du nord;észak-macedónia;eszak-macedonia;makedonia utara;macedonia del nord;noord-macedonië;noord-macedonie;macedonia północna;macedonia polnocna;macedônia do norte;macedonia do norte;macedónia do norte;macedonia de nord;северная македония;kuzey makedonya;北马其顿;北馬其頓
+ML;mali;мали;马里;馬利
+MM;မြန်မာ;myanmar (burma);myanmar;myanmar (barma);myanmar (birmania);myanmar (birmanie);mianmar;myanmar (birma);mjanma (birma);mianmar (birmânia);mianmar (birmania);мьянма (бирма);缅甸;緬甸
+MN;монгол;mongolia;mongolsko;mongolei;mongolie;mongólia;mongolië;монголия;moğolistan;mogolistan;蒙古
+MO;中国澳门特别行政区;澳门;macao sar china;macao;macao – zao číny;macao – zao ciny;sonderverwaltungsregion macau;macau;rae de macao (china);macau sar china;r.a.s. chinoise de macao;ras chinoise de macao;raschinoisedemacao;makaó kkt;makao kkt;makaó;makao;makau dak tiongkok;makau;ras di macao;macau sar van china;sra makau (chiny);macau, rae da china;r.a.s. macao, china;ras macao, china;rasmacao,china;макао (сар);макао;çin makao öib;cin makao oib;中國澳門特別行政區;澳門
+MP;northern mariana islands;severní mariany;severni mariany;nördliche marianen;nordliche marianen;islas marianas del norte;îles mariannes du nord;iles mariannes du nord;északi mariana-szigetek;eszaki mariana-szigetek;kepulauan mariana utara;isole marianne settentrionali;noordelijke marianen;mariany północne;mariany polnocne;ilhas marianas do norte;insulele mariane de nord;северные марианские о-ва;kuzey mariana adaları;kuzey mariana adalari;北马里亚纳群岛;北馬利安納群島
+MQ;martinique;martinik;martinica;martynika;мартиника;马提尼克;馬丁尼克
+MR;موريتانيا;mauritania;mauritánie;mauritanie;mauretanien;mauritánia;mauritanië;mauretania;mauritânia;мавритания;moritanya;毛里塔尼亚;茅利塔尼亞
+MS;montserrat;monserrate;монтсеррат;蒙特塞拉特;蒙哲臘
+MT;malta;malte;málta;мальта;马耳他;馬爾他
+MU;maurice;mauritius;mauricius;mauricio;maurício;maurícia;mauricia;маврикий;маврикии;毛里求斯;模里西斯
+MV;maldives;maledivy;malediven;maldivas;maldív-szigetek;maldiv-szigetek;maladewa;maldive;maldiven;malediwy;мальдивы;maldivler;马尔代夫;馬爾地夫
+MW;malawi;malaui;maláui;малави;malavi;马拉维;馬拉威
+MX;méxico;mexico;mexiko;mexique;mexikó;meksiko;messico;meksyk;mexic;мексика;meksika;墨西哥
+MY;malaysia;malajsie;malasia;malaisie;malajzia;maleisië;maleisie;malezja;malásia;малайзия;малаизия;malezya;马来西亚;馬來西亞
+MZ;moçambique;mocambique;mozambique;mosambik;mozambik;mozambico;mozambic;мозамбик;莫桑比克;莫三比克
+NA;namibië;namibie;namibia;namíbia;намибия;namibya;纳米比亚;納米比亞
+NC;nouvelle-calédonie;nouvelle-caledonie;new caledonia;nová kaledonie;nova kaledonie;neukaledonien;nueva caledonia;új-kaledónia;uj-kaledonia;kaledonia baru;nuova caledonia;nieuw-caledonië;nieuw-caledonie;nowa kaledonia;nova caledônia;nova caledonia;nova caledónia;noua caledonie;новая каледония;yeni kaledonya;新喀里多尼亚;新喀里多尼亞
+NE;nijar;niger;níger;нигер;nijer;尼日尔;尼日
+NF;norfolk island;norfolk;norfolkinsel;isla norfolk;île norfolk;ile norfolk;norfolk-sziget;kepulauan norfolk;isola norfolk;ilha norfolk;insula norfolk;о-в норфолк;norfolk adası;norfolk adasi;诺福克岛;諾福克島
+NG;nigeria;nigérie;nigerie;nigéria;нигерия;nijerya;尼日利亚;奈及利亞
+NI;nicaragua;nikaragua;nicarágua;никарагуа;尼加拉瓜
+NL;nederland;netherlands;nizozemsko;niederlande;países bajos;paises bajos;pays-bas;hollandia;belanda;paesi bassi;holandia;países baixos;paises baixos;țările de jos;tarile de jos;нидерланды;hollanda;荷兰;荷蘭
+NO;norge;norway;norsko;norwegen;noruega;norvège;norvege;norvégia;norvegia;norwegia;noorwegen;норвегия;norveç;norvec;挪威
+NP;नेपाल;nepal;nepál;népal;непал;尼泊尔;尼泊爾
+NR;nauru;науру;瑙鲁;諾魯
+NU;niue;niuê;ниуэ;纽埃;紐埃島
+NZ;new zealand;aotearoa;nový zéland;novy zeland;neuseeland;nueva zelanda;nouvelle-zélande;nouvelle-zelande;új-zéland;uj-zeland;selandia baru;nuova zelanda;nieuw-zeeland;nowa zelandia;nova zelândia;nova zelandia;noua zeelandă;noua zeelanda;новая зеландия;yeni zelanda;新西兰;紐西蘭
+OM;عُمان;oman;omán;omã;oma;оман;umman;阿曼
+PA;panamá;panama;панама;巴拿马;巴拿馬
+PE;perú;peru;pérou;perou;perù;перу;秘鲁;秘魯
+PF;polynésie française;polynesie francaise;french polynesia;francouzská polynésie;francouzska polynesie;französisch-polynesien;franzosisch-polynesien;polinesia francesa;francia polinézia;francia polinezia;polinesia prancis;polinesia francese;frans-polynesië;frans-polynesie;polinezja francuska;polinésia francesa;polinezia franceză;polinezia franceza;французская полинезия;fransız polinezyası;fransiz polinezyasi;法属波利尼西亚;法屬玻里尼西亞
+PG;papua new guinea;papua-nová guinea;papua-nova guinea;papua-neuguinea;papúa nueva guinea;papua nueva guinea;papouasie-nouvelle-guinée;papouasie-nouvelle-guinee;pápua új-guinea;papua uj-guinea;papua nugini;papua nuova guinea;papoea-nieuw-guinea;papua-nowa gwinea;papua-nova guiné;papua-nova guine;papua-noua guinee;папуа — новая гвинея;papua yeni gine;巴布亚新几内亚;巴布亞紐幾內亞
+PH;pilipinas;philippines;filipíny;filipiny;philippinen;filipinas;fülöp-szigetek;fulop-szigetek;filipina;filippine;filipijnen;filipine;филиппины;filipinler;菲律宾;菲律賓
+PK;پاکستان;pakistan;pákistán;pakistán;pakisztán;pakisztan;paquistão;paquistao;пакистан;巴基斯坦
+PL;polska;poland;polsko;polen;polonia;pologne;lengyelország;lengyelorszag;polandia;polônia;polónia;польша;polonya;波兰;波蘭
+PM;saint-pierre-et-miquelon;st. pierre & miquelon;st pierre & miquelon;stpierre&miquelon;saint-pierre a miquelon;st. pierre und miquelon;st pierre und miquelon;stpierreundmiquelon;san pedro y miquelón;san pedro y miquelon;saint-pierre és miquelon;saint-pierre es miquelon;saint pierre dan miquelon;saint-pierre e miquelon;saint-pierre en miquelon;saint-pierre i miquelon;são pedro e miquelão;sao pedro e miquelao;saint-pierre și miquelon;saint-pierre si miquelon;сен-пьер и микелон;saint pierre ve miquelon;圣皮埃尔和密克隆群岛;聖皮埃與密克隆群島
+PN;pitcairn islands;pitcairn;pitcairnovy ostrovy;pitcairninseln;islas pitcairn;îles pitcairn;iles pitcairn;pitcairn-szigetek;kepulauan pitcairn;isole pitcairn;pitcairneilanden;ilhas pitcairn;insulele pitcairn;о-ва питкэрн;pitcairn adaları;pitcairn adalari;皮特凯恩群岛;皮特肯群島
+PR;puerto rico;portoriko;porto rico;puerto riko;portorico;portoryko;пуэрто-рико;porto riko;波多黎各
+PS;الأراضي الفلسطينية;فلسطين;palestinian territories;palestine;palestinská území;palestinska uzemi;palestina;palästinensische autonomiegebiete;palastinensische autonomiegebiete;palästina;palastina;territorios palestinos;territoires palestiniens;palesztin autonómia;palesztin autonomia;palesztina;wilayah palestina;territori palestinesi;palestijnse gebieden;terytoria palestyńskie;terytoria palestynskie;palestyna;territórios palestinos;territórios palestinianos;territorios palestinianos;teritoriile palestiniene;палестинские территории;палестина;filistin bölgeleri;filistin bolgeleri;filistin;巴勒斯坦领土;巴勒斯坦;巴勒斯坦自治區
+PT;portugal;portugalsko;portugália;portugalia;portogallo;португалия;portekiz;葡萄牙
+PW;palau;palaos;палау;帕劳;帛琉
+PY;paraguay;paragwaj;paraguai;парагвай;парагваи;巴拉圭
+QA;قطر;qatar;katar;catar;катар;卡塔尔;卡達
+RE;la réunion;la reunion;réunion;reunion;reunión;riunione;reunião;reuniao;реюньон;留尼汪;留尼旺
+RO;românia;romania;rumunsko;rumänien;rumanien;rumanía;rumania;roumanie;románia;roemenië;roemenie;rumunia;romênia;romenia;roménia;румыния;romanya;罗马尼亚;羅馬尼亞
+RS;србија;serbia;srbsko;serbien;serbie;szerbia;servië;servie;sérvia;servia;сербия;sırbistan;sirbistan;塞尔维亚;塞爾維亞
+RU;россия;russia;rusko;russland;rusia;russie;oroszország;oroszorszag;rusland;rosja;rússia;rusya;俄罗斯;俄羅斯
+RW;u rwanda;rwanda;ruanda;руанда;卢旺达;盧安達
+SA;المملكة العربية السعودية;saudi arabia;saúdská arábie;saudska arabie;saudi-arabien;arabia saudí;arabia saudi;arabie saoudite;szaúd-arábia;szaud-arabia;arab saudi;arabia saudita;saoedi-arabië;saoedi-arabie;arabia saudyjska;arábia saudita;arabia saudită;саудовская аравия;suudi arabistan;沙特阿拉伯;沙烏地阿拉伯
+SB;solomon islands;šalamounovy ostrovy;salamounovy ostrovy;salomonen;islas salomón;islas salomon;îles salomon;iles salomon;salamon-szigetek;kepulauan solomon;isole salomone;salomonseilanden;wyspy salomona;ilhas salomão;ilhas salomao;insulele solomon;соломоновы о-ва;solomon adaları;solomon adalari;所罗门群岛;索羅門群島
+SC;seychelles;seychely;seychellen;seychelle-szigetek;seszele;seicheles;сейшельские о-ва;сеишельские о-ва;seyşeller;seyseller;塞舌尔;塞席爾
+SD;السودان;sudan;súdán;sudán;soudan;szudán;szudan;soedan;sudão;sudao;судан;苏丹;蘇丹
+SE;sverige;sweden;švédsko;svedsko;schweden;suecia;suède;suede;svédország;svedorszag;swedia;svezia;zweden;szwecja;suécia;suedia;швеция;isveç;isvec;瑞典
+SG;singapore;singapur;singapour;szingapúr;szingapur;singapura;сингапур;新加坡
+SH;st. helena;st helena;sthelena;svatá helena;svata helena;santa elena;sainte-hélène;sainte-helene;szent ilona;saint helena;sant'elena;sint-helena;wyspa świętej heleny;wyspa swietej heleny;santa helena;sfânta elena;sfanta elena;о-в св. елены;о-в св елены;о-всвелены;圣赫勒拿;聖赫勒拿島
+SI;slovenija;slovenia;slovinsko;slowenien;eslovenia;slovénie;slovenie;szlovénia;szlovenia;slovenië;słowenia;slowenia;eslovênia;eslovénia;словения;slovenya;斯洛文尼亚;斯洛維尼亞
+SJ;svalbard og jan mayen;svalbard & jan mayen;špicberky a jan mayen;spicberky a jan mayen;spitzbergen und jan mayen;svalbard y jan mayen;svalbard et jan mayen;svalbard és jan mayen;svalbard es jan mayen;kepulauan svalbard dan jan mayen;svalbard e jan mayen;spitsbergen en jan mayen;svalbard i jan mayen;svalbard și jan mayen;svalbard si jan mayen;шпицберген и ян-майен;шпицберген и ян-маиен;svalbard ve jan mayen;斯瓦尔巴和扬马延;挪威屬斯瓦巴及尖棉
+SK;slovensko;slovakia;slowakei;eslovaquia;slovaquie;szlovákia;szlovakia;slovacchia;slowakije;słowacja;slowacja;eslováquia;slovacia;словакия;slovakya;斯洛伐克
+SL;sierra leone;sierra leona;serra leoa;сьерра-леоне;塞拉利昂;獅子山
+SM;san marino;saint-marin;são marinho;sao marinho;сан-марино;圣马力诺;聖馬利諾
+SN;senegaal;senegal;sénégal;szenegál;szenegal;сенегал;塞内加尔;塞內加爾
+SO;soomaaliya;somalia;somálsko;somalsko;somalie;szomália;szomalia;somalië;somália;сомали;somali;索马里;索馬利亞
+SR;suriname;surinam;суринам;苏里南;蘇利南
+SS;جنوب السودان;south sudan;jižní súdán;jizni sudan;südsudan;sudsudan;sudán del sur;sudan del sur;timog sudan;soudan du sud;dél-szudán;del-szudan;sudan selatan;sud sudan;zuid-soedan;sudan południowy;sudan poludniowy;sudão do sul;sudao do sul;sudanul de sud;южный судан;южныи судан;güney sudan;guney sudan;南苏丹;南蘇丹
+ST;são tomé e príncipe;sao tome e principe;são tomé & príncipe;sao tome & principe;svatý tomáš a princův ostrov;svaty tomas a princuv ostrov;são tomé und príncipe;sao tome und principe;santo tomé y príncipe;santo tome y principe;sao tomé-et-principe;sao tome-et-principe;são tomé és príncipe;sao tome es principe;sao tome dan principe;sao tomé en principe;sao tome en principe;wyspy świętego tomasza i książęca;wyspy swietego tomasza i ksiazeca;são tomé și príncipe;sao tome si principe;сан-томе и принсипи;sao tome ve principe;圣多美和普林西比;聖多美普林西比
+SV;el salvador;salvador;salwador;сальвадор;萨尔瓦多;薩爾瓦多
+SX;sint maarten;svatý martin (nizozemsko);svaty martin (nizozemsko);saint-martin (partie néerlandaise);saint-martin (partie neerlandaise);sint-maarten;são martinho (sint maarten);sao martinho (sint maarten);синт-мартен;荷属圣马丁;荷屬聖馬丁
+SY;سوريا;syria;sýrie;syrie;syrien;siria;szíria;sziria;suriah;syrië;síria;сирия;suriye;叙利亚;敘利亞
+SZ;eswatini;esuatini;swaziland;szváziföld;szvazifold;essuatíni;essuatini;эсватини;esvatini;斯威士兰;史瓦帝尼
+TC;turks & caicos islands;turks a caicos;turks- und caicosinseln;islas turcas y caicos;îles turques-et-caïques;iles turques-et-caiques;turks- és caicos-szigetek;turks- es caicos-szigetek;kepulauan turks dan caicos;isole turks e caicos;turks- en caicoseilanden;turks i caicos;ilhas turcas e caicos;insulele turks și caicos;insulele turks si caicos;тёркс и кайкос;теркс и каикос;turks ve caicos adaları;turks ve caicos adalari;特克斯和凯科斯群岛;土克斯及開科斯群島
+TD;تشاد;chad;čad;cad;tschad;tchad;csád;csad;ciad;tsjaad;czad;chade;чад;çad;乍得;查德
+TF;terres australes françaises;terres australes francaises;french southern territories;francouzská jižní území;francouzska jizni uzemi;französische süd- und antarktisgebiete;franzosische sud- und antarktisgebiete;territorios australes franceses;francia déli területek;francia deli teruletek;wilayah selatan prancis;terre australi francesi;franse gebieden in de zuidelijke indische oceaan;francuskie terytoria południowe i antarktyczne;francuskie terytoria poludniowe i antarktyczne;territórios franceses do sul;territorios franceses do sul;territórios austrais franceses;territorios austrais franceses;teritoriile australe și antarctice franceze;teritoriile australe si antarctice franceze;французские южные территории;fransız güney toprakları;fransiz guney topraklari;法属南部领地;法屬南部屬地
+TG;togo;того;多哥
+TH;ไทย;thailand;thajsko;tailandia;thaïlande;thailande;thaiföld;thaifold;thailandia;tajlandia;tailândia;thailanda;таиланд;tayland;泰国;泰國
+TJ;тоҷикистон;tajikistan;tádžikistán;tadzikistan;tadschikistan;tayikistán;tayikistan;tadjikistan;tádzsikisztán;tadzsikisztan;tagikistan;tadzjikistan;tadżykistan;tadzykistan;tadjiquistão;tadjiquistao;tajiquistão;tajiquistao;таджикистан;tacikistan;塔吉克斯坦;塔吉克
+TK;tokelau;toquelau;токелау;托克劳;托克勞群島
+TL;timor-leste;východní timor;vychodni timor;timor oriental;kelet-timor;timor leste;timor est;oost-timor;timor wschodni;восточный тимор;восточныи тимор;东帝汶;東帝汶
+TM;türkmenistan;turkmenistan;turkmenistán;turkménistan;türkmenisztán;turkmenisztan;turcomenistão;turcomenistao;turquemenistão;turquemenistao;туркменистан;土库曼斯坦;土庫曼
+TN;تونس;tunisia;tunisko;tunesien;túnez;tunez;tunisie;tunézia;tunezia;tunesië;tunesie;tunezja;tunísia;тунис;tunus;突尼斯;突尼西亞
+TO;tonga;тонга;汤加;東加
+TR;türkiye;turkiye;turecko;türkei;turkei;turquía;turquia;turquie;törökország;torokorszag;turki;turchia;turkije;turcja;turcia;турция;土耳其
+TT;trinidad & tobago;trinidad a tobago;trinidad und tobago;trinidad y tobago;trinité-et-tobago;trinite-et-tobago;trinidad és tobago;trinidad es tobago;trinidad dan tobago;trinidad e tobago;trinidad en tobago;trynidad i tobago;trindade e tobago;trinidad și tobago;trinidad si tobago;тринидад и тобаго;trinidad ve tobago;特立尼达和多巴哥;千里達及托巴哥
+TV;tuvalu;тувалу;图瓦卢;吐瓦魯
+TW;台湾;taiwan;tchaj-wan;taiwán;taïwan;tajvan;tajwan;тайвань;таивань;tayvan;台灣
+TZ;tanzania;tanzanie;tansania;tanzánia;tanzânia;танзания;tanzanya;坦桑尼亚;坦尚尼亞
+UA;україна;украіна;ukraine;ukrajina;ucrania;ukrajna;ukraina;ucraina;oekraïne;oekraine;ucrânia;украина;ukrayna;乌克兰;烏克蘭
+UG;uganda;ouganda;oeganda;уганда;乌干达;烏干達
+UM;u.s. outlying islands;us outlying islands;usoutlyingislands;menší odlehlé ostrovy usa;mensi odlehle ostrovy usa;amerikanische überseeinseln;amerikanische uberseeinseln;islas menores alejadas de ee. uu.;islas menores alejadas de ee uu;islasmenoresalejadasdeeeuu;îles mineures éloignées des états-unis;iles mineures eloignees des etats-unis;az usa lakatlan külbirtokai;az usa lakatlan kulbirtokai;kepulauan terluar as;isole minori esterne degli stati uniti;kleine afgelegen eilanden van de verenigde staten;dalekie wyspy mniejsze stanów zjednoczonych;dalekie wyspy mniejsze stanow zjednoczonych;ilhas menores distantes dos eua;ilhas menores afastadas dos eua;insulele îndepărtate ale s.u.a.;insulele indepartate ale s.u.a.;insulele indepartate ale sua;insuleleindepartatealesua;внешние малые о-ва (сша);abd küçük harici adaları;abd kucuk harici adalari;美国本土外小岛屿;美國本土外小島嶼
+US;united states;spojené státy;spojene staty;usa;vereinigte staaten;estados unidos;ee. uu.;ee uu;eeuu;u.s.;états-unis;etats-unis;é.-u.;e.-u.;e-u;egyesült államok;egyesult allamok;amerika serikat;stati uniti;verenigde staten;stany zjednoczone;eua;statele unite ale americii;s.u.a.;sua;соединенные штаты;сша;amerika birleşik devletleri;amerika birlesik devletleri;abd;美国;美國
+UY;uruguay;urugwaj;uruguai;уругвай;уругваи;乌拉圭;烏拉圭
+UZ;o'zbekiston;uzbekistan;uzbekistán;usbekistan;ouzbékistan;ouzbekistan;üzbegisztán;uzbegisztan;oezbekistan;uzbequistão;uzbequistao;usbequistão;usbequistao;узбекистан;özbekistan;ozbekistan;乌兹别克斯坦;烏茲別克
+VA;città del vaticano;citta del vaticano;vatican city;vatikán;vatikan;vatikanstadt;ciudad del vaticano;état de la cité du vatican;etat de la cite du vatican;vaticaanstad;watykan;cidade do vaticano;statul cetății vaticanului;statul cetatii vaticanului;ватикан;梵蒂冈;梵蒂岡
+VC;st. vincent & grenadines;st vincent & grenadines;stvincent&grenadines;svatý vincenc a grenadiny;svaty vincenc a grenadiny;st. vincent und die grenadinen;st vincent und die grenadinen;stvincentunddiegrenadinen;san vicente y las granadinas;saint-vincent-et-les grenadines;saint vincent és a grenadine-szigetek;saint vincent es a grenadine-szigetek;saint vincent dan grenadine;saint vincent e grenadine;saint vincent en de grenadines;saint vincent i grenadyny;são vicente e granadinas;sao vicente e granadinas;saint vincent și grenadinele;saint vincent si grenadinele;сент-винсент и гренадины;saint vincent ve grenadinler;圣文森特和格林纳丁斯;聖文森及格瑞那丁
+VE;venezuela;wenezuela;венесуэла;委内瑞拉;委內瑞拉
+VG;british virgin islands;britské panenské ostrovy;britske panenske ostrovy;britische jungferninseln;islas vírgenes británicas;islas virgenes britanicas;îles vierges britanniques;iles vierges britanniques;brit virgin-szigetek;kepulauan virgin britania raya;isole vergini britanniche;britse maagdeneilanden;brytyjskie wyspy dziewicze;ilhas virgens britânicas;ilhas virgens britanicas;insulele virgine britanice;виргинские о-ва (великобритания);britanya virjin adaları;britanya virjin adalari;英属维尔京群岛;英屬維京群島
+VI;u.s. virgin islands;us virgin islands;usvirginislands;americké panenské ostrovy;americke panenske ostrovy;amerikanische jungferninseln;islas vírgenes de ee. uu.;islas virgenes de ee. uu.;islas virgenes de ee uu;islasvirgenesdeeeuu;îles vierges des états-unis;iles vierges des etats-unis;amerikai virgin-szigetek;kepulauan virgin amerika serikat;isole vergini americane;amerikaanse maagdeneilanden;wyspy dziewicze stanów zjednoczonych;wyspy dziewicze stanow zjednoczonych;ilhas virgens americanas;ilhas virgens dos eua;insulele virgine americane;виргинские о-ва (сша);abd virjin adaları;abd virjin adalari;美属维尔京群岛;美屬維京群島
+VN;việt nam;viet nam;vietnam;viêt nam;vietnám;wietnam;vietnã;vietna;vietname;вьетнам;越南
+VU;vanuatu;вануату;瓦努阿图;萬那杜
+WF;wallis-et-futuna;wallis & futuna;wallis a futuna;wallis und futuna;wallis y futuna;wallis és futuna;wallis es futuna;kepulauan wallis dan futuna;wallis e futuna;wallis en futuna;wallis i futuna;wallis și futuna;wallis si futuna;уоллис и футуна;wallis ve futuna;瓦利斯和富图纳;瓦利斯群島和富圖那群島
+WS;samoa;szamoa;самоа;萨摩亚;薩摩亞
+XK;kosovë;kosove;kosovo;koszovó;koszovo;kosowo;косово;kosova;科索沃
+YE;اليمن;yemen;jemen;yémen;yaman;iêmen;iemen;iémen;йемен;иемен;也门;葉門
+YT;mayotte;majotta;maiote;майотта;маиотта;马约特;馬約特島
+ZA;south africa;jihoafrická republika;jihoafricka republika;südafrika;sudafrika;sudáfrica;sudafrica;afrique du sud;dél-afrikai köztársaság;del-afrikai koztarsasag;afrika selatan;zuid-afrika;republika południowej afryki;republika poludniowej afryki;áfrica do sul;africa do sul;africa de sud;южно-африканская республика;güney afrika;guney afrika;南非
+ZM;zambia;zambie;sambia;zâmbia;замбия;zambiya;赞比亚;尚比亞
+ZW;zimbabwe;simbabwe;zimbabue;zimbábue;zimbabué;зимбабве;zimbabve;津巴布韦;辛巴威

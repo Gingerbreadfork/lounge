@@ -22,6 +22,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.isEnoughToFind
 import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.search.SearchTitles
 import tv.lounge.feature.home.search.leadsAway
@@ -371,7 +372,7 @@ internal class AskSession(
                 } else {
                     when (name) {
                         "find" -> {
-                            onStep(AskStep.Looking(args.optString("query").trim().takeIf { it.length in 2..LOOKING_FOR }))
+                            onStep(AskStep.Looking(args.optString("query").trim().takeIf { isEnoughToFind(it) && it.length <= LOOKING_FOR }))
                             find(args.optString("query"))
                         }
                         "about" -> about(args).let { (note, one) -> lookedUp = one; note }
@@ -410,7 +411,7 @@ internal class AskSession(
 
     private suspend fun find(query: String): String {
         val q = query.trim()
-        if (q.length < 2) return "Give a word or two to look for."
+        if (!isEnoughToFind(q)) return "Give a word or two to look for."
         val home = snapshot()
         val atHome = homePlugins(home)
         val named = mergedResults(search(home, q, titles), searchPlugins(q), q)
@@ -705,11 +706,14 @@ private val genreJoin = Regex("[&/,+]|\\band\\b|(?<=\\s)[иИ](?=\\s)", RegexOpt
 /**
  * A word without its plural ending, so "comedies" is "comedy" and "westerns" is "western". A
  * Russian word goes without its last а, я, и, ы, ь or й, which makes "комедия" and "комедии" one.
+ * A Chinese one goes without its word for a film, so "科幻片" is "科幻".
  */
 private fun singular(word: String): String = when {
     word.length > 4 && word.endsWith("ies") -> word.dropLast(3) + "y"
     word.length > 4 && word.endsWith("s") && !word.endsWith("ss") -> word.dropLast(1)
     word.length > 4 && word.last() in "аяиыьй" -> word.dropLast(1)
+    word.length > 3 && (word.endsWith("电影") || word.endsWith("電影")) -> word.dropLast(2)
+    word.length > 2 && word.endsWith("片") -> word.dropLast(1)
     else -> word
 }
 
@@ -743,8 +747,15 @@ private fun wordsNaming(genre: String, asked: Set<String>): List<String> =
 
 private val russianDecade = Regex("(\\d0)-?ы?[ех](?!\\p{L})")
 
-/** [text] made [plain], with a decade that Russian writes as "90-х" or "90-е" as "90s". */
-private fun plainDates(text: String): String = plain(text).replace(russianDecade, "$1s")
+private val chineseDecade = Regex("(\\d0)年代的?")
+private val chineseYear = Regex("(\\d{4})年的?")
+
+/**
+ * [text] made [plain], with a decade that Russian writes as "90-х" or "90-е" and Chinese as
+ * "90年代" as "90s", and a Chinese year such as "2020年" set apart from what follows it.
+ */
+private fun plainDates(text: String): String =
+    plain(text).replace(russianDecade, "$1s").replace(chineseDecade, "$1s ").replace(chineseYear, "$1 ")
 
 private val decade = Regex("((?:19|20)?\\d)0s")
 
@@ -1030,5 +1041,7 @@ internal fun languageName(tag: String): String? = when (tag.lowercase()) {
     "ro" -> "Romanian"
     "ru" -> "Russian"
     "tr" -> "Turkish"
+    "zh", "zh-cn" -> "Simplified Chinese"
+    "zh-tw", "zh-hk", "zh-mo" -> "Traditional Chinese"
     else -> null
 }

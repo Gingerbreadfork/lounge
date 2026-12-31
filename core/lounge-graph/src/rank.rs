@@ -134,7 +134,8 @@ fn played(age_ms: i64) -> String {
 }
 
 /// "Because you watch at 9 pm": the hour an app is usually opened, as the TV's clock shows it.
-/// A 24-hour clock says "21:00"; a 12-hour one says "9 pm", "noon" or "midnight".
+/// A 24-hour clock says "21:00"; a 12-hour one says "9 pm", "noon" or "midnight". Chinese has a word
+/// for each part of the day and not one for the afternoon, so its hour counts to 23 either way.
 fn usual_time(game: bool, hour: u32, clock_24h: bool) -> String {
     if clock_24h {
         let time = format!("{hour:02}:00");
@@ -146,6 +147,7 @@ fn usual_time(game: bool, hour: u32, clock_24h: bool) -> String {
             t!("Because you watch at {time}", time = time)
         };
     }
+    let afternoon = if lounge_words::in_chinese() { hour } else { hour.saturating_sub(12) };
     match (game, hour) {
         // Translators: why a game is suggested.
         (true, 0) => t!("Because you play at midnight"),
@@ -160,9 +162,9 @@ fn usual_time(game: bool, hour: u32, clock_24h: bool) -> String {
         // Translators: why an app is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
         (false, h) if h < 12 => t!("Because you watch at {hour} am", hour = h),
         // Translators: why a game is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
-        (true, h) => t!("Because you play at {hour} pm", hour = h - 12),
+        (true, _) => t!("Because you play at {hour} pm", hour = afternoon),
         // Translators: why an app is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
-        (false, h) => t!("Because you watch at {hour} pm", hour = h - 12),
+        (false, _) => t!("Because you watch at {hour} pm", hour = afternoon),
     }
 }
 
@@ -303,5 +305,12 @@ mod tests {
         assert_eq!(usual_time(true, 12, false), "Because you play at noon");
         assert_eq!(usual_time(false, 21, true), "Because you watch at 21:00");
         assert_eq!(usual_time(true, 7, true), "Because you play at 07:00");
+        assert_eq!((usual_time(true, 21, false), usual_time(true, 9, false)), ("Because you play at 9 pm".into(), "Because you play at 9 am".into()));
+        const SHIPPED: lounge_words::Catalogs = &[("ru", ""), ("zh-CN", ""), ("zh-TW", "")];
+        let hours = |tag: &str| lounge_words::in_language(tag, &[SHIPPED], || [9, 21].map(|hour| usual_time(false, hour, false)));
+        assert_eq!(hours("ru"), ["Because you watch at 9 am", "Because you watch at 9 pm"]);
+        for chinese in ["zh-CN", "zh-TW"] {
+            assert_eq!(hours(chinese), ["Because you watch at 9 am", "Because you watch at 21 pm"], "{chinese}");
+        }
     }
 }

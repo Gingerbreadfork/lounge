@@ -11,6 +11,7 @@ fn addresses_are_read_as_typed() {
     let login = Login { username: "me".into(), password: "p@ss word".into() };
     assert_eq!(login.header(), "Basic bWU6cEBzcyB3b3Jk");
     assert_eq!(parse_hosts("pc:notaport")[0].port, GAMESTREAM_PORT);
+    assert_eq!(parse_hosts("gaming-pc，192.168.0.50").len(), 2);
     assert!(parse_hosts(" , ").is_empty());
     // The web page's address names the PC too.
     assert_eq!(parse_hosts("https://gaming-pc:47990/")[0].key(), "gaming-pc:47989");

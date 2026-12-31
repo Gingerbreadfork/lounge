@@ -333,7 +333,8 @@ fn instruction(client_id: &str, verifier: &str, again: bool) -> String {
     let link = authorize_url(client_id, verifier);
     // Translators: "Plugins" is a page of the phone companion and {link} a web address.
     let open = t!("Sign in on your phone: in the phone companion open Plugins, then Spotify, and tap the link there, or open {link}.", link = link.strip_prefix("https://").unwrap_or(&link));
-    let say = if again { format!("{} {open} {after}", t!("Spotify ends every sign-in after six months, so it is time to sign in again.")) } else { format!("{open} {after}") };
+    let ended = again.then(|| t!("Spotify ends every sign-in after six months, so it is time to sign in again."));
+    let say = sdk::words::sentences(&[ended, Some(open), Some(after.clone())].into_iter().flatten().collect::<Vec<_>>());
     sdk::ask(sdk::Ask { say, link: Some(link), code: None, after: Some(after), watch: false, code_key: None })
 }
 
@@ -405,7 +406,7 @@ impl Account {
                     }
                 },
                 None if pasted == Pasted::Declined => {
-                    return Err(format!("{} {}", t!("The sign-in was declined on the phone."), instruction(&client_id, &verifier(&client_id, now_ms), false)));
+                    return Err(sdk::words::sentences(&[t!("The sign-in was declined on the phone."), instruction(&client_id, &verifier(&client_id, now_ms), false)]));
                 }
                 None => return Err(instruction(&client_id, &verifier(&client_id, now_ms), false)),
             }
@@ -478,11 +479,11 @@ fn exchange_code(client_id: &str, code: &str, now_ms: i64) -> Result<Token, Stri
         "invalid_grant" if description.contains("verifier") || description.contains("challenge") => {
             host::kv_set(USED_CODE_KEY, code.as_bytes());
             host::kv_delete(VERIFIER_KEY);
-            format!("{} {}", t!("That sign-in came from an earlier link."), instruction(client_id, &self::verifier(client_id, now_ms), false))
+            sdk::words::sentences(&[t!("That sign-in came from an earlier link."), instruction(client_id, &self::verifier(client_id, now_ms), false)])
         }
         "invalid_grant" => {
             host::kv_set(USED_CODE_KEY, code.as_bytes());
-            format!("{} {}", t!("That sign-in address did not work; a code is good for a few minutes and once."), instruction(client_id, &verifier, false))
+            sdk::words::sentences(&[t!("That sign-in address did not work; a code is good for a few minutes and once."), instruction(client_id, &verifier, false)])
         }
         _ => sdk::online_error("Spotify", status),
     })
@@ -686,7 +687,7 @@ pub struct Album {
 
 impl Album {
     fn artist_names(&self) -> String {
-        self.artists.iter().map(|a| a.name.as_str()).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(", ")
+        self.artists.iter().map(|a| a.name.as_str()).filter(|n| !n.is_empty()).collect::<Vec<_>>().join(sdk::words::name_comma())
     }
 }
 
@@ -1103,7 +1104,7 @@ fn kind_word(uri: &str) -> &'static str {
 /// Spotify URIs from pasted share links or URIs, one or more a line, in the order given.
 pub fn parse_links(raw: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for piece in raw.split(['\n', ',', ';', ' ']).map(str::trim).filter(|s| !s.is_empty()) {
+    for piece in raw.split(|c| matches!(c, ' ' | '\n') || sdk::words::is_comma(c) || sdk::words::is_semicolon(c)).map(str::trim).filter(|s| !s.is_empty()) {
         let uri = if let Some(rest) = piece.strip_prefix("spotify:") {
             let mut parts = rest.split(':');
             match (parts.next(), parts.next()) {

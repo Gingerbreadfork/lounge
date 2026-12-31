@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">請稍候…</string>
+    <string name="voice_listening">正在聆聽…</string>
+    <string name="voice_hint">說出你想找的內容</string>
+    <string name="voice_not_heard">沒聽清楚</string>
+    <string name="voice_not_heard_hint">靠近麥克風一點，再說一次。</string>
+    <string name="voice_failed">無法啟動語音輸入</string>
+    <string name="voice_failed_hint">請再試一次，或用遙控器輸入。</string>
+    <string name="voice_ask_title">允許使用麥克風？</string>
+    <string name="voice_ask_body">在這裡使用語音需要麥克風。語音由電視的語音服務辨識，你說的話可能會傳送給服務的開發商。Lounge 只保留辨識出的文字。</string>
+    <string name="voice_ask_allow">允許</string>
+    <string name="voice_ask_tv">使用電視內建的語音畫面</string>
+</resources>

@@ -951,6 +951,13 @@ fn names_lose_their_room_and_keep_their_sense() {
     assert_eq!(named("кухня лампа", "Кухня", "light.a"), "Лампа");
     assert_eq!(named("Темная комната: свет", "Тёмная комната", "light.a"), "Свет");
     assert_eq!(named("Кухонный свет", "Кухня", "light.a"), "Кухонный свет");
+    assert_eq!(named("客厅主灯", "客厅", "light.a"), "主灯");
+    assert_eq!(named("主卧室灯", "主卧", "light.a"), "主卧室灯");
+    assert_eq!((named("主臥室燈", "主臥", "light.a"), named("客廳主燈", "客廳", "light.a")), ("主臥室燈".to_string(), "主燈".to_string()));
+    assert_eq!(named("子供部屋ライト", "子供", "light.a"), "子供部屋ライト");
+    assert_eq!(named("子供部屋ライト", "子供部屋", "light.a"), "ライト");
+    assert_eq!(named("ห้องน้ำ", "ห้อง", "light.a"), "ห้องน้ำ");
+    assert_eq!(named("バスケット", "バス", "light.a"), "バスケット");
     // A name that is only the room's becomes the kind's own word.
     for (id, noun) in [("light.a", "Light"), ("cover.a", "Blind"), ("climate.a", "Thermostat"), ("fan.a", "Fan"), ("media_player.a", "Speaker"), ("switch.a", "Switch"), ("lock.a", "Lock"), ("vacuum.a", "Vacuum")] {
         assert_eq!(named("Kitchen", "Kitchen", id), noun);
@@ -2643,6 +2650,7 @@ fn search_finds_rooms_scenes_and_devices_by_name() {
     assert!(matches_words("Living Room Lamp", "room") && !matches_words("Bedroom Lamp", "room") && matches_words("Büro & Café", "caf"));
     // Russian writes е for ё or not, and either finds the other.
     assert!(matches_words("Ёлка", &folded("елка")) && matches_words("Свет зеленый", &folded("ЗЕЛЁН")) && !matches_words("Свет", &folded("ёлка")));
+    assert!(matches_words("客厅主灯", "主灯") && matches_words("客厅LED灯", "led") && !matches_words("客厅主灯", "卧室"));
 }
 
 // On a TV
@@ -3624,6 +3632,8 @@ fn favourites_go_in_the_rows_the_person_names() {
     // there are only so many.
     tv.set("rows", "Energy\n  Heating  now \nenergy\nFavourites\n\nOutside");
     assert_eq!(pick_row_names(), ["Energy", "Heating now", "Outside"]);
+    tv.set("rows", "照明，暖气、窗帘");
+    assert_eq!(pick_row_names(), ["照明", "暖气", "窗帘"]);
     tv.set("rows", "1\n2\n3\n4\n5\n6\n7\n8");
     assert_eq!(pick_row_names().len(), PICK_ROWS_MOST);
     // The TV's field has one line, so a comma parts them too, and a name keeps all its words.
@@ -3794,6 +3804,8 @@ fn a_date_or_a_time_reads_as_the_tv_s_clock_has_it() {
     tv.clock_24h(false);
     assert_eq!([at("2026-11-20T15:00:00+00:00"), at("2026-11-20T07:05:00+00:00"), at("2026-11-19T23:30:00+00:00"), at("2026-11-20T11:10:00+00:00")], ["4:00 pm", "8:05 am", "12:30 am", "12:10 pm"]);
     assert_eq!(at("2026-11-21T06:30:00+00:00"), "Tomorrow, 7:30 am");
+    let in_chinese = sdk::words::in_language("zh-CN", &[<HomeAssistant as sdk::Plugin>::locales()], || at("2026-11-21T06:30:00+00:00"));
+    assert_eq!(in_chinese, "明天上午 7:30");
     let on = |state: &str| line(&sensor("sensor.a", state, r#","device_class":"date""#), false);
     assert_eq!([on("2026-11-20"), on("2026-11-21"), on("2026-11-19"), on("2027-01-05"), on("unknown"), on("soon")], ["Today", "Tomorrow", "Yesterday", "2027-01-05", "Unknown", "Soon"]);
     // After a room's name and a comma the day is said in small letters.

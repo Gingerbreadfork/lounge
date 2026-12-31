@@ -358,7 +358,7 @@ internal fun SheetContent(
                     val pm = context.packageManager
                     noticePrefs.hiddenApps
                         .map { pkg -> HiddenApp(pkg, runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)) }
-                        .sortedWith(compareBy(nameOrder()) { it.name })
+                        .sortedWith(compareBy(nameOrder(namesLanguage(context.resources))) { it.name })
                 }
             }
             NotificationSettingsSheet(

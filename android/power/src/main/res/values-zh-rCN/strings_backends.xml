@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">电视太久没有响应。再试一次。</string>
+    <string name="backends_unreachable">Lounge 没能连上 USB 调试。看看开发者选项里它是否还开着，再试一次。</string>
+    <string name="backends_dropped">与 USB 调试的连接断开了。再试一次。</string>
+    <string name="backends_tls">这台电视要的是无线调试的配对码，高级权限用不了。改为在开发者选项里开启 USB 调试，再试一次。</string>
+    <string name="backends_not_this_tv">响应的不是这台电视的调试服务，所以 Lounge 没有连接。重启电视，再试一次。</string>
+    <string name="backends_key_not_approved">这台电视不再允许 Lounge 连接。在 Lounge 设置里打开“高级权限”，选择“连接”。</string>
+    <string name="backends_shizuku_not_allowed">Shizuku 还没有允许 Lounge。打开 Shizuku，允许 Lounge，再试一次。</string>
+    <string name="backends_shizuku_not_running">Shizuku 没能完成这一步。打开 Shizuku，看看它是否在运行。</string>
+    <string name="power_setup_kids_hold_title">儿童模式：锁定其他应用</string>
+    <string name="power_setup_kids_release_title">儿童模式：解锁其他应用</string>
+    <string name="power_setup_force_stop_title">强行停止“%1$s”</string>
+    <string name="power_setup_kids_close_title">儿童模式：时间到，关闭应用</string>
+    <string name="power_setup_kids_awake_title">儿童模式：查看电视是否在使用</string>
+    <string name="power_setup_saver_start_title">启动屏保</string>
+    <string name="power_setup_saver_end_title">结束屏保</string>
+</resources>

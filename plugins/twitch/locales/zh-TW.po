@@ -1,0 +1,85 @@
+# Lounge, twitch: zh-TW
+#
+msgid ""
+msgstr ""
+"Language: zh-TW\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "The channels you follow that are live now, in Live now and the guide, opening in the Twitch app."
+msgstr "你追隨的頻道開播時，會顯示在「正在直播」和節目表裡，用 Twitch App 開啟。"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#. "Other" and "Public" are choices on Twitch's developer console.
+#: src/lib.rs
+msgid "At dev.twitch.tv/console register an application (category Other, type Public, redirect http://localhost) and copy its Client ID."
+msgstr "到 dev.twitch.tv/console 註冊一個 App（分類選「Other」，類型選「Public」，redirect 填 http://localhost），再複製它的 Client ID。"
+
+#: src/lib.rs
+msgid "Twitch app"
+msgstr "Twitch App"
+
+#: src/lib.rs
+msgid "The package that opens streams."
+msgstr "用來開啟直播的 App 套件名稱。"
+
+#: src/lib.rs
+msgid "Could not renew the Twitch sign-in. It tries again on the next refresh."
+msgstr "無法更新 Twitch 的登入狀態。下次重新整理時會再試一次。"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Twitch no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Twitch 的登入已經失效。下次重新整理時會自動更新，也可以按「立即重新整理」。"
+
+#: src/lib.rs
+msgid "Twitch did not say who is signed in. It tries again on the next refresh."
+msgstr "Twitch 沒有說明登入的是哪個帳號。下次重新整理時會再試一次。"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on twitch.tv. Press Refresh now for a new code."
+msgstr "有人在 twitch.tv 上拒絕了這次登入。請按「立即重新整理」取得新代碼。"
+
+#: src/lib.rs
+msgid "Twitch does not know this Client ID. Check it against your application at dev.twitch.tv/console."
+msgstr "Twitch 找不到這個 Client ID。請到 dev.twitch.tv/console 對照你的 App 檢查一下。"
+
+#: src/lib.rs
+msgid "Nobody watching yet"
+msgstr "還沒有人在看"
+
+#: src/lib.rs
+msgid "{n} watching"
+msgid_plural "{n} watching"
+msgstr[0] "{n} 人在看"
+
+#. {thousands} is a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{thousands}k watching"
+msgstr "{thousands}k 人在看"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, nobody watching yet"
+msgstr "{game}，還沒有人在看"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, {n} watching"
+msgid_plural "{game}, {n} watching"
+msgstr[0] "{game}，{n} 人在看"
+
+#. {game} is the name of the game being streamed and {thousands} a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{game}, {thousands}k watching"
+msgstr "{game}，{thousands}k 人在看"
