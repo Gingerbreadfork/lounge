@@ -207,6 +207,15 @@ pub struct LayoutPatch {
     pub app_names: Option<HashMap<String, String>>,
 }
 
+/// What came of a question a phone put to Ask AI.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Asked {
+    /// The TV's answer as JSON, or nothing when none came in time.
+    pub answer: Option<String>,
+    /// Something to know beside the answer, as a sentence.
+    pub note: Option<String>,
+}
+
 /// What a press from the phone did: words to show, or something for the phone itself to open.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Pressed {
@@ -315,8 +324,9 @@ pub trait CompanionActions: Send + Sync {
     fn send_key(&self, key: &str) -> Result<(), String>;
     fn type_text(&self, text: &str) -> Result<(), String>;
     fn search(&self, query: &str) -> Result<(), String>;
-    /// Asks Ask AI a question on the TV, where the answer shows.
-    fn ask(&self, question: &str) -> Result<(), String>;
+    /// Asks Ask AI a question on the TV and waits for its answer, which shows there too. A
+    /// newer question ends the wait of the one before it, so only one waits at a time.
+    fn ask(&self, question: &str) -> Result<Asked, String>;
     /// What the home is told of this TV, as JSON: the address, the events there are and how the last send went.
     fn tell(&self) -> String;
     /// Sets the address the home is told at, or with nothing takes it away, and gives back how it then stands.

@@ -125,8 +125,13 @@ impl CompanionActions for Fake {
         }
         Ok(format!(r#"{{"on":{},"hasCode":{},"apps":{:?}}}"#, change.on == Some(true), change.code.is_some(), change.apps.unwrap_or_default()))
     }
-    fn ask(&self, question: &str) -> Result<(), String> {
-        if question.trim().is_empty() { Err("Type a question first.".into()) } else { Ok(()) }
+    fn ask(&self, question: &str) -> Result<lounge_companion::Asked, String> {
+        match question.trim() {
+            "" => Err("Type a question first.".into()),
+            "nobody answers" => Ok(lounge_companion::Asked { answer: None, note: Some("Another app is in front.".into()) }),
+            "not json" => Ok(lounge_companion::Asked { answer: Some("told you".into()), note: None }),
+            question => Ok(lounge_companion::Asked { answer: Some(format!(r#"{{"question":{question:?},"kind":"told","words":"It is 14 degrees.","titles":["One","Two"],"model":"small","later":true}}"#)), note: None }),
+        }
     }
     fn layout(&self) -> LayoutDoc {
         LayoutDoc::default()
@@ -634,6 +639,31 @@ fn the_phone_says_a_few_words_on_the_tv() {
     assert_eq!(status(&say(&phone, r#"{"text":" Dinner\nis ready now "}"#)), 204);
     assert!(SHOWN.lock().unwrap().iter().any(|a| a.title == "Dinner is ready now" && a.message.is_none() && a.image.is_none()));
     assert_eq!(status(&say(&phone, r#"{"text":"  "}"#)), 400);
+}
+
+#[test]
+fn a_question_is_answered_with_what_the_tv_said_and_a_note_beside_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let companion = Companion::start(0, dir.path(), Arc::new(Fake)).unwrap();
+    let port = companion.port;
+    let host = format!("127.0.0.1:{port}");
+    let phone = pair(&companion, &host);
+    let ask = |token: &str, question: &str| {
+        let body = serde_json::json!({ "question": question }).to_string();
+        exchange(port, &format!("POST /api/ask HTTP/1.1\r\nHost: {host}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()))
+    };
+    assert_eq!(status(&ask("guess", "How warm is it?")), 401);
+    // The TV's answer comes back as it gave it, with what this server does not know left in.
+    let answered = ask(&phone, "How warm is it?");
+    assert_eq!(status(&answered), 200);
+    let said = serde_json::json!({ "question": "How warm is it?", "kind": "told", "words": "It is 14 degrees.", "titles": ["One", "Two"], "model": "small", "later": true });
+    assert_eq!(json_body(&answered), serde_json::json!({ "answer": said, "note": null }));
+    // No answer in time is still an answer to the request, and the note comes with it.
+    assert_eq!(json_body(&ask(&phone, "nobody answers")), serde_json::json!({ "answer": null, "note": "Another app is in front." }));
+    assert_eq!(json_body(&ask(&phone, "not json")), serde_json::json!({ "answer": null, "note": null }));
+    // A refusal is the TV's own sentence.
+    let refused = ask(&phone, "  ");
+    assert_eq!((status(&refused), json_body(&refused)["error"].as_str()), (400, Some("Type a question first.")));
 }
 
 #[test]

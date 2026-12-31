@@ -1778,10 +1778,6 @@ msgid "Searching the TV for “{query}”"
 msgstr "Mencari “{query}” di TV"
 
 #: src/pages/Remote.svelte
-msgid "Asked on the TV"
-msgstr "Ditanyakan di TV"
-
-#: src/pages/Remote.svelte
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Tidak ada suara yang terdengar. Tekan mikrofon lalu bicara."
 
@@ -1883,6 +1879,27 @@ msgstr "Tanya AI"
 #: src/pages/Remote.svelte
 msgid "Search the TV"
 msgstr "Cari di TV"
+
+#: src/pages/Remote.svelte
+msgid "The TV is thinking…"
+msgstr "TV sedang berpikir…"
+
+#. {model} is the name of an AI model, such as llama3
+#: src/pages/Remote.svelte
+msgid "AI answer from {model}"
+msgstr "Jawaban AI dari {model}"
+
+#: src/pages/Remote.svelte
+msgid "AI answer"
+msgstr "Jawaban AI"
+
+#: src/pages/Remote.svelte
+msgid "The TV is asking whether to go ahead. Answer it there."
+msgstr "TV menanyakan apakah akan dilanjutkan. Jawab di sana."
+
+#: src/pages/Remote.svelte
+msgid "No answer came. Try again."
+msgstr "Tidak ada jawaban. Coba lagi."
 
 #: src/pages/Remote.svelte
 msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."

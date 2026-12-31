@@ -20,6 +20,14 @@ export type Tile = {
   /** The panel that adjusts a control, as its plugin's id, a colon and the panel's own id. */
   more?: string | null;
 };
+/**
+ * What Ask AI answered on the TV. `kind` says how it ended: `told` and `here` are a sentence,
+ * `here` with tiles under it, `did` is something done, `opened` something opened, `asks` a
+ * question back on the TV, and `failed` no answer. `titles` are what it showed or opened.
+ */
+export type AskAnswer = { question?: string; kind: string; words?: string | null; titles?: string[] | null; model?: string | null };
+/** What came of a question: the TV's answer, null when none came, and a note beside it. */
+export type Asked = { answer: AskAnswer | null; note: string | null };
 /** A picture a plugin keeps renewing, such as a camera, and where it is now. */
 export type Live = { plugin: string; title: string; url: string };
 /** What a press did: words to show, or a panel or a live picture for the phone to open. */
@@ -160,6 +168,8 @@ const PLUGIN_WAIT_MS = 18000;
 const PANEL_PRESS_WAIT_MS = 33000;
 /** A TV control is tried for as long as the TV itself tries it. */
 const CONTROL_WAIT_MS = 25000;
+/** The TV waits 90 s for Ask AI to answer a question. The phone waits a little longer. */
+const ASK_WAIT_MS = 100000;
 /** A live picture's frame may take as long as the TV waits for the camera. */
 const LIVE_WAIT_MS = 10000;
 
@@ -318,8 +328,8 @@ export const api = {
   tvControl: (id: string) => call<void>('POST', '/api/tv', { id }, undefined, CONTROL_WAIT_MS),
   launch: (pkg: string) => call<void>('POST', '/api/launch', { package: pkg }),
   search: (query: string) => call<void>('POST', '/api/search', { query }),
-  /** Asks Ask AI on the TV, where the answer shows. */
-  ask: (question: string) => call<void>('POST', '/api/ask', { question }),
+  /** Asks Ask AI on the TV and waits for its answer, which shows there too. */
+  ask: (question: string) => call<Asked>('POST', '/api/ask', { question }, undefined, ASK_WAIT_MS),
   layout: () => call<Layout>('GET', '/api/layout'),
   setLayout: (l: LayoutPatch) => call<Layout>('PUT', '/api/layout', l),
   plugins: () => call<Plugin[]>('GET', '/api/plugins'),

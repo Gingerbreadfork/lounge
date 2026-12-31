@@ -354,6 +354,84 @@ fn the_words_of_a_turn_can_be_read_while_it_runs_and_are_gone_when_it_ends() {
 }
 
 #[test]
+fn a_question_from_a_phone_waits_for_the_answer_the_tv_gives_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let platform = Arc::new(Recorder::default());
+    let core = Core::open(config, platform.clone()).unwrap();
+    let phone = core.as_phone();
+    assert!(phone.ask("What is on?").unwrap_err().contains("Ask AI is off"));
+    let manifest = format!(r#"{{"id":"{ID}","name":"Helper","version":"1","kinds":["content","assistant"],"fetch_hosts":[],"answers_alone":true}}"#);
+    core.install_plugin(signed(dir.path(), &manifest, &module(&manifest, "[]", "[]")).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(ID.into(), true);
+    core.set_ask_plugin(Some(ID.into()));
+    assert!(phone.ask("  ").unwrap_err().contains("Type a question"));
+    let asked_on_tv = |question: &str| platform.calls.lock().iter().filter(|call| **call == format!("control ask:{question}")).count();
+    let answer = |question: &str, words: &str| serde_json::json!({ "question": question, "kind": "told", "words": words, "titles": [], "model": "small" }).to_string();
+
+    std::thread::scope(|scope| {
+        // The TV is given the question on one line, and the phone waits for what it answers.
+        let waiting = scope.spawn(|| phone.ask("  What   is\non? "));
+        wait_for("the question to reach the TV", || asked_on_tv("What is on?") == 1);
+        // An answer to another question is not this phone's, and one that is no JSON is nobody's.
+        core.ask_answered(answer("Something else", "No."));
+        core.ask_answered("told you".into());
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(!waiting.is_finished());
+        // The app may hand the question back as the person typed it.
+        let said = answer(" What is  on? ", "The news.");
+        core.ask_answered(said.clone());
+        assert_eq!(waiting.join().unwrap(), Ok(lounge_companion::Asked { answer: Some(said), note: None }));
+    });
+    // A question cut where a space stands is the same text for the TV and for its answer.
+    let long = format!("{} and the rest that is cut away", "a".repeat(299));
+    let cut = "a".repeat(299);
+    std::thread::scope(|scope| {
+        let waiting = scope.spawn(|| phone.ask(&long));
+        wait_for("the long question to reach the TV", || asked_on_tv(&cut) == 1);
+        let said = answer(&cut, "That is a long one.");
+        core.ask_answered(said.clone());
+        assert_eq!(waiting.join().unwrap().unwrap().answer, Some(said));
+    });
+    // With nobody waiting an answer goes nowhere, and is not kept for the next to ask.
+    core.ask_answered(answer("What is on?", "Stale."));
+
+    std::thread::scope(|scope| {
+        // A newer question takes the place of one still waiting, which ends with no answer.
+        let first = scope.spawn(|| phone.ask("First?"));
+        wait_for("the first question to reach the TV", || asked_on_tv("First?") == 1);
+        let second = scope.spawn(|| phone.ask("Second?"));
+        assert_eq!(first.join().unwrap(), Ok(lounge_companion::Asked::default()));
+        wait_for("the second question to reach the TV", || asked_on_tv("Second?") == 1);
+        core.ask_answered(answer("First?", "Too late."));
+        let said = answer("Second?", "Here.");
+        core.ask_answered(said.clone());
+        assert_eq!(second.join().unwrap().unwrap().answer, Some(said));
+    });
+
+    // With another app in front the answer still comes, and a note says where else it is.
+    core.set_screen_state(false);
+    std::thread::scope(|scope| {
+        let waiting = scope.spawn(|| phone.ask("Behind?"));
+        wait_for("the question to reach the TV", || asked_on_tv("Behind?") == 1);
+        let said = answer("Behind?", "Yes.");
+        core.ask_answered(said.clone());
+        let asked = waiting.join().unwrap().unwrap();
+        assert_eq!(asked.answer, Some(said));
+        assert!(asked.note.unwrap().contains("another app is still in front"));
+    });
+}
+
+#[test]
 fn live_now_carries_a_row_of_tiles_and_the_guide_the_rest() {
     let dir = tempfile::tempdir().unwrap();
     let config = CoreConfig {

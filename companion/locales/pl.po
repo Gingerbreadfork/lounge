@@ -1814,10 +1814,6 @@ msgid "Searching the TV for “{query}”"
 msgstr "Szukanie „{query}” na telewizorze"
 
 #: src/pages/Remote.svelte
-msgid "Asked on the TV"
-msgstr "Zadano pytanie na telewizorze"
-
-#: src/pages/Remote.svelte
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Nic nie usłyszano. Naciśnij mikrofon i mów."
 
@@ -1919,6 +1915,27 @@ msgstr "Zapytaj AI"
 #: src/pages/Remote.svelte
 msgid "Search the TV"
 msgstr "Szukaj na telewizorze"
+
+#: src/pages/Remote.svelte
+msgid "The TV is thinking…"
+msgstr "Telewizor myśli…"
+
+#. {model} is the name of an AI model, such as llama3
+#: src/pages/Remote.svelte
+msgid "AI answer from {model}"
+msgstr "Odpowiedź AI od modelu {model}"
+
+#: src/pages/Remote.svelte
+msgid "AI answer"
+msgstr "Odpowiedź AI"
+
+#: src/pages/Remote.svelte
+msgid "The TV is asking whether to go ahead. Answer it there."
+msgstr "Telewizor pyta, czy to wykonać. Odpowiedz tam."
+
+#: src/pages/Remote.svelte
+msgid "No answer came. Try again."
+msgstr "Odpowiedź nie nadeszła. Spróbuj ponownie."
 
 #: src/pages/Remote.svelte
 msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."

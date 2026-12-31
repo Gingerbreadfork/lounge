@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { api } from '../lib/api';
+  import { tick } from 'svelte';
+  import { api, explain, type AskAnswer } from '../lib/api';
   import ConnectionPill from '../lib/ConnectionPill.svelte';
   import Icon from '../lib/Icon.svelte';
   import { t, tc } from '../lib/lang.svelte';
-  import { app, done, toast } from '../lib/state.svelte';
+  import { app, done, toast, unpair } from '../lib/state.svelte';
 
 
   let text = $state('');
@@ -112,20 +113,57 @@
     }
   }
   function send() {
+    letGo();
     sendText(t('Sent to Lounge on the TV'), (typed) => api.text(typed));
   }
   function search() {
+    letGo();
     sendText(t('Searching the TV for “{query}”', { query: text.trim() }), (typed) => api.search(typed));
   }
-  // The answer shows on the TV, where what it offers can be opened.
-  function ask() {
-    sendText(t('Asked on the TV'), (typed) => api.ask(typed));
+  /** The question last put to Ask AI, and its answer once the TV has given one. */
+  let asked = $state<{ question: string; waiting: boolean; answer: AskAnswer | null; note: string | null } | null>(null);
+  /** Counts the questions, so an answer to one that was let go changes nothing. */
+  let asking = 0;
+  let card = $state<HTMLElement>();
+  // The answer shows on the TV, where what it offers can be opened, and here once it has come.
+  async function ask() {
+    const typed = text;
+    const question = typed.trim();
+    if (!question || sendingText) return;
+    const turn = ++asking;
+    asked = { question, waiting: true, answer: null, note: null };
+    text = '';
+    try {
+      const came = await api.ask(question);
+      if (turn !== asking || !asked) return;
+      asked = { question, waiting: false, answer: came?.answer ?? null, note: came?.note ?? null };
+      // An answer longer than the room left below the field is brought into sight.
+      await tick();
+      card?.scrollIntoView({ block: 'nearest' });
+    } catch (e: any) {
+      if (e?.status === 401) return unpair();
+      if (turn !== asking) return;
+      // A question the TV did not take goes back in the field, so nothing typed is lost.
+      if (asked) {
+        asked = null;
+        if (!text) text = typed;
+      }
+      toast(explain(e));
+    }
   }
+  /** The card goes once the field is used for something else. */
+  function letGo() {
+    asking++;
+    asked = null;
+  }
+  let answer = $derived(asked?.answer ?? null);
+  let titles = $derived((answer?.titles ?? []).filter((title) => title.trim()));
   let askAi = $derived(app.state?.device.ask === true);
   let link = $derived(text.trim().match(/^https?:\/\/\S+$/) ? text.trim() : null);
   function openLink() {
     if (!link) return;
     const l = link;
+    letGo();
     sendText(t('Opened on the TV'), () => api.open(`url:${l}`));
   }
 
@@ -191,7 +229,7 @@
   <section class="card type">
     <label class="caption" for="type">{t('Type on the TV')}</label>
     <div class="type-row">
-      <input id="type" bind:value={text} placeholder={t('Type, search or paste a link')} enterkeyhint="send" onkeydown={(e) => { if (e.key === 'Enter') send(); }} autocapitalize="off" autocorrect="off" />
+      <input id="type" bind:value={text} placeholder={t('Type, search or paste a link')} enterkeyhint="send" oninput={letGo} onkeydown={(e) => { if (e.key === 'Enter') send(); }} autocapitalize="off" autocorrect="off" />
       {#if Speech}<button class="round" class:listening onclick={voice} aria-label={listening ? t('Stop listening') : t('Speak')}><Icon name="mic" size={22} /></button>{/if}
     </div>
     <div class="type-actions">
@@ -206,6 +244,34 @@
         <button class="btn primary" onclick={search} disabled={!text.trim() || sendingText}>{t('Search the TV')}</button>
       {/if}
     </div>
+    <!-- The region is always there, so a reader hears the answer when it comes. -->
+    <div class="answer-region" role="status">{#if asked}<div class="answer" bind:this={card}>
+      <p class="caption">{asked.question}</p>
+      {#if asked.waiting}
+        <p class="dust">{t('The TV is thinking…')}</p>
+      {:else if !answer}
+        <p>{t('No answer came. Try again.')}</p>
+      {:else if answer.kind === 'told' || answer.kind === 'here'}
+        {#if answer.words}<p>{answer.words}</p>{/if}
+        {#if titles.length > 0}<ul class="titles">{#each titles as title, n (n)}<li>{title}</li>{/each}</ul>{/if}
+        {#if answer.model}
+          <!-- Translators: {model} is the name of an AI model, such as llama3 -->
+          <p class="caption">{t('AI answer from {model}', { model: answer.model })}</p>
+        {:else}
+          <p class="caption">{t('AI answer')}</p>
+        {/if}
+      {:else if answer.kind === 'did'}
+        {#if answer.words}<p>{answer.words}</p>{/if}
+      {:else if answer.kind === 'opened'}
+        <p>{t('Opened on the TV')}</p>
+        {#if titles.length > 0}<ul class="titles">{#each titles as title, n (n)}<li>{title}</li>{/each}</ul>{/if}
+      {:else if answer.kind === 'asks'}
+        <p>{t('The TV is asking whether to go ahead. Answer it there.')}</p>
+      {:else}
+        <p>{answer.words || t('No answer came. Try again.')}</p>
+      {/if}
+      {#if asked.note}<p class="caption">{asked.note}</p>{/if}
+    </div>{/if}</div>
     <p class="caption">{askAi ? t('Paste a link to open it on the TV, or type a question for Ask AI to answer there.') : t('Paste a link to open it on the TV.')}</p>
   </section>
 
@@ -255,4 +321,8 @@
   @keyframes pulse { 50% { transform: scale(1.08); } }
   @media (prefers-reduced-motion: reduce) { .round.listening { animation: none; } }
   .type-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+  /* Empty, the region takes no room, the gap before it included. */
+  .answer-region:empty { margin-top: -10px; }
+  .answer { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--radius); background: var(--velvet); border: 1px solid var(--curtain-edge); overflow-wrap: anywhere; scroll-margin-bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  .titles { margin: 0; padding: 0; list-style: none; color: var(--dust); font-size: 14px; }
 </style>

@@ -2,7 +2,7 @@
 //! failure it hands the phone is a sentence with the cause and the fix.
 
 use crate::{backups, engine, now_ms, plugins, worker, CompanionStatus, CoreError, Inner, PairingInfo};
-use lounge_companion::{reads_as_sentence, sentence_or, AppRef, CompanionActions, DeviceInfo, GroupRef, LayoutDoc, LayoutPatch, LiveRef, NamedRef, Pressed, RowRef, SheetRef, SourceRef};
+use lounge_companion::{reads_as_sentence, sentence_or, AppRef, Asked, CompanionActions, DeviceInfo, GroupRef, LayoutDoc, LayoutPatch, LiveRef, NamedRef, Pressed, RowRef, SheetRef, SourceRef};
 use lounge_plugins::http::{Fetcher, Reach};
 use lounge_words::{mark, t, tr};
 use std::path::{Path, PathBuf};
@@ -86,6 +86,39 @@ pub(crate) const NOT_SAVED: &str = mark!("The TV couldn't save that. Check it ha
 const FRONT_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
 /// The longest question the phone may send to Ask AI.
 const ASK_CHARS: usize = 300;
+/// How long a phone waits for the answer to its question, which may take the model a few
+/// turns. The phone page waits a little longer, in `companion/src/lib/api.ts`.
+const ASK_WAIT: std::time::Duration = std::time::Duration::from_secs(90);
+
+/// A question from a phone that waits for the TV's answer. Letting go of it ends the wait.
+pub(crate) struct PhoneAsk {
+    /// Tells this asking from a newer one that took its place.
+    turn: u64,
+    question: String,
+    answer: crossbeam_channel::Sender<String>,
+}
+
+/// A question as the TV is given it: on one line, and no longer than a phone may send. A cut
+/// leaves no space at the end, so tidying the result again changes nothing.
+fn tidy_question(question: &str) -> String {
+    let cut: String = question.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(ASK_CHARS).collect();
+    cut.trim_end().to_string()
+}
+
+/// Hands an answer Ask AI gave to the phone that waits on the question it answers, if one does.
+pub(crate) fn ask_answered(inner: &Inner, answer_json: &str) {
+    let Ok(answer) = serde_json::from_str::<serde_json::Value>(answer_json) else {
+        tracing::warn!("an answer from Ask AI was not JSON");
+        return;
+    };
+    let Some(question) = answer["question"].as_str().map(tidy_question) else { return };
+    let mut waiting = inner.phone_ask.lock();
+    if waiting.as_ref().is_some_and(|ask| ask.question == question)
+        && let Some(ask) = waiting.take()
+    {
+        let _ = ask.answer.send(answer_json.to_string());
+    }
+}
 
 /// Brings Lounge to the front when another app is there, and says whether it got there. What
 /// opens inside Lounge waits for this, so Lounge's arrival home cannot close it again.
@@ -370,9 +403,10 @@ impl CompanionActions for CoreActions {
         self.inner()?.platform.type_text(text.to_string()).map_err(|e| sentence_or(&e.to_string(), &t!("The TV didn't take the text. Try again.")))
     }
 
-    fn ask(&self, question: &str) -> Result<(), String> {
+    fn ask(&self, question: &str) -> Result<Asked, String> {
+        static ASKED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let inner = self.inner()?;
-        let question = question.split_whitespace().collect::<Vec<_>>().join(" ");
+        let question = tidy_question(question);
         if question.is_empty() {
             return Err(t!("Type a question first."));
         }
@@ -386,13 +420,28 @@ impl CompanionActions for CoreActions {
             }
         }
         let in_front = bring_forward(&inner);
-        let question: String = question.chars().take(ASK_CHARS).collect();
-        inner.platform.control(format!("ask:{question}")).map_err(|e| sentence_or(&e.to_string(), &t!("The TV couldn't take the question. Try again.")))?;
-        if in_front {
-            Ok(())
-        } else {
-            Err(t!("The answer is in Lounge, but another app is still in front on the TV. Press Home to see it."))
+        // The phone waits before the TV is asked, so no answer comes too soon for it. A newer
+        // question takes the place of one still waiting, which then ends with no answer.
+        let turn = ASKED.fetch_add(1, Ordering::Relaxed);
+        let (answer, answered) = crossbeam_channel::bounded(1);
+        *inner.phone_ask.lock() = Some(PhoneAsk { turn, question: question.clone(), answer });
+        let let_go = |inner: &Inner| {
+            let mut waiting = inner.phone_ask.lock();
+            if waiting.as_ref().is_some_and(|ask| ask.turn == turn) {
+                *waiting = None;
+            }
+        };
+        if let Err(e) = inner.platform.control(format!("ask:{question}")) {
+            let_go(&inner);
+            return Err(sentence_or(&e.to_string(), &t!("The TV couldn't take the question. Try again.")));
         }
+        let note = (!in_front).then(|| t!("The answer is in Lounge, but another app is still in front on the TV. Press Home to see it."));
+        // No lock is held through the wait, so nothing else the phone or the TV does waits on it.
+        let answer = answered.recv_timeout(ASK_WAIT).ok();
+        if answer.is_none() {
+            let_go(&inner);
+        }
+        Ok(Asked { answer, note })
     }
 
     fn tell(&self) -> String {

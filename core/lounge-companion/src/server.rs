@@ -689,9 +689,13 @@ async fn search(State(app): State<Shared>, Json(b): Json<SearchBody>) -> Result<
 struct AskBody {
     question: String,
 }
-async fn ask(State(app): State<Shared>, Json(b): Json<AskBody>) -> Result<StatusCode, ApiError> {
-    on_core(&app, move |a| a.ask(&b.question)).await?.map_err(refused(mark!("The TV couldn't take the question. Try again.")))?;
-    Ok(StatusCode::NO_CONTENT)
+/// Answers once the TV has, with its answer and a note beside it, either of which may be
+/// missing. The wait is the launcher's: it lets one question wait at a time and holds no lock.
+async fn ask(State(app): State<Shared>, Json(b): Json<AskBody>) -> Result<Response, ApiError> {
+    let asked = on_core(&app, move |a| a.ask(&b.question)).await?.map_err(refused(mark!("The TV couldn't take the question. Try again.")))?;
+    // An answer that is not JSON is passed on as none.
+    let answer = asked.answer.and_then(|answer| serde_json::from_str::<serde_json::Value>(&answer).ok());
+    Ok(Json(serde_json::json!({ "answer": answer, "note": asked.note })).into_response())
 }
 
 async fn kids(State(app): State<Shared>) -> Result<Response, ApiError> {

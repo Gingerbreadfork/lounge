@@ -1796,10 +1796,6 @@ msgid "Searching the TV for “{query}”"
 msgstr "Hinahanap sa TV ang “{query}”"
 
 #: src/pages/Remote.svelte
-msgid "Asked on the TV"
-msgstr "Itinanong sa TV"
-
-#: src/pages/Remote.svelte
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Walang narinig. Pindutin ang mikropono at magsalita."
 
@@ -1901,6 +1897,27 @@ msgstr "Magtanong sa AI"
 #: src/pages/Remote.svelte
 msgid "Search the TV"
 msgstr "Maghanap sa TV"
+
+#: src/pages/Remote.svelte
+msgid "The TV is thinking…"
+msgstr "Nag-iisip ang TV…"
+
+#. {model} is the name of an AI model, such as llama3
+#: src/pages/Remote.svelte
+msgid "AI answer from {model}"
+msgstr "Sagot ng AI galing sa {model}"
+
+#: src/pages/Remote.svelte
+msgid "AI answer"
+msgstr "Sagot ng AI"
+
+#: src/pages/Remote.svelte
+msgid "The TV is asking whether to go ahead. Answer it there."
+msgstr "Nagtatanong ang TV kung itutuloy. Doon ka sumagot."
+
+#: src/pages/Remote.svelte
+msgid "No answer came. Try again."
+msgstr "Walang dumating na sagot. Subukan ulit."
 
 #: src/pages/Remote.svelte
 msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."

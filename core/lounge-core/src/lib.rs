@@ -1087,6 +1087,8 @@ pub(crate) struct Inner {
     pub tell: tell::Tell,
     /// Whether Kids mode has been told someone is watching since the start, so it is told once.
     pub kids_watched: AtomicBool,
+    /// The question a phone put to Ask AI and still waits on.
+    pub phone_ask: Mutex<Option<companion::PhoneAsk>>,
 }
 
 impl Inner {
@@ -1248,6 +1250,7 @@ impl Core {
             opened_plugin: Mutex::new(None),
             tell,
             kids_watched: AtomicBool::new(false),
+            phone_ask: Mutex::new(None),
         });
         inner.queue_depth.fetch_add(1, Ordering::Relaxed);
         let _ = inner.tx.send(worker::Job::LoadGraph);
@@ -1929,6 +1932,13 @@ impl Core {
                 None => found.about(id).map(|(facts, duration_ms)| item_facts(facts, duration_ms)).unwrap_or_default(),
             })
             .collect()
+    }
+
+    /// Tells the core an answer Ask AI gave, as JSON with the `question` it answers, so that a
+    /// phone waiting on that question is handed it. Call it with every answer.
+    pub fn ask_answered(&self, answer_json: String) {
+        self.count();
+        companion::ask_answered(&self.inner, &answer_json);
     }
 
     /// One turn with the AI model, for Ask AI: a `ChatRequest` as JSON in, a `ChatReply` as JSON
