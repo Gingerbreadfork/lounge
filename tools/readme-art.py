@@ -12,6 +12,7 @@ Needs fonttools.
 import base64
 import os
 import re
+import subprocess
 import sys
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -36,23 +37,52 @@ class Face:
         self.glyphs = self.font.getGlyphSet()
         self.cmap = self.font.getBestCmap()
         self.upm = self.font["head"].unitsPerEm
+        self.weight = self.font["OS/2"].usWeightClass
+        self.other = None
+
+    def glyph(self, c):
+        """The glyph for `c` and the units its em has. A character the app's font lacks, such as
+        a Chinese one, comes from this machine's own font, as it does from the TV's on a TV."""
+        if ord(c) in self.cmap:
+            return self.glyphs, self.glyphs[self.cmap[ord(c)]], self.upm
+        if self.other is None:
+            self.other = Fallback(self.weight)
+        return self.other.glyphs, self.other.glyphs[self.other.cmap[ord(c)]], self.other.upm
 
     def width(self, text, size, tracking=0.0):
-        scale = size / self.upm
-        return sum(self.glyphs[self.cmap[ord(c)]].width * scale + tracking * size for c in text) - tracking * size
+        def advance(c):
+            _, glyph, upm = self.glyph(c)
+            return glyph.width * (size / upm) + tracking * size
+
+        return sum(advance(c) for c in text) - tracking * size
 
     def path(self, text, size, x, y, tracking=0.0, anchor="start"):
         """The outlines of `text` with its baseline at y. `tracking` is in ems."""
-        scale = size / self.upm
         if anchor != "start":
             w = self.width(text, size, tracking)
             x -= w if anchor == "end" else w / 2
-        pen = SVGPathPen(self.glyphs, ntos=num)
+        commands = []
         for c in text:
-            glyph = self.glyphs[self.cmap[ord(c)]]
+            glyphs, glyph, upm = self.glyph(c)
+            scale = size / upm
+            pen = SVGPathPen(glyphs, ntos=num)
             glyph.draw(TransformPen(pen, (scale, 0, 0, -scale, x, y)))
+            commands.append(pen.getCommands())
             x += glyph.width * scale + tracking * size
-        return pen.getCommands()
+        return "".join(commands)
+
+
+class Fallback:
+    """This machine's font for Chinese, found by fontconfig, at a weight."""
+
+    def __init__(self, weight):
+        found = subprocess.run(["fc-match", "--format=%{file}\n%{index}", ":lang=zh-cn"], capture_output=True, text=True).stdout.split("\n")
+        if len(found) != 2 or not os.path.exists(found[0]):
+            sys.exit("a line has a character the app's fonts lack, and fontconfig names no font for Chinese")
+        font = TTFont(found[0], fontNumber=int(found[1]) & 0xFFFF)
+        self.glyphs = font.getGlyphSet(location={"wght": weight}) if "fvar" in font else font.getGlyphSet()
+        self.cmap = font.getBestCmap()
+        self.upm = font["head"].unitsPerEm
 
 
 STYLES = {
