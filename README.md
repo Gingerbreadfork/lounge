@@ -452,7 +452,8 @@ elsewhere. The plugin publisher key is created on first use at `~/.config/lounge
 and never enters the tree.
 
 There are three build types: `debug` installs beside a release as `tv.lounge.launcher.debug`,
-`release` is shrunk with R8 and carries a baseline profile, and `profile` exists only to capture
+`release` is shrunk with R8, which keeps the names in the code as written so a stack trace names
+its functions, and carries a baseline profile, and `profile` exists only to capture
 that profile with `tools/baseline-profile.sh`. Release builds are signed with the debug key unless
 `lounge.storeFile`, `lounge.storePassword`, `lounge.keyAlias` and `lounge.keyPassword` are set in
 `~/.gradle/gradle.properties`.
