@@ -40,10 +40,16 @@ internal fun usualWidth(text: String): String =
 /** Whether the language on screen is Chinese. */
 internal fun inChinese(resources: Resources): Boolean = resources.getString(DesignR.string.language_tag).startsWith("zh")
 
-private val betweenHan = Regex("(?<=\\p{IsHan}) (?=\\p{IsHan})")
-
 /** [text] without a space between two Chinese characters, as a day and a time of day joined by one leave. */
-internal fun closeUp(text: String): String = text.replace(betweenHan, "")
+internal fun closeUp(text: String): String {
+    if (' ' !in text) return text
+    val kept = StringBuilder(text.length)
+    for (i in text.indices) {
+        val between = text[i] == ' ' && i > 0 && i < text.lastIndex && isHan(text.codePointBefore(i)) && isHan(text.codePointAt(i + 1))
+        if (!between) kept.append(text[i])
+    }
+    return kept.toString()
+}
 
 /** What stands between the parts of a line in the language on screen: "Lounge 1.2.5, 31 December 2026". */
 internal fun comma(resources: Resources): String = if (inChinese(resources)) "，" else ", "

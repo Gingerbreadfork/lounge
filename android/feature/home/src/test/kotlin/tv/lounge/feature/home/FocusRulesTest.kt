@@ -213,6 +213,9 @@ class FocusRulesTest {
             assertTrue(said(resources, true), "星期五 15:30" in said(resources, true))
         }
         assertEquals("Kids mode ends Friday at 3:30 PM", closeUp("Kids mode ends Friday at 3:30 PM"))
+        assertEquals("星期五下午 3:30 到期", closeUp("星期五 下午 3:30 到期"))
+        assertEquals("一二三 A 四", closeUp("一 二 三 A 四"))
+        assertEquals(" 一 ", closeUp(" 一 "))
     }
 
     @Test
