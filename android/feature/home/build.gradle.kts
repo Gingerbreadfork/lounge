@@ -48,3 +48,8 @@ dependencies {
     testImplementation(libs.compose.ui.test.manifest)
     debugImplementation(libs.compose.ui.tooling)
 }
+
+// PatternsTest reads every module's code, so a change to any of it runs the tests again.
+tasks.withType<Test>().configureEach {
+    inputs.files(fileTree(rootDir) { include("*/src/main/**/*.kt", "*/*/src/main/**/*.kt") }).withPathSensitivity(PathSensitivity.RELATIVE)
+}
