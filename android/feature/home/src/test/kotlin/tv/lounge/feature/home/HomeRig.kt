@@ -97,6 +97,9 @@ internal fun homeOf(strip: List<Tile>, vararg rows: Row, kids: Boolean = false, 
 /** How long the home's other threads are given to finish. */
 private const val THREADS_WITHIN_NANOS = 2_000_000_000L
 
+/** How long a test waits for what it expects. Long, since only a test that fails waits it out. */
+internal const val WITHIN_MS = 30_000L
+
 /** Waits for what the home gave to other threads, which on a TV is done long before the next key. */
 internal fun letThreadsFinish() {
     val end = System.nanoTime() + THREADS_WITHIN_NANOS

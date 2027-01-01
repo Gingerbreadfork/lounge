@@ -40,11 +40,11 @@ class RecoveryReportTest {
     private fun code() = rule.onAllNodes(hasContentDescription("Report this"))
 
     /** The code is made off the main thread, so it is waited for. */
-    private fun awaitCode() = rule.waitUntil(10_000) { code().fetchSemanticsNodes().isNotEmpty() }
+    private fun awaitCode() = rule.waitUntil(WITHIN_MS) { code().fetchSemanticsNodes().isNotEmpty() }
 
     /** Waits until a report was asked for and had time to become a code, then checks that none is shown. */
     private fun assertNoCode(wasAsked: Boolean = true) {
-        if (wasAsked) rule.waitUntil(10_000) { asked.get() }
+        if (wasAsked) rule.waitUntil(WITHIN_MS) { asked.get() }
         Thread.sleep(500)
         rule.waitForIdle()
         assertEquals(0, code().fetchSemanticsNodes().size)

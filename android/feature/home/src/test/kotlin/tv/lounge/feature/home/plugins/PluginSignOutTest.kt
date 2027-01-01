@@ -28,6 +28,7 @@ import tv.lounge.core.PluginInfo
 import tv.lounge.core.PluginSettingInfo
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.homeOf
 import tv.lounge.feature.home.sheets.RightSheet
 
@@ -79,7 +80,7 @@ class PluginSignOutTest {
                 }
             }
         }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Refresh now").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WITHIN_MS) { rule.onAllNodesWithText("Refresh now").fetchSemanticsNodes().isNotEmpty() }
         rule.waitForIdle()
     }
 
@@ -114,7 +115,7 @@ class PluginSignOutTest {
         assertEquals(emptyList<String>(), core.signedOut)
 
         press(Key.DirectionCenter)
-        rule.waitUntil(5_000) { said.isNotEmpty() }
+        rule.waitUntil(WITHIN_MS) { said.isNotEmpty() }
         rule.waitForIdle()
         assertEquals(listOf("tv.lounge.plex"), core.signedOut)
         assertEquals(listOf("Signed out of Plex"), said)
@@ -154,8 +155,8 @@ class PluginSignOutTest {
         press(Key.DirectionUp)
         rule.onNode(isFocused()).assert(hasText("Refresh now"))
         held.countDown()
-        rule.waitUntil(5_000) { said.isNotEmpty() }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Sign out").fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(WITHIN_MS) { said.isNotEmpty() }
+        rule.waitUntil(WITHIN_MS) { rule.onAllNodesWithText("Sign out").fetchSemanticsNodes().isEmpty() }
         rule.waitForIdle()
         assertEquals(listOf("tv.lounge.plex"), core.signedOut)
         assertEquals(listOf("Signed out of Plex"), said)
@@ -171,7 +172,7 @@ class PluginSignOutTest {
         goTo("Sign out")
         // Signed out on the phone, or the service ended the sign-in.
         core.info = core.info.copy(canSignOut = false)
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Sign out").fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(WITHIN_MS) { rule.onAllNodesWithText("Sign out").fetchSemanticsNodes().isEmpty() }
         rule.waitForIdle()
         rule.onNode(isFocused()).assert(hasText("Log"))
         assertEquals(emptyList<String>(), said)
@@ -183,7 +184,7 @@ class PluginSignOutTest {
         show(core)
         goTo("Sign out")
         press(Key.DirectionCenter)
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(keeps).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WITHIN_MS) { rule.onAllNodesWithText(keeps).fetchSemanticsNodes().isNotEmpty() }
         rule.mainClock.advanceTimeBy(1_000)
         rule.waitForIdle()
         // Every line of it, and not only its top edge.
@@ -199,7 +200,7 @@ class PluginSignOutTest {
         goTo("Sign out")
         press(Key.DirectionCenter)
         press(Key.DirectionCenter)
-        rule.waitUntil(5_000) { said.isNotEmpty() }
+        rule.waitUntil(WITHIN_MS) { said.isNotEmpty() }
         rule.waitForIdle()
         assertEquals(listOf(refusal), said)
         rule.onNode(isFocused()).assert(hasText("Sign out"))

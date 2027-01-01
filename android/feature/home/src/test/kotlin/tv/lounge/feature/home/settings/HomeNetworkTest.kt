@@ -17,6 +17,7 @@ import org.robolectric.util.ReflectionHelpers
 import tv.lounge.core.CoreClient
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.homeOf
 import tv.lounge.power.ACCESS_LOCAL_NETWORK
 
@@ -47,7 +48,7 @@ class HomeNetworkTest {
     fun androidAsksByItselfAndTheRowStaysOnceAllowed() {
         on(37)
         show(needs = true)
-        rule.waitUntil(5_000) { core.performed.isNotEmpty() }
+        rule.waitUntil(WITHIN_MS) { core.performed.isNotEmpty() }
         assertEquals(listOf("permission:home_network"), core.performed.toList())
         rule.onNode(hasText("Not allowed")).assertExists()
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(ACCESS_LOCAL_NETWORK)

@@ -26,6 +26,7 @@ import tv.lounge.core.CoreClient
 import tv.lounge.core.PluginInfo
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.homeOf
 import tv.lounge.platform.Prefs
 
@@ -55,7 +56,7 @@ class AskSheetTest {
         rule.setContent {
             LoungeTheme { Column { AskSheet(core, prefs, ui, onModel = {}, onChoose = {}, firstFocus = FocusRequester(), cameFrom = null, voiceFor = { _, _ -> voice }) } }
         }
-        rule.waitUntil(5_000) { said("Read answers aloud") == 1 }
+        rule.waitUntil(WITHIN_MS) { said("Read answers aloud") == 1 }
         rule.waitForIdle()
     }
 

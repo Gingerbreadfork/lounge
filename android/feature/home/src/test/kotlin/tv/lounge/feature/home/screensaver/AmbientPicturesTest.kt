@@ -23,6 +23,7 @@ import tv.lounge.core.CoreClient
 import tv.lounge.core.Wallpaper
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.testSnapshot
 
 /** Which picture the screensaver names when one of its files cannot be read. */
@@ -61,12 +62,12 @@ class AmbientPicturesTest {
         val pictures = listOf(wallpaper("Gone", false), wallpaper("There", true), wallpaper("Lost", true), wallpaper("After", true))
         val core = CoreClient(ShownCore(testSnapshot().copy(wallpapers = pictures)))
         rule.setContent { LoungeTheme { AmbientScreen(core, rememberAmbientRoom(core), preview = true) } }
-        rule.waitUntil(5_000) { named("There") }
+        rule.waitUntil(WITHIN_MS) { named("There") }
         rule.onNodeWithText("Gone").assertDoesNotExist()
         // One that goes while the screensaver is up is passed over at its turn.
         File(cache, "Lost.png").delete()
         rule.mainClock.advanceTimeBy(SLIDE_MS)
-        rule.waitUntil(5_000) { named("After") }
+        rule.waitUntil(WITHIN_MS) { named("After") }
         rule.onNodeWithText("Lost").assertDoesNotExist()
     }
 

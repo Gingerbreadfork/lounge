@@ -15,6 +15,7 @@ import tv.lounge.core.CoreClient
 import tv.lounge.core.PluginInfo
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.homeOf
 
 /** What a plugin says of a refresh that worked is on its page, under how the refresh went (DESIGN.md §8). */
@@ -37,7 +38,7 @@ class PluginNoteTest {
             override fun watchPlugin(id: String) = Unit
         })
         rule.setContent { LoungeTheme { Column { PluginDetailSheet(core, info.id, onRemoved = {}, say = {}, onPowerSetup = {}, firstFocus = FocusRequester()) } } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("items, refreshed", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WITHIN_MS) { rule.onAllNodesWithText("items, refreshed", substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

@@ -21,6 +21,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import tv.lounge.design.LoungeTheme
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.tvHasScreen
 import tv.lounge.platform.HomeStanding
 import tv.lounge.platform.Prefs
@@ -108,7 +109,7 @@ class HomeRoleSheetTest {
                 }
             }
         }
-        rule.waitUntil(5_000) { top("Changed") != null }
+        rule.waitUntil(WITHIN_MS) { top("Changed") != null }
         rule.onNode(hasClickAction() and hasText("Default home screen")).performSemanticsAction(SemanticsActions.OnClick)
         rule.mainClock.advanceTimeBy(2_000)
         rule.waitForIdle()

@@ -27,6 +27,7 @@ import tv.lounge.design.LoungeVisuals
 import tv.lounge.design.UiSound
 import tv.lounge.feature.home.Overlay
 import tv.lounge.feature.home.R
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.about.UpdateWord
 import tv.lounge.feature.home.larger
 import tv.lounge.feature.home.menuItemsFor
@@ -268,7 +269,7 @@ class SettingsPagesTest {
             rule.onNode(hasText("Theme")).assert(hasText("High contrast"))
             press("Theme")
             assertEquals(emptyList<Prefs.Theme>(), themesSet)
-            rule.waitUntil(5_000) { runBlocking { prefs.all.first().ownTheme } == sea }
+            rule.waitUntil(WITHIN_MS) { runBlocking { prefs.all.first().ownTheme } == sea }
         } finally {
             runBlocking {
                 prefs.deleteOwnTheme(sea.id)
@@ -456,7 +457,7 @@ class SettingsPagesTest {
         show(SettingsSection.Look, ui = Prefs.UiPrefs(showClock = true))
         try {
             press("Clock")
-            rule.waitUntil(5_000) { runBlocking { !prefs.all.first().showClock } }
+            rule.waitUntil(WITHIN_MS) { runBlocking { !prefs.all.first().showClock } }
         } finally {
             // The store is shared by every test here, so it is left as a new TV has it.
             runBlocking { prefs.setShowClock(true) }
@@ -476,7 +477,7 @@ class SettingsPagesTest {
         rule.onNode(hasText("Grinch mode", substring = true)).assertDoesNotExist()
         try {
             press("Holiday logos")
-            rule.waitUntil(5_000) { runBlocking { !prefs.all.first().holidayMarks } }
+            rule.waitUntil(WITHIN_MS) { runBlocking { !prefs.all.first().holidayMarks } }
         } finally {
             runBlocking { prefs.setHolidayMarks(true) }
         }

@@ -30,6 +30,7 @@ import tv.lounge.core.PluginSettingInfo
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.HomeRig
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.homeOf
 import tv.lounge.feature.home.plugins.PluginDetailSheet
 import tv.lounge.feature.home.testRow
@@ -122,7 +123,7 @@ class SheetMemoryTest {
         core.list = listOf(plugin("one", true, listOf(server("http://new"))))
         val memory = SheetMemory().apply { plugins = listOf(plugin("one", true, listOf(server("http://old")))) }
         rule.setContent { LoungeTheme { Column { PluginDetailSheet(CoreClient(core), "one", onRemoved = {}, say = {}, onPowerSetup = {}, firstFocus = FocusRequester(), memory = memory) } } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("http://new", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(WITHIN_MS) { rule.onAllNodesWithText("http://new", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         says("http://old", 0)
     }
 
@@ -145,7 +146,7 @@ class SheetMemoryTest {
         began.await()
         rule.runOnUiThread { memory.edited() }
         goOn.countDown()
-        rule.waitUntil(5_000) { found != null }
+        rule.waitUntil(WITHIN_MS) { found != null }
         assertEquals(2, found)
     }
 }

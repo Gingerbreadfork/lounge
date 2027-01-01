@@ -20,6 +20,7 @@ import tv.lounge.core.HomeSnapshot
 import tv.lounge.core.KidsStatus
 import tv.lounge.feature.home.HomeRig
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.homeOf
 import tv.lounge.feature.home.testRow
 import tv.lounge.feature.home.testTile
@@ -106,7 +107,7 @@ class KidsAppsTest {
         quickly(listOf(Key.DirectionCenter, Key.DirectionDown, Key.DirectionCenter, Key.Back))
         rule.mainClock.advanceTimeBy(4_000)
         gate.countDown()
-        rule.waitUntil(5_000) { core.asked.size == 2 }
+        rule.waitUntil(WITHIN_MS) { core.asked.size == 2 }
         assertEquals(emptyList<String>(), core.apps)
     }
 

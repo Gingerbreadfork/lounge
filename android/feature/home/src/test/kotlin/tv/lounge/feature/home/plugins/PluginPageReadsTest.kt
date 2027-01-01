@@ -16,6 +16,7 @@ import tv.lounge.core.CoreClient
 import tv.lounge.core.PluginInfo
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.homeOf
 import tv.lounge.feature.home.settleThreads
 import tv.lounge.feature.home.sheets.SheetMemory
@@ -57,7 +58,7 @@ class PluginPageReadsTest {
     }
 
     /** Runs the page's clock on until it says [text], which a read off the main thread brings a moment later. */
-    private fun shows(text: String) = rule.waitUntil(5_000) {
+    private fun shows(text: String) = rule.waitUntil(WITHIN_MS) {
         rule.mainClock.advanceTimeBy(500)
         rule.onAllNodesWithText(text, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     }

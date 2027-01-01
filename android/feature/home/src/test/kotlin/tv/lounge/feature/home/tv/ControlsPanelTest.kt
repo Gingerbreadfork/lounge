@@ -37,6 +37,7 @@ import tv.lounge.core.PlatformException
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.WITHIN_MS
 import tv.lounge.feature.home.sheets.RightSheet
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.testRow
@@ -148,7 +149,7 @@ class ControlsPanelTest {
         press(Key.DirectionUp)
         assertTrue(focused(), focused().startsWith("Lamp"))
         press(Key.DirectionCenter)
-        rule.waitUntil(5_000) { core.performed == listOf("open:Lamp") }
+        rule.waitUntil(WITHIN_MS) { core.performed == listOf("open:Lamp") }
         // Nothing that lets someone in is offered, and Power Setup is spoken of rather than its rows left dead.
         assertEquals(0, rule.onAllNodes(hasText("Lock", substring = true)).fetchSemanticsNodes().size)
         assertEquals(1, rule.onAllNodes(hasText("Power Setup isn't connected", substring = true)).fetchSemanticsNodes().size)
@@ -166,7 +167,7 @@ class ControlsPanelTest {
         focused()
         assertEquals(0, left)
         rule.runOnUiThread { core.listener!!.onSnapshot(homeWith(thing("Lamp", "light")).copy(revision = 2uL, kids = true)) }
-        rule.waitUntil(5_000) { rule.waitForIdle(); left == 1 }
+        rule.waitUntil(WITHIN_MS) { rule.waitForIdle(); left == 1 }
     }
 
     @Test
@@ -192,10 +193,10 @@ class ControlsPanelTest {
         press(Key.DirectionDown)
         assertTrue(focused(), focused().contains("Off"))
         press(Key.DirectionCenter)
-        rule.waitUntil(5_000) { focused().contains("Didn't work") }
+        rule.waitUntil(WITHIN_MS) { focused().contains("Didn't work") }
         answer = Result.success(Performed("Movie time set"))
         press(Key.DirectionCenter)
-        rule.waitUntil(5_000) { focused().contains("Movie time set") }
+        rule.waitUntil(WITHIN_MS) { focused().contains("Movie time set") }
         rule.mainClock.advanceTimeBy(SENT_MS + 500)
         assertFalse(focused(), focused().contains("Movie time set"))
     }

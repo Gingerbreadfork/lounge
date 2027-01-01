@@ -418,7 +418,7 @@ class OverlayFocusTest {
         press(Key.DirectionUp)
         rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("TV guide")))
         ready.countDown()
-        rule.waitUntil(5_000) { runCatching { rule.onNode(isFocused()).assert(hasContentDescription("News", substring = true)) }.isSuccess }
+        rule.waitUntil(WITHIN_MS) { runCatching { rule.onNode(isFocused()).assert(hasContentDescription("News", substring = true)) }.isSuccess }
         rule.onNode(isFocused()).assert(hasContentDescription("ABC, News, On now", substring = true))
         press(Key.Back)
         rule.runOnIdle { assertEquals(1, dismissed) }

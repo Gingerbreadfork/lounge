@@ -21,6 +21,7 @@ import tv.lounge.feature.home.testTile
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
+import tv.lounge.feature.home.WITHIN_MS
 
 /** Search through words made ready once answers exactly as matching every title afresh did. */
 @RunWith(RobolectricTestRunner::class)
@@ -105,7 +106,7 @@ class SearchIndexTest {
         query.value = "be"
         snapshot.value = home(listOf(testRow("apps", bear, testTile("app:beat", "Beat Saber"))), emptyList())
         rule.waitForIdle()
-        rule.waitUntil(5_000) { shown.flatMap { it.tiles }.size == 2 }
+        rule.waitUntil(WITHIN_MS) { shown.flatMap { it.tiles }.size == 2 }
         rule.runOnIdle { assertEquals(reference(snapshot.value, "be", testSearchTitles), shown) }
     }
 

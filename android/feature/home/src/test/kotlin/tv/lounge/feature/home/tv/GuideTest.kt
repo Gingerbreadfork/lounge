@@ -24,6 +24,7 @@ import tv.lounge.core.Guide
 import tv.lounge.core.GuideChannel
 import tv.lounge.core.GuideProgramme
 import tv.lounge.design.LoungeTheme
+import tv.lounge.feature.home.WITHIN_MS
 
 /** Where the TV guide opens and how the channel keys move through it (DESIGN.md §5.4). */
 @OptIn(ExperimentalTestApi::class)
@@ -74,7 +75,7 @@ class GuideTest {
                 }
             }
         }
-        rule.waitUntil(5_000) { "on" in focused() }
+        rule.waitUntil(WITHIN_MS) { "on" in focused() }
     }
 
     @Test
@@ -127,7 +128,7 @@ class GuideTest {
                 }
             }
         }
-        rule.waitUntil(5_000) { "on" in focused() }
+        rule.waitUntil(WITHIN_MS) { "on" in focused() }
     }
 
     /** What has focus says of itself: nothing for the heading, and null when nothing has focus. */
@@ -137,7 +138,7 @@ class GuideTest {
     /** Runs the guide's clock on to its next read and waits until focus is on what [starts] names. */
     private fun nextRead(starts: String) {
         rule.mainClock.advanceTimeBy(60_000)
-        rule.waitUntil(5_000) { inFocus()?.let { if (starts.isEmpty()) it.isEmpty() else it.startsWith(starts) } == true }
+        rule.waitUntil(WITHIN_MS) { inFocus()?.let { if (starts.isEmpty()) it.isEmpty() else it.startsWith(starts) } == true }
     }
 
     @Test
