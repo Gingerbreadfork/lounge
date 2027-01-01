@@ -2,7 +2,7 @@ package tv.lounge.feature.home.plugins
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals

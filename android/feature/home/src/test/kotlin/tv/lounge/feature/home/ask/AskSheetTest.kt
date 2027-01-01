@@ -4,7 +4,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
