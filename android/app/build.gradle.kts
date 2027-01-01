@@ -17,8 +17,8 @@ android {
         applicationId = "tv.lounge.launcher"
         minSdk = 28
         targetSdk = 37
-        versionCode = 44
-        versionName = "1.2.6"
+        versionCode = 45
+        versionName = "1.2.7"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
