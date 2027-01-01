@@ -16,4 +16,6 @@
     <string name="recovery_turn_home_on">Reactivați %1$s</string>
     <string name="recovery_home_stuck">%1$s nu s-a deschis. În setările televizorului, deschideți Aplicații ca să-l găsiți.</string>
     <string name="recovery_still_wont_open">Tot nu se deschide.</string>
+    <string name="recovery_report_title">Raportați problema</string>
+    <string name="recovery_report_about">Scanați codul cu un telefon ca să începeți un raport pe GitHub. Conține versiunea Lounge, modelul televizorului și versiunea de Android, felul în care s-a închis Lounge și ultimele rânduri din jurnal. Nu se trimite nimic până nu îl publicați de pe telefon.</string>
 </resources>

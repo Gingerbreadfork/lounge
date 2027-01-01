@@ -1,5 +1,6 @@
 package tv.lounge.feature.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -8,28 +9,38 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tv.lounge.design.ButtonKind
 import tv.lounge.design.Dimens
 import tv.lounge.design.LoungeButton
@@ -54,9 +65,8 @@ private sealed interface Stuck {
 
 /**
  * Shown in place of the home when the core will not open, so the TV is never left without a way
- * on. [onTryAgain] returns when the attempt is over; if it worked, the caller shows the home.
- * [onOpenSettings] and [onOtherHome] return false when nothing could be opened. Where a newer
- * build could be the way out, a button walks [updates] from a look to the install.
+ * on: try again, start fresh, look for a newer build through [updates], or leave for the TV's
+ * settings or another home. [report] gives a link to a filled-in report, shown as a code to scan.
  */
 @Composable
 fun RecoveryScreen(
@@ -66,6 +76,7 @@ fun RecoveryScreen(
     onTryAgain: suspend (fresh: Boolean) -> Unit,
     onOpenSettings: () -> Boolean,
     onOtherHome: (OtherHome) -> Boolean,
+    report: (suspend () -> String?)? = null,
 ) {
     val colors = LoungeTheme.colors
     val type = LoungeTheme.typography
@@ -83,6 +94,11 @@ fun RecoveryScreen(
     // What the updater says before it hands over to one of Android's screens.
     var updateHint by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(updates) { updates.hints.collect { updateHint = it } }
+    // A full TV says what is wrong by itself. Anything else is worth a report. The code is made
+    // off the main thread, and a fault in making it leaves the screen without one.
+    val code by produceState<Qr?>(null, report, reason) {
+        value = if (reason == RecoveryReason.StorageFull) null else withContext(Dispatchers.Default) { runCatching { report?.invoke()?.let { Qr.of(it.toByteArray()) } }.getOrNull() }
+    }
     // Buttons stay enabled while an attempt runs, so focus never falls off the one just pressed.
     fun attempt(fresh: Boolean) {
         if (busy) return
@@ -105,6 +121,7 @@ fun RecoveryScreen(
             .focusGroup(),
         contentAlignment = Alignment.CenterStart,
     ) {
+        code?.let { ReportCode(it, Modifier.align(Alignment.CenterEnd)) }
         Column(Modifier.width(1100.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
             // A heading and a live region: TalkBack says it as the screen comes up.
             Text(stringResource(R.string.recovery_title), style = type.displayL, color = colors.limelight, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
@@ -179,6 +196,51 @@ fun RecoveryScreen(
         }
     }
 }
+
+/**
+ * A code that opens a report of this start on a phone, with a line on what it holds. It is drawn
+ * dark on light in whole pixels, as a phone's camera reads it best.
+ */
+@Composable
+private fun ReportCode(code: Qr, modifier: Modifier = Modifier) {
+    val colors = LoungeTheme.colors
+    val type = LoungeTheme.typography
+    val title = stringResource(R.string.recovery_report_title)
+    // Larger text under the code leaves it less room.
+    val side = if (LocalDensity.current.fontScale > 1.2f) REPORT_CODE_SMALL else REPORT_CODE
+    Column(modifier.width(REPORT_CODE), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Canvas(
+            Modifier
+                .size(side)
+                .clip(RoundedCornerShape(16.dp))
+                .background(colors.limelight)
+                .semantics { contentDescription = title },
+        ) {
+            // The standard asks for four clear modules around a code.
+            val across = code.size + 8
+            val module = kotlin.math.floor(size.minDimension / across)
+            val start = kotlin.math.floor((size.minDimension - module * across) / 2f) + module * 4
+            for (y in 0 until code.size) {
+                var x = 0
+                while (x < code.size) {
+                    if (!code[x, y]) {
+                        x++
+                        continue
+                    }
+                    val from = x
+                    while (x < code.size && code[x, y]) x++
+                    drawRect(colors.velvet, Offset(start + from * module, start + y * module), Size((x - from) * module, module))
+                }
+            }
+        }
+        Text(title, style = type.title, color = colors.limelight, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.recovery_report_about), style = type.meta, color = colors.dust)
+    }
+}
+
+/** How wide and tall the report's code is, and how wide beside larger text. */
+private val REPORT_CODE = 540.dp
+private val REPORT_CODE_SMALL = 460.dp
 
 /** What the update button does next, for where the updater stands. */
 @Composable

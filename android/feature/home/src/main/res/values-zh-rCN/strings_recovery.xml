@@ -16,4 +16,6 @@
     <string name="recovery_turn_home_on">重新启用“%1$s”</string>
     <string name="recovery_home_stuck">没能打开“%1$s”。在电视的设置里打开“应用”，就能找到它。</string>
     <string name="recovery_still_wont_open">还是打不开。</string>
+    <string name="recovery_report_title">反馈问题</string>
+    <string name="recovery_report_about">用手机扫描二维码，开始在 GitHub 上填写反馈。二维码里有 Lounge 的版本、电视的型号和 Android 版本、Lounge 关闭的方式，以及最后几行日志。从手机提交之前，不会发送任何内容。</string>
 </resources>

@@ -138,7 +138,7 @@ class UpdateManager(
     private val context: Context,
     private val power: PowerSetup,
     val currentVersion: String,
-    private val repo: String = "Gingerbreadfork/lounge",
+    val repo: String = "Gingerbreadfork/lounge",
     private val installTimeoutMs: Long = INSTALL_TIMEOUT_MS,
     private val tvNow: () -> TvNow = { TvNow() },
 ) {

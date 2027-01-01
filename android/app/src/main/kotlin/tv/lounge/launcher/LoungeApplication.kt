@@ -142,7 +142,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         startedAt = android.os.SystemClock.uptimeMillis()
         // Counted first, so a start that ends anywhere after this line is one the guard knows of.
         val mayOpen = startGuard.begin()
-        if (!saysHowEnded) noteCrashes()
+        noteCrashes()
         super.onCreate()
         platform = AndroidPlatform(this)
         platform.showAlert = { alert -> alerts.show(alert) }
@@ -425,11 +425,15 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         nextUtcOffset().let { (atMs, minutes) -> it.setNextUtcOffset(atMs, minutes) }
     }
 
-    /** Has an error nobody caught told to the guard before Android ends the process for it. */
+    /**
+     * Has an error nobody caught kept for a report before Android ends the process for it, and
+     * told to the guard where Android will not say afterwards how the process ended.
+     */
     private fun noteCrashes() {
         val android = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching { startGuard.crashed() }
+            if (!saysHowEnded) runCatching { startGuard.crashed() }
+            runCatching { tv.lounge.platform.StartReport.noteCrash(this, thread, error) }
             android?.uncaughtException(thread, error)
         }
     }

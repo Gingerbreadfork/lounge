@@ -16,4 +16,6 @@
     <string name="recovery_turn_home_on">Aktifkan lagi %1$s</string>
     <string name="recovery_home_stuck">%1$s tidak terbuka. Di setelan TV, buka Aplikasi untuk menemukannya.</string>
     <string name="recovery_still_wont_open">Masih tidak mau terbuka.</string>
+    <string name="recovery_report_title">Laporkan masalah ini</string>
+    <string name="recovery_report_about">Pindai kode dengan ponsel untuk memulai laporan di GitHub. Isinya versi Lounge, model TV dan versi Android, cara Lounge tertutup, dan beberapa baris terakhir lognya. Tidak ada yang dikirim sampai Anda mengirimkannya dari ponsel.</string>
 </resources>

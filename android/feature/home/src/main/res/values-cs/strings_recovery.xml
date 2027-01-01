@@ -16,4 +16,6 @@
     <string name="recovery_turn_home_on">Znovu zapnout %1$s</string>
     <string name="recovery_home_stuck">%1$s se neotevřela. V nastavení televize ji najdete v části Aplikace.</string>
     <string name="recovery_still_wont_open">Pořád se neotevírá.</string>
+    <string name="recovery_report_title">Nahlásit problém</string>
+    <string name="recovery_report_about">Naskenujte kód telefonem a začněte hlášení na GitHubu. Obsahuje verzi Lounge, model televize a verzi Androidu, to, jak se Lounge zavřelo, a poslední řádky jeho protokolu. Nic se neodešle, dokud hlášení z telefonu neodešlete.</string>
 </resources>

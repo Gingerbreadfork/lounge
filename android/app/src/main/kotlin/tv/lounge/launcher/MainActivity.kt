@@ -412,6 +412,14 @@ class MainActivity : ComponentActivity() {
         return action != android.provider.Settings.ACTION_SETTINGS && runCatching { startActivity(details) }.isSuccess
     }
 
+    /** What the recovery screen shows for [reason], in the words of a report, which is read by whoever mends Lounge. */
+    private fun reportWords(reason: RecoveryReason): String = when (reason) {
+        RecoveryReason.Crashed -> "closed by itself at its last starts"
+        RecoveryReason.Storage -> "its saved layout and settings did not open"
+        RecoveryReason.StorageFull -> "the storage is full"
+        RecoveryReason.Other -> "the core did not load"
+    }
+
     /** Stands in for the home when the core will not open: try again, start fresh, or leave for another home. */
     private fun showRecovery(app: LoungeApplication, startPrefs: Prefs.UiPrefs) {
         val problem = mutableStateOf(app.coreError)
@@ -429,12 +437,23 @@ class MainActivity : ComponentActivity() {
                     visuals = LoungeVisuals.Lite,
                 ) {
                     val error = problem.value
+                    val reason = when {
+                        filesDir.usableSpace < LOW_STORAGE_BYTES || error is CoreException.DiskFull -> RecoveryReason.StorageFull
+                        error == null && app.heldBack -> RecoveryReason.Crashed
+                        error is CoreException.Storage -> RecoveryReason.Storage
+                        else -> RecoveryReason.Other
+                    }
                     RecoveryScreen(
-                        reason = when {
-                            filesDir.usableSpace < LOW_STORAGE_BYTES || error is CoreException.DiskFull -> RecoveryReason.StorageFull
-                            error == null && app.heldBack -> RecoveryReason.Crashed
-                            error is CoreException.Storage -> RecoveryReason.Storage
-                            else -> RecoveryReason.Other
+                        reason = reason,
+                        report = androidx.compose.runtime.remember(error, reason) {
+                            suspend {
+                                withContext(Dispatchers.IO) {
+                                    runCatching {
+                                        val lines = tv.lounge.platform.StartReport.lines(applicationContext, reportWords(reason), error)
+                                        tv.lounge.platform.StartReport.link(updates.repo, "Lounge ${updates.currentVersion} couldn't start", lines)
+                                    }.getOrNull()
+                                }
+                            }
                         },
                         otherHomes = otherHomes,
                         updates = updates,

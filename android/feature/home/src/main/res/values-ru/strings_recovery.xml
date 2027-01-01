@@ -16,4 +16,6 @@
     <string name="recovery_turn_home_on">Снова включить «%1$s»</string>
     <string name="recovery_home_stuck">Не удалось открыть «%1$s». Найдите это приложение в настройках телевизора, раздел «Приложения».</string>
     <string name="recovery_still_wont_open">По-прежнему не открывается.</string>
+    <string name="recovery_report_title">Сообщить о проблеме</string>
+    <string name="recovery_report_about">Отсканируйте код телефоном, чтобы начать отчёт на GitHub. В нём версия Lounge, модель телевизора и версия Android, то, как закрылся Lounge, и последние строки его журнала. Ничего не отправляется, пока вы не опубликуете отчёт с телефона.</string>
 </resources>

@@ -26,4 +26,8 @@
     <!-- %1$s is the name of another home screen. Apps is a place in the TV's own settings. -->
     <string name="recovery_home_stuck">%1$s didn\'t open. In the TV\'s settings, open Apps to find it.</string>
     <string name="recovery_still_wont_open">It still won\'t open.</string>
+    <!-- Beside a code on this screen that a phone scans to open a report of what went wrong, ready to post. -->
+    <string name="recovery_report_title">Report this</string>
+    <!-- GitHub is where Lounge's faults are reported. Nothing leaves the TV by this: the phone shows the report before it is posted. -->
+    <string name="recovery_report_about">Scan the code with a phone to start a report on GitHub. It holds Lounge\'s version, the TV\'s model and Android version, how Lounge closed and its last few log lines. Nothing is sent until you post it from the phone.</string>
 </resources>

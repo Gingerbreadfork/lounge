@@ -16,4 +16,6 @@
     <string name="recovery_turn_home_on">I-on ulit ang %1$s</string>
     <string name="recovery_home_stuck">Hindi bumukas ang %1$s. Sa mga setting ng TV, buksan ang Mga App para hanapin ito.</string>
     <string name="recovery_still_wont_open">Hindi pa rin ito bumubukas.</string>
+    <string name="recovery_report_title">I-report ito</string>
+    <string name="recovery_report_about">I-scan ang code gamit ang telepono para magsimula ng report sa GitHub. Laman nito ang bersyon ng Lounge, ang modelo at bersyon ng Android ng TV, kung paano nagsara ang Lounge, at ang mga huling linya ng log nito. Walang ipapadala hangga\'t hindi mo ito ipino-post mula sa telepono.</string>
 </resources>

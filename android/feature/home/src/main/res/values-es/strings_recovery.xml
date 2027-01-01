@@ -16,4 +16,6 @@
     <string name="recovery_turn_home_on">Volver a activar %1$s</string>
     <string name="recovery_home_stuck">%1$s no se abrió. En los ajustes de la TV, abre Aplicaciones para encontrarlo.</string>
     <string name="recovery_still_wont_open">Sigue sin abrirse.</string>
+    <string name="recovery_report_title">Informar del problema</string>
+    <string name="recovery_report_about">Escanea el código con un teléfono para empezar un informe en GitHub. Contiene la versión de Lounge, el modelo y la versión de Android de la TV, cómo se cerró Lounge y las últimas líneas de su registro. No se envía nada hasta que lo publiques desde el teléfono.</string>
 </resources>

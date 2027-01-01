@@ -240,6 +240,13 @@ More page can restore any of them. They hold no passwords or sign-ins.
 Where Android backs the TV's apps up to a Google account, Lounge's look goes with them and nothing
 about the TV itself: a new TV begins with setup and has the phone page off.
 
+If Lounge itself cannot start, it says so on a plain screen with ways on: try again, look for an
+update, open the TV's settings, or go to another home screen. Unless the TV is simply full, a code
+to scan with a phone is beside them. It opens a report on GitHub, already filled in with Lounge's
+version, the TV's model and Android version, how Lounge closed and its own last lines about
+starting. Addresses, keys and anything in quotation marks are left out of it, the phone shows the
+whole report before anything is posted, and nothing is sent from the TV.
+
 ## The TV's own settings
 
 Settings has rows for the TV's network screen, showing Wi-Fi or
