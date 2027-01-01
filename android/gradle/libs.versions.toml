@@ -19,6 +19,7 @@ junit = "4.13.2"
 androidxTestRunner = "1.7.0"
 profileinstaller = "1.4.1"
 shizuku = "13.1.5"
+# The copies of Android it runs tests on are listed in build.gradle.kts.
 robolectric = "4.17"
 
 [libraries]
