@@ -70,7 +70,8 @@ object StartReport {
             var cause: Throwable? = error
             var depth = 0
             while (cause != null && depth < 4) {
-                add(short((if (depth == 0) "Error in thread ${thread.name}: " else "Caused by: ") + cause.javaClass.name + ": " + cause.message.orEmpty()))
+                // Only the message may hold something private. A class is named in full, whatever its package looks like.
+                add((if (depth == 0) "Error in thread ${thread.name}: " else "Caused by: ") + cause.javaClass.name + ": " + short(cause.message.orEmpty()))
                 // The innermost cause says where it went wrong. The ones around it say little more.
                 // A release's line numbers are not the source's, so a frame names its function alone.
                 for (frame in cause.stackTrace.take(if (cause.cause == null) FRAMES else 2)) add("  ${frame.className}.${frame.methodName}")
@@ -97,7 +98,7 @@ object StartReport {
         val lines = File(context.noBackupFilesDir, CRASH_FILE).takeIf { it.exists() }?.readLines() ?: return emptyList()
         val (at, build) = lines.firstOrNull()?.split(' ')?.mapNotNull { it.toLongOrNull() }?.takeIf { it.size == 2 } ?: return emptyList()
         if (build != installedAt) return emptyList()
-        return listOf("Error ${ago(now - at)}:") + lines.drop(1).map(::short)
+        return listOf("Error ${ago(now - at)}:") + lines.drop(1).map { it.take(2 * LINE) }
     }
 
     /** The last of Lounge's own warnings about starting. An app may read its own lines and no others. */
@@ -129,13 +130,14 @@ object StartReport {
     /** What is left out, in the order it is looked for: an address first, so a key inside one goes with it. */
     private val private = listOf(
         Regex("""[A-Za-z][A-Za-z0-9+.-]*://\S+""") to { _: MatchResult -> "(address)" },
-        Regex("""\S*\?\S*=\S*""") to { _: MatchResult -> "(address)" },
+        Regex("""\S*[\w/]\?[\w.%-]+=\S*""") to { _: MatchResult -> "(address)" },
         Regex("""[\w.+-]+@[\w-]+\.[\w.-]+""") to { _: MatchResult -> "(address)" },
         Regex("""\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b""") to { _: MatchResult -> "(address)" },
         Regex("""\b[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*::(?:[0-9A-Fa-f]{1,4}:)+[0-9A-Fa-f]{1,4}(?:%\w+)?""") to { _: MatchResult -> "(address)" },
         Regex("""\b(?:[0-9A-Fa-f]{1,4}:){3,7}[0-9A-Fa-f]{1,4}(?:%\w+)?""") to { _: MatchResult -> "(address)" },
         Regex("""\b[\w-]+(?:\.[\w-]+)+:\d{2,5}\b""") to { _: MatchResult -> "(address)" },
-        Regex("""(?i)\b[\w-]+(?:\.[\w-]+)*\.(?:local|lan|home|internal|arpa)\b""") to { _: MatchResult -> "(address)" },
+        // A name that goes on after such an ending is a class in a package, not a host.
+        Regex("""(?i)\b[\w-]+(?:\.[\w-]+)*\.(?:local|lan|home|internal|arpa)\b(?!\.?\w)""") to { _: MatchResult -> "(address)" },
         Regex("""(?i)\b(\w*(?:key|token|password|passwd|secret|auth)\w*)\s*[=:]\s*\S+""") to { found: MatchResult -> "${found.groupValues[1]}=(left out)" },
         // Anything in quotation marks may be a title or a name. A file of code is not.
         Regex("[$MARKS]([^$MARKS]{1,200})[$MARKS]") to { found: MatchResult -> if (Regex("""[\w./$-]+\.(?:so|apk|jar|dex)""").matches(found.groupValues[1])) found.value else "(name)" },

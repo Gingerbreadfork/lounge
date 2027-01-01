@@ -130,6 +130,23 @@ class StartReportTest {
     }
 
     @Test
+    fun anErrorNamesItsClassesInFullAndKeepsAPatternItQuotes() {
+        class InHome : RuntimeException("tv.lounge.feature.home.ScriptsKt")
+        val pattern = java.util.regex.PatternSyntaxException("U_ILLEGAL_ARGUMENT_ERROR", "(?<=\\p{IsHan}) (?=\\p{IsHan})", -1)
+        val thrown = InHome().apply { initCause(ExceptionInInitializerError(pattern)) }
+        thrown.stackTrace = arrayOf(StackTraceElement("tv.lounge.feature.home.ScriptsKt", "isSpaceless", null, -1), StackTraceElement("kotlin.coroutines.jvm.internal.BaseContinuationImpl", "resumeWith", null, -1))
+        StartReport.noteCrash(context, Thread.currentThread(), thrown, now = 1_000_000)
+        val lines = StartReport.lines(context, "closed by itself", null, now = 1_002_000)
+        File(context.noBackupFilesDir, "last-crash").delete()
+        assertTrue(lines.toString(), lines.any { it.endsWith("InHome: tv.lounge.feature.home.ScriptsKt") })
+        assertTrue(lines.toString(), "  tv.lounge.feature.home.ScriptsKt.isSpaceless" in lines)
+        assertTrue(lines.toString(), "  kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith" in lines)
+        assertTrue(lines.toString(), lines.any { it.startsWith("Caused by: java.util.regex.PatternSyntaxException: U_ILLEGAL_ARGUMENT_ERROR") && "(?<=\\p{IsHan}) (?=\\p{IsHan})" in it })
+        // A host with such an ending is still left out, at the end of a sentence too.
+        assertEquals("no answer from (address). Trying (address)/x", StartReport.scrubbed("no answer from nas.home. Trying media.internal/x"))
+    }
+
+    @Test
     fun whatTheCoreSaidIsInTheReport() {
         val lines = StartReport.lines(context, "the core did not load", UnsatisfiedLinkError("dlopen failed: library \"liblounge_core.so\" not found"))
         assertTrue(lines.toString(), lines.contains("Error: UnsatisfiedLinkError: dlopen failed: library \"liblounge_core.so\" not found"))
