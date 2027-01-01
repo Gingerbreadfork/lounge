@@ -17,6 +17,7 @@ import tv.lounge.core.PluginInfo
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.ShownCore
 import tv.lounge.feature.home.homeOf
+import tv.lounge.feature.home.settleThreads
 import tv.lounge.feature.home.sheets.SheetMemory
 
 /** A plugin's page reads its own plugin and keeps up with changes made elsewhere. */
@@ -66,9 +67,8 @@ class PluginPageReadsTest {
         open()
         repeat(40) {
             rule.mainClock.advanceTimeBy(500)
-            Thread.sleep(5)
+            rule.settleThreads()
         }
-        rule.waitForIdle()
         assertEquals(0, core.whole.get())
         assertTrue("${core.alone.get()} reads", core.alone.get() >= 3)
     }

@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -96,6 +97,25 @@ internal fun homeOf(strip: List<Tile>, vararg rows: Row, kids: Boolean = false, 
 /** How long the home's other threads are given to finish. */
 private const val THREADS_WITHIN_NANOS = 2_000_000_000L
 
+/** Waits for what the home gave to other threads, which on a TV is done long before the next key. */
+internal fun letThreadsFinish() {
+    val end = System.nanoTime() + THREADS_WITHIN_NANOS
+    // Runs once all that was given to them before it has been taken up.
+    runBlocking(Dispatchers.IO) { }
+    while (threadsBusy() && System.nanoTime() < end) Thread.sleep(1)
+}
+
+/** Whether a thread behind [Dispatchers.IO] has work in hand, as its stack tells. */
+private fun threadsBusy(): Boolean = Thread.getAllStackTraces().any { (thread, stack) ->
+    thread.name.startsWith("DefaultDispatcher-worker") && stack.any { it.methodName == "executeTask" }
+}
+
+/** Lets other threads finish and the main thread take up what they bring, several times for work that leads to more. */
+internal fun ComposeTestRule.settleThreads() = repeat(4) {
+    letThreadsFinish()
+    waitForIdle()
+}
+
 /** How far the clock goes at a time, and how often, for the home to settle after a key. */
 private const val STEP_MS = 48L
 private const val SETTLE_STEPS = 25
@@ -150,19 +170,6 @@ internal class HomeRig(
         }
         rule.mainClock.autoAdvance = auto
         rule.waitForIdle()
-    }
-
-    /** Waits for what the home gave to other threads, which on a TV is done long before the next key. */
-    private fun letThreadsFinish() {
-        val end = System.nanoTime() + THREADS_WITHIN_NANOS
-        // Runs once all that was given to them before it has been taken up.
-        runBlocking(Dispatchers.IO) { }
-        while (threadsBusy() && System.nanoTime() < end) Thread.sleep(1)
-    }
-
-    /** Whether a thread behind [Dispatchers.IO] has work in hand, as its stack tells. */
-    private fun threadsBusy(): Boolean = Thread.getAllStackTraces().any { (thread, stack) ->
-        thread.name.startsWith("DefaultDispatcher-worker") && stack.any { it.methodName == "executeTask" }
     }
 
     fun press(key: Key) {

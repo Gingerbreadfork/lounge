@@ -25,6 +25,7 @@ import tv.lounge.core.KidsStatus
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.HomeState
 import tv.lounge.feature.home.ShownCore
+import tv.lounge.feature.home.settleThreads
 import tv.lounge.feature.home.testSnapshot
 import tv.lounge.feature.home.testTile
 import tv.lounge.power.PowerSetup
@@ -64,11 +65,10 @@ class KidsInFrontTest {
         run(1_000)
     }
 
-    /** Runs the clock on by [ms], with time for what is read off the main thread. */
+    /** Runs the clock on by [ms], waiting at each step for what is read off the main thread. */
     private fun run(ms: Long) = repeat((ms / 500).toInt()) {
         rule.mainClock.advanceTimeBy(500)
-        Thread.sleep(3)
-        rule.waitForIdle()
+        rule.settleThreads()
     }
 
     private fun goBehind() {
