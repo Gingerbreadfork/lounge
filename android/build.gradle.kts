@@ -23,5 +23,7 @@ subprojects {
         dependsOn(robolectricFiles)
         systemProperty("robolectric.offline", "true")
         systemProperty("robolectric.dependency.dir", robolectricFiles.get().destinationDir.path)
+        // The log says what a failed test expected and what it found.
+        testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
 }
