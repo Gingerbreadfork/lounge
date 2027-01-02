@@ -662,7 +662,7 @@ fn place_tile(place: &Place) -> Item {
 /// carries no action, which makes it a tile to read.
 fn tile(id: String, title: String, sky: Option<(&'static str, String)>) -> Item {
     let (words, symbol) = sky.unzip();
-    Item { id, title, subtitle: words.map(sdk::tr), logo: symbol.map(|symbol| sdk::asset(&format!("{symbol}.png"))), row: Some(ROW.into()), ..Default::default() }
+    Item { id, title, subtitle: words.map(sdk::tr), logo: symbol.map(|symbol| sdk::asset(&format!("{symbol}.svg"))), row: Some(ROW.into()), ..Default::default() }
 }
 
 /// A day's tile title: how warm it gets and which day, as in "5° today" and "6° Thursday".

@@ -1288,7 +1288,7 @@ and the recipes' code.
   titles per refresh.
 - `plugins/weather`: a public API that asks for no key, a town looked up once and kept in the
   key-value store, asked for in other languages when English finds nothing much, a `compact`
-  row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle, the
+  row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle as an SVG, the
   last forecast kept so its days still show, named against the clock, while the network is
   away, and how it is now kept beside the clock with `beside_clock` when a setting asks.
 - `plugins/calendar`: addresses the person pastes into one `secret_url` setting and reaches

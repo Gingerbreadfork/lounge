@@ -26,7 +26,7 @@ fn lines(items: &[Item]) -> Vec<(&str, &str, &str)> {
 }
 
 fn symbol(item: &Item) -> &str {
-    item.logo.as_deref().and_then(|named| named.strip_prefix("asset:")).map(|file| file.trim_end_matches(".png")).unwrap_or("")
+    item.logo.as_deref().and_then(|named| named.strip_prefix("asset:")).map(|file| file.trim_end_matches(".svg")).unwrap_or("")
 }
 
 #[test]
@@ -99,7 +99,8 @@ fn every_code_has_words_that_fit_and_a_symbol_the_bundle_carries() {
     for code in CODES {
         for lit in [true, false] {
             let (words, symbol) = sky(code as f64, lit).unwrap_or_else(|| panic!("no words for {code}"));
-            assert!(carried.join(format!("{symbol}.png")).is_file(), "{symbol} for {code}");
+            let drawn = std::fs::read(carried.join(format!("{symbol}.svg"))).unwrap_or_default();
+            assert!(sdk::drawable_vector(&drawn), "{symbol} for {code}");
             // A compact tile's second line fits about this much.
             assert!(words.len() <= 18, "{words}");
         }
