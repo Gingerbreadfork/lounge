@@ -361,7 +361,7 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
                     // 6 % over the slide, in steps too small to see; nothing re-renders between steps.
                     val scale = remember(s.art) { mutableFloatStateOf(1f) }
                     val origin = remember(s.art) { if (count % 2 == 0) TransformOrigin(0.35f, 0.4f) else TransformOrigin(0.65f, 0.55f) }
-                    LaunchedEffect(s.art) {
+                    LaunchedEffect(s.art, pushIn) {
                         if (!pushIn) return@LaunchedEffect
                         val started = System.currentTimeMillis()
                         while (true) {
