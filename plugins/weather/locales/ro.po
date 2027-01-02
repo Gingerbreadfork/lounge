@@ -34,6 +34,15 @@ msgstr "Numele dvs. pentru loc, de exemplu Acasă. Fără el, coordonatele apar 
 msgid "Temperatures in Fahrenheit"
 msgstr "Temperaturi în Fahrenheit"
 
+#: src/lib.rs
+msgid "Show beside the clock"
+msgstr "Arată lângă ceas"
+
+#. "Weather" is the name of this plugin's row, as it is translated here.
+#: src/lib.rs
+msgid "The temperature and the sky now, beside the time at the top of the home screen. They stay there when the Weather row is hidden."
+msgstr "Temperatura și cerul de acum, lângă oră, în partea de sus a ecranului de pornire. Rămân acolo și când rândul „Vremea” este ascuns."
+
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
 msgid "town or city"

@@ -65,6 +65,16 @@ impl sdk::Plugin for Weather {
                     ..Default::default()
                 },
                 SettingSpec { key: "fahrenheit".into(), label: t!("Temperatures in Fahrenheit"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
+                SettingSpec {
+                    key: "beside_clock".into(),
+                    label: t!("Show beside the clock"),
+                    kind: SettingKind::Toggle,
+                    required: false,
+                    // Translators: "Weather" is the name of this plugin's row, as it is translated here.
+                    help: Some(t!("The temperature and the sky now, beside the time at the top of the home screen. They stay there when the Weather row is hidden.")),
+                    default: Some("false".into()),
+                    ..Default::default()
+                },
             ],
             homepage: Some("https://open-meteo.com".into()),
             self_signed_servers: false,
@@ -90,7 +100,7 @@ impl sdk::Plugin for Weather {
         let url = forecast_url(&place, fahrenheit);
         match get_json::<Forecast>(&url) {
             Ok(forecast) => {
-                let items = tiles(&forecast, &place.called(shown_as()), fahrenheit, &Moment::fresh(&forecast, ctx.now_ms));
+                let items = beside_clock(tiles(&forecast, &place.called(shown_as()), fahrenheit, &Moment::fresh(&forecast, ctx.now_ms)), &forecast.current, fahrenheit);
                 if !items.iter().any(|item| item.id.starts_with("day:")) {
                     sdk::warn!("the forecast held no day with a temperature");
                     return Err(sdk::unreadable(SERVICE, &url));
@@ -117,7 +127,7 @@ fn kept_forecast(asked: &str, place: Option<Place>, fahrenheit: bool, now_ms: i6
     let Some(kept) = kept.filter(|k| k.asked == asked && k.fahrenheit == fahrenheit) else { return Err(why) };
     let Some(place) = place.or(kept.place) else { return Err(why) };
     let age = now_ms - kept.fetched_ms;
-    let items = tiles(&kept.forecast, &place.called(shown_as()), fahrenheit, &Moment::later(&kept.forecast, now_ms, age));
+    let items = beside_clock(tiles(&kept.forecast, &place.called(shown_as()), fahrenheit, &Moment::later(&kept.forecast, now_ms, age)), &kept.forecast.current, fahrenheit);
     sdk::warn!("{why}");
     if !items.iter().any(|item| item.id.starts_with("day:")) {
         // Every day of it has passed, so the row is put away and the next failure shows.
@@ -175,6 +185,17 @@ impl Place {
     fn called(&self, name: Option<String>) -> Place {
         Place { town: name.or_else(|| self.town.clone()), ..self.clone() }
     }
+}
+
+/// Gives the tile for now its reading for beside the clock, where the settings ask for one. A
+/// kept forecast too old to say how it is now has no such tile, and so no reading.
+fn beside_clock(mut items: Vec<Item>, now: &Current, fahrenheit: bool) -> Vec<Item> {
+    if host::setting("beside_clock").is_some_and(|v| v == "true")
+        && let Some(tile) = items.iter_mut().find(|item| item.id == "now")
+    {
+        tile.beside_clock = Some(reading(now, fahrenheit));
+    }
+    items
 }
 
 /// The name the person chose for the place. One left empty is none.

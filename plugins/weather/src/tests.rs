@@ -499,6 +499,34 @@ fn a_lookup_that_failed_on_the_way_is_tried_again_at_the_next_refresh() {
 }
 
 #[test]
+fn how_it_is_now_stands_beside_the_clock_when_asked_and_while_it_is_still_now() {
+    let tv = sdk::testing::Host::of::<Weather>();
+    let found = r#"{"results":[{"id":2950159,"name":"Berlin","latitude":52.52437,"longitude":13.41053,"feature_code":"PPLC","population":3426354,"country":"Germany","admin1":"State of Berlin"}]}"#;
+    let english = format!("{GEOCODING}?name=Berlin&count=1&language=en&format=json");
+    let (celsius, fahrenheit) = (forecast_url(&berlin(), false), forecast_url(&berlin(), true));
+    tv.at(THAT_EVENING_MS).set("place", "Berlin");
+    tv.answer(&english, found).answer(&celsius, BERLIN).answer(&celsius, BERLIN).fail("GET", &celsius, "no network").answer(&fahrenheit, BERLIN);
+    let at = |ms: i64| <Weather as sdk::Plugin>::refresh(&RefreshContext { now_ms: ms, ..Default::default() }).unwrap();
+    let readings = |items: &[Item]| items.iter().filter_map(|item| item.beside_clock.clone().map(|text| (item.id.clone(), text))).collect::<Vec<_>>();
+    // Nothing until it is asked for.
+    assert!(readings(&at(THAT_EVENING_MS)).is_empty());
+    tv.set("beside_clock", "true");
+    let shown = at(THAT_EVENING_MS);
+    assert_eq!(readings(&shown), [("now".to_string(), "3°C".to_string())]);
+    assert_eq!(symbol(shown.iter().find(|item| item.id == "now").unwrap()), "cloudy");
+    // With the network away the kept reading stands for half an hour and is then taken down.
+    assert_eq!(readings(&at(THAT_EVENING_MS + 30 * 60_000)), [("now".to_string(), "3°C".to_string())]);
+    let old = at(THAT_EVENING_MS + 2 * 3_600_000);
+    assert!(readings(&old).is_empty() && old.iter().any(|item| item.id == "day:0"));
+    // It is in the scale the tiles are in.
+    tv.set("fahrenheit", "true");
+    assert_eq!(readings(&at(THAT_EVENING_MS + 2 * 3_600_000)), [("now".to_string(), "3°F".to_string())]);
+    let manifest = <Weather as sdk::Plugin>::manifest();
+    let switch = manifest.settings.iter().find(|s| s.key == "beside_clock").unwrap();
+    assert_eq!((switch.kind, switch.default.as_deref()), (SettingKind::Toggle, Some("false")));
+}
+
+#[test]
 fn the_kept_forecast_shows_when_the_town_cannot_be_looked_up() {
     let tv = sdk::testing::Host::of::<Weather>();
     let found = r#"{"results":[{"id":2950159,"name":"Berlin","latitude":52.52437,"longitude":13.41053,"feature_code":"PPLC","population":3426354,"country":"Germany","admin1":"State of Berlin"}]}"#;

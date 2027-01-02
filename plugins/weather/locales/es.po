@@ -34,6 +34,15 @@ msgstr "Tu propio nombre para el lugar, como Casa. Sin él, las coordenadas se m
 msgid "Temperatures in Fahrenheit"
 msgstr "Temperaturas en Fahrenheit"
 
+#: src/lib.rs
+msgid "Show beside the clock"
+msgstr "Mostrar junto al reloj"
+
+#. "Weather" is the name of this plugin's row, as it is translated here.
+#: src/lib.rs
+msgid "The temperature and the sky now, beside the time at the top of the home screen. They stay there when the Weather row is hidden."
+msgstr "La temperatura y el cielo de ahora, junto a la hora en la parte superior de la pantalla de inicio. Siguen ahí aunque la fila El tiempo esté oculta."
+
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
 msgid "town or city"

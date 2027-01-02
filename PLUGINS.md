@@ -1195,6 +1195,7 @@ and the recipes' code.
 | Answer search | `plugins/jellyfin`, `plugins/podcasts`, `plugins/seerr`, `plugins/archive` |
 | Make a row for each thing in a list | `plugins/plex`, `plugins/youtube`, `plugins/moonlight`, `plugins/homeassistant` |
 | Show tiles to read, with a picture carried in the plugin | `plugins/weather`, `plugins/calendar` |
+| Keep a reading beside the clock | `plugins/weather` |
 | Show tiles that switch things, and sheets to adjust them | `plugins/homeassistant` |
 | Open a sheet from a search result | `plugins/seerr`, `plugins/podcasts` |
 | Open a sheet with a row that opens a web page | `plugins/feeds` |
@@ -1283,9 +1284,9 @@ and the recipes' code.
   titles per refresh.
 - `plugins/weather`: a public API that asks for no key, a town looked up once and kept in the
   key-value store, asked for in other languages when English finds nothing much, a `compact`
-  row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle, and
-  the last forecast kept so its days still show, named against the clock, while the network
-  is away.
+  row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle, the
+  last forecast kept so its days still show, named against the clock, while the network is
+  away, and how it is now kept beside the clock with `beside_clock` when a setting asks.
 - `plugins/calendar`: addresses the person pastes into one `secret_url` setting and reaches
   through `$key`, with only their hosts ever written down, a file format read by hand with its
   repeating events and time zones, times written as the TV's clock shows them and kept right
