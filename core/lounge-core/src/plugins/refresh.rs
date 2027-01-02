@@ -481,7 +481,10 @@ impl PluginManager {
         let permitted = |host: &str| !self.signed_out_since(&entry.id, began) && host_permitted(&entry.manifest, host, &setting);
         let budget = ArtBudget { downloads: ART_DOWNLOADS, bytes: ART_BYTES, deadline: Instant::now() + ART_TIME };
         let (ready, skipped) = with_artwork(&fetcher, &permitted, &dir, items, &budget);
-        let (ready, unlisted, missing) = with_carried(self.plugin_dir(&entry.id), &entry.manifest, ready);
+        let (ready, unlisted, missing, undrawn) = with_carried(self.plugin_dir(&entry.id), &dir, &entry.manifest, ready);
+        if undrawn > 0 {
+            notes.push(format!("{undrawn} carried SVG pictures are not drawn: one is at most {} KB and has no document type", lounge_plugin_api::MAX_VECTOR_BYTES / 1024));
+        }
         if unlisted > 0 {
             notes.push(format!("{unlisted} pictures named with asset: are not among those the bundle carries"));
         }

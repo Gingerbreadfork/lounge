@@ -175,6 +175,10 @@ pub fn prepare(src: &Path, out_dir: &Path, style: Style) -> Result<Prepared> {
 /// As [`prepare`] for several styles of one source: the file is read, hashed, decoded and
 /// measured once, and every style is cut from that one decode.
 pub fn prepare_many(src: &Path, out_dir: &Path, styles: &[Style]) -> Vec<Result<Prepared>> {
+    // Only a plugin's carried SVG is ever kept under this name. The TV draws it at any size.
+    if src.extension().is_some_and(|x| x == "svg") {
+        return styles.iter().map(|&style| if style == Style::Logo { vector(src) } else { Err(ArtworkError::NotDrawn) }).collect();
+    }
     let shared = (|| -> Result<(String, RgbaImage, (u32, u32), bool)> {
         std::fs::create_dir_all(out_dir)?;
         let size = std::fs::metadata(src)?.len();
@@ -269,6 +273,23 @@ pub fn prepare_many(src: &Path, out_dir: &Path, styles: &[Style]) -> Vec<Result<
         results[i] = Some(made(styles[i], &mut |_, _| mid.take().ok_or_else(|| ArtworkError::Resize("picture already taken".into()))));
     }
     results.into_iter().flatten().collect()
+}
+
+/// An SVG as its own prepared picture. It has no size and no colours read from it.
+fn vector(src: &Path) -> Result<Prepared> {
+    if !is_made(src) {
+        return Err(ArtworkError::NotDrawn);
+    }
+    Ok(Prepared {
+        path: src.to_string_lossy().into_owned(),
+        width: 0,
+        height: 0,
+        palette: Palette { dominant: 0, vibrant: None, muted: None },
+        src_width: 0,
+        src_height: 0,
+        focal_y: 0.5,
+        glow: Vec::new(),
+    })
 }
 
 /// The size `style` draws a `sw`×`sh` source at: its target, or the source fitted inside it, held

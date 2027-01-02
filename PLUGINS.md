@@ -559,7 +559,11 @@ logo: Some(sdk::asset("sun.png")),
 That is `asset:sun.png` on the wire, and it works for `poster`, `thumbnail` and `logo`, in a
 refresh and in a search. The TV draws it from the installed plugin, with no host to list and
 nothing to fetch. A bundle carries up to 64 pictures, each of at most 512 KB and 4 MB together,
-and `lgp-tool` packs PNG, JPEG and WebP files. A name is up to 64 lowercase letters, digits,
+and `lgp-tool` packs PNG, JPEG, WebP and SVG files. An SVG serves as a `logo` only and is drawn
+as it is at whatever size the TV needs, so a symbol stays sharp small and large. It is at most
+64 KB, opens with its `<svg` tag or an XML line before it, and has no document type. A tile
+whose only picture is an SVG takes no colour from it, so give it a `tint` if it should have one.
+Lounge 1.2.8 and older show no picture for an SVG. A name is up to 64 lowercase letters, digits,
 dots, dashes and underscores, opens with a letter or a digit and has no two dots together.
 `lgp-tool run` says when an item names one the bundle does not carry, which the TV shows as a
 tile without a picture and notes in the plugin's log. Lounge 0.9.8 and older show no carried

@@ -222,6 +222,22 @@ pub const MAX_ASSETS_BYTES: usize = 4 * 1024 * 1024;
 pub const MAX_SIGN_IN_KEYS: usize = 32;
 pub const MAX_SIGN_IN_KEY_BYTES: usize = 256;
 
+/// The most bytes a carried picture may have when it is an SVG.
+pub const MAX_VECTOR_BYTES: usize = 64 * 1024;
+
+/// Whether `bytes` are an SVG the TV draws: no larger than [MAX_VECTOR_BYTES], opening with a tag
+/// and naming `<svg` early on, and with no document type, which is where text that grows without
+/// end can be declared.
+pub fn drawable_vector(bytes: &[u8]) -> bool {
+    let has = |hay: &[u8], word: &[u8]| hay.windows(word.len()).any(|at| at.eq_ignore_ascii_case(word));
+    bytes.len() <= MAX_VECTOR_BYTES
+        && bytes.first() == Some(&b'<')
+        && std::str::from_utf8(bytes).is_ok()
+        && has(&bytes[..bytes.len().min(1024)], b"<svg")
+        && !has(bytes, b"<!doctype")
+        && !has(bytes, b"<!entity")
+}
+
 /// Whether `name` can name a carried picture: up to 64 lowercase letters, digits, dots, dashes
 /// and underscores, opening with a letter or a digit.
 pub fn valid_asset_name(name: &str) -> bool {
@@ -1893,6 +1909,22 @@ mod control_tests {
             settings: vec![SettingSpec { key: "server".into(), label: "Server".into(), kind: SettingKind::Url, required: true, help: None, default: None, ..Default::default() }],
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn an_svg_is_drawn_when_it_is_small_and_declares_nothing() {
+        let svg = r#"<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>"#;
+        assert!(drawable_vector(svg.as_bytes()));
+        assert!(drawable_vector(format!(r#"<?xml version="1.0"?>{svg}"#).as_bytes()));
+        // What grows without end is declared in a document type, whatever its case.
+        assert!(!drawable_vector(format!(r#"<!DOCTYPE svg [<!ENTITY a "aa">]>{svg}"#).as_bytes()));
+        assert!(!drawable_vector(format!(r#"<?xml version="1.0"?><!doctype svg>{svg}"#).as_bytes()));
+        // Nor is a page, a picture of another kind, one too large or one whose tag comes late.
+        assert!(!drawable_vector(b"<html><body></body></html>"));
+        assert!(!drawable_vector(b"\x89PNG\r\n"));
+        assert!(!drawable_vector(format!(" {svg}").as_bytes()));
+        assert!(!drawable_vector(format!("{svg}{}", " ".repeat(MAX_VECTOR_BYTES)).as_bytes()));
+        assert!(!drawable_vector(format!("<!--{}-->{svg}", "-".repeat(1024)).as_bytes()));
     }
 
     #[test]

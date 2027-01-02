@@ -1067,7 +1067,11 @@ async fn art(State(app): State<Shared>, Query(q): Query<ArtQuery>) -> Result<Res
         return Err(ApiError(StatusCode::FORBIDDEN, "not an artwork file".into()));
     }
     let bytes = tokio::fs::read(&canonical).await.map_err(|_| ApiError(StatusCode::NOT_FOUND, "no such image".into()))?;
-    Ok(([(header::CONTENT_TYPE, picture_mime(&bytes)), (header::CACHE_CONTROL, "private, max-age=86400")], bytes).into_response())
+    // An SVG opened by its own address is a page: this keeps it from running anything or asking for more.
+    let locked = (header::CONTENT_SECURITY_POLICY, "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:");
+    // Only a plugin's carried SVG, checked as it was kept, lies among the pictures under this name.
+    let mime = if canonical.extension().is_some_and(|x| x == "svg") { "image/svg+xml" } else { picture_mime(&bytes) };
+    Ok(([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, "private, max-age=86400"), locked], bytes).into_response())
 }
 
 /// A picture's type from its first bytes; anything else is sent as plain bytes, never as a page.

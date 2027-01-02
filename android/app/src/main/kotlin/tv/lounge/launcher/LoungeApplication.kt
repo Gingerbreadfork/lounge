@@ -7,6 +7,7 @@ import coil3.memory.MemoryCache
 import coil3.request.ImageResult
 import coil3.request.allowHardware
 import coil3.request.transitionFactory
+import coil3.svg.SvgDecoder
 import coil3.transition.CrossfadeTransition
 import coil3.transition.Transition
 import coil3.transition.TransitionTarget
@@ -511,6 +512,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         val budgetBytes = cacheBytes(visuals ?: visualsFor(tier, null))
         // Every image is a local file the core already wrote, so there is nothing to disk-cache.
         ImageLoader.Builder(context)
+            // A plugin's own symbols may be SVGs, drawn at whatever size they are asked for.
+            .components { add(SvgDecoder.Factory()) }
             .memoryCache { MemoryCache.Builder().maxSizeBytes(budgetBytes).build() }
             .diskCache(null)
             .allowHardware(true)

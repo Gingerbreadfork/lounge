@@ -140,7 +140,7 @@ fn bundle(args: &[String]) -> Result<(), String> {
 /// The pictures in a plugin's `assets` folder, by name, for its bundle to carry. A folder
 /// that is not there holds none, and a file whose name opens with a dot is passed over.
 fn carried_in(folder: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
-    use lounge_plugin_api::{valid_asset_name, MAX_ASSETS, MAX_ASSETS_BYTES, MAX_ASSET_BYTES};
+    use lounge_plugin_api::{drawable_vector, valid_asset_name, MAX_ASSETS, MAX_ASSETS_BYTES, MAX_ASSET_BYTES, MAX_VECTOR_BYTES};
     let files = match std::fs::read_dir(folder) {
         Ok(files) => files,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -164,8 +164,12 @@ fn carried_in(folder: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
             return Err(format!("{shown} is {} KB, and a carried picture is at most {} KB", bytes.len() / 1024, MAX_ASSET_BYTES / 1024));
         }
         let drawn = bytes.starts_with(b"\x89PNG\r\n\x1a\n") || bytes.starts_with(&[0xff, 0xd8, 0xff]) || (bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP");
-        if !drawn {
-            return Err(format!("{shown} is not a PNG, JPEG or WebP picture, which are the ones the TV draws"));
+        // An SVG opens with a tag, and the TV draws only one that is small and declares nothing.
+        if bytes.starts_with(b"<") && !drawable_vector(&bytes) {
+            return Err(format!("{shown} is not an SVG the TV draws: one opens with its <svg tag, is at most {} KB and has no document type", MAX_VECTOR_BYTES / 1024));
+        }
+        if !drawn && !drawable_vector(&bytes) {
+            return Err(format!("{shown} is not a PNG, JPEG, WebP or SVG picture, which are the ones the TV draws"));
         }
         carried.push((name, bytes));
     }
@@ -1208,8 +1212,14 @@ mod tests {
         assert_eq!(bundle.assets, carried);
 
         // A file the TV cannot draw, or one under a name it cannot keep, stops the build.
-        std::fs::write(assets.join("drawing.svg"), b"<svg/>").unwrap();
-        assert!(carried_in(&assets).unwrap_err().contains("not a PNG, JPEG or WebP"));
+        std::fs::write(assets.join("notes.txt"), b"not a picture").unwrap();
+        assert!(carried_in(&assets).unwrap_err().contains("not a PNG, JPEG, WebP or SVG"));
+        std::fs::remove_file(assets.join("notes.txt")).unwrap();
+        // An SVG is carried as it is, unless it declares what the TV will not read.
+        std::fs::write(assets.join("drawing.svg"), br#"<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>"#).unwrap();
+        assert_eq!(carried_in(&assets).unwrap().iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["drawing.svg", "rain.png", "sun.png"]);
+        std::fs::write(assets.join("drawing.svg"), br#"<!DOCTYPE svg [<!ENTITY a "aa">]><svg xmlns="http://www.w3.org/2000/svg"/>"#).unwrap();
+        assert!(carried_in(&assets).unwrap_err().contains("not an SVG the TV draws"));
         std::fs::remove_file(assets.join("drawing.svg")).unwrap();
         std::fs::write(assets.join("Sun 2.png"), png(3)).unwrap();
         assert!(carried_in(&assets).unwrap_err().contains("can't be carried under that name"));

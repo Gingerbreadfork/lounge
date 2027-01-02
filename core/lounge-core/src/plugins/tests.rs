@@ -913,11 +913,41 @@ fn a_carried_picture_is_only_ever_a_file_in_the_plugin_s_own_folder() {
     let items = || vec![named("asset:sun.png"), named("asset:gone.png"), named("asset:away.png"), named("asset:up.png"), named("asset:unknown.png"), named("asset:unknown.png")];
     // A manifest kept by a Lounge that did not check it may list a path where a hash goes.
     let manifest = listed(&[("sun.png", &sun), ("gone.png", &gone), ("away.png", &outside.to_string_lossy()), ("up.png", "../../private.img")]);
-    let (ready, unlisted, missing) = with_carried(Some(dir.path().join("p")), &manifest, items());
+    let art = dir.path().join("art");
+    let (ready, unlisted, missing, undrawn) = with_carried(Some(dir.path().join("p")), &art, &manifest, items());
     assert_eq!(ready.iter().map(|r| r.logo.clone()).collect::<Vec<_>>(), [Some(carried.join(&sun).to_string_lossy().into_owned()), None, None, None, None, None]);
-    assert_eq!((unlisted, missing), (3, 1));
+    assert_eq!((unlisted, missing, undrawn), (3, 1, 0));
     // A bundle that carries nothing shows nothing for the name.
-    assert_eq!(with_carried(Some(dir.path().join("p")), &Manifest::default(), items()).1, 5);
+    assert_eq!(with_carried(Some(dir.path().join("p")), &art, &Manifest::default(), items()).1, 5);
+}
+
+#[test]
+fn a_carried_svg_is_kept_under_its_own_name_and_one_that_is_not_drawn_is_left_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let carried = dir.path().join("p").join("assets");
+    let art = dir.path().join("art");
+    std::fs::create_dir_all(&carried).unwrap();
+    let svg = br#"<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="4"/></svg>"#;
+    let growing = br#"<!DOCTYPE svg [<!ENTITY a "aaaa">]><svg xmlns="http://www.w3.org/2000/svg"><text>&a;</text></svg>"#;
+    let large = [svg.as_slice(), &vec![b' '; lounge_plugin_api::MAX_VECTOR_BYTES]].concat();
+    let page = b"<html><body>not a picture</body></html>";
+    let files: [(&str, &[u8]); 5] = [("sun.svg", svg), ("grow.svg", growing), ("large.svg", &large), ("page.svg", page), ("photo.png", b"\x89PNG picture")];
+    let hashes: Vec<String> = (0..files.len()).map(|i| char::from(b'a' + i as u8).to_string().repeat(64)).collect();
+    for ((_, bytes), hash) in files.iter().zip(&hashes) {
+        std::fs::write(carried.join(hash), bytes).unwrap();
+    }
+    let manifest = Manifest { assets: files.iter().zip(&hashes).map(|((name, _), hash)| (name.to_string(), hash.clone())).collect(), ..Default::default() };
+    let items = files.iter().map(|(name, _)| ReadyItem { item: ApiItem { id: name.to_string(), logo: Some(format!("asset:{name}")), ..Default::default() }, poster: None, thumbnail: None, logo: None }).collect();
+    let (ready, unlisted, missing, undrawn) = with_carried(Some(dir.path().join("p")), &art, &manifest, items);
+    let kept = art.join(format!("{}.svg", hashes[0]));
+    assert_eq!(ready[0].logo.as_deref(), Some(kept.to_str().unwrap()));
+    assert_eq!(std::fs::read(&kept).unwrap(), svg);
+    // One with a document type, one too large and a page that is no SVG show nothing.
+    assert_eq!(ready[1..4].iter().filter(|r| r.logo.is_some()).count(), 0);
+    assert_eq!((unlisted, missing, undrawn), (0, 0, 3));
+    // Any other picture stays where it was installed, to be read and resized.
+    assert_eq!(ready[4].logo.as_deref(), Some(carried.join(&hashes[4]).to_str().unwrap()));
+    assert_eq!(std::fs::read_dir(&art).unwrap().count(), 1);
 }
 
 #[test]

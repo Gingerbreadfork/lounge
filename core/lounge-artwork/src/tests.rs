@@ -755,3 +755,18 @@ fn a_progressive_jpeg_decodes_and_one_with_a_scan_repeated_without_end_is_refuse
     let refused = prepare(&slow, &dir.path().join("art"), Style::Landscape).unwrap_err().to_string();
     assert!(refused.contains("scans"), "{refused}");
 }
+
+#[test]
+fn an_svg_is_passed_on_as_a_logo_and_as_nothing_else() {
+    let dir = tempfile::tempdir().unwrap();
+    let (src, out) = (dir.path().join("sun.svg"), dir.path().join("out"));
+    std::fs::write(&src, br#"<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="4"/></svg>"#).unwrap();
+    let made = prepare_many(&src, &out, &[Style::Logo, Style::Poster]);
+    let logo = made[0].as_ref().unwrap();
+    assert_eq!((logo.path.as_str(), logo.width, logo.height), (src.to_str().unwrap(), 0, 0));
+    assert!(made[1].is_err());
+    // Nothing is written for it, and one that is empty is no picture.
+    assert!(!out.exists());
+    std::fs::write(&src, b"").unwrap();
+    assert!(prepare(&src, &out, Style::Logo).is_err());
+}

@@ -1055,7 +1055,8 @@ fn dress_content(it: &mut Item, w: &ItemArt, art: &[Option<Prepared>]) {
         hero: hero.map(|x| x.path.clone()),
         backdrop: pick(art, w.backdrop).map(|x| x.path.clone()),
         logo: logo.map(|x| x.path.clone()),
-        palette: landscape.or(poster).or(logo).map(|x| x.palette),
+        // An SVG has no colours read from it, so the tile keeps the room's own light.
+        palette: landscape.or(poster).or(logo.filter(|x| x.width > 0)).map(|x| x.palette),
         glow: hero.map(|x| x.glow.clone()).unwrap_or_default(),
         wallpaper: pick(art, w.wallpaper).map(|x| x.path.clone()),
         focal_y: hero.map(|x| x.focal_y).unwrap_or(0.5),

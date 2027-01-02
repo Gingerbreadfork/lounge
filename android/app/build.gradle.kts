@@ -108,6 +108,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.coil.compose)
+    implementation(libs.coil.svg)
     implementation(libs.hilt.android)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.savedstate)

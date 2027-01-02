@@ -999,7 +999,7 @@ square PNG file beside `Cargo.toml`. Name it in the manifest with this line:
 
 Good to know:
 
-- A plugin carries up to 64 pictures of PNG, JPEG or WebP, each up to 512 KB and 4 MB together.
+- A plugin carries up to 64 pictures of PNG, JPEG, WebP or SVG, each up to 512 KB and 4 MB together. An SVG is a `logo` only, at most 64 KB.
 - A file's name is lowercase letters, digits, dots, dashes and underscores, and starts with a
   letter or a digit.
 - `lgp-tool run` says when an item names a picture the plugin does not carry.

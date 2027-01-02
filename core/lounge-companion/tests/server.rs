@@ -399,6 +399,11 @@ fn the_cookie_is_a_key_of_its_own() {
     assert_eq!(send(port, &format!("{}{cookie}", file_request(&host, "src/server.rs"))).0, 200);
     assert_eq!(send(port, &format!("{}{cookie}", file_request(&host, "src/lib.rs"))).0, 403);
     assert_eq!(send(port, &format!("{}{cookie}", file_request(&host, "tests/../src/lib.rs"))).0, 403);
+    // An SVG goes out as one, shut in so that opened as a page it runs nothing. Another file is plain bytes.
+    let (status, answer) = send(port, &format!("{}{cookie}", file_request(&host, "tests/dot.svg")));
+    assert_eq!(status, 200);
+    assert!(answer.contains("content-type: image/svg+xml") && answer.contains("content-security-policy: sandbox;"), "{answer}");
+    assert!(send(port, &format!("{art}{cookie}")).1.contains("content-type: application/octet-stream"));
 
     // Nothing the token unlocks takes the cookie's value, as a cookie or as a token.
     assert_eq!(send(port, &format!("GET /api/state HTTP/1.1\r\nHost: {host}\r\nCookie: lounge_session={session}\r\n\r\n")).0, 401);

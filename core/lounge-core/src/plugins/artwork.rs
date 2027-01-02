@@ -97,11 +97,12 @@ pub(super) fn with_artwork(fetcher: &Fetcher, permitted: &(dyn Fn(&str) -> bool 
 }
 
 /// Gives each item that names a picture its plugin's bundle carries the file that picture was
-/// installed as, and counts the pictures named that the bundle does not list and those whose
-/// file is not there. Either stays without a picture.
-pub(super) fn with_carried(plugin_dir: Option<PathBuf>, manifest: &Manifest, mut ready: Vec<ReadyItem>) -> (Vec<ReadyItem>, usize, usize) {
+/// installed as, and counts the pictures named that the bundle does not list, those whose file
+/// is not there and the SVGs the TV will not draw. Each stays without a picture. An SVG is kept
+/// in `art_dir` under a name that says what it is.
+pub(super) fn with_carried(plugin_dir: Option<PathBuf>, art_dir: &Path, manifest: &Manifest, mut ready: Vec<ReadyItem>) -> (Vec<ReadyItem>, usize, usize, usize) {
     let carried = plugin_dir.map(|dir| dir.join("assets"));
-    let (mut unlisted, mut missing) = (HashSet::new(), HashSet::new());
+    let (mut unlisted, mut missing, mut undrawn) = (HashSet::new(), HashSet::new(), HashSet::new());
     let mut file = |named: &Option<String>| {
         let name = lounge_plugin_api::asset_named(named.as_deref()?)?;
         // A manifest stored by a Lounge that did not check it may list anything as a hash.
@@ -114,6 +115,14 @@ pub(super) fn with_carried(plugin_dir: Option<PathBuf>, manifest: &Manifest, mut
             missing.insert(name.to_string());
             return None;
         }
+        let path = match vector(&path, hash, art_dir) {
+            Vector::No => path,
+            Vector::Kept(kept) => kept,
+            Vector::Undrawn => {
+                undrawn.insert(name.to_string());
+                return None;
+            }
+        };
         Some(path.to_string_lossy().into_owned())
     };
     for r in &mut ready {
@@ -121,7 +130,40 @@ pub(super) fn with_carried(plugin_dir: Option<PathBuf>, manifest: &Manifest, mut
         r.thumbnail = r.thumbnail.take().or_else(|| file(&r.item.thumbnail));
         r.logo = r.logo.take().or_else(|| file(&r.item.logo));
     }
-    (ready, unlisted.len(), missing.len())
+    (ready, unlisted.len(), missing.len(), undrawn.len())
+}
+
+/// What a carried picture is, as far as drawing it from shapes goes.
+enum Vector {
+    No,
+    Kept(PathBuf),
+    Undrawn,
+}
+
+/// Keeps the carried SVG at `path` in `art_dir` as `<hash>.svg`, the only name under which a
+/// picture is passed on without being read. Any other picture is left where it is.
+fn vector(path: &Path, hash: &str, art_dir: &Path) -> Vector {
+    use std::io::Read;
+    let mut first = [0u8; 1];
+    let opens_with_a_tag = std::fs::File::open(path).and_then(|mut f| f.read(&mut first)).is_ok_and(|n| n == 1 && first[0] == b'<');
+    if !opens_with_a_tag {
+        return Vector::No;
+    }
+    let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(u64::MAX);
+    let Some(bytes) = (size <= lounge_plugin_api::MAX_VECTOR_BYTES as u64).then(|| std::fs::read(path).ok()).flatten() else { return Vector::Undrawn };
+    if !lounge_plugin_api::drawable_vector(&bytes) {
+        return Vector::Undrawn;
+    }
+    let kept = art_dir.join(format!("{hash}.svg"));
+    if std::fs::metadata(&kept).is_ok_and(|m| m.len() == bytes.len() as u64) {
+        return Vector::Kept(kept);
+    }
+    let tmp = art_dir.join(format!("{hash}.svg.tmp"));
+    let written = std::fs::create_dir_all(art_dir).and_then(|_| std::fs::write(&tmp, &bytes)).and_then(|_| std::fs::rename(&tmp, &kept));
+    match written {
+        Ok(()) => Vector::Kept(kept),
+        Err(_) => Vector::Undrawn,
+    }
 }
 
 /// Remove downloads the latest refresh no longer names, and temporary files left by a crash.

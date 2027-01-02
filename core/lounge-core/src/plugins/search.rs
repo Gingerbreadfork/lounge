@@ -90,7 +90,7 @@ impl PluginManager {
         }
         let budget = ArtBudget { downloads: SEARCH_LIMIT as usize, bytes: 24 * 1024 * 1024, deadline: Instant::now() + SEARCH_ART_TIME };
         let (ready, _) = with_artwork(&fetcher, &permitted, &dir, items, &budget);
-        let (ready, _, _) = with_carried(self.plugin_dir(&entry.id), &entry.manifest, ready);
+        let (ready, ..) = with_carried(self.plugin_dir(&entry.id), &dir, &entry.manifest, ready);
         Some(SearchGroup { place, plugin: entry.id.clone(), plugin_name: entry.manifest.name.clone(), items: ready })
     }
 }
