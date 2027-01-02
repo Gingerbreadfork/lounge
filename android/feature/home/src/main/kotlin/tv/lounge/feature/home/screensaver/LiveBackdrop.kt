@@ -144,9 +144,8 @@ private fun RoomLights(state: LightState, target: Any, onLights: (Lights) -> Uni
 /**
  * A live background: one of the abstract scenes behind the room instead of the still light
  * field, with the same lights over it. It is drawn on a surface of its own behind the window, so
- * the home itself does not redraw for it; it freezes with the field's clock, after a minute without
- * input or under an opaque overlay, and while the home is not in front, and gives way to the still
- * field when it is too heavy.
+ * the home itself does not redraw for it; it freezes under an opaque overlay and while the home
+ * is not in front, and gives way to the still field when it is too heavy.
  */
 @RequiresApi(33)
 @Composable
@@ -171,8 +170,8 @@ fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> 
 }
 
 /**
- * Rests the scene of [renderer] with the field's clock, and while the home is not in front, so
- * that no frame is on its way to the surface by the time the home is stopped.
+ * Rests the scene of [renderer] while something opaque covers it, and while the home is not in
+ * front, so that no frame is on its way to the surface by the time the home is stopped.
  */
 @Composable
 internal fun RestWithTheHome(state: LightState, renderer: Any, rest: (Boolean) -> Unit) {
@@ -181,13 +180,13 @@ internal fun RestWithTheHome(state: LightState, renderer: Any, rest: (Boolean) -
     // Said here too: a pause and a resume in one turn of the main thread leave the flow nothing to tell.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         inFront = true
-        rest(state.paused)
+        rest(state.covered)
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
         inFront = false
         rest(true)
     }
-    LaunchedEffect(renderer) { snapshotFlow { state.paused || !inFront }.collect { rest(it) } }
+    LaunchedEffect(renderer) { snapshotFlow { state.covered || !inFront }.collect { rest(it) } }
 }
 
 /** A flat scene as the live background, with the same lights over it; see [LiveBackdrop]. */

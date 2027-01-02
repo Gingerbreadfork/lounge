@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import tv.lounge.design.LightState
 
-/** A live background rests with the field's clock and whenever the home is not in front. */
+/** A live background rests under an opaque overlay and whenever the home is not in front. */
 @RunWith(RobolectricTestRunner::class)
 class RestWithTheHomeTest {
     @get:Rule val rule = createComposeRule()
@@ -56,14 +56,23 @@ class RestWithTheHomeTest {
     }
 
     @Test
-    fun theFieldsClockStillRestsItAndIsKeptThroughATimeAway() {
+    fun anOpaqueOverlayRestsItAndIsKeptThroughATimeAway() {
         show()
-        rule.runOnUiThread { state.paused = true }
+        rule.runOnUiThread { state.covered = true }
         rule.waitForIdle()
         assertEquals(true, resting)
         move(Lifecycle.State.STARTED, Lifecycle.State.RESUMED)
         assertEquals(true, resting)
-        rule.runOnUiThread { state.paused = false }
+        rule.runOnUiThread { state.covered = false }
+        rule.waitForIdle()
+        assertEquals(false, resting)
+    }
+
+    @Test
+    fun theFieldsSleepLeavesItRunning() {
+        show()
+        // The still field's clock stops a minute after the last key. A chosen scene keeps moving.
+        rule.runOnUiThread { state.paused = true }
         rule.waitForIdle()
         assertEquals(false, resting)
     }

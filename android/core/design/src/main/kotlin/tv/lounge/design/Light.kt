@@ -84,7 +84,9 @@ class LightState {
     var fieldDrawsLights: Boolean by mutableStateOf(false)
     /** 0 → 1 while the lamp warms up after a cold start; every light is multiplied by it. */
     var warmth: Float by mutableFloatStateOf(1f)
-    /** True while something opaque covers the backdrop, so the field stops stepping. */
+    /** True while something opaque covers the backdrop, so nothing behind it needs drawing. */
+    var covered: Boolean by mutableStateOf(false)
+    /** True while the field's clock is still: while [covered], and a minute after the last key. */
     var paused: Boolean by mutableStateOf(false)
     /**
      * The light field's clock in seconds, stepped a few times a second and still while the field

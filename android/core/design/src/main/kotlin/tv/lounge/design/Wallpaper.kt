@@ -272,10 +272,12 @@ private fun LightFieldImpl(state: LightState, modifier: Modifier) {
 /**
  * Sleep the field's clock after a minute without input: [LightState.paused] follows the input
  * time read through [lastInputAt], so a key press restarts the timer without recomposing the caller.
+ * [LightState.covered] follows [overlayOpaque] alone.
  */
 @Composable
 fun FieldSleep(state: LightState, lastInputAt: () -> Long, overlayOpaque: Boolean) {
     LaunchedEffect(overlayOpaque) {
+        state.covered = overlayOpaque
         snapshotFlow { lastInputAt() }.collectLatest {
             state.paused = overlayOpaque
             if (!overlayOpaque) {
