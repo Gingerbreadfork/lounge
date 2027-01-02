@@ -54,7 +54,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -75,9 +77,12 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import coil3.compose.AsyncImage
+import tv.lounge.core.ClockNote
 import tv.lounge.core.NowPlaying
 import tv.lounge.core.PlaybackStatus
 import tv.lounge.design.Dimens
+import tv.lounge.design.LoungeGlyphs
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.LoungeVisuals
@@ -112,8 +117,9 @@ private val KIDS_LINE_PADDING = 8.dp
 /**
  * Top bar (DESIGN.md §5.1): the mark on the left; Search, Speak, TV controls, Settings and the clock on
  * the right, with what is playing, what apps have posted, a missing network and a Bluetooth device
- * the sound is going to between them while there is any, and a VPN mark before the clock while a
- * VPN is up. Left off Search and Right off Settings nudge the button instead of leaving the bar.
+ * the sound is going to between them while there is any, and before the clock a VPN mark while a
+ * VPN is up and a plugin's reading while it keeps one there. Left off Search and Right off
+ * Settings nudge the button instead of leaving the bar.
  */
 @Composable
 fun TopBar(
@@ -147,6 +153,8 @@ fun TopBar(
     /** The Bluetooth device the sound is going to, by name, or null while it plays in the room. */
     soundThrough: () -> String? = { null },
     onSound: () -> Unit = {},
+    /** A plugin's reading to keep before the clock, such as the temperature outside. */
+    besideClock: ClockNote? = null,
 ) {
     val motion = LoungeTheme.motion
     // Read here, so a notification coming or going recomposes the bar and not the home.
@@ -253,9 +261,14 @@ fun TopBar(
                 gives = if (kids) null else Gives.Settings,
             )
             if (!kids) VpnMark()
-            if (showClock) {
+            if (showClock || besideClock != null) {
                 Spacer(Modifier.width(12.dp))
-                Clock()
+                // One place in the bar, so the reading keeps to the clock and not to the buttons.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (besideClock != null) ClockReading(besideClock)
+                    if (showClock && besideClock != null) Spacer(Modifier.width(20.dp))
+                    if (showClock) Clock()
+                }
             }
         }
     }
@@ -285,6 +298,38 @@ private fun VpnMark() {
 }
 
 /**
+ * A plugin's reading before the clock: its glyph or picture, as on a tile, then a few characters
+ * in the clock's own type, set back a step so the time stays the brighter of the two. It only
+ * says so and takes no focus. [picture] draws the picture at [ClockNote.iconPath].
+ */
+@Composable
+internal fun ClockReading(
+    note: ClockNote,
+    picture: @Composable (path: String, Modifier) -> Unit = { path, modifier ->
+        AsyncImage(model = path, contentDescription = null, contentScale = ContentScale.Fit, modifier = modifier)
+    },
+) {
+    val colors = LoungeTheme.colors
+    val path = note.iconPath
+    val glyph = note.glyph?.let { LoungeGlyphs.named(it) }
+    // No height of its own: the clock's type grows with large text, and the bar with it.
+    Row(Modifier.semantics(mergeDescendants = true) { contentDescription = note.spoken }, verticalAlignment = Alignment.CenterVertically) {
+        when {
+            glyph != null -> Icon(glyph, contentDescription = null, tint = colors.dust, modifier = Modifier.size(28.dp))
+            path != null -> picture(path, Modifier.size(36.dp))
+        }
+        Text(
+            note.text,
+            style = LoungeTheme.typography.clock,
+            color = colors.dust,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.padding(start = if (path != null || glyph != null) 10.dp else 0.dp).clearAndSetSemantics {},
+        )
+    }
+}
+
+/**
  * The mark (DESIGN.md §5.x): the sofa 56 dp wide with "Lounge" beside it, set as on the banner,
  * the word's baseline on the sofa's seat so the legs hang below the line as the g's tail does.
  */
@@ -309,7 +354,7 @@ private enum class Gives { Playing, Vpn, Notifications, Sound, Search, Voice, Se
  * The bar's buttons in a row kept to the right. When they cannot all fit they give way in turn
  * until they do: the playing title is cut, down to a short one, then the VPN mark keeps to its
  * shield and the notifications label to its number, then one label after another goes and leaves
- * its glyph. The clock never gives way (DESIGN.md §7.1).
+ * its glyph. The clock never gives way, nor does a reading beside it (DESIGN.md §7.1).
  */
 @Composable
 private fun BarButtons(modifier: Modifier, content: @Composable () -> Unit) {

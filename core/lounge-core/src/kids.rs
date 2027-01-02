@@ -1177,6 +1177,8 @@ pub(crate) fn home(mut home: HomeSnapshot, state: &State, clock: &Clock) -> Home
     home.kids = true;
     home.kids_rest = state.kids.rest();
     home.kids_ending = state.kids.ending_soon(clock);
+    // The bar keeps to search and the clock.
+    home.beside_clock = None;
     if home.kids_rest.is_some() {
         home.stage.spotlights.clear();
         home.stage.strip.clear();

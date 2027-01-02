@@ -470,6 +470,10 @@ impl PluginManager {
         let stray = rowless(&entry.manifest, &kept);
         let Kept { items, rows, mut notes } = kept;
         notes.extend(stray);
+        let unfit = items.iter().filter(|item| item.beside_clock.as_deref().is_some_and(|text| crate::worker::clock_reading(text).is_none())).count();
+        if unfit > 0 {
+            notes.push(format!("{unfit} readings for beside the clock are not shown: each is one line of at most {} characters", lounge_plugin_api::BESIDE_CLOCK_CHARS));
+        }
         let dir = self.plugin_art_dir(&entry.id).ok_or_else(|| Stopped::Failed(format!("invalid plugin id {:?}", entry.id)))?;
         let settings = self.settings_of(&entry.id);
         let setting = |key: &str| settings.get(key).cloned();

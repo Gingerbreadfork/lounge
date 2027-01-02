@@ -819,6 +819,43 @@ fn a_stream_reaches_the_player_with_its_headers_and_its_kind() {
 }
 
 
+#[test]
+fn a_plugin_s_reading_stands_beside_the_clock_until_its_refresh_fails() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let id = "tv.lounge.testsky";
+    let manifest = format!(r#"{{"id":"{id}","name":"Sky","version":"1","kinds":["content"],"fetch_hosts":[],"rows":[{{"id":"sky","title":"Sky","style":"compact"}}]}}"#);
+    let items = r#"[{"id":"now","title":"18°C now","subtitle":"Light rain","row":"sky","glyph":"sun","beside_clock":" 18°C "},
+        {"id":"long","title":"Pressure","row":"sky","beside_clock":"1013 hPa just now"}]"#;
+    let install = |wasm: Vec<u8>| core.install_plugin(signed(dir.path(), &manifest, &wasm).to_string_lossy().into_owned(), false).unwrap();
+    install(module(&manifest, items, "[]"));
+    core.set_plugin_enabled(id.into(), true);
+    wait_for("the reading", || core.snapshot().beside_clock.is_some());
+    let note = core.snapshot().beside_clock.unwrap();
+    assert_eq!((note.text.as_str(), note.glyph.as_deref(), note.spoken.as_str()), ("18°C", Some("sun"), "18°C now, Light rain"));
+    // One too long to stand there is left out, and the plugin's log says so.
+    assert!(core.plugin_log(id.into()).iter().any(|line| line.contains("1 readings for beside the clock are not shown")), "{:?}", core.plugin_log(id.into()));
+    // The row hidden, the reading stays.
+    core.command(lounge_core::LayoutCommand::HideRow { row_id: format!("plugin:{id}:sky") });
+    wait_for("the row to go", || core.snapshot().rows.iter().all(|r| !r.id.starts_with("plugin:")));
+    assert!(core.snapshot().beside_clock.is_some());
+    // The tiles are kept when a refresh fails. The reading is not, since it says how things are now.
+    install(module_refreshing(&manifest, r#"{"err":"The service didn't answer."}"#, "[]"));
+    core.refresh_plugin(id.into());
+    wait_for("the reading to go", || core.snapshot().beside_clock.is_none());
+    assert!(core.snapshot().hidden_rows.iter().any(|r| r.tiles.iter().any(|t| t.title == "18°C now")));
+}
+
 const LAMP_ID: &str = "tv.lounge.testlamp";
 
 /// A plugin for one lamp. Its state lives in the plugin's own storage: a press flips it and says

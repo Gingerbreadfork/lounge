@@ -7,7 +7,7 @@ use crate::{
     Permissions, PlaybackStatus, ProgramKind, ProgramRecord, Row, SessionRecord, StageSpotlight, State, Tile,
     WatchNextType,
 };
-use lounge_plugin_api::{Deed, ItemKind as PluginItemKind, FACT_GENRES, FACT_SUMMARY};
+use lounge_plugin_api::{Deed, ItemKind as PluginItemKind, BESIDE_CLOCK_CHARS, FACT_GENRES, FACT_SUMMARY};
 use lounge_artwork::{prepare_many, Prepared, Style};
 use lounge_graph::{Artwork, DeepLink, Facts, Item, ItemKind};
 use lounge_words::t;
@@ -1289,6 +1289,7 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>, publi
         it.on = p.on;
         it.tint = p.tint.as_deref().and_then(crate::screensavers::parse_color).map(lounge_graph::color::light_from_tint);
         it.more = p.more.as_deref().map(str::trim).filter(|m| !m.is_empty() && m.len() <= 256).map(str::to_string);
+        it.beside_clock = p.beside_clock.as_deref().and_then(clock_reading);
         it.channel_id = p.channel_id.as_deref().map(|c| channel_key(plugin, c));
         it.channel_name = p.channel_name.clone();
         dress_content(&mut it, &w, &done.results);
@@ -1993,6 +1994,14 @@ enum News {
     Other,
 }
 
+/// A plugin's reading for beside the clock as it is kept: trimmed, on one line and short enough
+/// to sit there, or none.
+pub(crate) fn clock_reading(text: &str) -> Option<String> {
+    let text = text.trim();
+    let fits = !text.is_empty() && text.chars().count() <= BESIDE_CLOCK_CHARS && !text.chars().any(char::is_control);
+    fits.then(|| text.to_string())
+}
+
 /// Whether two snapshots show the same, allowing for playback that moved on as expected: the shell
 /// reports a session at every change while it plays, and the chip already runs the position on
 /// from its time stamp, so only a jump, a pause or a change of what plays is news.
@@ -2018,6 +2027,7 @@ fn same_with(prev: &HomeSnapshot, next: &HomeSnapshot, any_bar: bool) -> bool {
         && same_tiles(&prev.all_apps, &next.all_apps, any_bar)
         && same_playing(prev.now_playing.as_ref(), next.now_playing.as_ref())
         && prev.wallpapers == next.wallpapers
+        && prev.beside_clock == next.beside_clock
 }
 
 /// The end of Kids mode's time moves by the moment it is counted at, which is no news.
@@ -2227,6 +2237,27 @@ fn lost(key: &str, json: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reading_that_changes_is_a_change_to_the_home() {
+        let note = |text: &str| crate::ClockNote { text: text.into(), icon_path: None, glyph: None, spoken: text.into() };
+        let with = |reading: Option<crate::ClockNote>| HomeSnapshot { beside_clock: reading, ..HomeSnapshot::empty() };
+        assert!(same_on_screen(&with(Some(note("18°C"))), &with(Some(note("18°C")))));
+        assert!(!same_on_screen(&with(Some(note("18°C"))), &with(Some(note("19°C")))));
+        assert!(!same_but_bars(&with(Some(note("18°C"))), &with(None)));
+    }
+
+    #[test]
+    fn a_reading_for_beside_the_clock_is_short_and_on_one_line() {
+        assert_eq!(clock_reading(" 18°C "), Some("18°C".into()));
+        assert_eq!(clock_reading("\u{2212}12°F"), Some("\u{2212}12°F".into()));
+        // Characters count, not bytes.
+        assert_eq!(clock_reading("零下十二摄氏度左右吧"), Some("零下十二摄氏度左右吧".into()));
+        assert_eq!(clock_reading("1013 hPa now"), Some("1013 hPa now".into()));
+        for unfit in ["", "   ", "1013 hPa here", "18°C\nrain", "a\tb"] {
+            assert_eq!(clock_reading(unfit), None, "{unfit:?}");
+        }
+    }
 
     #[test]
     fn a_record_is_lost_with_its_source_or_with_the_picture_made() {

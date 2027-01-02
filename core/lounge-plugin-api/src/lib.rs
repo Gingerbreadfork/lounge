@@ -925,8 +925,15 @@ pub struct Item {
     /// What it is about, in a sentence or two. The host keeps the first [FACT_SUMMARY] characters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
+    /// A reading to keep beside the clock, such as "18°C", with the item's `glyph` or `logo`
+    /// before it. At most [BESIDE_CLOCK_CHARS] characters, and shown whether or not the item's
+    /// row is. One item at a time is shown there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub beside_clock: Option<String>,
 }
 
+/// How many characters a reading beside the clock may have.
+pub const BESIDE_CLOCK_CHARS: usize = 12;
 /// How many of an item's genres the host keeps.
 pub const FACT_GENRES: usize = 4;
 /// How many characters of an item's summary the host keeps.
@@ -1891,9 +1898,9 @@ mod control_tests {
     #[test]
     fn an_older_answer_reads_without_the_new_fields() {
         let item: Item = serde_json::from_str(r#"{"id": "a", "title": "A"}"#).unwrap();
-        assert_eq!((item.glyph, item.on, item.tint, item.row_style, item.more, item.wrap_title), (None, None, None, None, None, false));
+        assert_eq!((item.glyph, item.on, item.tint, item.row_style, item.more, item.wrap_title, item.beside_clock), (None, None, None, None, None, false, None));
         let written = serde_json::to_string(&Item::default()).unwrap();
-        for field in ["glyph", "\"on\"", "tint", "row_style", "more", "wrap_title"] {
+        for field in ["glyph", "\"on\"", "tint", "row_style", "more", "wrap_title", "beside_clock"] {
             assert!(!written.contains(field), "{field} is written when unset");
         }
         let action: Action = serde_json::from_str(r#"{"resolve": "x"}"#).unwrap();

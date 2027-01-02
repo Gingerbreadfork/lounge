@@ -1039,6 +1039,7 @@ private fun HomeBody(
             showTvControls = tvControlsShown.value,
             showGuide = !snapshot.kids && (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
             nowPlaying = nowPlaying,
+            besideClock = snapshot.besideClock,
             notifications = notices,
             offline = { offline() },
             focus = state.topBar,

@@ -435,6 +435,16 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
   same way, so the mark names none; a VPN set to leave Lounge out is not seen. It is there to be
   read, as the clock is: it takes no focus, so Left and Right never stop on it. Kids mode leaves
   it out.
+- **Reading beside the clock** (top bar, after the VPN mark and 20 px before the time): what a
+  plugin keeps there, such as the Weather plugin's temperature and sky. It is the item's glyph
+  at 28 px in `dust`, or its picture at 36 px, as a tile chooses between them, then at most
+  twelve characters in the clock's own type in `dust`, so the time stays the brighter of the
+  two. The reading and the clock are one place in the bar, and neither gives way on a full bar.
+  It is there whether or not the plugin's row or the tile is shown, and with the clock turned
+  off. It says how things are now, so it is taken down while the plugin's last refresh has
+  failed, and once no refresh has worked for twice the time the plugin leaves between two. It
+  is there to be read: it takes no focus, and a screen reader says the item's title and the
+  line under it. One reading shows at a time. Kids mode leaves it out.
 - **Guide cell** (TV guide, 5.4): rows 72 px tall, growing with large text, channel column 240 px (40 px logo, number in
   `caption`, name in `meta`), programme cells laid out to the minute across two and a half hours, `meta`
   title over a `caption` time span. The present moment is a 2 px `houselight` line down the grid;

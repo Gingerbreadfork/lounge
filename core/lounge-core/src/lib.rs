@@ -850,6 +850,25 @@ pub struct HomeSnapshot {
     #[serde(default)]
     #[uniffi(default = None)]
     pub kids_ending: Option<KidsEnding>,
+    /// A reading a plugin keeps beside the clock.
+    #[serde(default)]
+    #[uniffi(default = None)]
+    pub beside_clock: Option<ClockNote>,
+}
+
+/// A short reading beside the clock, such as the temperature outside, with what is drawn before it.
+#[derive(Clone, Debug, PartialEq, uniffi::Record, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClockNote {
+    pub text: String,
+    /// The prepared picture, such as the sky's symbol.
+    #[serde(default)]
+    pub icon_path: Option<String>,
+    /// One of Lounge's glyphs, for an item with no picture.
+    #[serde(default)]
+    pub glyph: Option<String>,
+    /// What a screen reader says of it: the item's title and the line under it.
+    pub spoken: String,
 }
 
 /// An abstract screensaver a plugin publishes, checked and ready for the renderer.
@@ -904,6 +923,7 @@ impl HomeSnapshot {
             kids: false,
             kids_rest: None,
             kids_ending: None,
+            beside_clock: None,
         }
     }
 }

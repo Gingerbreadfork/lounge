@@ -169,6 +169,9 @@ pub struct Item {
     /// An app's own name, while the person has given it another to go by here.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub own_title: Option<String>,
+    /// A short reading a plugin keeps beside the clock.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub beside_clock: Option<String>,
 }
 
 /// What is known of something to watch that no tile draws, for answering questions about it.
@@ -239,6 +242,7 @@ impl Item {
             more: None,
             facts: None,
             own_title: None,
+            beside_clock: None,
         }
     }
 
@@ -275,6 +279,7 @@ impl Item {
             more: None,
             facts: None,
             own_title: None,
+            beside_clock: None,
         }
     }
 

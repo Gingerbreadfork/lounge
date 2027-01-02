@@ -21,11 +21,14 @@ pub(crate) struct BuildIndex<'a> {
     stage_shown: bool,
     /// Plugins whose last refresh failed, so their rows say they show what was kept.
     offline: HashSet<String>,
+    /// Plugins whose last refresh worked, and not long ago: what they keep beside the clock is shown.
+    current: HashSet<String>,
     clock_24h: bool,
 }
 
 impl<'a> BuildIndex<'a> {
     fn new(state: &'a State, now: i64, plugin_icon: &'a dyn Fn(&str) -> Option<String>) -> BuildIndex<'a> {
+        let (offline, current) = plugin_refreshes(state, now);
         BuildIndex {
             plugin_icon,
             airing: state.graph.airing_index(now),
@@ -34,7 +37,8 @@ impl<'a> BuildIndex<'a> {
             habits: &state.habits,
             stage: if state.kids.on { crate::kids::stage(state, STAGE_CAP) } else { state.graph.stage_candidates(STAGE_CAP) },
             stage_shown: !state.graph.layout.stage_off,
-            offline: offline_plugins(state),
+            offline,
+            current,
             clock_24h: state.clock_24h,
         }
     }
@@ -54,12 +58,23 @@ impl<'a> BuildIndex<'a> {
     }
 }
 
-/// The plugins that are on and whose last refresh ended in an error or a question.
-fn offline_plugins(state: &State) -> HashSet<String> {
+/// Of the plugins that are on: those whose last refresh ended in an error or a question, and
+/// those whose last refresh worked within twice the time they leave between two.
+fn plugin_refreshes(state: &State, now: i64) -> (HashSet<String>, HashSet<String>) {
     if !state.plugins.iter().any(|p| p.enabled) {
-        return HashSet::new();
+        return Default::default();
     }
-    state.store.plugin_refreshes().unwrap_or_default().into_iter().filter(|r| r.enabled && r.last_error.is_some()).map(|r| r.id).collect()
+    let (mut offline, mut current) = (HashSet::new(), HashSet::new());
+    for r in state.store.plugin_refreshes().unwrap_or_default().into_iter().filter(|r| r.enabled) {
+        let every_minutes = state.plugins.iter().find(|p| p.id == r.id).map_or(60, |p| p.manifest.refresh_minutes_or_default());
+        let recent = r.last_success_ms.is_some_and(|at| now - at <= 2 * i64::from(every_minutes) * 60_000);
+        if r.last_error.is_some() {
+            offline.insert(r.id);
+        } else if recent {
+            current.insert(r.id);
+        }
+    }
+    (offline, current)
 }
 
 pub(crate) const STAGE_CAP: usize = 6;
@@ -455,7 +470,21 @@ pub(crate) fn build_with(state: &State, config: &CoreConfig, utc_offset_minutes:
         kids: false,
         kids_rest: None,
         kids_ending: None,
+        beside_clock: clock_note(graph, &index),
     }
+}
+
+/// What stands beside the clock: of the readings plugins keep there, the first by its item's id.
+/// One from a plugin whose refreshes fail or have stopped is left out, since it may no longer be so.
+fn clock_note(graph: &Graph, index: &BuildIndex) -> Option<crate::ClockNote> {
+    let current = |it: &&Item| it.source.strip_prefix("plugin:").is_some_and(|plugin| index.current.contains(plugin));
+    let it = graph.items().filter(|it| it.beside_clock.is_some()).filter(current).min_by(|a, b| a.id.cmp(&b.id))?;
+    let text = it.beside_clock.clone()?;
+    let spoken = match it.subtitle.as_deref().filter(|line| says_more(line, &it.title)) {
+        Some(line) => [it.title.as_str(), line].join(lounge_words::comma()),
+        None => it.title.clone(),
+    };
+    Some(crate::ClockNote { text, icon_path: it.artwork.logo.clone(), glyph: it.glyph.clone(), spoken })
 }
 
 fn build_row(state: &State, index: &BuildIndex, row_id: &str, now: i64, config: &CoreConfig) -> Option<Row> {

@@ -491,6 +491,16 @@ line, and one too long for it runs across while the tile is focused. `wrap_title
 title to be read whole, such as a headline: in a `landscape` row it takes a second line, and is
 cut at a word if it needs a third. Lounge 1.0.1 and older show it on one line.
 
+**Beside the clock.** `beside_clock` is a reading of at most 12 characters, such as `"18°C"`,
+that the TV keeps before the clock in the top bar, after the item's `glyph` or, with none the TV
+knows, its `logo`. Put it on an item the home shows as a tile: it is there whether or not that
+tile or its row is shown, so let a setting turn it on. It says how things are now, so leave it
+off an item once that is out of date. The TV takes it down itself while the plugin's last
+refresh has failed, and once no refresh has worked for twice `refresh_minutes`. The item's
+`title` and `subtitle` are what a screen reader says of it. One reading is shown at a time, and
+which one, when several items or plugins have one, is not promised. A reading that is longer or
+has a line break is not shown, and the plugin's log says so. Lounge 1.2.8 and older ignore it.
+
 **Controls.** A tile can be something to switch or set instead of something to watch. In a
 `compact` row, give it a `glyph` from Lounge's own set and the TV draws that where the `logo`
 would go: `battery`, `blind`, `bolt`, `camera`, `clock`, `door`, `drop`, `fan`, `garage`, `gauge`,

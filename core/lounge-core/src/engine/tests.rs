@@ -229,7 +229,7 @@ fn the_plugins_that_failed_are_found_without_reading_a_manifest() {
         s.store.plugin_upsert(&row).unwrap();
     }
     s.store.plugin_set_refresh("two", 1, Some("The server didn't answer")).unwrap();
-    let (failed, _, bytes) = crate::counted::taken(|| offline_plugins(&s));
+    let (failed, _, bytes) = crate::counted::taken(|| plugin_refreshes(&s, now_ms()).0);
     assert_eq!(failed, HashSet::from(["two".to_string()]));
     assert!(bytes < 4_000, "{bytes} bytes were read to learn which of three plugins failed");
 }
@@ -632,6 +632,104 @@ fn a_title_to_be_read_whole_is_marked_on_its_tile() {
     assert!(!tile_for(&g, &headline, TileKind::Landscape).wrap_title);
     headline.flags.wrap_title = true;
     assert!(tile_for(&g, &headline, TileKind::Landscape).wrap_title);
+}
+
+/// A state with `plugins` turned on, each with a refresh that worked a moment ago.
+fn with_plugins(graph: Graph, plugins: &[&str]) -> State {
+    let entry = |id: &&str| crate::plugins::PluginEntry { id: id.to_string(), manifest: lounge_plugin_api::Manifest { refresh_minutes: 30, ..Default::default() }, enabled: true };
+    let s = state(graph, plugins.iter().map(entry).collect());
+    for id in plugins {
+        let row = lounge_store::PluginRow {
+            id: id.to_string(),
+            manifest_json: "{}".into(),
+            publisher: String::new(),
+            enabled: true,
+            built_in: true,
+            installed_ms: 0,
+            last_refresh_ms: None,
+            last_error: None,
+            last_success_ms: None,
+        };
+        s.store.plugin_upsert(&row).unwrap();
+        s.store.plugin_set_refresh(id, now_ms(), None).unwrap();
+    }
+    s
+}
+
+/// The Weather plugin's tiles, the one for now with `reading` beside the clock.
+fn weather(reading: Option<&str>) -> Vec<Item> {
+    let mut now = Item::content("plugin:weather:now", ItemKind::Program, "plugin:weather", "18°C now", DeepLink::None);
+    now.subtitle = Some("Light rain".into());
+    now.artwork.logo = Some("/art/rain.png".into());
+    now.row = Some("forecast".into());
+    now.beside_clock = reading.map(str::to_string);
+    vec![now, Item::content("plugin:weather:day:0", ItemKind::Program, "plugin:weather", "19° today", DeepLink::None)]
+}
+
+#[test]
+fn a_reading_stands_beside_the_clock_whether_or_not_its_row_shows() {
+    let mut g = Graph::default();
+    g.replace_source("plugin:weather", weather(None));
+    let mut s = with_plugins(g, &["weather", "crypto"]);
+    assert_eq!(build(&s, &config(), 0).beside_clock, None);
+
+    s.graph.replace_source("plugin:weather", weather(Some("18°C")));
+    let note = crate::ClockNote { text: "18°C".into(), icon_path: Some("/art/rain.png".into()), glyph: None, spoken: "18°C now, Light rain".into() };
+    assert_eq!(build(&s, &config(), 0).beside_clock, Some(note.clone()));
+    // The row and the tile are the person's to hide, and the reading is the plugin's own switch.
+    s.graph.layout.row_visibility.insert("plugin:weather:forecast".into(), false);
+    assert_eq!(build(&s, &config(), 0).beside_clock, Some(note.clone()));
+    s.graph.hide("plugin:weather:now");
+    assert!(s.graph.is_hidden("plugin:weather:now"));
+    assert_eq!(build(&s, &config(), 0).beside_clock, Some(note.clone()));
+    s.graph.layout.apps_only = true;
+    assert_eq!(build(&s, &config(), 0).beside_clock, Some(note));
+
+    // Of two, one, and the same one from one refresh to the next.
+    let mut price = Item::content("plugin:crypto:btc", ItemKind::Program, "plugin:crypto", "Bitcoin", DeepLink::None);
+    price.beside_clock = Some("97.2k".into());
+    price.glyph = Some("chart".into());
+    s.graph.replace_source("plugin:crypto", vec![price]);
+    let shown = build(&s, &config(), 0).beside_clock.unwrap();
+    assert_eq!((shown.text.as_str(), shown.glyph.as_deref(), shown.spoken.as_str()), ("97.2k", Some("chart"), "Bitcoin"));
+
+    // Kids mode's bar keeps to search and the clock.
+    let clock = crate::kids::Clock { now_ms: now_ms(), offset_minutes: 0, next: None, elapsed_ms: 0 };
+    assert_eq!(crate::kids::home(build(&s, &config(), 0), &s, &clock).beside_clock, None);
+}
+
+#[test]
+fn a_reading_is_taken_down_while_its_plugin_fails_or_has_gone_quiet() {
+    let mut g = Graph::default();
+    g.replace_source("plugin:weather", weather(Some("18°C")));
+    let s = with_plugins(g, &["weather"]);
+    let shown = |s: &State| build(s, &config(), 0).beside_clock.map(|note| note.text);
+    assert_eq!(shown(&s).as_deref(), Some("18°C"));
+    // What the plugin showed before a refresh failed is kept, and may no longer be so.
+    s.store.plugin_set_refresh("weather", now_ms(), Some("Open-Meteo didn't answer")).unwrap();
+    assert_eq!(shown(&s), None);
+    s.store.plugin_set_refresh("weather", now_ms(), None).unwrap();
+    assert_eq!(shown(&s).as_deref(), Some("18°C"));
+    // A refresh every half hour: an hour without one, as after a night asleep, is too long.
+    s.store.plugin_set_refresh("weather", now_ms() - 59 * 60_000, None).unwrap();
+    assert_eq!(shown(&s).as_deref(), Some("18°C"));
+    s.store.plugin_set_refresh("weather", now_ms() - 61 * 60_000, None).unwrap();
+    assert_eq!(shown(&s), None);
+    // Nor does a plugin that is turned off keep one.
+    s.store.plugin_set_refresh("weather", now_ms(), None).unwrap();
+    let mut off = s;
+    off.plugins[0].enabled = false;
+    assert_eq!(shown(&off), None);
+}
+
+#[test]
+fn a_reading_is_said_as_the_language_joins_a_title_and_its_line() {
+    let mut g = Graph::default();
+    g.replace_source("plugin:weather", weather(Some("18°C")));
+    let s = with_plugins(g, &["weather"]);
+    const CHINESE: &str = "msgid \"Weather\"\nmsgstr \"天气\"\n";
+    let spoken = lounge_words::in_language("zh-CN", &[&[("zh-CN", CHINESE)]], || build(&s, &config(), 0).beside_clock.unwrap().spoken);
+    assert_eq!(spoken, "18°C now，Light rain");
 }
 
 #[test]
