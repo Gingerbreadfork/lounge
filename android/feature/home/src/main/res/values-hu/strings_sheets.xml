@@ -57,7 +57,6 @@
     <string name="sheets_lite_moving_light_not_here">Android 13 vagy újabb kell hozzá, ez a tévé nem ilyen. A 2D jelenetek tovább mozognak.</string>
     <string name="sheets_lite_tile_light_title">Fény a kijelölt kártya mögött</string>
     <string name="sheets_lite_tile_light_about">Lágy fény a kártya színében, amely követ téged. Kevés munka a tévének.</string>
-    <string name="sheets_lite_tile_light_in_moving">A mozgó fény része, amíg az be van kapcsolva</string>
     <string name="sheets_lite_fades_title">Áttűnések</string>
     <string name="sheets_lite_fades_about">A fokozatosan megjelenő képek és a Színpad áttűnése egyik képről a másikra. Minden áttűnés több képkockát kér a tévétől.</string>
     <string name="sheets_lite_screensaver_title">A képernyővédő mozgása</string>

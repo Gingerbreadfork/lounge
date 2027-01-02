@@ -61,7 +61,6 @@
     <string name="sheets_lite_moving_light_not_here">Necesită Android 13 sau o versiune ulterioară, pe care acest televizor nu o are. Scenele 2D se mișcă în continuare.</string>
     <string name="sheets_lite_tile_light_title">Lumină în spatele cardului selectat</string>
     <string name="sheets_lite_tile_light_about">O lumină blândă în culoarea cardului, care vă urmărește. Puțină muncă pentru televizor.</string>
-    <string name="sheets_lite_tile_light_in_moving">Face parte din lumina în mișcare cât timp aceasta este activată</string>
     <string name="sheets_lite_fades_title">Estompări</string>
     <string name="sheets_lite_fades_about">Imagini care apar treptat și Vitrina care trece de la o imagine la următoarea. Fiecare estompare cere televizorului mai multe cadre.</string>
     <string name="sheets_lite_screensaver_title">Mișcarea economizorului de ecran</string>

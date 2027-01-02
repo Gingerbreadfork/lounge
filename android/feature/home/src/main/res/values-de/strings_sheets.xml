@@ -57,7 +57,6 @@
     <string name="sheets_lite_moving_light_not_here">Braucht Android 13 oder neuer, was dieser Fernseher nicht hat. 2D-Szenen bewegen sich weiter.</string>
     <string name="sheets_lite_tile_light_title">Licht hinter der ausgewählten Kachel</string>
     <string name="sheets_lite_tile_light_about">Ein sanftes Licht in der Farbe der Kachel, das dir folgt. Wenig Arbeit für den Fernseher.</string>
-    <string name="sheets_lite_tile_light_in_moving">Gehört zum wandernden Licht, solange es an ist</string>
     <string name="sheets_lite_fades_title">Überblendungen</string>
     <string name="sheets_lite_fades_about">Bilder, die eingeblendet werden, und die Bühne, die von einem Bild ins nächste übergeht. Jede Überblendung kostet den Fernseher zusätzliche Einzelbilder.</string>
     <string name="sheets_lite_screensaver_title">Bewegung im Bildschirmschoner</string>

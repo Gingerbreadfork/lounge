@@ -53,7 +53,6 @@
     <string name="sheets_lite_moving_light_not_here">Memerlukan Android 13 atau yang lebih baru, yang tidak dimiliki TV ini. Adegan 2D tetap bergerak.</string>
     <string name="sheets_lite_tile_light_title">Cahaya di belakang kartu yang dipilih</string>
     <string name="sheets_lite_tile_light_about">Cahaya lembut dengan warna kartu yang mengikuti Anda. Pekerjaan ringan untuk TV.</string>
-    <string name="sheets_lite_tile_light_in_moving">Bagian dari cahaya bergerak selama itu aktif</string>
     <string name="sheets_lite_fades_title">Transisi pudar</string>
     <string name="sheets_lite_fades_about">Gambar yang muncul perlahan, dan Sorotan yang berganti dari satu gambar ke gambar berikutnya. Setiap transisi meminta lebih banyak frame dari TV.</string>
     <string name="sheets_lite_screensaver_title">Gerakan screensaver</string>

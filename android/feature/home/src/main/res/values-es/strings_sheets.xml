@@ -61,7 +61,6 @@
     <string name="sheets_lite_moving_light_not_here">Necesita Android 13 o posterior, y esta TV no lo tiene. Las escenas 2D siguen en movimiento.</string>
     <string name="sheets_lite_tile_light_title">Luz detrás de la tarjeta seleccionada</string>
     <string name="sheets_lite_tile_light_about">Una luz suave del color de la tarjeta que te sigue. Poco trabajo para la TV.</string>
-    <string name="sheets_lite_tile_light_in_moving">Forma parte de la luz en movimiento mientras esté activada</string>
     <string name="sheets_lite_fades_title">Fundidos</string>
     <string name="sheets_lite_fades_about">Las imágenes que aparecen con un fundido y el Escenario pasando de una imagen a la siguiente. Cada fundido pide más fotogramas a la TV.</string>
     <string name="sheets_lite_screensaver_title">Movimiento del salvapantallas</string>

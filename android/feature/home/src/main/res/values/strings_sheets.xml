@@ -71,7 +71,6 @@
     <string name="sheets_lite_moving_light_not_here">Needs Android 13 or later, which this TV does not have. 2D scenes keep moving.</string>
     <string name="sheets_lite_tile_light_title">Light behind the focused tile</string>
     <string name="sheets_lite_tile_light_about">A soft light in the tile\'s colour that follows you. Little work for the TV.</string>
-    <string name="sheets_lite_tile_light_in_moving">Part of the moving light while that is on</string>
     <string name="sheets_lite_fades_title">Fades</string>
     <string name="sheets_lite_fades_about">Pictures fading in, and the Stage fading from one picture to the next. Each fade costs the TV more frames.</string>
     <string name="sheets_lite_screensaver_title">Screensaver movement</string>

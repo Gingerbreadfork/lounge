@@ -43,7 +43,7 @@ fun LoungeThemeVariant.colors(): LoungeColors = when (this) {
 /** Per-tier visual budget (DESIGN.md §12). Lite holds what Lite mode leaves out unless the person keeps it. */
 @Immutable
 data class LoungeVisuals(
-    /** Whether the light behind the focused tile is drawn where the moving light is not. */
+    /** Whether the light behind the focused tile is drawn, over whatever is behind the home. */
     val spill: Boolean,
     /** How strongly a focused tile glows. */
     val glowAlpha: Float,

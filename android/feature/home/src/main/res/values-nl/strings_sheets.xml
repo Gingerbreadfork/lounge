@@ -57,7 +57,6 @@
     <string name="sheets_lite_moving_light_not_here">Werkt vanaf Android 13, en dat heeft deze tv niet. 2D-scènes blijven bewegen.</string>
     <string name="sheets_lite_tile_light_title">Licht achter de geselecteerde tegel</string>
     <string name="sheets_lite_tile_light_about">Een zacht licht in de kleur van de tegel dat je volgt. Weinig werk voor de tv.</string>
-    <string name="sheets_lite_tile_light_in_moving">Hoort bij het bewegende licht zolang dat aanstaat</string>
     <string name="sheets_lite_fades_title">Overvloeiers</string>
     <string name="sheets_lite_fades_about">Afbeeldingen die invloeien, en het Podium dat van de ene afbeelding naar de volgende overvloeit. Elke overvloeier vraagt de tv om meer beelden.</string>
     <string name="sheets_lite_screensaver_title">Beweging van de screensaver</string>

@@ -61,7 +61,6 @@
     <string name="sheets_lite_moving_light_not_here">Richiede Android 13 o successivo, che questa TV non ha. Le scene 2D continuano a muoversi.</string>
     <string name="sheets_lite_tile_light_title">Luce dietro il riquadro selezionato</string>
     <string name="sheets_lite_tile_light_about">Una luce morbida del colore del riquadro che ti segue. Poco lavoro per la TV.</string>
-    <string name="sheets_lite_tile_light_in_moving">Fa parte della luce in movimento quando è attiva</string>
     <string name="sheets_lite_fades_title">Dissolvenze</string>
     <string name="sheets_lite_fades_about">Le immagini che compaiono in dissolvenza e il Palco che passa da un\'immagine alla successiva. Ogni dissolvenza chiede più fotogrammi alla TV.</string>
     <string name="sheets_lite_screensaver_title">Movimento del salvaschermo</string>

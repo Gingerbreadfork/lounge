@@ -91,11 +91,7 @@ fun LiteSheet(
                 val (title, about) = keep.words()
                 val possible = keep != LiteKeep.MovingLight || movingLight
                 val isOn = possible && keep in kept
-                val subtitle = when {
-                    !possible -> R.string.sheets_lite_moving_light_not_here
-                    keep == LiteKeep.TileLight && movingLight && LiteKeep.MovingLight in kept -> R.string.sheets_lite_tile_light_in_moving
-                    else -> about
-                }
+                val subtitle = if (possible) about else R.string.sheets_lite_moving_light_not_here
                 val flip = { sounds?.tick(); onKeep(keep, !isOn) }
                 SheetRow(
                     icon = null,

@@ -57,7 +57,6 @@
     <string name="sheets_lite_moving_light_not_here">Kailangan ng Android 13 o mas bago, na wala sa TV na ito. Patuloy na gumagalaw ang mga eksenang 2D.</string>
     <string name="sheets_lite_tile_light_title">Ilaw sa likod ng napiling tile</string>
     <string name="sheets_lite_tile_light_about">Malambot na ilaw sa kulay ng tile na sumusunod sa iyo. Magaang trabaho para sa TV.</string>
-    <string name="sheets_lite_tile_light_in_moving">Bahagi ng gumagalaw na ilaw habang naka-on iyon</string>
     <string name="sheets_lite_fades_title">Mga fade</string>
     <string name="sheets_lite_fades_about">Mga larawang dahan-dahang lumalabas, at ang Entablado na lumilipat mula sa isang larawan papunta sa susunod. Bawat fade ay humihingi ng mas maraming frame sa TV.</string>
     <string name="sheets_lite_screensaver_title">Galaw ng screensaver</string>

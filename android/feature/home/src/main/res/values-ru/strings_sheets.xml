@@ -65,7 +65,6 @@
     <string name="sheets_lite_moving_light_not_here">Нужен Android 13 или новее, а на этом телевизоре его нет. 2D-анимации продолжат двигаться.</string>
     <string name="sheets_lite_tile_light_title">Свет за выбранной плиткой</string>
     <string name="sheets_lite_tile_light_about">Мягкий свет в цвет плитки, который следует за вами. Почти не нагружает телевизор.</string>
-    <string name="sheets_lite_tile_light_in_moving">Часть движущегося света, пока он включён</string>
     <string name="sheets_lite_fades_title">Плавные переходы</string>
     <string name="sheets_lite_fades_about">Изображения проявляются постепенно, а на Сцене плавно сменяют друг друга. Каждый переход требует от телевизора больше кадров.</string>
     <string name="sheets_lite_screensaver_title">Движение в заставке</string>

@@ -53,7 +53,6 @@
     <string name="sheets_lite_moving_light_not_here">需要 Android 13 或更新版本，這台電視不支援。2D 動態畫面不受影響。</string>
     <string name="sheets_lite_tile_light_title">所選卡片的光暈</string>
     <string name="sheets_lite_tile_light_about">與卡片同色的柔光，會跟著你選的卡片移動。對電視的負擔很小。</string>
-    <string name="sheets_lite_tile_light_in_moving">流動光影開啟時已包含這個效果</string>
     <string name="sheets_lite_fades_title">淡入淡出</string>
     <string name="sheets_lite_fades_about">圖片慢慢浮現，舞台上的圖片柔和切換。每次切換，電視都要多畫幾格畫面。</string>
     <string name="sheets_lite_screensaver_title">螢幕保護程式動畫</string>

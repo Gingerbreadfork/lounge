@@ -65,7 +65,6 @@
     <string name="sheets_lite_moving_light_not_here">Wymaga Androida 13 lub nowszego, a ten telewizor go nie ma. Sceny 2D nadal się poruszają.</string>
     <string name="sheets_lite_tile_light_title">Światło za wybranym kafelkiem</string>
     <string name="sheets_lite_tile_light_about">Łagodne światło w kolorze kafelka, które podąża za tobą. Mało pracy dla telewizora.</string>
-    <string name="sheets_lite_tile_light_in_moving">Część ruchomego światła, gdy jest ono włączone</string>
     <string name="sheets_lite_fades_title">Przenikanie</string>
     <string name="sheets_lite_fades_about">Obrazy pojawiające się stopniowo i Scena przechodząca z jednego obrazu w kolejny. Każde przenikanie wymaga od telewizora więcej klatek.</string>
     <string name="sheets_lite_screensaver_title">Ruch wygaszacza ekranu</string>

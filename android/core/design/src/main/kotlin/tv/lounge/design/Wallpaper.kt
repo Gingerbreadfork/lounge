@@ -209,7 +209,7 @@ private fun LightFieldImpl(state: LightState, modifier: Modifier) {
     val idleLevel = rememberIdleLevel(state.idle)
     // The spill goes and comes back over `settle` when nothing holds the light, not in a frame.
     val activeLevel = animateFloatAsState(if (state.active) 1f else 0f, if (state.active) motion.snap() else motion.settle(), label = "spillActive")
-    val spillAlpha = 0.20f * colors.spillScale
+    val spillAlpha = if (visuals.spill) 0.20f * colors.spillScale else 0f
     val ampBase = colors.spillScale * (if (night) 1f else 0.7f)
     val billAlpha = 0.22f * colors.spillScale
 

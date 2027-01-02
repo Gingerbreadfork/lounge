@@ -61,7 +61,6 @@
     <string name="sheets_lite_moving_light_not_here">Requer Android 13 ou posterior, que esta TV não tem. As cenas 2D continuam em movimento.</string>
     <string name="sheets_lite_tile_light_title">Luz por trás do cartão selecionado</string>
     <string name="sheets_lite_tile_light_about">Uma luz suave na cor do cartão, que acompanha a seleção. Pouco trabalho para a TV.</string>
-    <string name="sheets_lite_tile_light_in_moving">Faz parte da luz em movimento quando esta está ativa</string>
     <string name="sheets_lite_fades_title">Transições</string>
     <string name="sheets_lite_fades_about">Imagens a aparecer gradualmente e o Palco a passar de uma imagem para a seguinte. Cada transição pede mais fotogramas à TV.</string>
     <string name="sheets_lite_screensaver_title">Movimento da proteção de ecrã</string>

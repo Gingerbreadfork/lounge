@@ -65,7 +65,6 @@
     <string name="sheets_lite_moving_light_not_here">Vyžaduje Android 13 nebo novější, který tato televize nemá. 2D scény se hýbou dál.</string>
     <string name="sheets_lite_tile_light_title">Světlo za vybranou dlaždicí</string>
     <string name="sheets_lite_tile_light_about">Jemné světlo v barvě dlaždice, které vás sleduje. Pro televizi málo práce.</string>
-    <string name="sheets_lite_tile_light_in_moving">Je součástí pohyblivého světla, když je zapnuté</string>
     <string name="sheets_lite_fades_title">Prolínání</string>
     <string name="sheets_lite_fades_about">Obrázky, které se postupně objevují, a Pódium přecházející z jednoho obrázku na další. Každé prolínání stojí televizi víc snímků.</string>
     <string name="sheets_lite_screensaver_title">Pohyb spořiče obrazovky</string>

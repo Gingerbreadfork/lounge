@@ -57,7 +57,6 @@
     <string name="sheets_lite_moving_light_not_here">Android 13 veya üstü gerekir, bu TV\'de yok. 2D sahneler hareket etmeyi sürdürür.</string>
     <string name="sheets_lite_tile_light_title">Seçili kutucuğun arkasındaki ışık</string>
     <string name="sheets_lite_tile_light_about">Kutucuğun renginde, sizi izleyen yumuşak bir ışık. TV için az iş.</string>
-    <string name="sheets_lite_tile_light_in_moving">Hareketli ışık açıkken onun bir parçası</string>
     <string name="sheets_lite_fades_title">Geçişler</string>
     <string name="sheets_lite_fades_about">Yavaşça beliren görseller ve bir görselden diğerine geçen Vitrin. Her geçiş TV\'den daha fazla kare ister.</string>
     <string name="sheets_lite_screensaver_title">Ekran koruyucu hareketi</string>

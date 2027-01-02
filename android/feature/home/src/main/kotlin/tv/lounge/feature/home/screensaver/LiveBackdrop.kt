@@ -116,12 +116,12 @@ private fun RoomLights(state: LightState, target: Any, onLights: (Lights) -> Uni
     }
     val idleLevel = rememberIdleLevel(state.idle)
     val activeLevel = animateFloatAsState(if (state.active) 1f else 0f, if (state.active) motion.snap() else motion.settle(), label = "liveSpillActive")
-    val spillAlpha = 0.20f * colors.spillScale
+    val spillAlpha = if (LoungeTheme.visuals.spill) 0.20f * colors.spillScale else 0f
     val billAlpha = 0.22f * colors.spillScale
     val windowWidth = LocalResources.current.displayMetrics.widthPixels.toFloat()
     val spillRadius = with(density) { Dimens.spillRadius.toPx() }
 
-    LaunchedEffect(target) {
+    LaunchedEffect(target, spillAlpha, billAlpha) {
         snapshotFlow {
             val level = idleLevel.value * state.warmth
             val bill = state.bill
