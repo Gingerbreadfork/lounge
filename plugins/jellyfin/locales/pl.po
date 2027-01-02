@@ -57,6 +57,11 @@ msgstr "Aplikacja na tym telewizorze"
 msgid "The app titles open in. It must be signed in to this server. Wholphin needs \"Sign in automatically\" on and a profile without a PIN."
 msgstr "Aplikacja, w której otwierają się tytuły. Musi być zalogowana na tym serwerze. Wholphin wymaga włączonej opcji „Loguj automatycznie” i profilu bez kodu PIN."
 
+#. CrustyFin is an app. This follows the sentences about the app titles open in.
+#: src/lib.rs
+msgid "CrustyFin opens at its start, not at the title."
+msgstr "CrustyFin otwiera się na swoim ekranie startowym, a nie na tytule."
+
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."

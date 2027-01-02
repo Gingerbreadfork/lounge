@@ -2,6 +2,7 @@
 //! episode of each show into Continue watching, the newest library additions and the user's
 //! favourites into rows of their own, and searches the library. Items open on their page in the
 //! Jellyfin Android TV app, or in another Jellyfin app the TV has or the settings name.
+//! CrustyFin is started without a title.
 
 use lounge_mediabrowser::{auth_header, device_id, first_sentence, read_libraries, remember, row_name, same_id, Api, AuthResponse, Finished, ItemsResponse, Library, MediaItem, MAX_ROWS};
 use lounge_plugin_sdk::{self as sdk, host, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowStyle, RowSpec, SettingKind, SettingOption, SettingSpec, Told};
@@ -21,11 +22,14 @@ enum App {
     Moonfin,
     Fladder,
     Streamyfin,
+    Calypso,
+    CrustyFin,
 }
 
 impl App {
     /// Every app, in the order one is taken when the settings leave the choice to Lounge.
-    const ALL: [App; 5] = [App::Jellyfin, App::Wholphin, App::Moonfin, App::Fladder, App::Streamyfin];
+    /// CrustyFin is last, since it cannot be sent to a title.
+    const ALL: [App; 7] = [App::Jellyfin, App::Wholphin, App::Moonfin, App::Fladder, App::Streamyfin, App::Calypso, App::CrustyFin];
 
     /// The app the settings name, or the first one that is on the TV when they leave it to Lounge.
     fn chosen() -> App {
@@ -49,6 +53,8 @@ impl App {
             App::Moonfin => "Moonfin",
             App::Fladder => "Fladder",
             App::Streamyfin => "Streamyfin",
+            App::Calypso => "Calypso",
+            App::CrustyFin => "CrustyFin",
         }
     }
 
@@ -59,6 +65,8 @@ impl App {
             App::Moonfin => "org.moonfin.androidtv",
             App::Fladder => "nl.jknaapen.fladder",
             App::Streamyfin => "com.fredrikburmester.streamyfin",
+            App::Calypso => "tv.calypso.app",
+            App::CrustyFin => "io.github.denindavis01.crustyfin",
         }
     }
 }
@@ -108,8 +116,12 @@ impl sdk::Plugin for Jellyfin {
                         .chain(App::ALL.into_iter().map(|app| SettingOption::new(app.name().to_ascii_lowercase(), app.name())))
                         .collect(),
                     default: Some("auto".into()),
-                    // Translators: Wholphin is an app, and "Sign in automatically" is a setting in it; use the name the app itself shows in your language.
-                    help: Some(t!("The app titles open in. It must be signed in to this server. Wholphin needs \"Sign in automatically\" on and a profile without a PIN.")),
+                    help: Some(followed(
+                        // Translators: Wholphin is an app, and "Sign in automatically" is a setting in it; use the name the app itself shows in your language.
+                        t!("The app titles open in. It must be signed in to this server. Wholphin needs \"Sign in automatically\" on and a profile without a PIN."),
+                        // Translators: CrustyFin is an app. This follows the sentences about the app titles open in.
+                        &t!("CrustyFin opens at its start, not at the title."),
+                    )),
                     ..Default::default()
                 },
             ],
@@ -575,10 +587,12 @@ impl ShowYears {
 }
 
 /// Opens the item's page in `app`. Jellyfin's start screen takes an item id the way the app's own
-/// Watch Next entries pass it; the others take a view of an address of their own.
+/// Watch Next entries pass it; the others take a view of an address of their own. CrustyFin takes
+/// nothing from another app, so it is only started.
 fn open(item: &MediaItem, app: App) -> Action {
     let id = sdk::url_encode_plus(&item.id);
     let view = match app {
+        App::CrustyFin => return Action { launch: Some(app.package().into()), title: Some(item.name.clone()), ..Default::default() },
         App::Jellyfin => format!("intent:#Intent;component={APP_PACKAGE}/org.jellyfin.androidtv.ui.startup.StartupActivity;S.ItemId={id};end"),
         // Wholphin reads the id as a UUID, which goes with its dashes.
         App::Wholphin => own("wholphin", &format!("view?itemId={}", sdk::url_encode_plus(&dashed(&item.id))), app),
@@ -592,8 +606,18 @@ fn open(item: &MediaItem, app: App) -> Action {
             };
             own("streamyfin", &format!("topshelf/item?id={id}&type={}{season}", sdk::url_encode_plus(&item.kind)), app)
         }
+        // The id is part of the path, where Calypso reads a plus as a plus.
+        App::Calypso => own("calypso", &format!("title/{}", sdk::url_encode(&item.id)), app),
     };
     Action { view: Some(view), fallback_launch: Some(app.package().into()), title: Some(item.name.clone()), ..Default::default() }
+}
+
+/// `text` with `next` after it. A script written without spaces, which ends a sentence with `。`, gets none between them.
+fn followed(mut text: String, next: &str) -> String {
+    if !text.ends_with('。') {
+        text.push(' ');
+    }
+    text + next
 }
 
 /// A view of `scheme://rest` that only `app` is asked to open.

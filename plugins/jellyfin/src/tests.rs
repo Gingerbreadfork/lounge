@@ -72,13 +72,35 @@ fn each_other_app_gets_the_address_it_reads() {
     let view_of_hostile = view(&hostile, App::Streamyfin);
     assert_eq!(view_of_hostile.matches('#').count(), 1, "{view_of_hostile}");
     assert!(view_of_hostile.ends_with("#Intent;scheme=streamyfin;package=com.fredrikburmester.streamyfin;end"), "{view_of_hostile}");
-    for app in App::ALL {
+    for app in App::ALL.into_iter().filter(|app| *app != App::CrustyFin) {
         let action = open(&film, app);
         assert_eq!(action.fallback_launch.as_deref(), Some(app.package()));
+        assert_eq!(action.launch, None);
         // No id can close the address early and add to the intent.
         let odd = MediaItem { id: "x#Intent;package=evil;end".into(), kind: "Movie".into(), ..Default::default() };
         assert_eq!(open(&odd, app).view.unwrap().matches("package=").count(), usize::from(app != App::Jellyfin), "{app:?}");
     }
+}
+
+#[test]
+fn a_title_opens_in_calypso_by_its_id_in_the_path() {
+    let film = MediaItem { id: "0123456789abcdef0123456789abcdef".into(), name: "Arrival".into(), kind: "Movie".into(), ..Default::default() };
+    let action = open(&film, App::Calypso);
+    assert_eq!(action.view.as_deref(), Some("intent://title/0123456789abcdef0123456789abcdef#Intent;scheme=calypso;package=tv.calypso.app;end"));
+    assert_eq!(action.fallback_launch.as_deref(), Some("tv.calypso.app"));
+    // Nothing in an id can start another part of the path, a query or the intent's own part.
+    let odd = MediaItem { id: "a/b?c d+e#Intent;end".into(), ..Default::default() };
+    assert_eq!(open(&odd, App::Calypso).view.unwrap(), "intent://title/a%2Fb%3Fc%20d%2Be%23Intent%3Bend#Intent;scheme=calypso;package=tv.calypso.app;end");
+}
+
+#[test]
+fn crustyfin_is_started_since_it_takes_no_title() {
+    let film = MediaItem { id: "f1".into(), name: "Arrival".into(), kind: "Movie".into(), ..Default::default() };
+    let action = open(&film, App::CrustyFin);
+    assert_eq!(action.launch.as_deref(), Some("io.github.denindavis01.crustyfin"));
+    assert_eq!(action.view, None);
+    assert_eq!(action.fallback_launch, None);
+    assert_eq!(action.title.as_deref(), Some("Arrival"));
 }
 
 #[test]
@@ -100,6 +122,11 @@ fn the_app_is_the_one_chosen_or_the_first_one_on_the_tv() {
     assert_eq!(App::of(Some("auto"), Some(&has(&[App::Wholphin]))), App::Wholphin);
     assert_eq!(App::of(None, Some(&has(&[App::Fladder, App::Moonfin]))), App::Moonfin);
     assert_eq!(App::of(Some("auto"), Some(&has(&[App::Streamyfin, App::Jellyfin]))), App::Jellyfin);
+    // CrustyFin is taken only when named, or when it is the only one there.
+    assert_eq!(App::of(Some("auto"), Some(&has(&[App::CrustyFin, App::Calypso]))), App::Calypso);
+    assert_eq!(App::of(Some("crustyfin"), Some(&has(&[App::CrustyFin, App::Calypso]))), App::CrustyFin);
+    assert_eq!(App::of(Some("calypso"), Some(&has(&[App::Jellyfin, App::Calypso]))), App::Calypso);
+    assert_eq!(App::of(None, Some(&has(&[App::CrustyFin]))), App::CrustyFin);
     // None of them there, or a Lounge that does not say what is on the TV.
     assert_eq!(App::of(Some("auto"), Some(&[])), App::Jellyfin);
     assert_eq!(App::of(Some("auto"), None), App::Jellyfin);
@@ -110,7 +137,10 @@ fn the_setting_offers_every_app_and_the_manifest_is_for_each() {
     let manifest = <Jellyfin as sdk::Plugin>::manifest();
     let choice = manifest.settings.iter().find(|s| s.key == "open_with").unwrap();
     let values: Vec<&str> = choice.options.iter().map(|o| o.value.as_str()).collect();
-    assert_eq!(values, ["auto", "jellyfin", "wholphin", "moonfin", "fladder", "streamyfin"]);
+    assert_eq!(values, ["auto", "jellyfin", "wholphin", "moonfin", "fladder", "streamyfin", "calypso", "crustyfin"]);
+    let help = choice.help.as_deref().unwrap();
+    assert!(help.starts_with("The app titles open in.") && help.ends_with("a PIN. CrustyFin opens at its start, not at the title."), "{help}");
+    assert_eq!(followed("一句。".into(), "又一句。"), "一句。又一句。");
     assert_eq!(manifest.for_apps.len(), App::ALL.len());
     assert_eq!(manifest.for_apps[0], APP_PACKAGE);
 }
